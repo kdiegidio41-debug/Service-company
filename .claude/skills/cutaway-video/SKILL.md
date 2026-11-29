@@ -95,6 +95,8 @@ look at every frame. Fix anything on this list before rendering it all:
   big structural pieces such as rafters behind the cut, so they don't fill the cut face.
 - **When the subject is a house, hide `buildYard`'s neighbour houses**: they sit right behind and read as
   the subject. 008-roof hides them after `buildYard` runs.
+- **Point the camera at the cut face** (no more than about 25 degrees off square). In 010 and 011 the first
+  shots looked along the length of the build, so the section slid off to one edge and stopped reading.
 - **To fix part of a finished render**, delete those frames from `out/<id>/frames` and re-run with `--resume 1`.
 - Text stays readable, and nothing flickers or pops between neighboring stills.
 

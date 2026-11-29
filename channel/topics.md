@@ -21,7 +21,7 @@ Rules for picking a topic:
 - [x] 008-roof: how a roof keeps water out (built; see log.md)
 - [x] 009-waterheater: how a water heater works (built; see log.md)
 - [x] 010-retainingwall: how a retaining wall holds up a hill (built; see log.md)
-- [ ] 011-deck: how a deck is built (footings, posts, beams, joists, flashing at the house, ledger, railing)
+- [x] 011-deck: how a deck is built (built; see log.md)
 - [ ] 012-sprinklers: how a sprinkler system works (valve box, zones, pop-up heads, backflow preventer, timer)
 - [ ] 013-chimney: how a fireplace pulls smoke out (draft, flue, damper, smoke shelf, cap)
 - [ ] 014-ac: how air conditioning moves heat outside (refrigerant, evaporator, compressor, condenser)
