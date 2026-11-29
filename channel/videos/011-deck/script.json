@@ -1,0 +1,67 @@
+{
+  "title": "How a deck is built",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "gap": 0.3,
+  "tail": 2.4,
+  "cover": 60.0,
+  "caption": "What's actually holding your deck up 🪵🏡 #howitsbuilt #deck #diy #construction #howitworks",
+  "lines": [
+    {
+      "beat": "hook",
+      "text": "If you just nailed a deck to the back of your house, it could pull right off and crash into the yard, with everyone on it."
+    },
+    {
+      "beat": "ledger",
+      "text": "So you bolt a thick board called a *ledger* straight into the house's frame."
+    },
+    {
+      "beat": "wet",
+      "text": "But rain runs down the wall, gets behind that board, and rots the house."
+    },
+    {
+      "beat": "flash",
+      "text": "So metal *flashing* tucks under the siding and laps over the ledger, so water runs off."
+    },
+    {
+      "beat": "far",
+      "text": "The far end still needs something to stand on."
+    },
+    {
+      "beat": "footing",
+      "text": "So you pour concrete *footings*, dug deeper than the ground freezes, so frost can't push them up."
+    },
+    {
+      "beat": "posts",
+      "text": "But wood sitting on wet concrete soaks up water and rots."
+    },
+    {
+      "beat": "bases",
+      "text": "So the *posts* stand in metal bases that hold them up off the concrete, so they stay dry."
+    },
+    {
+      "beat": "beam",
+      "text": "Then a *beam* goes across the tops of the posts."
+    },
+    {
+      "beat": "joists",
+      "text": "And *joists* run from the ledger to the beam, hung in metal hangers, usually sixteen inches apart."
+    },
+    {
+      "beat": "boards",
+      "text": "Then deck boards go across the joists, with small gaps so the rain drains through."
+    },
+    {
+      "beat": "fall",
+      "text": "But the deck is way off the ground, and someone could fall."
+    },
+    {
+      "beat": "rail",
+      "text": "So you add a *railing* at least three feet tall, with the bars so close a small child can't slip through."
+    },
+    {
+      "beat": "end",
+      "text": "Congratulations, you just built a *deck*."
+    }
+  ]
+}
