@@ -1,0 +1,25 @@
+{
+  "title": "How a sprinkler system works",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "gap": 0.3,
+  "tail": 2.4,
+  "cover": 62.0,
+  "caption": "What's hiding under your lawn 💦🌱 #howitsbuilt #sprinklers #lawncare #homeowner #howitworks",
+  "lines": [
+    { "beat": "hook",       "text": "Watering a whole lawn with a hose takes forever, and you'd still miss half the grass." },
+    { "beat": "pipe",       "text": "So you bury plastic pipes under the lawn and tap into the water line coming into the house." },
+    { "beat": "backflow",   "text": "But if pressure drops, dirty lawn water could get sucked back into your drinking water." },
+    { "beat": "preventer",  "text": "So a *backflow preventer* lets water flow out to the yard, but never back in." },
+    { "beat": "heads",      "text": "Then you add sprinkler heads to spray the grass, but heads sticking up get crushed by the mower." },
+    { "beat": "popup",      "text": "So you use *pop-up heads*: water pressure pushes them up, and they drop back down when it shuts off." },
+    { "beat": "zones",      "text": "But your house can't push enough water to run every head at once." },
+    { "beat": "valves",     "text": "So the yard is split into *zones*, each with its own valve." },
+    { "beat": "controller", "text": "And a *controller*, the timer on your garage wall, sends a small electric signal that opens one zone at a time." },
+    { "beat": "early",      "text": "It runs early in the morning, when there's less wind and less water lost to the sun." },
+    { "beat": "rain",       "text": "But it would still water in a rainstorm." },
+    { "beat": "sensor",     "text": "So a *rain sensor* tells the controller to skip watering that day." },
+    { "beat": "winter",     "text": "And where it freezes, you blow the water out of the pipes before winter, so they don't crack." },
+    { "beat": "end",        "text": "Congratulations, you just built a *sprinkler system*." }
+  ]
+}
