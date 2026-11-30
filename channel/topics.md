@@ -22,7 +22,7 @@ Rules for picking a topic:
 - [x] 009-waterheater: how a water heater works (built; see log.md)
 - [x] 010-retainingwall: how a retaining wall holds up a hill (built; see log.md)
 - [x] 011-deck: how a deck is built (built; see log.md)
-- [ ] 012-sprinklers: how a sprinkler system works (valve box, zones, pop-up heads, backflow preventer, timer)
+- [x] 012-sprinklers: how a sprinkler system works (built; see log.md)
 - [ ] 013-chimney: how a fireplace pulls smoke out (draft, flue, damper, smoke shelf, cap)
 - [ ] 014-ac: how air conditioning moves heat outside (refrigerant, evaporator, compressor, condenser)
 - [ ] 015-sewer: where your toilet goes in a city (lateral, main, manholes, lift station, treatment plant)
@@ -32,3 +32,4 @@ Rules for picking a topic:
 - [ ] 019-skyscraper: how a skyscraper stands on mud (piles, bedrock, raft foundation)
 - [ ] 020-tunnel: how a subway tunnel is dug under a city (boring machine, segments, grout, pumps)
 - [ ] 021-solar: how rooftop solar panels power a house (cells, inverter, racking and flashing, meter, grid)
+- [ ] 022-furnace: how a furnace heats a house (burner, heat exchanger, blower, filter, ducts, flue)
