@@ -149,8 +149,8 @@ export function build(ctx) {
   const frost = flat(rect(-14, -0.55, HX, -0.08), basic({ color: '#b6e3ff', transparent: true, opacity: 0, depthWrite: false }), 0.0015);
   const snowLawn = add(new THREE.Mesh(new THREE.PlaneGeometry(HX + 14, 44).rotateX(-Math.PI / 2), basic({ color: '#f4f8fb', transparent: true, opacity: 0, depthWrite: false })), false, false);
   snowLawn.position.set((HX - 14) / 2, 0.008, -21);
-  const pressLabel = makeLabel(ctx, { height: 0.34 });
-  pressLabel.sprite.position.set(3.2, 1.2, 0.3);
+  const pressLabel = makeLabel(ctx, { height: 0.28 });
+  pressLabel.sprite.position.set(3.1, 1.15, 0.0);
 
   const duck = makeDuck(ctx);
 
@@ -213,7 +213,7 @@ export function build(ctx) {
     const back = tl.p('backflow', 0.25, 0.4) * (1 - tl.p('preventer', 0.6, 0.8));
     const pvK = easeOutBack(tl.lin('preventer', 0.05, 0.25));
     preventer.visible = pvK > 0; preventer.scale.setScalar(Math.max(0.001, pvK));
-    pressLabel.set(tl.on('backflow') && !tl.on('preventer') && tl.p('backflow', 0.1, 0.15) > 0 ? 'pressure drops' : null);
+    pressLabel.set(tl.on('backflow') && !tl.on('preventer') && tl.p('backflow', 0.1, 0.15) > 0 ? 'pressure ↓' : null);
     const backPath = [...lateral].reverse().concat([[1.9, -0.45], [3.0, -0.45], [3.0, 0.56], [3.4, 0.56], [3.4, -0.9], [HX, -0.9]]);
     const stop = tl.on('preventer') && pvK > 0.9;
     for (let i = 0; i < 22; i++) {

@@ -97,6 +97,8 @@ look at every frame. Fix anything on this list before rendering it all:
   the subject. 008-roof hides them after `buildYard` runs.
 - **Point the camera at the cut face** (no more than about 25 degrees off square). In 010 and 011 the first
   shots looked along the length of the build, so the section slid off to one edge and stopped reading.
+- **Keep `makeLabel` text to about 10 characters** ("16 inches", "pressure ↓"): the label canvas clips anything
+  longer, and the sprite needs room inside a phone-width frame. Put labels near the middle of the shot, not at its edge.
 - **To fix part of a finished render**, delete those frames from `out/<id>/frames` and re-run with `--resume 1`.
 - Text stays readable, and nothing flickers or pops between neighboring stills.
 
