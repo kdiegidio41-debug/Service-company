@@ -1,0 +1,26 @@
+{
+  "title": "How a fireplace pulls smoke out",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "gap": 0.3,
+  "tail": 2.4,
+  "cover": 62.0,
+  "caption": "Why the smoke goes up and not into your living room 🔥🧱 #howitsbuilt #fireplace #chimney #homeowner #howitworks",
+  "lines": [
+    { "beat": "hook",    "text": "If you lit a fire in the middle of your living room, the whole house would fill with smoke." },
+    { "beat": "box",     "text": "So you build it in a brick box against the wall, where the heat bounces back into the room." },
+    { "beat": "smoke",   "text": "But the smoke still needs somewhere to go." },
+    { "beat": "chimney", "text": "So a tall *chimney* goes straight up through the roof." },
+    { "beat": "draft",   "text": "Hot air is lighter than cold air, so it rises up the chimney and pulls fresh air into the fire behind it. That pull is called *draft*." },
+    { "beat": "wind",    "text": "But wind blowing across the top can push smoke back down." },
+    { "beat": "shelf",   "text": "So a *smoke shelf* above the fire catches that falling air and turns it back up." },
+    { "beat": "heat",    "text": "But a fire's heat can crack the bricks, and sparks could reach the wood framing around them." },
+    { "beat": "liner",   "text": "So the inside gets a *flue liner*, a smooth tube of clay tile or metal." },
+    { "beat": "soot",    "text": "And smoke leaves sticky tar called *creosote* inside it, which can catch fire." },
+    { "beat": "sweep",   "text": "So it gets inspected every year and swept when it needs it." },
+    { "beat": "rain",    "text": "But rain, birds and squirrels can drop right in the top." },
+    { "beat": "cap",     "text": "So a metal *cap* with a screen covers the opening." },
+    { "beat": "damper",  "text": "And when there's no fire, you close the *damper*, so your warm air doesn't escape up the chimney." },
+    { "beat": "end",     "text": "Congratulations, you just built a *fireplace*." }
+  ]
+}
