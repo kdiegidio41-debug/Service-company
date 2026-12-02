@@ -1,0 +1,26 @@
+{
+  "title": "How air conditioning moves heat outside",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "gap": 0.3,
+  "tail": 2.4,
+  "cover": 63.0,
+  "caption": "Your AC doesn't make cold, it moves heat ❄️🔥 #howitsbuilt #airconditioning #hvac #homeowner #howitworks",
+  "lines": [
+    { "beat": "hook",       "text": "On a hot day, the sun pours heat into your house, and an open window just lets more in." },
+    { "beat": "coil",       "text": "So you run indoor air across a coil filled with ice-cold liquid called *refrigerant*." },
+    { "beat": "boil",       "text": "The refrigerant soaks up the heat from the air and boils into a gas, and the air comes out cold." },
+    { "beat": "stuck",      "text": "But now that heat is trapped in the gas, and you need to get rid of it." },
+    { "beat": "pipe",       "text": "So the gas travels out through a pipe to a box outside." },
+    { "beat": "compressor", "text": "A *compressor* squeezes it, which makes it even hotter than the summer air." },
+    { "beat": "condenser",  "text": "So when a fan blows outdoor air across the *condenser* coil, the heat pours out of the gas, and it turns back into a liquid." },
+    { "beat": "warm",       "text": "But that liquid is still warm." },
+    { "beat": "valve",      "text": "So it squeezes through a tiny *expansion valve*, the pressure drops, and it turns ice-cold again." },
+    { "beat": "loop",       "text": "Then it flows back inside to do it all again." },
+    { "beat": "water",      "text": "But cold coils pull water out of humid air, like a cold glass sweating in summer." },
+    { "beat": "drain",      "text": "So a pan under the coil catches the drips, and a *drain line* carries them outside." },
+    { "beat": "filter",     "text": "And a *filter* catches dust before it can clog the coil." },
+    { "beat": "thermo",     "text": "And a *thermostat* turns it all on when the house gets too warm." },
+    { "beat": "end",        "text": "Congratulations, you just built an *air conditioner*." }
+  ]
+}
