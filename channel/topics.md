@@ -24,7 +24,7 @@ Rules for picking a topic:
 - [x] 011-deck: how a deck is built (built; see log.md)
 - [x] 012-sprinklers: how a sprinkler system works (built; see log.md)
 - [x] 013-chimney: how a fireplace pulls smoke out (built; see log.md)
-- [ ] 014-ac: how air conditioning moves heat outside (refrigerant, evaporator, compressor, condenser)
+- [x] 014-ac: how air conditioning moves heat outside (built; see log.md)
 - [ ] 015-sewer: where your toilet goes in a city (lateral, main, manholes, lift station, treatment plant)
 - [ ] 016-icerink: how a backyard ice rink is built (level, boards, liner, flood in layers, cold nights)
 - [ ] 017-frenchdrain: how a French drain fixes a soggy yard
@@ -34,3 +34,4 @@ Rules for picking a topic:
 - [ ] 021-solar: how rooftop solar panels power a house (cells, inverter, racking and flashing, meter, grid)
 - [ ] 022-furnace: how a furnace heats a house (burner, heat exchanger, blower, filter, ducts, flue)
 - [ ] 023-garbagedisposal: how a garbage disposal grinds food (impellers, grind ring, motor, trap, dishwasher drain)
+- [ ] 024-washer: how a washing machine cleans clothes (drum, agitation, pump, drain hose, spin cycle, suspension)
