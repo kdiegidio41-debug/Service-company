@@ -52,9 +52,9 @@ export function build(ctx) {
   flat(rect(-6, 3.2, 0.5, 3.32), basic({ color: '#d9cfbf' }), 0.001);
   flat(rect(-6.3, 3.32, 0.9, 3.55), basic({ color: '#7a4a32' }), 0.001);
   flat(rect(-6, 0, 0.5, 0.1), basic({ color: '#9b7350' }), 0.001);
-  const rug = add(new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6).rotateX(-Math.PI / 2), lib.std({ color: '#4a7f6a' })), false, true); rug.position.set(-3.6, 0.105, -1.4);
+  const rug = add(new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6).rotateX(-Math.PI / 2), lib.std({ color: '#4a7f6a' })), false, true); rug.position.set(-2.4, 0.105, -1.4);
   const sofaMat = lib.std({ color: '#b5563d' });
-  slab(-4.9, -3.0, 0.1, 0.55, -1.9, -2.7, sofaMat); slab(-4.9, -3.0, 0.1, 1.15, -2.55, -2.9, sofaMat);
+  slab(-3.1, -1.65, 0.1, 0.55, -1.9, -2.7, sofaMat); slab(-3.1, -1.65, 0.1, 1.15, -2.55, -2.9, sofaMat);
   slab(-1.9, -1.0, 1.4, 2.2, -2.99, -3.0, lib.mat.trim); slab(-1.84, -1.06, 1.46, 2.14, -2.985, -2.99, lib.std({ color: '#6aa0c8' }));
 
   // ---------------- the indoor air handler, in section ----------------
@@ -290,7 +290,7 @@ export function build(ctx) {
     // ---- the duck: sweating in the heat, then cool on the sofa
     const dk = duck.group;
     duck.tint('#ffd21f', 0); dk.visible = true; dk.scale.setScalar(0.6);
-    dk.position.set(-3.9, 0.55, -2.1); dk.rotation.set(0, -0.4, 0.05 * Math.sin(t * 10) * warmRoom);
+    dk.position.set(-2.15, 0.55, -2.1); dk.rotation.set(0, -0.4, 0.05 * Math.sin(t * 10) * warmRoom);
     duck.tint('#ff6a4a', 0.5 * warmRoom);
     if (coolRoom > 0.3 && warmRoom < 0.2) duck.tint('#bfe6ff', 0.15 * coolRoom);
   };
