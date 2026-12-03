@@ -1,0 +1,26 @@
+{
+  "title": "Where your toilet goes in a city",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "gap": 0.3,
+  "tail": 2.4,
+  "cover": 63.0,
+  "caption": "Every flush takes a trip across town 🚽🏙️ #howitsbuilt #sewer #civilengineering #infrastructure #howitworks",
+  "lines": [
+    { "beat": "hook",     "text": "When you flush, everything disappears in seconds, but it still has a long trip ahead." },
+    { "beat": "lateral",  "text": "So a pipe called the *lateral* carries it from your house, under the yard, to the street." },
+    { "beat": "flat",     "text": "But sewage doesn't flow on its own unless it's going downhill." },
+    { "beat": "slope",    "text": "So every pipe is laid on a slight slope, about a quarter inch for every foot." },
+    { "beat": "main",     "text": "Then it joins the *sewer main* under the street, carrying waste from the whole block." },
+    { "beat": "clog",     "text": "But big pipes still clog, and you can't dig up the street every time." },
+    { "beat": "manhole",  "text": "So every few hundred feet there's a *manhole*, so workers can climb down and clean it." },
+    { "beat": "deep",     "text": "But eventually the pipe gets too deep to keep sloping down." },
+    { "beat": "lift",     "text": "So a *lift station* collects it and pumps it up to a higher pipe, where gravity takes over again." },
+    { "beat": "plant",    "text": "Finally it reaches the *treatment plant*." },
+    { "beat": "settle",   "text": "Screens catch trash, and the heavy solids sink to the bottom of big tanks." },
+    { "beat": "bugs",     "text": "Then air is bubbled through the water, and billions of bacteria eat what's left." },
+    { "beat": "clean",    "text": "Last, the water gets settled and disinfected, and it's clean enough to go back into a river." },
+    { "beat": "rain",     "text": "And in most towns, rainwater gets its own pipes, so storms don't overflow the plant." },
+    { "beat": "end",      "text": "Congratulations, you just built a *sewer system*." }
+  ]
+}
