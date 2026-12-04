@@ -1,0 +1,25 @@
+{
+  "title": "How a backyard ice rink is built",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "gap": 0.3,
+  "tail": 2.4,
+  "cover": 63.0,
+  "caption": "Turn your lawn into a hockey rink ⛸️🏒 #howitsbuilt #backyardrink #hockey #winter #howitworks",
+  "lines": [
+    { "beat": "hook",   "text": "If you just sprayed water on your lawn in winter, you'd get lumpy ice with grass poking through." },
+    { "beat": "level",  "text": "So you pick the flattest spot in the yard, because water always finds the low end." },
+    { "beat": "frame",  "text": "Then you build a frame of thick boards around it, held up by metal stakes so the ice can't push it over." },
+    { "beat": "soak",   "text": "But water would just soak into the ground." },
+    { "beat": "liner",  "text": "So you lay a big plastic *liner* inside, and pick a white one, because dark plastic soaks up the sun and melts the ice." },
+    { "beat": "fill",   "text": "Then you fill it with a few inches of water and wait for a stretch of freezing nights." },
+    { "beat": "freeze", "text": "Cold air freezes it from the top down, so the surface turns to ice first." },
+    { "beat": "thin",   "text": "But thin ice cracks the moment you skate on it." },
+    { "beat": "thick",  "text": "So you wait until it's frozen at least three inches thick." },
+    { "beat": "bumpy",  "text": "But the surface comes out bumpy." },
+    { "beat": "flood",  "text": "So you flood thin layers of hot water on top, which melt into the old ice and freeze glassy smooth." },
+    { "beat": "snow",   "text": "And when it snows, you shovel it off right away, because snow is like a blanket that keeps the cold out." },
+    { "beat": "nets",   "text": "Then add a net at each end, and some lights for skating at night." },
+    { "beat": "end",    "text": "Congratulations, you just built an *ice rink*." }
+  ]
+}
