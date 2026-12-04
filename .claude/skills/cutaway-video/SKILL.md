@@ -99,6 +99,11 @@ look at every frame. Fix anything on this list before rendering it all:
   shots looked along the length of the build, so the section slid off to one edge and stopped reading.
 - **Keep `makeLabel` text to about 10 characters** ("16 inches", "pressure ↓"): the label canvas clips anything
   longer, and the sprite needs room inside a phone-width frame. Put labels near the middle of the shot, not at its edge.
+- **Frame for portrait.** At the default fov 34 a 9:16 frame is only about 0.35 × distance wide, so a build
+  6 units across needs the camera about 18 units away (or `fov: 38–42` on the wide shots). The caption sits
+  just above the middle, so aim `look` a little *above* the subject: then the subject lands below the caption.
+  For builds on flat ground (016-icerink), call `buildYard` with a tiny profile
+  (`[[-0.01,0],[-0.01,-0.002],[0.01,-0.002],[0.01,0]]`, depth 0.01). That gives the night sky, lit windows and bedrock with no visible hole.
 - **To fix part of a finished render**, delete those frames from `out/<id>/frames` and re-run with `--resume 1`.
 - Text stays readable, and nothing flickers or pops between neighboring stills.
 
