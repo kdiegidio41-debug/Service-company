@@ -128,7 +128,9 @@ Post any videos `log.md` lists as "built, not posted" first, oldest first, using
    Post **one** backlog video a day, not the whole backlog at once. If there's no account, skip this and say so.
 3. **Instagram:** Supermetrics `manage_social_media`, `action: publish`, `ds_id: IGI`, `content_type: VIDEO`, `media_url`
    set to the hosted URL, and `caption`. Run `validate_only: true` first. If it returns an approval link, pass it to
-   the owner. If Instagram isn't connected, skip it and say so.
+   the owner. If Instagram isn't connected, skip it and say so. **As of Dec 5, 2026 this fails:** the Supermetrics
+   team's trial expired, and publishing needs a paid plan. Until the owner buys one, send them the day's
+   `final.mp4` with SendUserFile, plus its caption, and they post it as a Reel themselves. If `out/` is gone, send the hosted link from the log instead.
 4. Add a row to `channel/log.md`, tick the topic in `topics.md`, then commit and push.
 5. Fill in the 48-hour numbers for earlier posts: Supermetrics IGI for Instagram; TikTok numbers come
    from the owner until a TikTok analytics source is connected. After ten videos, re-order `topics.md`
