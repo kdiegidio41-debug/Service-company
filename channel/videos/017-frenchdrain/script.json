@@ -1,0 +1,27 @@
+{
+  "title": "How a French drain fixes a soggy yard",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "gap": 0.3,
+  "tail": 2.4,
+  "cover": 0,
+  "caption": "Where the puddle in your yard actually goes 💧 #howitsbuilt #frenchdrain #drainage #yardwork #howitworks",
+  "lines": [
+    { "beat": "hook",    "text": "If your yard turns into a swamp every time it rains, the water can't sink through the hard clay underneath." },
+    { "beat": "dig",     "text": "So you dig a trench through the soggy spot, about a foot and a half deep." },
+    { "beat": "flat",    "text": "But water in a flat trench would just sit there." },
+    { "beat": "slope",   "text": "So you slope the bottom an inch every eight feet, toward a lower part of the yard." },
+    { "beat": "mud",     "text": "But mud would wash in and fill it up." },
+    { "beat": "fabric",  "text": "So you line it with *landscape fabric*, which lets water through but keeps dirt out." },
+    { "beat": "gravel",  "text": "Then you add washed *gravel*, because water moves through stones way faster than clay." },
+    { "beat": "slow",    "text": "But in a big storm, stones alone drain too slowly." },
+    { "beat": "pipe",    "text": "So you lay a *perforated pipe* on top, holes facing down, so water seeps up into it." },
+    { "beat": "cover",   "text": "Then you bury it in gravel and fold the fabric over like a burrito." },
+    { "beat": "ugly",    "text": "But a stripe of gravel looks ugly in your lawn." },
+    { "beat": "sod",     "text": "So you cover it with soil and roll the grass back on." },
+    { "beat": "outlet",  "text": "But the water needs somewhere to come out." },
+    { "beat": "emitter", "text": "So the low end turns up into a *pop-up emitter*, a cap that opens when water pushes up." },
+    { "beat": "rain",    "text": "Now when it rains, water sinks into the gravel, runs down the pipe, and pops out far away." },
+    { "beat": "end",     "text": "Congratulations, you just built a *French drain*." }
+  ]
+}
