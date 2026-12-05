@@ -1,7 +1,7 @@
 // 017 - How a French drain fixes a soggy yard. The trench runs left to right (x TA..TB) through a soggy
 // spot, and the cut at z = 0 runs down its middle, so the section shows the trench along its length:
 // the sloped bottom, fabric, gravel, the pipe sliced open, and the riser to a pop-up emitter in the low
-// corner of the yard. 1 unit is about a foot; the bottom slope is exaggerated (5%) so it reads.
+// corner of the yard. 1 unit is about a foot; depth, width and slope are exaggerated so they read on a phone.
 import {
   THREE, lerp, clamp01, rng, easeOutBack, easeOutBounce, makeDuck, makeLabel, instanced, shapeOf,
 } from '../../engine/engine.js';
@@ -10,11 +10,11 @@ export function build(ctx) {
   const { scene, tl, lib } = ctx;
   const R = rng(1717);
   const basic = o => new THREE.MeshBasicMaterial(o);
-  const TA = -4.5, TB = 5.2, HW = 0.5, S = 0.05, D0 = -1.5, LOW = 0.9;   // trench ends, half width, slope, depth, low corner
-  const H0 = 0.35, GT = 1.05, PR = 0.17, EX = 4.9;                       // gravel base, gravel top, pipe radius, riser x
-  const RT = -3.4, SX0 = -16, SX1 = 16;
+  const TA = -2.6, TB = 2.9, HW = 0.8, S = 0.08, D0 = -2.0, LOW = 0.8;   // trench ends, half width, slope, depth, low corner
+  const H0 = 0.4, GT = 1.3, PR = 0.2, EX = 2.6;                       // gravel base, gravel top, pipe radius, riser x
+  const RT = -4.6, SX0 = -16, SX1 = 16;
   const sm = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-  const g = (x, z = 0) => -LOW * sm(1, 6.5, x) * (1 - sm(-5, -10, z));  // ground: dips toward the low corner, front right
+  const g = (x, z = 0) => -LOW * sm(0.5, 4.5, x) * (1 - sm(-5, -10, z));  // ground: dips toward the low corner, front right
   const bS = x => D0 - S * (x - TA);                                     // sloped trench bottom
   const yp = x => bS(x) + H0 + PR;                                       // pipe centre line
   const xs = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
@@ -81,7 +81,7 @@ export function build(ctx) {
   let wIdx = 0; for (let i = 0; i < wp.count; i++) if (Math.abs(wp.getX(i) - TB) < 1e-4 && Math.abs(wp.getY(i) - D0) < 1e-4) wIdx = i;
 
   // ---------------- the open trench behind the cut ----------------
-  const clay3 = lib.soil({ color: '#e9bf96', side: THREE.DoubleSide });
+  const clay3 = lib.soil({ color: '#a8785a', side: THREE.DoubleSide });
   flat(band(TA, TB, bS, g, 30), clay3, -HW);
   const endA = new THREE.Mesh(new THREE.PlaneGeometry(HW, g(TA) - bS(TA)).rotateY(Math.PI / 2), clay3); endA.position.set(TA, (g(TA) + bS(TA)) / 2, -HW / 2); scene.add(endA);
   const endB = new THREE.Mesh(new THREE.PlaneGeometry(HW, g(TB) - bS(TB)).rotateY(-Math.PI / 2), clay3); endB.position.set(TB, (g(TB) + bS(TB)) / 2, -HW / 2); scene.add(endB);
@@ -94,18 +94,14 @@ export function build(ctx) {
   });
 
   // ---------------- fabric ----------------
-  const fabMat = lib.std({ color: '#ebe7de', roughness: 0.95, side: THREE.DoubleSide });
+  const fabMat = lib.std({ color: '#d6d0c2', roughness: 0.95, side: THREE.DoubleSide });
   const fabFace = basic({ color: '#f4f1ea' });
   const fabric = new THREE.Group(); scene.add(fabric);
   flat(band(TA, TB, bS, x => bS(x) + 0.05, 30), fabFace, 0.002, fabric);
-  flat(rect(TA, bS(TA), TA + 0.05, g(TA) + 0.02), fabFace, 0.002, fabric);
-  flat(rect(TB - 0.05, bS(TB), TB, g(TB) + 0.02), fabFace, 0.002, fabric);
+  flat(rect(TA, bS(TA), TA + 0.05, bS(TA) + GT + 0.05), fabFace, 0.002, fabric);
+  flat(rect(TB - 0.05, bS(TB), TB, bS(TB) + GT + 0.05), fabFace, 0.002, fabric);
   slopedQuad(0.02, 0, -HW, fabMat, fabric);
-  flat(band(TA, TB, x => bS(x) + 0.02, x => g(x) + 0.02, 30), fabMat, -HW + 0.012, fabric);
-  const flapPivot = new THREE.Group(); fabric.add(flapPivot);
-  const flap = new THREE.Mesh(new THREE.PlaneGeometry(TB - TA, 0.7, 30, 1).rotateX(-Math.PI / 2), fabMat);
-  { const p = flap.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (TA + TB) / 2, z = p.getZ(i) - HW - 0.35; p.setXYZ(i, x, g(x, z) + 0.015, z); } flap.geometry.computeVertexNormals(); }
-  flapPivot.add(flap);
+  flat(band(TA, TB, x => bS(x) + 0.02, x => bS(x) + GT + 0.06, 30), fabMat, -HW + 0.012, fabric);
   // folded over the top later
   const foldClip = new THREE.Plane(V(-1, 0, 0), TA - 0.05);
   const foldFace = flat(band(TA, TB, x => bS(x) + GT, x => bS(x) + GT + 0.05, 30), basic({ color: '#f4f1ea', clippingPlanes: [foldClip] }), 0.0042);
@@ -127,8 +123,13 @@ export function build(ctx) {
   const pourI = instanced(ctx, new THREE.DodecahedronGeometry(0.05, 0), lib.std({ color: '#a9a8a1', flatShading: true }), 40);
   const pourPos = Array.from({ length: 40 }, () => [TA + 0.3 + R() * (TB - TA - 0.6), -R() * HW, R()]);
   // the thin gravel layer on top that makes the ugly stripe
+  const stripeClip = new THREE.Plane(V(1, 0, 0), 20);           // keep x >= c: the top gravel that the soil replaces
   const stripeFace = flat(band(TA + 0.05, TB - 0.05, x => bS(x) + GT + 0.05, x => bS(x) + GT + 0.17, 30), basic({ color: '#8d8c86' }), 0.0043);
-  const stripeTop = slopedQuad(GT + 0.17, 0, -HW, lib.std({ map: rockTex, color: '#cfccc4' }));
+  const stripeUp = flat(band(TA + 0.05, TB - 0.05, x => bS(x) + GT + 0.17, x => g(x) - 0.02, 30), basic({ color: '#8d8c86', clippingPlanes: [stripeClip] }), 0.0043);
+  const stripePeb = instanced(ctx, new THREE.CircleGeometry(1, 6), basic({ color: '#bdbcb5', clippingPlanes: [stripeClip] }), 120);
+  for (let i = 0; i < 120; i++) { const x = TA + 0.1 + R() * (TB - TA - 0.2), y = lerp(bS(x) + GT + 0.08, g(x) - 0.05, R()), r = 0.035 + R() * 0.035; stripePeb.set(i, x, y, 0.0046, r, 0, 0, R() * 6, r * 0.8); }
+  stripePeb.done();
+  const stripeTop = terrain(TA, TB, 0, -HW, 40, 1, lib.std({ map: rockTex, color: '#cfccc4', clippingPlanes: [stripeClip] }), -0.02);
 
   // ---------------- mud (what happens without fabric) ----------------
   const mudClip = new THREE.Plane();
@@ -140,22 +141,22 @@ export function build(ctx) {
   // ---------------- water ----------------
   const waterCol = '#3f8fe0';
   const puddleMat = lib.std({ color: '#4fa6e6', roughness: 0.08, transparent: true, opacity: 0, clippingPlanes: [cutClip] });
-  const puddle = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), puddleMat); puddle.scale.set(2.4, 1, 1.9); puddle.position.set(-2.4, 0.04, -1.2); scene.add(puddle);
-  const puddleFace = flat(rect(-4.8, -0.01, -0.1, 0.07), basic({ color: waterCol, transparent: true, opacity: 0 }), 0.0045);
+  const puddle = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), puddleMat); puddle.scale.set(1.9, 1, 1.6); puddle.position.set(-1.3, 0.04, -1.2); scene.add(puddle);
+  const puddleFace = flat(rect(-3.2, -0.01, 0.6, 0.08), basic({ color: waterCol, transparent: true, opacity: 0 }), 0.0045);
   const flatWaterFace = flat(rect(TA + 0.02, D0, TB - 0.02, D0 + 0.2), basic({ color: waterCol, transparent: true, opacity: 0 }), 0.003);
   const flatWater = new THREE.Mesh(new THREE.PlaneGeometry(TB - TA, HW).rotateX(-Math.PI / 2), lib.std({ color: '#4fa6e6', roughness: 0.1, transparent: true, opacity: 0 })); flatWater.position.set((TA + TB) / 2, D0 + 0.2, -HW / 2); scene.add(flatWater);
   // the trench filling up in a storm (before the pipe)
   const levelClip = new THREE.Plane(V(0, -1, 0), -10);
   flat(band(TA + 0.02, TB - 0.02, bS, x => Math.min(g(x), bS(x) + H0 + 0.6), 30), basic({ color: waterCol, transparent: true, opacity: 0.55, clippingPlanes: [levelClip] }), 0.0026);
   const stormWater = new THREE.Mesh(new THREE.PlaneGeometry(TB - TA, HW).rotateX(-Math.PI / 2), lib.std({ color: '#4fa6e6', roughness: 0.1, transparent: true, opacity: 0.85 })); stormWater.position.set((TA + TB) / 2, 0, -HW / 2); scene.add(stormWater);
-  const outflow = terrain(EX + 0.15, 10, 0, -1.4, 30, 3, lib.std({ color: '#4fa6e6', roughness: 0.08, transparent: true, opacity: 0, clippingPlanes: [cutClip] }), 0.025);
+  const outflow = terrain(EX + 0.15, 8, 0, -1.6, 30, 3, lib.std({ color: '#4fa6e6', roughness: 0.08, transparent: true, opacity: 0, clippingPlanes: [cutClip] }), 0.025);
   const dotGeo = new THREE.CircleGeometry(0.045, 10);
   const dots = instanced(ctx, dotGeo, basic({ color: '#2f7fd8' }), 150);
   const rainI = instanced(ctx, new THREE.BoxGeometry(0.012, 0.32, 0.012), basic({ color: '#bcd7f0', transparent: true, opacity: 0.8 }), 170);
-  const rainPos = Array.from({ length: 170 }, () => [-6 + R() * 13, -5 + R() * 7, R() * 7]);
+  const rainPos = Array.from({ length: 170 }, () => [-4.5 + R() * 9.5, -5 + R() * 7, R() * 7]);
 
   // ---------------- the pipe (sliced open by the cut) ----------------
-  const pipeCol = '#f2f2ee', pipeIn = '#c9ccce';
+  const pipeCol = '#1f1f1f', pipeIn = '#62676c';
   const X0p = TA + 0.12, X1p = EX + PR;
   const pipe = new THREE.Group(); scene.add(pipe);
   flat(band(X0p, X1p, x => yp(x) - PR + 0.04, x => yp(x) + PR - 0.04, 4), basic({ color: pipeIn }), 0.004, pipe);
@@ -164,13 +165,13 @@ export function build(ctx) {
   flat(rect(X1p - 0.04, yp(X1p) - PR, X1p, yp(X1p) + PR), basic({ color: pipeCol }), 0.0045, pipe);
   flat(rect(X0p, yp(X0p) - PR, X0p + 0.04, yp(X0p) + PR), basic({ color: pipeCol }), 0.0045, pipe);
   const holes = [];
-  for (let x = X0p; x < X1p - 0.05; x += 0.42) {                // bottom wall with holes in it
-    const x1 = Math.min(x + 0.32, X1p);
-    flat(band(x, x1, x => yp(x) - PR, x => yp(x) - PR + 0.04, 1), basic({ color: pipeCol }), 0.0045, pipe);
-    if (x1 + 0.1 < X1p) holes.push(x1 + 0.05);
+  for (let x = X0p; x < X1p - 0.05; x += 0.44) {                // bottom wall with holes in it
+    const x1 = Math.min(x + 0.3, X1p);
+    flat(band(x, x1, x => yp(x) - PR, x => yp(x) - PR + 0.05, 1), basic({ color: pipeCol }), 0.0045, pipe);
+    if (x1 + 0.14 < X1p) holes.push(x1 + 0.07);
   }
   const L3 = X1p - X0p, xc = (X0p + X1p) / 2;
-  const pipe3 = new THREE.Mesh(new THREE.CylinderGeometry(PR, PR, L3, 18, 1, true, Math.PI / 2, Math.PI).rotateZ(-Math.PI / 2), lib.std({ color: pipeCol, roughness: 0.5, side: THREE.DoubleSide }));
+  const pipe3 = new THREE.Mesh(new THREE.CylinderGeometry(PR, PR, L3, 18, 1, true, Math.PI / 2, Math.PI).rotateZ(-Math.PI / 2), lib.std({ color: '#2a2a2a', roughness: 0.6, side: THREE.DoubleSide }));
   pipe3.position.set(xc, yp(xc), 0); pipe3.rotation.z = -Math.atan(S); pipe3.castShadow = true; pipe.add(pipe3);
   const pipeLabel = makeLabel(ctx, { height: 0.26 });
   // water backing up inside the capped pipe
@@ -185,7 +186,7 @@ export function build(ctx) {
   flat(rect(EX - PR + 0.04, yp(EX) - 0.02, EX + PR - 0.04, riserTop), rm(pipeIn), 0.0041, riser);
   flat(rect(EX - PR, yp(EX) + PR - 0.04, EX - PR + 0.04, riserTop), rm(pipeCol), 0.0046, riser);
   flat(rect(EX + PR - 0.04, yp(EX) - PR, EX + PR, riserTop), rm(pipeCol), 0.0046, riser);
-  const riser3 = new THREE.Mesh(new THREE.CylinderGeometry(PR, PR, riserTop - yp(EX), 18, 1, true, Math.PI / 2, Math.PI), lib.std({ color: pipeCol, side: THREE.DoubleSide, clippingPlanes: [riserClip] }));
+  const riser3 = new THREE.Mesh(new THREE.CylinderGeometry(PR, PR, riserTop - yp(EX), 18, 1, true, Math.PI / 2, Math.PI), lib.std({ color: '#2a2a2a', roughness: 0.6, side: THREE.DoubleSide, clippingPlanes: [riserClip] }));
   riser3.position.set(EX, (riserTop + yp(EX)) / 2, 0); riser.add(riser3);
   const riserWaterClip = new THREE.Plane(V(0, -1, 0), -10);
   flat(rect(EX - PR + 0.04, yp(EX) - 0.02, EX + PR - 0.04, riserTop), basic({ color: waterCol, transparent: true, opacity: 0.8, clippingPlanes: [riserWaterClip] }), 0.0043, riser);
@@ -205,27 +206,27 @@ export function build(ctx) {
   const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, HW, 16).rotateX(Math.PI / 2), lib.std({ map: grassMap })); roll.castShadow = true; scene.add(roll);
 
   // ---------------- labels, gauge, duck ----------------
-  const label = makeLabel(ctx, { height: 0.8 });
+  const label = makeLabel(ctx, { height: 0.6 });
   const smallLabel = makeLabel(ctx, { height: 0.3 });
   const gauge = flat(rect(TA + 0.28, D0, TA + 0.4, 0), basic({ color: '#ffd21f' }), 0.006);
   const duck = makeDuck(ctx);
 
   // ---------------- camera ----------------
-  const W = { pos: [0.35, 4.2, 22], look: [0.35, -0.9, -1.0], fov: 42 };
-  const END = { pos: [4.3, 1.8, 10.5], look: [4.6, -0.45, -1.0], fov: 36 };
+  const W = { pos: [0.15, 2.4, 14.5], look: [0.15, -1.0, -0.8], fov: 40 };
+  const END = { pos: [2.0, 1.4, 9.8], look: [2.3, -0.6, -0.9], fov: 36 };
   ctx.shots([
-    { at: 0, offset: 0, pos: [-2.4, 2.3, 10], look: [-2.4, 0.25, -1.5], push: 0.06 },
+    { at: 0, offset: 0, pos: [-1.3, 2.2, 9.5], look: [-1.3, 0.2, -1.4], push: 0.06 },
     { at: 'dig', ...W },
-    { at: 'mud', pos: [-2.6, 0.5, 7.6], look: [-2.6, -0.55, -0.4] },
-    { at: 'fabric', pos: [-1.8, 1.5, 7.6], look: [-1.8, -0.6, -0.5] },
-    { at: 'gravel', pos: [-1.0, 0.5, 7.8], look: [-1.0, -0.55, -0.4] },
-    { at: 'slow', pos: [-1.2, 2.2, 12.5], look: [-1.2, -0.3, -1.0] },
-    { at: 'pipe', pos: [-0.4, 0.4, 7.4], look: [-0.4, -0.6, -0.4] },
-    { at: 'cover', pos: [0.2, 1.4, 8.4], look: [0.2, -0.5, -0.6] },
-    { at: 'ugly', pos: [0.4, 6.8, 13], look: [0.4, -0.8, -2.5], fov: 40 },
-    { at: 'sod', pos: [0.4, 3.2, 13], look: [0.4, -0.4, -1.5], fov: 38 },
-    { at: 'outlet', pos: [4.5, 0.6, 7.6], look: [4.5, -0.85, -0.4] },
-    { at: 'rain', pos: [-0.5, 2.6, 16], look: [-0.5, -0.6, -1.0], fov: 40 },
+    { at: 'mud', pos: [-1.0, 0.3, 7.8], look: [-1.0, -0.9, -0.5] },
+    { at: 'fabric', pos: [-0.5, 2.6, 9.0], look: [-0.5, -1.1, -0.8] },
+    { at: 'gravel', pos: [-0.4, 0.4, 8.0], look: [-0.4, -0.95, -0.5] },
+    { at: 'slow', pos: [0.0, 1.8, 11], look: [0.0, -0.7, -0.8] },
+    { at: 'pipe', pos: [-0.3, 0.2, 7.6], look: [-0.3, -1.0, -0.5] },
+    { at: 'cover', pos: [0.0, 1.0, 8.6], look: [0.0, -0.8, -0.6] },
+    { at: 'ugly', pos: [0.2, 4.6, 8.5], look: [0.2, -0.5, -1.6], fov: 38 },
+    { at: 'sod', pos: [0.2, 2.6, 11], look: [0.2, -0.6, -1.0], fov: 38 },
+    { at: 'outlet', pos: [2.1, 0.3, 7.6], look: [2.1, -1.2, -0.5] },
+    { at: 'rain', pos: [0.1, 2.0, 13], look: [0.1, -0.9, -0.8], fov: 40 },
     { at: tl.at('rain', 0.62), ...END },
   ]);
 
@@ -266,10 +267,10 @@ export function build(ctx) {
     const h = Math.max(0.05, lerp(0.05, H0, tl.p('gravel', 0.08, 0.45)) + (GT - H0) * tl.p('cover', 0.05, 0.4));
     setGrav(tl.on('gravel') ? h : -1);
     gravTop.visible = tl.p('gravel', 0.08, 0.1) > 0; gravTop.position.y = h; gravBack.visible = gravTop.visible;
-    const pourOn = Math.max(tl.p('gravel', 0.05, 0.1) * (1 - tl.p('gravel', 0.42, 0.5)), tl.p('cover', 0.02, 0.06) * (1 - tl.p('cover', 0.36, 0.42)));
+    const pourOn = Math.max(tl.p('gravel', 0.05, 0.1) * (1 - tl.p('gravel', 0.42, 0.5)), tl.p('cover', 0.02, 0.06) * (1 - tl.p('cover', 0.36, 0.42)), tl.p('ugly', 0.0, 0.04) * (1 - tl.p('ugly', 0.22, 0.28)));
     for (let i = 0; i < 40; i++) {
       if (pourOn < 0.05) { pourI.hide(i); continue; }
-      const [x, z, ph] = pourPos[i], q = (t * 1.1 + ph) % 1, y0 = bS(x) + h;
+      const [x, z, ph] = pourPos[i], q = (t * 1.1 + ph) % 1, y0 = tl.on('ugly') ? g(x) - 0.02 : bS(x) + h;
       pourI.set(i, x, lerp(y0 + 1.8, y0, q * q), z, pourOn, ph * 6, q * 4, 0);
     }
     pourI.done();
@@ -278,15 +279,13 @@ export function build(ctx) {
     const foldK = tl.p('cover', 0.48, 0.85);
     foldClip.constant = lerp(TA - 0.05, TB + 0.05, foldK);
     foldPivot.visible = foldK > 0.01; foldPivot.scale.z = Math.max(0.001, foldK);
-    flapPivot.visible = foldK < 0.99; flapPivot.scale.set(1, 1, 1);
-    flap.visible = foldK < 0.5;
     const stripeK = tl.p('ugly', 0.0, 0.25);
-    stripeFace.visible = stripeTop.visible = stripeK > 0.01;
-    stripeFace.scale.y = 1; stripeTop.position.y = lerp(-0.12, 0, stripeK);
+    stripeFace.visible = stripeTop.visible = stripeK > 0.01; stripeTop.position.y = lerp(-0.5, 0, stripeK);
+    stripeUp.visible = stripePeb.mesh.visible = stripeK > 0.6;
     const soilX = lerp(TA - 0.05, TB + 0.05, tl.p('sod', 0.05, 0.45));
     soilClip.constant = soilX;
     const sodX = lerp(TA - 0.05, TB + 0.05, tl.p('sod', 0.45, 0.95));
-    sodClip.constant = sodX;
+    sodClip.constant = sodX; stripeClip.constant = -soilX;
     roll.visible = tl.p('sod', 0.43, 0.45) > 0 && tl.p('sod', 0.95, 0.97) < 1;
     roll.position.set(sodX + 0.1, g(sodX + 0.1) + 0.16, -HW / 2); roll.rotation.z = -sodX / 0.16;
 
@@ -294,7 +293,7 @@ export function build(ctx) {
     const pd = tl.lin('pipe', 0.06, 0.26);
     pipe.visible = pd > 0; pipe.position.y = 2.2 * (1 - easeOutBounce(pd));
     pipeLabel.set(tl.p('pipe', 0.45, 0.5) > 0 && !tl.on('cover') ? 'holes down' : null);
-    pipeLabel.sprite.position.set(-0.4, yp(-0.4) - 0.45, 0.3);
+    pipeLabel.sprite.position.set(-0.3, yp(-0.3) - 0.52, 0.3);
     const backUp = tl.p('outlet', 0.15, 0.8) * (1 - tl.p('emitter', 0.75, 0.9));
     fillClip.constant = -lerp(X1p + 0.1, X1p - 3.2, backUp); pipeWater.visible = backUp > 0.01;
     const riserK = tl.p('emitter', 0.05, 0.3);
@@ -320,7 +319,7 @@ export function build(ctx) {
     const put = (x, y, s = 1) => { if (n < 150) dots.set(n++, x, y, 0.0055, s); };
     if (t < tl.start('dig')) {                                    // rain soaking in, stopped by the clay
       const k = tl.p('hook', 0.35, 0.5);
-      for (let i = 0; i < 14; i++) { const q = clamp01(((t * 0.35 + i / 14) % 1) * 1.6); put(-4.4 + i * 0.32, lerp(-0.02, -0.33, Math.min(q, 1)), k); }
+      for (let i = 0; i < 14; i++) { const q = clamp01(((t * 0.35 + i / 14) % 1) * 1.6); put(-3.0 + i * 0.26, lerp(-0.02, -0.33, Math.min(q, 1)), k); }
     }
     if (tl.on('slope') && !tl.on('mud')) {                        // water running down the sloped bottom
       const k = tl.p('slope', 0.35, 0.45);
@@ -329,7 +328,7 @@ export function build(ctx) {
     if (tl.on('gravel') && !tl.on('slow')) {                      // fast through gravel, slow through clay
       const k = tl.p('gravel', 0.5, 0.58);
       for (let i = 0; i < 10; i++) { const u = (t * 0.45 + i / 10) % 1, x = along(u, TA + 0.3, TB - 0.3); put(x, bS(x) + 0.17 + 0.06 * Math.sin(i * 2.1), k); }
-      for (let i = 0; i < 6; i++) { const u = (t * 0.03 + i / 6) % 1; put(-6.4 + u * 1.5, -0.7 - i * 0.12, k); }
+      for (let i = 0; i < 6; i++) { const u = (t * 0.03 + i / 6) % 1; put(TA - 1.9 + u * 1.3, -0.8 - i * 0.14, k); }
     }
     if (tl.on('pipe') && !tl.on('cover')) {                       // seeping up through the holes
       const k = tl.p('pipe', 0.66, 0.72);
@@ -341,13 +340,13 @@ export function build(ctx) {
     }
     if (tl.on('rain')) {
       const sink = tl.p('rain', 0.15, 0.25), run = tl.p('rain', 0.5, 0.58), up = tl.p('rain', 0.62, 0.7);
-      for (let i = 0; i < 18; i++) { const x = TA + 0.3 + i * 0.5, q = (t * 0.5 + i * 0.29) % 1; put(x, lerp(g(x) - 0.05, yp(x) + PR + 0.05, q), sink); }
+      for (let i = 0; i < 18; i++) { const x = TA + 0.25 + i * 0.29, q = (t * 0.5 + i * 0.29) % 1; put(x, lerp(g(x) - 0.05, yp(x) + PR + 0.05, q), sink); }
       for (let i = 0; i < 16; i++) { const u = (t * 0.2 + i / 16) % 1, x = along(u, X0p + 0.1, EX); put(x, yp(x) - 0.06, run); }
       for (let i = 0; i < 5; i++) { const q = (t * 0.8 + i / 5) % 1; put(EX, lerp(yp(EX), riserTop, q), up); }
     }
     if ((tl.on('emitter') && tl.p('emitter', 0.84, 0.86) > 0) || tl.p('rain', 0.8, 0.85) > 0) {   // spilling out and running downhill
       const k = Math.max(tl.on('rain') ? 0 : 1 - tl.p('rain', 0, 0.1), tl.p('rain', 0.8, 0.85));
-      for (let i = 0; i < 20; i++) { const u = (t * 0.45 + i / 20) % 1, x = EX + 0.3 + u * 3.2; put(x, g(x) + 0.05 + (u < 0.1 ? 0.25 * Math.sin(Math.PI * u * 10) : 0), k); }
+      for (let i = 0; i < 20; i++) { const u = (t * 0.45 + i / 20) % 1, x = EX + 0.3 + u * 2.6; put(x, g(x) + 0.05 + (u < 0.1 ? 0.25 * Math.sin(Math.PI * u * 10) : 0), k); }
     }
     for (let i = n; i < 150; i++) dots.hide(i);
     dots.done();
@@ -369,9 +368,9 @@ export function build(ctx) {
 
     // ---- labels and gauge
     let txt = null;
-    if (tl.on('hook') && !tl.on('dig') && tl.p('hook', 0.68, 0.72) > 0) { txt = 'clay'; label.sprite.position.set(-2.4, -1.25, 0.4); label.sprite.scale.set(0.42 * 3.2, 0.42, 1); }
-    if (tl.p('dig', 0.78, 0.82) > 0 && !tl.on('slope')) { txt = '18 inches'; label.sprite.position.set(TA + 2.2, D0 - 0.75, 0.4); label.sprite.scale.set(0.8 * 3.2, 0.8, 1); }
-    if (tl.p('slope', 0.35, 0.4) > 0 && !tl.on('mud')) { txt = '1 in/8 ft'; label.sprite.position.set(0.9, D0 - 1.0, 0.4); label.sprite.scale.set(0.8 * 3.2, 0.8, 1); }
+    if (tl.on('hook') && !tl.on('dig') && tl.p('hook', 0.68, 0.72) > 0) { txt = 'clay'; label.sprite.position.set(-1.3, -1.3, 0.4); label.sprite.scale.set(0.42 * 3.2, 0.42, 1); }
+    if (tl.p('dig', 0.78, 0.82) > 0 && !tl.on('slope')) { txt = '18 inches'; label.sprite.position.set(TA + 1.75, D0 * 0.5, 0.4); label.sprite.scale.set(0.6 * 3.2, 0.6, 1); }
+    if (tl.p('slope', 0.35, 0.4) > 0 && !tl.on('mud')) { txt = '1 in/8 ft'; label.sprite.position.set(0.15, D0 - 1.0, 0.4); label.sprite.scale.set(0.6 * 3.2, 0.6, 1); }
     label.set(txt);
     gauge.visible = txt === '18 inches';
     smallLabel.set(null);
@@ -381,13 +380,13 @@ export function build(ctx) {
     duck.tint('#7a5230', 0); dk.visible = false; dk.scale.setScalar(0.5);
     if (t < tl.start('dig')) {                                     // stuck in the swamp
       dk.visible = true; duck.tint('#7a5230', 0.35);
-      dk.position.set(-2.0, -0.12 + 0.02 * Math.sin(t * 2.2), -1.1); dk.rotation.set(0, -0.5, 0.05 * Math.sin(t * 1.7));
+      dk.position.set(-0.9, -0.12 + 0.02 * Math.sin(t * 2.2), -1.1); dk.rotation.set(0, -0.5, 0.05 * Math.sin(t * 1.7));
     } else if (tl.on('rain')) {                                    // sitting on the emitter cap, then popped off
       dk.visible = true;
       const pop = tl.lin('rain', 0.8, 0.95);
-      const x = EX + 0.95 * pop, base = lerp(GE + 0.12 + cap.position.y, g(EX + 0.95) + 0.01, pop);
+      const x = EX + 0.6 * pop, base = lerp(GE + 0.12 + cap.position.y, g(EX + 0.6) + 0.01, pop);
       dk.position.set(x, base + 1.0 * Math.sin(Math.PI * pop), -0.2); dk.rotation.set(0, -0.4, -6.28 * pop);
-      if (tl.on('end')) { dk.position.set(EX + 0.95, g(EX + 0.95) + 0.01 + 0.02 * Math.sin(t * 2.5), -0.2); dk.rotation.set(0, -0.4 + 0.1 * Math.sin(t), 0.05 * Math.sin(t * 2)); }
+      if (tl.on('end')) { dk.position.set(EX + 0.6, g(EX + 0.6) + 0.01 + 0.02 * Math.sin(t * 2.5), -0.2); dk.rotation.set(0, -0.4 + 0.1 * Math.sin(t), 0.05 * Math.sin(t * 2)); }
     }
   };
 }
