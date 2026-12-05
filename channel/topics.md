@@ -27,7 +27,7 @@ Rules for picking a topic:
 - [x] 014-ac: how air conditioning moves heat outside (built; see log.md)
 - [x] 015-sewer: where your toilet goes in a city (built; see log.md)
 - [x] 016-icerink: how a backyard ice rink is built (built; see log.md)
-- [ ] 017-frenchdrain: how a French drain fixes a soggy yard
+- [x] 017-frenchdrain: how a French drain fixes a soggy yard (built; see log.md)
 - [ ] 018-garagedoor: how a garage door lifts 200 pounds (torsion spring, cables, drums, opener)
 - [ ] 019-skyscraper: how a skyscraper stands on mud (piles, bedrock, raft foundation)
 - [ ] 020-tunnel: how a subway tunnel is dug under a city (boring machine, segments, grout, pumps)
@@ -37,3 +37,4 @@ Rules for picking a topic:
 - [ ] 024-washer: how a washing machine cleans clothes (drum, agitation, pump, drain hose, spin cycle, suspension)
 - [ ] 025-elevator: how an elevator lifts you (counterweight, cables, sheave, motor, brakes, safety governor)
 - [ ] 026-fence: how a fence stays standing (post holes below the frost line, gravel, concrete, rails, pickets, gate sag)
+- [ ] 027-treehouse: how a treehouse holds up in a growing tree (floating brackets, beams, joists, room for the trunk to grow)
