@@ -120,8 +120,12 @@ Post any videos `log.md` lists as "built, not posted" first, oldest first, using
    header the signed URL needs), then `media_confirm` (type `video`). Put the hosted URL in `log.md`. It's the
    permanent copy, since `out/` disappears with the machine.
 2. **TikTok:** `tiktok_accounts`. If there's an active account, `tiktok_prepare_publish` with `mode: DIRECT_POST`,
-   `media_type: VIDEO`, the hosted `video_url`, the script's `caption` as the description and `is_aigc: true`. The owner
-   confirms in the form it opens; don't try to post without them. If there's no account, skip this and say so.
+   `media_type: VIDEO`, the hosted `video_url`, the script's `caption` as **`title`** (that's the field TikTok shows as the
+   caption; `description` is dropped) and `is_aigc: true`. The owner confirms in the form it opens; don't try to post
+   without them. The form session expires about 2 hours after it opens. If two accounts are listed, use the one the
+   owner named (until they do, the most recently connected) and tell them to check the account name on the form.
+   Log the TikTok column as "form sent <date>, awaiting owner" until the form returns a `publish_id`, then "posted <date>".
+   Post **one** backlog video a day, not the whole backlog at once. If there's no account, skip this and say so.
 3. **Instagram:** Supermetrics `manage_social_media`, `action: publish`, `ds_id: IGI`, `content_type: VIDEO`, `media_url`
    set to the hosted URL, and `caption`. Run `validate_only: true` first. If it returns an approval link, pass it to
    the owner. If Instagram isn't connected, skip it and say so.
