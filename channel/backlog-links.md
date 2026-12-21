@@ -36,7 +36,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 006-toilet: How a toilet flushes
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/b4190ce7-38ae-4f05-93d6-db6f2d65e5a1.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/bf371d43-a6f8-49c4-8f14-0941ad99417c.mp4
 - Caption: `Your toilet is a siphon machine 🚽 #howitworks #toilet #plumbing #howitsbuilt #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
