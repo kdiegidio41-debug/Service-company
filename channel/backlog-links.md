@@ -18,7 +18,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 003-basement: How a basement stays dry
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/976a4997-c139-4441-9343-c99df54b428e.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/a0c0b224-112c-464a-9bdb-54e8c37a57fc.mp4
 - Caption: `Why your basement isn't a swimming pool 🌧️ #howitworks #basement #homeowner #howitsbuilt #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
