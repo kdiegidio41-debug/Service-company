@@ -78,7 +78,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 013-chimney: How a fireplace pulls smoke out
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/194e01dd-8fb9-4ea8-850c-ea4c919f02d6.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/986fb9f0-8eb2-4bed-81a3-e67dbe4baa69.mp4
 - Caption: `Why the smoke goes up and not into your living room 🔥🧱 #howitsbuilt #fireplace #chimney #homeowner #howitworks`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
