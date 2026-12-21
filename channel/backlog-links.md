@@ -48,7 +48,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 008-roof: How a roof keeps water out
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/36bbcf08-5416-4ea0-b4a3-d4a3ecbd8d32.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/8066dfa0-cf56-451d-99bd-7bab45eef739.mp4
 - Caption: `Every layer on your roof has one job 🏠🌧️ #howitsbuilt #roofing #homeowner #construction #howitworks`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
