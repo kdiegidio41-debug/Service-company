@@ -3,6 +3,8 @@
 Organization "My organization": `6b29a93125fa1193e1dcb993`. Channels (account learnda1ly): TikTok `6b29a9a201be4a856ca4d5d4`,
 Instagram `6b29a9d701be4a856ca4d7d4`. The free plan holds 10 scheduled posts per channel. Everything posts at 1:40 PM America/New_York.
 
+**Owner's standing permission (Dec 21, 2026):** post every day without asking. The daily run queues, swaps and fixes posts on its own and only reports back.
+
 | Video | Date | TikTok post | Instagram post | Voice |
 | --- | --- | --- | --- | --- |
 | 001-pool | 2026-12-22 | 6b29ab76365ff22725460720 | 6b29abafcc5be11480f6d8b0 | bm_george (d9cfb30f) |
