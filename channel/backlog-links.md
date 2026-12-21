@@ -30,7 +30,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 005-foundation: How a house foundation is built
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/37049dd4-bc81-4507-8293-367b14692111.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/59f15861-f4d6-4136-b64f-7cb7f7131e35.mp4
 - Caption: `What's actually holding your house up 🏠 #howitsbuilt #foundation #construction #homeowner #howitworks`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
