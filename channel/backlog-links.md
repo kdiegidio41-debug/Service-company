@@ -96,7 +96,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 016-icerink: How a backyard ice rink is built
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/d3ec413a-7341-4298-98a8-028b2acb3270.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/a4f98945-afce-4741-8c04-0ab6a3933a3f.mp4
 - Caption: `Turn your lawn into a hockey rink ⛸️🏒 #howitsbuilt #backyardrink #hockey #winter #howitworks`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
