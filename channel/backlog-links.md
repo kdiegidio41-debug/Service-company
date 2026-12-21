@@ -54,7 +54,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 009-waterheater: How a water heater works
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/e9cd7d16-e4d0-4db1-8803-69a93f31c4a7.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/186b9b8f-fe88-4c87-b99d-64fae0d07b91.mp4
 - Caption: `The tank in your basement is fighting fire, rust and pressure all day 🔥🚿 #howitsbuilt #waterheater #plumbing #homeowner #howitworks`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
