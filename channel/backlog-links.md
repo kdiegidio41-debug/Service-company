@@ -1,6 +1,6 @@
 # Backlog: all built videos, ready to post
 
-Post in this order, one a day (or batch them). TikTok: turn on "AI-generated content". Instagram: post as a Reel. Same caption on both.
+Post in this order, one a day (or batch them). TikTok: turn on "AI-generated content". Instagram: post as a Reel with the same caption, but swap #learnontiktok for #diy where it appears.
 
 When one is live, tell Claude which number and platform so the log gets updated.
 
