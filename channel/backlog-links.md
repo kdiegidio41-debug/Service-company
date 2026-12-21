@@ -6,7 +6,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 001-pool: How a pool is built
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/fb3d37d7-e3d7-4d6d-8340-a8514c5867ff.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/d9cfb30f-e87e-482d-900a-53ffe3377ace.mp4
 - Caption: `You just built a pool 🏊 Every layer has a job. #howitsbuilt #pool #construction #howitworks #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 

@@ -5,7 +5,7 @@ Instagram `6b29a9d701be4a856ca4d7d4`. The free plan holds 10 scheduled posts per
 
 | Video | Date | TikTok post | Instagram post | Voice |
 | --- | --- | --- | --- | --- |
-| 001-pool | 2026-12-22 | 6b29ab76365ff22725460720 | 6b29abafcc5be11480f6d8b0 | af_heart, swapping to George |
+| 001-pool | 2026-12-22 | 6b29ab76365ff22725460720 | 6b29abafcc5be11480f6d8b0 | bm_george (d9cfb30f) |
 | 016-icerink | 2026-12-23 | 6b29ace9a5fa4d02e3a8b8bb | 6b29ad3f14f5e292b14e6c18 | af_heart, swapping to George |
 | 013-chimney | 2026-12-24 | 6b29acf50c4260396de0195a | 6b29ad43d0a54c3fadb3d518 | af_heart, swapping to George |
 | 009-waterheater | 2026-12-25 | 6b29acf7a5fa4d02e3a8bbbb | 6b29ad4514f5e292b14e7137 | af_heart, swapping to George |
