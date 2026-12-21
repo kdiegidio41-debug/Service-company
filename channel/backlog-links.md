@@ -12,7 +12,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 002-septic: How a septic tank works
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/0b675078-6ded-46c9-ac05-4a456bcd3cbd.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/75e05a59-979c-4738-b56a-5f7190532410.mp4
 - Caption: `Where it ALL goes when you're not on a sewer 🚽 #howitworks #septic #homeowner #howitsbuilt #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
