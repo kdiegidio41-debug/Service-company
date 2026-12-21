@@ -115,6 +115,12 @@ Check the result: `ffprobe` says over 61 s, 1080×1920 and 30 fps, plus a contac
 
 Post any videos `log.md` lists as "built, not posted" first, oldest first, using the hosted file URL in the log.
 
+**Buffer comes first (owner's choice, Dec 21, 2026).** Run ToolSearch for "buffer". If the Buffer connector is there,
+schedule posts with it on both TikTok and Instagram: one a day at 1:40 PM America/New_York, at most 10 queued per channel
+on the free plan. Use the hosted URL and the caption from `channel/backlog-links.md` (on Instagram, swap #learnontiktok
+for #diy). Log each one as "scheduled in Buffer for <date>", and as "posted <date>" once it has gone out. Top the queue up on each
+run. Use the TikTok form and manual upload steps below only while Buffer isn't connected.
+
 1. Upload `channel/out/<id>/final.mp4` to Higgsfield: `media_upload` with `filename: <id>-final.mp4` and `video/mp4`,
    then `bash channel/tools/upload.sh channel/out/<id>/final.mp4 '<upload_url>'` (it sends the `If-None-Match: *`
    header the signed URL needs), then `media_confirm` (type `video`). Put the hosted URL in `log.md`. It's the
