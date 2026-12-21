@@ -39,7 +39,8 @@ def main(vid):
     out.mkdir(parents=True, exist_ok=True)
     spec = json.loads((vdir / "script.json").read_text())
     lines = spec["lines"]
-    voice = spec.get("voice", "af_heart")
+    voice = spec.get("voice", "bm_george")  # owner picked George (British male) on 2026-12-21
+    lang = "en-gb" if voice.startswith("b") else "en-us"
     gap = spec.get("gap", 0.3)
     tail = spec.get("tail", 2.4)
     clean = lambda s: s.replace("*", "")
@@ -49,7 +50,7 @@ def main(vid):
     def synth(speed):
         clips, sr = [], 24000
         for ln in lines:
-            a, sr = kokoro.create(clean(ln["text"]), voice=voice, speed=speed, lang="en-us")
+            a, sr = kokoro.create(clean(ln["text"]), voice=voice, speed=speed, lang=lang)
             clips.append(trim(a, sr))
         return clips, sr
 

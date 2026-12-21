@@ -44,7 +44,7 @@ machine (the narration voice downloads from GitHub).
 
 ## Narration voice
 
-Kokoro (`af_heart` voice), an open model under the Apache 2.0 license, which allows commercial
+Kokoro (`bm_george` voice since Dec 21, 2026; the first 17 videos used `af_heart`), an open model under the Apache 2.0 license, which allows commercial
 use. It runs locally, so narration costs nothing. To try another voice, set `"voice"` in a
 script: `am_michael`, `am_fenrir`, `am_puck`, `bm_george` and others are available.
 
