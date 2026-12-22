@@ -72,7 +72,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 012-sprinklers: How a sprinkler system works
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/61d04347-4648-4744-a023-8b43279aa435.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/56bd2b19-883b-414e-99a7-3571d5ac61ce.mp4
 - Caption: `What's hiding under your lawn 💦🌱 #howitsbuilt #sprinklers #lawncare #homeowner #howitworks`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
