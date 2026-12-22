@@ -248,15 +248,19 @@ async function change(id, kind, campId, day) {
 
 /* ---------- making a new ad ---------- */
 const MILES = [10, 15, 20, 25, 30, 40, 50];
+/* Facebook counts home repairs as "housing": the ad has to be marked, everyone 18 and up has to be able to see
+   it, and the circle can't be smaller than 25 km. So 20 miles is the smallest choice here */
+const REPAIR = /\b(roof|siding|gutter|hvac|heating|cooling|air condition|furnace|plumb|drains?\b|water heater|septic|electric|remodel|renovat|kitchen|bath(room|tub)?s?\b|basement|foundation|waterproof|restoration|water damage|mold|insulat|chimney|handyman|home (repair|improvement)|garage door|general contract)/i, WIDE = 20;
+const fit = f => { if (f.housing) { f.min = 18; f.max = 65; f.miles = Math.max(WIDE, f.miles); } return f; };
 function blank(c) {
   const pl = K.planOf(S.leads[c.leadId]), a = pl?.ads?.[0] || {}, d = num(pl?.daily_budget);
-  return { goal: 'calls', push: '', headline: clip(a.headline || '', 60), text: String(a.text || '').slice(0, 400), hint: clip(a.photo || '', 160), photo: null, phone: c.phone || '', forms: null, formId: '', town: c.town || '', places: null, place: null, miles: 15, min: 25, max: 65, day: d ? Math.max(5, Math.min(100, Math.round(d))) : 20, key: K.rid() + K.rid(), bad: [] };
+  return fit({ housing: REPAIR.test(c.trade || c.name || ''), goal: 'calls', push: '', headline: clip(a.headline || '', 60), text: String(a.text || '').slice(0, 400), hint: clip(a.photo || '', 160), photo: null, phone: c.phone || '', forms: null, formId: '', town: c.town || '', places: null, place: null, miles: 15, min: 25, max: 65, day: d ? Math.max(5, Math.min(100, Math.round(d))) : 20, key: K.rid() + K.rid(), bad: [] });
 }
 function openBuilder(id, pre = {}) {
   const c = S.clients[id]; if (!c) return false;
   const u = ui(id), f = u.form || blank(c);
   for (const [k, v] of Object.entries(pre)) if (v != null && v !== '') f[k] = v;
-  u.form = f; u.ok = '';
+  u.form = fit(f); u.ok = '';
   K.openDrawer('client', id);
   setTimeout(() => $('#adform')?.scrollIntoView({ block: 'start' }), 80);
   return true;
@@ -281,7 +285,7 @@ function payload(c, f, dry) {
   return {
     ds_id: DS, account_id: c.ad.id, ...(dry ? { validate_only: true } : { idempotency_key: f.key }),
     name: `${clip(f.headline, 60)} (${call ? 'calls' : 'form'}, ${month})`, status: 'PAUSED', budget_amount: f.day, budget_type: 'DAILY',
-    platform_settings: { objective: 'OUTCOME_LEADS', campaign_budget_optimization: true },
+    platform_settings: { objective: 'OUTCOME_LEADS', campaign_budget_optimization: true, ...(f.housing ? { special_ad_categories: ['HOUSING'], special_ad_category_country: ['US'] } : {}) },
     // the ad set and the ad are ready to go; the paused campaign around them is what keeps it off
     ad_groups: [{
       name: `${f.place.name}, ${f.miles} miles, ${f.min} to ${f.max}`, status: 'ENABLED',
@@ -444,12 +448,14 @@ function builder(c, u) {
       <div id="adprev">${adOf(c, f)}</div>
       <div><div class="adfind">${inp('town', 'Town to show it around', 'text', 'placeholder="Valdosta, GA"')}${btn('adTown', c.id, u.busy === 'town' ? spin('') : 'Find', '', busy)}</div>
         ${f.places?.length ? `<div class="grid" style="gap:6px;margin-top:8px" role="radiogroup" aria-label="Pick the town">${f.places.map((p, i) => `<label class="check"><input type="radio" name="adplace" data-adf="place" data-id="${id}" value="${i}" ${f.place?.key === p.key ? 'checked' : ''}> ${esc(p.name)}, ${esc(p.region)}</label>`).join('')}</div>` : ''}</div>
-      <div class="adthree">${pick('miles', 'Miles around it', MILES.map(m => [m, `${m} miles`]))}${inp('min', 'Youngest', 'number', 'min="18" max="64"')}${inp('max', 'Oldest', 'number', 'min="19" max="65"')}</div>
+      <div class="adthree">${pick('miles', 'Miles around it', MILES.filter(m => !f.housing || m >= WIDE).map(m => [m, `${m} miles`]))}${f.housing ? '<p class="small mute adages">Everyone 18 and up. Facebook doesn\'t allow ages to be picked for these.</p>' : inp('min', 'Youngest', 'number', 'min="18" max="64"') + inp('max', 'Oldest', 'number', 'min="19" max="65"')}</div>
+      <div><label class="check"><input type="checkbox" data-adf="housing" data-id="${id}" ${f.housing ? 'checked' : ''}> This ad is for home repairs</label>
+        <p class="small mute" style="margin:4px 0 0">${f.housing ? 'It will be marked as a housing ad, which is how Facebook wants repair work labeled: roofing, heating and air, plumbing, electrical, remodeling.' : 'Tick this for roofing, heating and air, plumbing, electrical or remodeling. Facebook can turn those down when they aren\'t marked.'}</p></div>
       <div>${inp('day', 'Dollars a day', 'number', 'min="5" max="500" step="1" inputmode="numeric"')}<p class="small mute" id="adcost" style="margin:6px 0 0">${costOf(c, f)}</p></div>
     </div></div>
     ${f.bad.length ? `<div class="note bad" role="alert"><b>Fix this first</b><ul style="margin:6px 0 0;padding-left:20px">${f.bad.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
     <div class="row">${btn('adMake', c.id, u.busy === 'dry' ? spin('Checking it with Facebook…') : u.busy === 'make' ? spin('Making it…') : 'Check it, then make it switched off', 'go', busy)}</div>
-    <p class="small mute" style="margin:0">Get the owner's OK on the words and the photo. Ads for housing, jobs, loans or politics have their own rules at Facebook, so build those in Ads Manager.${f.goal === 'form' ? ' The Page owner also has to accept Facebook\'s <a href="https://www.facebook.com/ads/leadgen/tos" target="_blank" rel="noopener">lead ad terms</a> once.' : ' Calls can come at any hour, so tell them to check for missed calls each morning.'}</p>
+    <p class="small mute" style="margin:0">Get the owner's OK on the words and the photo. Ads for jobs, loans, politics, or homes for sale or rent have their own rules at Facebook, so build those in Ads Manager.${f.goal === 'form' ? ' The Page owner also has to accept Facebook\'s <a href="https://www.facebook.com/ads/leadgen/tos" target="_blank" rel="noopener">lead ad terms</a> once.' : ' Calls can come at any hour, so tell them to check for missed calls each morning.'}</p>
   </section>`;
 }
 function panel(c) {
@@ -499,6 +505,7 @@ function typed(el) {
   if (!f || !c) return true;
   if (k === 'photo') return true;
   if (k === 'place') { f.place = f.places?.[+el.value] || null; return true; }
+  if (k === 'housing') { if (f.housing !== el.checked) { f.housing = el.checked; if (!f.housing) f.min = 25; fit(f); draw(); } return true; }
   f[k] = NUMF.has(k) ? Math.round(num(el.value) || 0) : el.value;
   if (k === 'town') f.place = null; // a different town has to be found again
   // only the preview changes while someone types, so the cursor stays where it is

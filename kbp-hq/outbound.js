@@ -246,6 +246,7 @@ function whenForm(c) {
   if (!O.f.date) O.f = { date: LIB.workday(1), time: b ? '16:00' : '' };
   return `<div class="obform"><div class="obwhen"><label>Day<input type="date" data-ob="date" min="${today()}" value="${esc(O.f.date)}"></label><label>Your time${b ? '' : ' (optional)'}<input type="time" data-ob="time" value="${esc(O.f.time)}"></label></div>
     <p class="small" id="obtheirs">${esc(theirs(O.f.date, O.f.time, c))}</p>
+    <p class="small obclash" id="obclash" aria-live="polite">${esc(K.g?.clash(O.f.date, O.f.time) || '')}</p>
     <div class="row"><button class="go" data-act="obSave" data-k="${O.form}">${b ? 'Save the meeting' : 'Save the call back'}</button><button class="ghost" data-act="obForm" data-k="">Cancel</button></div></div>`;
 }
 function card(q) {
@@ -385,6 +386,7 @@ document.addEventListener('input', e => {
   const k = e.target.dataset?.ob; if (!k) return;
   if (k === 'note') O.note = e.target.value; else O.f[k] = e.target.value;
   const t = $('#obtheirs'), l = S.leads[O.cur]; if (t && l) t.textContent = theirs(O.f.date, O.f.time, LIB.callState(l));
+  const w = $('#obclash'); if (w) w.textContent = K.g?.clash(O.f.date, O.f.time) || '';
 });
 setInterval(() => { if (S.view === 'outbound') K.refresh(); }, 60e3); // the clock moves even when nothing else does
 K.setup.push(() => `<div class="card"><h3>Outbound</h3><label>Never call these<textarea id="sf_skip" data-sf="skip" rows="3" placeholder="PA: window, pressure wash">${esc(S.settings.skip || '')}</textarea></label>

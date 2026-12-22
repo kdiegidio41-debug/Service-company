@@ -331,7 +331,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 @media(max-width:480px){.obbtns{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .obbtns button[aria-expanded=true]{outline:2px solid #ffd1e2;outline-offset:1px}
 .obform{display:grid;gap:10px;padding:14px;border-radius:14px;background:rgb(255 255 255 / .07)}
-.obform p{margin:0;color:#cfe6ee}.obform p:empty{display:none}
+.obform p{margin:0;color:#cfe6ee}.obform p.obclash{color:#ffbb5c;font-weight:600}.obform p:empty{display:none}
 .obwhen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .obcard details{background:rgb(255 255 255 / .05)}
 .oblast{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:var(--r);background:var(--oksoft)}
@@ -389,7 +389,8 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .adsteps li.next>span:last-child{color:var(--pinkdeep);font-weight:700}
 .adsteps li.ok>span:last-child{color:var(--ok);font-weight:600}
 .adtwo{display:grid;gap:16px 20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
-.adthree{display:grid;gap:10px;grid-template-columns:1.3fr 1fr 1fr}
+.adthree{display:grid;gap:10px;grid-template-columns:1.3fr 1fr 1fr}.adages{grid-column:span 2;align-self:center;margin:0}.adform label.check{min-height:44px}
+button[data-act=gOn]{min-height:44px}
 .adnums{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:8px}
 .adnums>div{display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:var(--panel2)}
 .adnums span{font-size:13px;font-weight:600;color:var(--mute)}
@@ -425,6 +426,16 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .adfoot b{line-height:1.25;overflow-wrap:anywhere}
 .adfoot .adbtn{flex:none;padding:8px 12px;border-radius:8px;background:#dbe7ec;font-size:14px;font-weight:600}
 @media print{.admock{break-inside:avoid}}
+/* ---------- Calendar ---------- */
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.calhead>*{margin:0}.calhead .sm{min-height:44px}
+.calrow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.calhead+.calrow{border-top:0}
+.calrow small{display:block;color:var(--mute);font-size:13px}
+.caltime{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.callink{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:600;color:var(--info)}
+.calmore{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.calbad{margin:8px 0 0;font-size:14px;color:var(--bad)}
 /* ---------- Dashboard ---------- */
 .dbtop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr);gap:16px}
 @media(max-width:900px){.dbtop{grid-template-columns:minmax(0,1fr)}}
@@ -518,6 +529,7 @@ details.plain summary{font-size:14px;color:var(--mute)}
 <div id="toasts" aria-live="polite"></div>
 <script src="leadlib.js"></script>
 <script src="jarvis.js"></script>
+<script src="google.js"></script>
 <script src="ads.js"></script>
 <script src="outbound.js"></script>
 <script src="dashboard.js"></script>

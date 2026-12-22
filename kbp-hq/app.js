@@ -1253,7 +1253,7 @@ const emailsIn = v => (JSON.stringify(v ?? '').match(/[A-Za-z0-9._%+-]+@[A-Za-z0
 function vInbox() {
   const I = S.inbox, idx = contactIndex();
   return `
-  <div class="spread" style="margin-bottom:12px"><div><h1>Replies</h1><p class="mute" style="max-width:66ch">Finds email from your leads and clients only (nothing else in the inbox is read). AI sorts each reply, suggests the next step, and drafts an answer you can edit.</p></div>
+  <div class="spread" style="margin-bottom:12px"><div><h1>Replies</h1><p class="mute" style="max-width:66ch">Finds email from your leads and clients only. AI sorts each reply, suggests the next step, and drafts an answer you can edit. The rest of your inbox is only searched when you ask ${esc(S.settings.jvName || 'Jarvis')} to.</p></div>
     <button class="go" data-act="checkReplies" ${I.busy ? 'disabled' : ''}>${I.busy ? '<span class="spin"></span> Checking Gmail…' : 'Check for replies'}</button></div>
   ${I.err ? `<div class="note bad" style="margin-bottom:14px">${esc(I.err)}</div>` : ''}
   ${!idx.size ? `<div class="empty"><h3>No email addresses yet</h3><p>Replies show up here once your leads or clients have emails on file.</p></div>`
@@ -1284,20 +1284,22 @@ async function checkReplies(o) {
   mailJob = readReplies(quiet);
   try { return await mailJob; } finally { mailJob = null; }
 }
+/* Gmail's previews can drop the dots before the @, so addresses are compared without them */
+const undot = e => String(e).toLowerCase().replace(/\.(?=[^@]*@)/g, '');
 /* Gmail snippets arrive HTML-escaped */
 const plain = s => { const t = String(s || ''); return /[&<]/.test(t) ? new DOMParser().parseFromString(t, 'text/html').documentElement.textContent : t; };
 async function readReplies(quiet) {
   const I = S.inbox, idx = contactIndex();
   I.busy = true; if (!quiet) { I.err = ''; refresh(); }
-  const addrs = [...idx.keys()], found = new Map();
+  const addrs = [...idx.keys()], found = new Map(), known = new Map(addrs.map(e => [undot(e), e])), contact = v => emailsIn(v).map(e => known.get(undot(e))).find(Boolean) || '';
   try {
     for (let i = 0; i < addrs.length; i += 15) {
       const chunk = addrs.slice(i, i + 15);
       const p = await tool('Gmail', 'search_threads', { query: `from:(${chunk.join(' OR ')}) newer_than:60d`, pageSize: 25, view: 'THREAD_VIEW_SUMMARY' });
       for (const t of p?.threads || []) {
         const m = (t.messages || [])[t.messages?.length - 1] || {};
-        const from = emailsIn(m.sender).find(e => idx.has(e)) || emailsIn(t).find(e => idx.has(e)) || '';
-        if (!found.has(t.id)) found.set(t.id, { id: t.id, subject: plain(m.subject || t.subject), snippet: plain(m.snippet || t.snippet), date: m.date || t.date || '', from, theirs: emailsIn(m.sender).some(e => idx.has(e)), who: idx.get(from) || null });
+        const from = contact(m.sender) || contact(t);
+        if (!found.has(t.id)) found.set(t.id, { id: t.id, subject: plain(m.subject || t.subject), snippet: plain(m.snippet || t.snippet), date: m.date || t.date || '', from, theirs: !!contact(m.sender), who: idx.get(from) || null });
       }
     }
     const t0 = x => { const n = new Date(x.date).getTime(); return Number.isFinite(n) ? n : 0; };
@@ -1347,11 +1349,12 @@ async function replyOut(asDraft) {
   const text = $('#replytext')?.value.trim(); if (!text) return;
   const lastMsg = (t.messages || [])[t.messages.length - 1];
   if (!lastMsg?.id) { toast('Couldn\'t find the message to reply to.', true); return; }
+  const to = [I.threads.find(x => x.id === I.open)?.from].filter(Boolean); // the lead or client, even when the last message is our own
   try {
-    if (asDraft) await tool('Gmail', 'create_draft', { replyToMessageId: lastMsg.id, body: text, to: [I.threads.find(x => x.id === I.open)?.from].filter(Boolean) });
+    if (asDraft) await tool('Gmail', 'create_draft', { replyToMessageId: lastMsg.id, body: text, to });
     else {
-      if (!(await ask('Send this reply?', text.slice(0, 220) + (text.length > 220 ? '…' : ''), 'Send'))) return;
-      await tool('Gmail', 'reply', { messageId: lastMsg.id, body: text });
+      if (!(await ask(`Send this reply${to[0] ? ` to ${to[0]}` : ''}?`, text.slice(0, 220) + (text.length > 220 ? '…' : ''), 'Send'))) return;
+      await tool('Gmail', 'reply', { messageId: lastMsg.id, body: text, ...(to[0] ? { to } : {}) });
     }
     toast(asDraft ? 'Saved in Gmail Drafts.' : 'Reply sent.');
     const who = I.threads.find(x => x.id === I.open)?.who;
@@ -1598,7 +1601,7 @@ const K = {
   toast, ask, refresh, banner, todayBody, openDrawer, closeDrawer, renderDrawer,
   put, del, saveDoc, logLead, dropLead, unwork, saveSettings, setClient, removeClient, mrrOf, totalMrr,
   leads, leadId, groupOf, score, scoreClass, reasons, firstName, digits, when, leadItem, stPill, pushback: OBJ, suppressed, delivList, adLib, adWords, adToggle, adMock, planOf, AD_RULES, footer, contactIndex,
-  tool, askJSON, calendarEvent, findBusinesses, addBusinesses, loadSheets, runImport, checkReplies, sentToday,
+  tool, askJSON, calendarEvent, findBusinesses, addBusinesses, loadSheets, runImport, checkReplies, sentToday, plain, emailsIn,
   views: {},     // view name -> render function
   acts: ACT,     // data-act click handlers
   change: [],    // el => true when handled
