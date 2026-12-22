@@ -899,7 +899,7 @@ function dLead(id) {
   <div class="head"><div class="row" style="gap:12px;align-items:flex-start"><span class="score ${scoreClass(sc)}" style="width:52px;height:52px;font-size:20px" title="How well Meta ads fit them, 0 to 100">${sc}</span>
     <div><h2>${esc(l.name)}</h2><p class="mute" style="margin:4px 0 0">${esc([[l.town, l.state].filter(Boolean).join(', '), l.trade, l.source && 'from ' + l.source].filter(Boolean).join(' · '))}</p></div></div>
     <button class="ghost" data-act="closeDrawer" aria-label="Close">Close</button></div>
-  ${l.status === 'Booking call' && l.next >= today() && K.out ? `<div class="card flat spread" style="margin-bottom:14px"><div><b>Booked call: ${esc(K.out.spoken(l.next, LIB.mins(l.nextAt) == null ? '' : l.nextAt))}</b>${l.booked ? `<br><span class="small mute">They picked it on your page${l.booked.from ? `. Came from ${esc(l.booked.from)}` : ''}</span>` : ''}</div>${planOf(l) ? '' : `<a class="pill pink" style="font-size:15px;padding:8px 14px;text-decoration:none" href="#audit" data-act="auditFor" data-id="${esc(id)}">Make their two ads</a>`}</div>` : ''}
+  ${callTime(l) && l.next >= today() && K.out ? `<div class="card flat spread" style="margin-bottom:14px"><div><b>Booked call: ${esc(K.out.spoken(l.next, l.nextAt))}</b>${l.booked ? `<br><span class="small mute">They picked it on your page${l.booked.from ? `. Came from ${esc(l.booked.from)}` : ''}</span>` : ''}</div>${planOf(l) ? '' : `<a class="pill pink" style="font-size:15px;padding:8px 14px;text-decoration:none" href="#audit" data-act="auditFor" data-id="${esc(id)}">Make their two ads</a>`}</div>` : ''}
   <div class="row" style="margin-bottom:14px">
     ${l.phone ? `<a class="pill pink" style="font-size:16px;padding:8px 14px;text-decoration:none" href="tel:${esc(digits(l.phone))}">Call ${esc(l.phone)}</a>` : ''}
     <a class="pill" href="${esc(adLib(l.name))}" target="_blank" rel="noopener">See their ads</a>
@@ -976,6 +976,8 @@ async function makeClient(id) {
    AD PLAN (one page for meetings: two ads we'd run, who sees them, what it costs)
    ====================================================================== */
 const planOf = l => (l?.audit?.kind === 'ads' ? l.audit : null); // older one-pagers were about something else
+/* when their booked call is, or 0. A date without a time is only a follow-up, even on a lead marked "Booking call" */
+const callTime = l => (l?.status === 'Booking call' && l.next && /^\d\d:\d\d$/.test(l.nextAt) ? new Date(`${l.next}T${l.nextAt}:00`).getTime() || 0 : 0);
 function vAudit() {
   const A = S.audit, l = S.leads[A.leadId];
   const d = A.data || planOf(l);
@@ -1625,7 +1627,7 @@ const K = {
   PEOPLE, STATUSES, GROUPS, CLIENT_ST, VIEWS,
   toast, ask, refresh, banner, todayBody, openDrawer, closeDrawer, renderDrawer,
   put, del, saveDoc, logLead, dropLead, unwork, saveSettings, setClient, removeClient, mrrOf, totalMrr,
-  leads, leadId, groupOf, score, scoreClass, reasons, firstName, digits, when, leadItem, stPill, pushback: OBJ, suppressed, delivList, adLib, adWords, adToggle, adMock, planOf, AD_RULES, footer, contactIndex,
+  leads, leadId, groupOf, score, scoreClass, reasons, firstName, digits, when, leadItem, stPill, pushback: OBJ, suppressed, delivList, adLib, adWords, adToggle, adMock, planOf, callTime, AD_RULES, footer, contactIndex,
   tool, askJSON, calendarEvent, findBusinesses, addBusinesses, loadSheets, runImport, checkReplies, sentToday, plain, emailsIn,
   views: {},     // view name -> render function
   acts: ACT,     // data-act click handlers
