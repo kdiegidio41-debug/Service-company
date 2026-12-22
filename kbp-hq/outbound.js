@@ -34,8 +34,9 @@ const hm = d => K.pad(d.getHours()) + ':' + K.pad(d.getMinutes());
 
 /* they picked a time and it's here: call even if their listed hours say closed, 8 AM to 9 PM their time */
 const isDue = (l, day, t) => l.status === 'Call back' && l.next === day && !!l.nextAt && l.nextAt <= t;
-/* The queue: people who asked for a call back or replied come first. Then whoever closes soonest,
-   weakest Google profile first. Then the ones listed as open 24 hours, who'll still be there later,
+/* The queue: people who asked for a call back or replied come first, then leads the research run
+   looked into this week, because knowing something about them gets more yeses. Then whoever closes
+   soonest, weakest Google profile first. Then the ones listed as open 24 hours, who'll still be there later,
    then the ones where it's already past 6 PM, and last anyone about to lock up. */
 let memo = { key: '' };
 function queue(at = new Date()) {
@@ -48,8 +49,9 @@ function queue(at = new Date()) {
     const w = warm(l), c = LIB.callState(l, at), due = isDue(l, day, t) && c.min >= 480 && c.min < 1260;
     if (!due && (off || !c.open)) { if (!off && c.opensIn != null) later++; continue; }
     const n = tries(l), lastMin = n ? LIB.zoneClock(c.z, new Date(l.log[0].at)).min : null;
-    const bucket = c.left < 15 ? 6 : c.min >= 1080 ? 5 : c.any ? 4 : c.left <= 60 ? 0 : c.left <= 120 ? 1 : c.left <= 240 ? 2 : 3;
-    all.push({ l, c, n, warm: w, due, rank: due ? -10 : w ? -9 : bucket + (n ? 0.3 : 0) + (lastMin != null && Math.abs(lastMin - c.min) < 90 ? 0.6 : 0), sc: K.score(l) });
+    const studied = !n && !!l.prep?.opener && at - l.prep.at < 6 * 864e5 && c.left >= 15 && c.min < 1080;
+    const bucket = studied ? -5 : c.left < 15 ? 6 : c.min >= 1080 ? 5 : c.any ? 4 : c.left <= 60 ? 0 : c.left <= 120 ? 1 : c.left <= 240 ? 2 : 3;
+    all.push({ l, c, n, warm: w, due, studied, rank: due ? -10 : w ? -9 : bucket + (n ? 0.3 : 0) + (lastMin != null && Math.abs(lastMin - c.min) < 90 ? 0.6 : 0), sc: K.score(l) });
     zones[c.z] = (zones[c.z] || 0) + 1;
   }
   all.sort((a, b) => a.rank - b.rank || b.sc - a.sc);
@@ -137,6 +139,20 @@ function say(l) {
 const clock12 = t => /^\d{2}:\d{2}$/.test(t || '') ? new Date(`2000-01-01T${t}:00`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
 const dayName = d => d === today() ? 'today' : d === K.addDays(1) ? 'tomorrow' : new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 const spoken = (d, t) => `${dayName(d)}${t ? ' at ' + clock12(t) : ''}`;
+/* a field that keeps the focus would hold the redraw back, and the next name has to be on
+   screen after a tap at the bottom of the card */
+let jump = false;
+function moveOn() {
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur();
+  jump = true; K.refresh();
+}
+K.after.push(view => {
+  if (view !== 'outbound' || !jump) return;
+  jump = false;
+  const el = $('.oblast') || $('.obcard'); if (!el) return;
+  const over = el.getBoundingClientRect().top - ($('.top')?.offsetHeight || 0) - 10;
+  if (over < 0) window.scrollTo({ top: Math.max(0, window.scrollY + over), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+});
 function log(id, kind) {
   const l = S.leads[id]; if (!l) return;
   const note = O.note.trim().slice(0, 500), { date, time } = O.f, n = tries(l) + 1, p = { nextAt: '' };
@@ -164,7 +180,7 @@ function log(id, kind) {
   O.last = { id, name: l.name, kind, done, was, own, task, date, time, cal: '' };
   Object.assign(O, { cur: '', form: '', f: { date: '', time: '' }, note: '', dialed: null });
   delete O.skip[id];
-  K.refresh();
+  moveOn();
 }
 async function undo() {
   const x = O.last; if (!x) return;
@@ -294,7 +310,7 @@ function upNext(q) {
   const a = inPlay(q).filter(x => x.l.id !== O.cur).slice(0, 5);
   if (!a.length) return '';
   return `<section class="card obnext"><div class="spread"><h3 style="margin:0">Up next</h3>${findBtn(O.zone, 'sm')}</div>
-    ${a.map(({ l, c, sc, due }) => `<div class="item"><span class="score ${K.scoreClass(sc)}" title="How weak their Google profile is, 0 to 100">${sc}</span><div><div class="t">${esc(l.name)}</div><div class="s">${esc([l.town && l.state ? `${l.town}, ${l.state}` : l.town || l.state, l.trade].filter(Boolean).join(' · '))}</div><div class="s">${esc(LIB.fmtMin(c.min))} there · ${due ? 'they picked this time' : esc(LIB.closes(c))}${l.owner && l.owner !== me() ? ` · ${esc(l.owner)}'s` : ''}</div></div><div class="acts"><button class="sm" data-act="obPick" data-id="${esc(l.id)}">Call this one</button></div></div>`).join('')}</section>`;
+    ${a.map(({ l, c, sc, due, studied }) => `<div class="item"><span class="score ${K.scoreClass(sc)}" title="How weak their Google profile is, 0 to 100">${sc}</span><div><div class="t">${esc(l.name)}</div><div class="s">${esc([l.town && l.state ? `${l.town}, ${l.state}` : l.town || l.state, l.trade].filter(Boolean).join(' · '))}</div><div class="s">${esc(LIB.fmtMin(c.min))} there · ${due ? 'they picked this time' : esc(LIB.closes(c))}${studied ? ' · researched' : ''}${l.owner && l.owner !== me() ? ` · ${esc(l.owner)}'s` : ''}</div></div><div class="acts"><button class="sm" data-act="obPick" data-id="${esc(l.id)}">Call this one</button></div></div>`).join('')}</section>`;
 }
 /* what the scheduled runs do, from meta/auto, with the last thing each one left here */
 function autopilot() {
@@ -347,7 +363,7 @@ Object.assign(K.acts, {
   obLog: d => { if (!O.cur) return; if (d.k === 'back' || d.k === 'booked') { O.form = O.form === d.k ? '' : d.k; O.f = { date: '', time: '' }; K.refresh(); return; } log(O.cur, d.k); },
   obSave: d => { if (O.cur) log(O.cur, d.k); },
   obForm: () => { O.form = ''; K.refresh(); },
-  obSkip: d => { O.skip[d.id] = Date.now(); Object.assign(O, { cur: '', form: '', note: '', dialed: null }); K.refresh(); },
+  obSkip: d => { O.skip[d.id] = Date.now(); Object.assign(O, { cur: '', form: '', note: '', dialed: null, last: null }); moveOn(); },
   obPick: d => { Object.assign(O, { cur: d.id, form: '', note: '', dialed: null }); delete O.skip[d.id]; K.refresh(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
   obZone: d => { O.zone = O.zone === d.k ? '' : d.k; if (!O.dialed) O.cur = ''; K.refresh(); },
   obPart: d => { O.part = d.k; K.refresh(); },

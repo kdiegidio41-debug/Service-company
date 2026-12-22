@@ -163,7 +163,7 @@ function mergeLeads() {
   for (const d of Object.values(S.prep).sort((a, b) => (num(a.at) || 0) - (num(b.at) || 0))) for (const p of Array.isArray(d.leads) ? d.leads : []) {
     const id = p?.phone ? leadId(p) : '', l = m[id]; if (!l) continue;
     const s = (v, n) => String(v ?? '').trim().slice(0, n);
-    m[id] = { ...l, askFor: l.askFor || s(p.owner, 80), website: l.website || safeUrl(p.website), email: l.email || (emailOk(p.email) ? s(p.email, 120) : ''), alive: l.alive || (['active', 'unclear', 'closed'].includes(p.alive) ? p.alive : ''),
+    m[id] = { ...l, askFor: l.askFor || LIB.askName(s(p.owner, 80)), website: l.website || safeUrl(p.website), email: l.email || (emailOk(p.email) ? s(p.email, 120) : ''), alive: l.alive || (['active', 'unclear', 'closed'].includes(p.alive) ? p.alive : ''),
       opener: l.opener || s(p.line, 300), prep: { at: num(d.at) || 0, facts: s(p.facts, 500), opener: s(p.opener, 500) } };
   }
   S.leads = m; S.rev++;

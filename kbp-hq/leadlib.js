@@ -186,6 +186,11 @@ function skipped(l, rules) {
   return rules.some(r => (!r.st || r.st === st) && (r.all || r.words.some(w => t.includes(w))));
 }
 
+/* The sheet's contact names were picked out of reviews by a script, and some aren't names:
+   "Everything (in 2 reviews)". Better to ask for the owner than for Everything. */
+const NOT_NAMES = new Set('christmas everything everyone everybody someone somebody anyone nobody mount lego pats they their them these those this that there the our your his her have had has with when what where which from very really highly great good best super amazing awesome excellent fantastic wonderful professional quick fast thanks thank please owner manager scheduling service services team crew company business google yelp facebook house home yard lawn tree pool window windows truck garage car detail pressure power monday tuesday wednesday thursday friday saturday sunday january february march july september october november december thanksgiving halloween easter'.split(' '));
+const askName = ask => { const s = String(ask || '').trim(); return NOT_NAMES.has(s.split(/[\s(,]/)[0].toLowerCase()) ? '' : s; };
+
 /* ---------- rows from the leads sheet or a CSV ---------- */
 function cellVal(c) {
   if (c == null) return null;
@@ -230,7 +235,7 @@ function rowsToLeads(rows, source) {
     const o = s('owner', 20).toLowerCase();
     const l = {
       name, phone: s('phone', 30), status: STATUSES.includes(s('status', 30)) ? s('status', 30) : 'Not called', reviews: num(g('reviews')), rating: num(g('rating')), town, state,
-      trade: s('trade', 60), why: s('why', 400), notes: s('notes', 2000), askFor: s('askFor', 80), maps: mu ? mu[1] : '',
+      trade: s('trade', 60), why: s('why', 400), notes: s('notes', 2000), askFor: askName(s('askFor', 80)), maps: mu ? mu[1] : '',
       email: emailOk(g('email')) ? String(g('email')).trim() : '', website: safeUrl(String(g('website') ?? '')),
       owner: PEOPLE.find(p => p.toLowerCase() === o) || owner || '', source
     };
@@ -260,7 +265,7 @@ function pack(list, meta, max = 200000) {
 }
 function unpack(doc, id) {
   if (!Array.isArray(doc?.leads)) return [];
-  return doc.leads.filter(l => l && l.name).map(l => ({ ...l, id: leadId(l), status: 'Not called', source: String(doc.label || 'Leads'), createdAt: num(doc.at) || 0, packed: id }));
+  return doc.leads.filter(l => l && l.name).map(l => ({ ...l, askFor: askName(l.askFor), id: leadId(l), status: 'Not called', source: String(doc.label || 'Leads'), createdAt: num(doc.at) || 0, packed: id }));
 }
 const tabDay = (name, now = new Date()) => {
   const m = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b/i.exec(String(name || '')); if (!m) return '';
@@ -271,6 +276,6 @@ const tabDay = (name, now = new Date()) => {
 
 root.KBP_LIB = {
   PEOPLE, STATUSES, ZONES, ZONE, num, digits, hash, phoneKey, leadKey, leadId, stateOf, areaZone, zoneOf, zoneClock, gap, fmtMin, fmtSpan, mins, hhmm, windowOf, callState, closes, outcome, answered, REST, tries, retry,
-  holiday, noCalls, workday, parseSkip, skipped, cellVal, rowsToLeads, slim, pack, unpack, tabDay
+  holiday, noCalls, workday, parseSkip, skipped, askName, cellVal, rowsToLeads, slim, pack, unpack, tabDay
 };
 })(typeof window === 'undefined' ? globalThis : window);
