@@ -42,7 +42,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 007-pond: How a backyard pond is built
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/807e1e6a-f707-4ac5-a9b5-62b0f9d4aa31.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/e30ff25b-ef57-4a97-8183-e98e2dc98ebd.mp4
 - Caption: `A pond is a tiny water treatment plant 🐟 #howitsbuilt #pond #koi #backyard #howitworks`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
