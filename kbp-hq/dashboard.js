@@ -13,7 +13,10 @@ const mrrEvents = () => Object.values(S.events).filter(e => e.type === 'mrr' && 
 function numbers() {
   const wk = week(), m = V.mrr(), cs = clients(), fresh = cs.filter(c => startedAt(c) >= wk && c.status !== 'Cancelled');
   const mine = OB.calls().filter(x => x.at >= wk), paid = new Set(mrrEvents().filter(e => e.at >= wk && num(e.delta) > 0 && e.status === 'Active').map(e => e.clientId));
+  const page = Object.values(S.leadDocs).filter(l => !l.gone && l.booked && num(l.booked.made) >= wk), from = {};
+  for (const l of page) { const k = l.booked.from || 'no source given'; from[k] = (from[k] || 0) + 1; }
   return {
+    page, from: Object.entries(from).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n})`),
     mrr: m, arr: m * 12, goal: V.goal(), gain: V.weekGain(), need: V.plan().need,
     paying: cs.filter(c => c.status === 'Active'), trials: V.trials(), fresh,
     week: OB.tally(mine), started: cs.filter(c => startedAt(c) >= wk).length, paid: paid.size,
@@ -32,6 +35,7 @@ function updates(max = 14) {
     const k = K.ymd(new Date(c.at)) + c.by; (days[k] = days[k] || { at: c.at, by: c.by, a: [] }).a.push(c);
     if (c.o === 'booked') add(c.at, `${c.by || 'Someone'} booked a meeting with ${c.l.name}`, c.l.id, 'lead');
   }
+  for (const l of Object.values(S.leadDocs)) if (l.booked && !l.gone) add(l.booked.made, `${l.askFor ? `${l.askFor} from ` : ''}${l.name} booked a call on your page`, l.id, 'lead');
   for (const d of Object.values(days)) { const t = OB.tally(d.a); add(d.at, `${d.by || 'Someone'} made ${plural(t.calls, 'call')}${t.answered ? `, ${t.answered} answered` : ''}`); }
   for (const e of mrrEvents()) { const d = num(e.delta); add(e.at, d > 0 ? `${e.name}: +${money(d)} a month. MRR is ${money(num(e.mrr))}` : `${e.name}: −${money(-d)} a month. MRR is ${money(num(e.mrr))}`, S.clients[e.clientId] ? e.clientId : '', 'client'); }
   for (const c of clients()) if (c.trialEnds) add(c.createdAt, `${c.name} started a free trial, ending ${fmtDate(c.trialEnds)}`, c.id, 'client');
@@ -126,7 +130,7 @@ function vDashboard() {
   if (K.cap.db && !(S.loaded.clients && S.loaded.events && S.loaded.leads)) return '<h1>Dashboard</h1><div class="empty" style="margin-top:16px"><h3><span class="spin"></span> Loading your numbers…</h3></div>';
   const n = numbers(), pct = Math.min(100, n.goal ? n.mrr / n.goal * 100 : 0), next = n.trials[0];
   const coming = K.sum(n.trials, t => num(t.c.price) || 0), ev = mrrEvents(), rate = n.week.calls ? Math.round(n.week.answered / n.week.calls * 100) : 0;
-  const fun = [['Calls made', n.week.calls], ['Answered', n.week.answered], ['Meetings booked', n.week.booked], ['Trials started', n.started], ['Started paying', n.paid]], fmax = Math.max(1, ...fun.map(f => f[1]));
+  const fun = [['Calls made', n.week.calls], ['Answered', n.week.answered], ['Meetings booked', n.week.booked], ...(n.page.length ? [['Booked on your page', n.page.length]] : []), ['Trials started', n.started], ['Started paying', n.paid]], fmax = Math.max(1, ...fun.map(f => f[1]));
   const need = [...V.alerts().filter(a => a.tone !== 'info' || a.act !== 'openClient'), ...V.myTasks().filter(t => t.due <= today()).slice(0, 4).map(t => ({ tone: t.due < today() ? 'bad' : 'info', text: `${t.text}${t.time ? `, ${V.clock12(t.time)}` : ''}${t.due < today() ? ' (overdue)' : ''}`, act: 'jvGo', v: 'jarvis', label: 'Open' }))];
   const up = updates(), pipe = K.GROUPS.map(g => ({ l: g.label, n: K.leads().filter(l => g.st.includes(l.status || 'Not called')).length, hot: g.key === 'won' })), pmax = Math.max(1, ...pipe.map(p => p.n));
   const bars = (rows, max) => `<div class="hbars">${rows.map(r => `<div><span>${esc(r[0])}</span><span class="trk"><i style="width:${(r[1] / max * 100).toFixed(1)}%"${r[1] ? '' : ' hidden'}></i></span><b>${r[1].toLocaleString('en-US')}</b></div>`).join('')}</div>`;
@@ -152,7 +156,7 @@ function vDashboard() {
     <section class="card dbo2"><h3>Money on the way</h3>${n.trials.length ? `${n.trials.map(({ c, left }) => `<div class="dbrow"><div><button class="linkbtn" data-act="openClient" data-id="${esc(c.id)}">${esc(c.name)}</button><p class="small mute">${left == null ? 'No end date on the trial. Set one.' : left < 0 ? `Trial ended ${plural(-left, 'day')} ago. Charge them or have the talk.` : left === 0 ? 'Trial ends today. Send the payment link.' : `Trial ends ${esc(fmtDate(c.trialEnds))}, ${plural(left, 'day')} left`}${c.stripe ? '' : ' · <b>no payment link saved</b>'}</p></div><b>+${esc(money(num(c.price)))}</b></div>`).join('')}<p style="margin-bottom:0">${n.trials.length > 1 ? 'If they all stay' : 'If they stay'}, MRR goes to <b>${esc(money(n.mrr + coming))}</b> and ARR to <b>${esc(money((n.mrr + coming) * 12))}</b>.</p>` : `<div class="empty">No free trials running. ${clients().length ? 'The next one comes out of the next meeting you book.' : 'If you have one going, add them on the <a href="#clients">Clients</a> tab so the countdown shows here.'}</div>`}</section>
     ${K.g?.dashCard() || ''}
     ${adsCard()}
-    <section class="card dbo5"><h3>Last 7 days, whole team</h3>${bars(fun, fmax)}<p class="small mute" style="margin-bottom:0">${n.week.calls ? `${rate}% of calls got answered.${n.week.booked ? ` One meeting per ${Math.round(n.week.calls / n.week.booked)} calls.` : ' No meetings booked yet.'}` : 'No calls logged. Every number on this page starts with a call you log on the <a href="#outbound">Outbound</a> tab.'}</p></section>
+    <section class="card dbo5"><h3>Last 7 days, whole team</h3>${bars(fun, fmax)}<p class="small mute" style="margin-bottom:0">${n.week.calls ? `${rate}% of calls got answered.${n.week.booked ? ` One meeting per ${Math.round(n.week.calls / n.week.booked)} calls.` : ' No meetings booked yet.'}` : 'No calls logged. Every number on this page starts with a call you log on the <a href="#outbound">Outbound</a> tab.'}</p>${n.page.length ? `<p class="small mute" style="margin-bottom:0">Page bookings came from: ${esc(n.from.slice(0, 5).join(', '))}.</p>` : ''}</section>
     <section class="card dbo6"><h3>By person</h3><table class="obrates"><thead><tr><th scope="col">Who</th><th scope="col">Today</th><th scope="col">7 days</th><th scope="col">Answered</th><th scope="col">Booked</th></tr></thead><tbody>${n.by.map(p => `<tr><th scope="row">${esc(p.n)}</th><td>${p.today} of ${p.target}</td><td>${p.calls}</td><td>${p.answered}</td><td>${p.booked}</td></tr>`).join('')}</tbody></table></section>
     <section class="card dbo8"><h3>Pipeline</h3>${bars(pipe.map(p => [p.l, p.n]), pmax)}</section>
   </div></div>`;

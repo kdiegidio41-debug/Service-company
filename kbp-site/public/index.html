@@ -342,11 +342,35 @@ const TRADES = {
   lawn: { label: 'Lawn care', ads: [['You cut it Saturday and it\'s long again by Thursday. Let us do every cut this season.', 'Same crew, same day, every week', 'Get a price'], ['Tell us your address. We\'ll send a price without coming to the door.', 'Get your price by text', 'Get a price']], big: 'Get your Saturdays back.', field: '#0d4f2b', ink: '#fff', crop: '60 186 290 145' },
   pest: { label: 'Pest control', ads: [['Ants in the kitchen again? We find where they get in and close it up.', 'Inspection this week', 'Book now'], ['It\'s probably not the house settling. We\'ll find out what it is and how it got in.', 'Find out what it is', 'Call now']], big: 'Hearing scratching in the walls?', field: '#ffc24b', ink: '#06222e', crop: '190 40 200 100' }
 };
-const NOUN = { roofing: 'your roofing company', hvac: 'your HVAC company', plumbing: 'your plumbing company', remodeling: 'your remodeling company', lawn: 'your lawn care business', pest: 'your pest control company', landscaping: 'your landscaping company', tree: 'your tree service', detailing: 'your detailing business', cleaning: 'your cleaning business', painting: 'your painting company', electric: 'your electrical company', fencing: 'your fence company', concrete: 'your concrete company', junk: 'your junk removal business', garage: 'your garage door company', moving: 'your moving company', handyman: 'your handyman business', pool: 'your pool company', flooring: 'your flooring company', gutters: 'your gutter company' };
-const asked = String(Q.get('t') || '').toLowerCase().replace(/[^a-z]/g, ''), known = Object.keys(NOUN).find(k => asked && (asked.startsWith(k) || k.startsWith(asked))) || '';
-const LIKE = { landscaping: 'lawn', tree: 'lawn', painting: 'remodeling', flooring: 'remodeling', concrete: 'remodeling', fencing: 'remodeling', handyman: 'remodeling', gutters: 'roofing' }; // no samples of their own, so the closest ones
-let trade = TRADES[known] ? known : LIKE[known] || 'roofing', chosen = known ? (TRADES[known] ? TRADES[known].label : known[0].toUpperCase() + known.slice(1)) : '', biz = '';
-if (known) $('noun').textContent = NOUN[known];
+/* trade: [its name, what the headline calls it, words a link may use for it, the samples closest to it]. Tried from the top */
+const KIND = {
+  roofing: ['Roofing', 'your roofing company', /roof/],
+  hvac: ['HVAC', 'your HVAC company', /hvac|heating|cooling|aircond|furnace/],
+  plumbing: ['Plumbing', 'your plumbing company', /plumb/],
+  remodeling: ['Remodeling', 'your remodeling company', /remodel|renovat/],
+  pest: ['Pest control', 'your pest control company', /pest|extermin|termite/],
+  flooring: ['Flooring', 'your flooring company', /floor|epoxy/, 'remodeling'],
+  gutters: ['Gutters', 'your gutter company', /gutter/, 'roofing'],
+  junk: ['Junk removal', 'your junk removal business', /junk|hauling/],
+  tree: ['Tree service', 'your tree service', /tree|arbor/, 'lawn'],
+  pool: ['Pool service', 'your pool company', /pool/],
+  landscaping: ['Landscaping', 'your landscaping company', /landscap/, 'lawn'],
+  lawn: ['Lawn care', 'your lawn care business', /lawn|mow/],
+  detailing: ['Detailing', 'your detailing business', /detail|ceramic/],
+  garage: ['Garage doors', 'your garage door company', /garage/],
+  painting: ['Painting', 'your painting company', /paint/, 'remodeling'],
+  electric: ['Electrical', 'your electrical company', /electric/],
+  fencing: ['Fencing', 'your fence company', /fenc/, 'remodeling'],
+  concrete: ['Concrete', 'your concrete company', /concrete/, 'remodeling'],
+  deck: ['Decks', 'your deck company', /deck/, 'remodeling'],
+  moving: ['Moving', 'your moving company', /^mov|movers/],
+  handyman: ['Handyman', 'your handyman business', /handyman/, 'remodeling'],
+  washing: ['Pressure washing', 'your pressure washing business', /(pressure|power|soft)wash/],
+  cleaning: ['Cleaning', 'your cleaning business', /clean|maid|janitor/]
+};
+const asked = String(Q.get('t') || '').toLowerCase().replace(/[^a-z]/g, ''), known = Object.keys(KIND).find(k => KIND[k][2].test(asked)) || '';
+let trade = TRADES[known] ? known : KIND[known]?.[3] || 'roofing', chosen = KIND[known]?.[0] || '', biz = '';
+if (known) $('noun').textContent = KIND[known][1];
 const svg = (k, box) => `<svg viewBox="${box || '0 0 400 400'}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(SCENE[k][0])}">${SCENE[k][1]}</svg>`;
 function paintAds() {
   const t = TRADES[trade], who = biz || 'Your business name';

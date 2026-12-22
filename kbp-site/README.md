@@ -7,7 +7,7 @@ The page works as a preview until step 1 is done. The phone calls need step 3.
 
 ## 1. Connect your calendar (about 10 minutes, on a computer)
 
-1. Sign in to the personal Google account your calendar is on. A school or work account may block this.
+1. Sign in to the personal Google account your calendar is on. An account managed by an organization may block this.
 2. Open <https://script.new>. Name the project `KBP booking`.
 3. Delete what is in the box, paste in everything from `google-script/Code.gs`, and save.
 4. Look at the settings at the top: your hours, and `neverRing`. Put your partners' emails in `neverRing` so their mail doesn't ring you.
@@ -24,12 +24,14 @@ That link only shows open times and takes bookings. It can't show anybody what i
 1. In Netlify: **Add new project**, **Import an existing project**, **GitHub**, `Service-company`.
 2. Branch: `claude/eloquent-albattani-bpuffk`. Base directory: `kbp-site`. Leave the rest alone and deploy.
 3. Send Claude the page's address. It goes into the `page` line of the script, so people can pick another time from their email.
+4. Paste the same address in KBP HQ: **Setup**, **Your booking page**. After a call, Outbound then gives you a ready text with your link in it.
+5. Book a test call yourself, from your phone, before you spend a dollar on ads. Check that it's on your calendar and that the email came.
 
 It updates by itself whenever the page changes on GitHub. A real domain can be added later under **Domain management**.
 
 ## 3. Let Jarvis call you
 
-Twilio places the calls and only opens accounts for adults, so a parent has to sign up and own the account.
+Twilio places the calls. The account has to be opened and owned by an adult, 18 or older.
 
 1. Sign up at <https://www.twilio.com/try-twilio> **with your cell as the number it checks**. On the free trial that is the only number it can call.
 2. Get a phone number there when it offers one.
@@ -43,10 +45,16 @@ Twilio places the calls and only opens accounts for adults, so a parent has to s
    | `MY_CELL` | your own cell |
 
 4. Back in the editor pick `testCall` and press **Run**. Your phone should ring within a few seconds. On the trial a short Twilio message plays first and may ask you to press a key.
+5. In KBP HQ, tick **Setup**, **Jarvis can ring my phone**. Then "call me tomorrow at 4 about the Smith quote" works in the chat.
 
 Never paste the token into a chat, an email or the code. Script Properties is the only place it belongs.
 
 Until this is done, alerts pop up from your calendar instead.
+
+## Where bookings show up
+
+- On your Google Calendar right away, as `KBP call: name, business`, with their phone, email, trade and which ad they came from.
+- In KBP HQ the next time you open it, once your calendar is connected there. They become a lead with the status "Booking call", or move the lead you already had. Jarvis reminds you until their two ads are made.
 
 ## What rings you
 
@@ -72,7 +80,7 @@ It never calls or texts your leads. Calls to people with a computer voice need t
 
 ## Links for your ads
 
-Add the trade to the page's address and the headline and sample ads match it: `?t=roofing`, `?t=hvac`, `?t=plumbing`, `?t=remodeling`, `?t=landscaping`, `?t=pest`. These change the headline only: `tree`, `detailing`, `cleaning`, `painting`, `electric`, `fencing`, `concrete`, `junk`, `garage`, `moving`, `handyman`, `pool`, `flooring`, `gutters`.
+Add the trade to the page's address and the headline and sample ads match it: `?t=roofing`, `?t=hvac`, `?t=plumbing`, `?t=remodeling`, `?t=landscaping`, `?t=pest`. These change the headline only: `tree`, `detailing`, `cleaning`, `painting`, `electric`, `fencing`, `concrete`, `junk`, `garage`, `moving`, `handyman`, `pool`, `flooring`, `gutters`, `deck`, `pressurewashing`.
 
 Add `&utm_source=facebook&utm_content=video-1` too, with your own names. Each booking on your calendar then says which ad it came from.
 

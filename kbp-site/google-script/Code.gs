@@ -136,7 +136,7 @@ function openTimes_(events, slack) {
       do { closed[format_(t, 'yyyy-MM-dd', zone)] = true; t += DAY; n++; } while (format_(t, 'yyyy-MM-dd', zone) < end && n < 60);
       return;
     }
-    if (isFree_(e) || e.getMyStatus() === CalendarApp.GuestStatus.NO) return;
+    if (isFree_(e) || /^\s*jarvis\b/i.test(e.getTitle()) || e.getMyStatus() === CalendarApp.GuestStatus.NO) return; // a reminder isn't a meeting
     const start = e.getStartTime().getTime(), day = format_(start, 'yyyy-MM-dd');
     busy.push([start, e.getEndTime().getTime()]);
     if (/^KBP call:/.test(e.getTitle())) booked[day] = (booked[day] || 0) + 1;
@@ -206,7 +206,7 @@ function book_(sent) {
   const theirs = when_(p.slot, p.zone), mine = when_(p.slot, S.zone);
   const facts = [
     'Phone: ' + phone_(p.phone), 'Email: ' + p.email, 'Name: ' + p.name, 'Business: ' + p.business, p.trade && 'Trade: ' + p.trade, theirs !== mine && 'Their time: ' + theirs,
-    p.note && 'Note: ' + p.note, p.from && 'Came from: ' + p.from, 'Booked on the KBP page ' + when_(now, S.zone, true)
+    p.note && 'Note: ' + p.note, p.from && 'Came from: ' + p.from, 'Call with: ' + S.caller, 'Booked on the KBP page ' + when_(now, S.zone, true)
   ].filter(Boolean);
   const e = calendar_().createEvent('KBP call: ' + p.name + ', ' + p.business, new Date(p.slot), new Date(p.slot + S.minutes * MIN), {
     description: facts.concat(['', 'Before the call: make their two ads in KBP HQ (Ad plan) and email them over.']).join('\n')

@@ -31,7 +31,7 @@ const DEF = {
   agency: 'KBP Agency',
   offer: 'Facebook and Instagram ads for local businesses. We make the ads, run them and report the leads, billed monthly',
   price: 300, goal: 2400, dailyCap: 25, mode: 'draft',
-  address: '', phone: '', website: '', bizId: '', // bizId: our Meta business portfolio, so a client can give us access
+  address: '', phone: '', website: '', page: '', bizId: '', // bizId: our Meta business portfolio, so a client can give us access
   deliverables: DELIVERABLES.join('\n'),
   trialDays: 7, callsPerMeeting: 40, meetingsPerClient: 3, jvName: 'Jarvis',
   skip: '' // never-call rules, one per line, like "PA: window, pressure wash"
@@ -217,13 +217,13 @@ function saveDoc(col, id, patch, isNew) {
   return put(`${col}/${id}`, clean({ ...patch, ...stamp, id }), true);
 }
 const saveLead = (id, patch) => saveDoc('leads', id, patch);
-/* a lead that is also in a batch needs a marker, or the batch copy would come back */
+/* a lead that is also in a batch, or has a booked call on the calendar, needs a marker or it would come back */
 function dropLead(id) {
-  const inPack = !!packMemo.map?.[id];
+  const booked = S.leads[id]?.booked, mark = { gone: true, ...(booked ? { booked } : {}) }, stays = !!packMemo.map?.[id] || !!booked;
   delete S.leads[id];
-  if (inPack) S.leadDocs[id] = { id, gone: true }; else delete S.leadDocs[id];
+  if (stays) S.leadDocs[id] = { id, ...mark }; else delete S.leadDocs[id];
   S.rev++; refresh();
-  return inPack ? put('leads/' + id, { gone: true, updatedAt: Date.now(), updatedBy: S.me || '' }, false) : del('leads/' + id);
+  return stays ? put('leads/' + id, { ...mark, updatedAt: Date.now(), updatedBy: S.me || '' }, false) : del('leads/' + id);
 }
 /* takes back the first change to a lead from a batch: its own document goes, the batch copy stays */
 function unwork(id) {
@@ -332,14 +332,15 @@ async function tool(server, name, input) {
   if (!cap.mcp) throw new Error(`${server} isn't available here. Open KBP HQ inside Claude.`);
   try { return payloadOf(await cap.mcp.callTool(server, name, input)); } catch (e) { const err = new Error(mcpErr(e, server)); err.code = e?.code; err.result = e?.result && payloadOf(e.result); throw err; }
 }
-/* a Google Calendar event in the viewer's own time zone (local time, no offset) */
-function calendarEvent({ title, date, time, minutes = 30, notes = '', reminders = [60] }) {
+/* a Google Calendar event in the viewer's own time zone (local time, no offset). "free" keeps the time open for other things */
+function calendarEvent({ title, date, time, minutes = 30, notes = '', reminders = [60], free = false }) {
   const start = new Date(`${date}T${time}:00`);
   if (isNaN(start)) return Promise.reject(new Error('That date or time isn\'t valid.'));
   const end = new Date(start.getTime() + minutes * 60000);
   const local = d => `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
   const input = { summary: title, startTime: local(start), endTime: local(end), overrideReminders: reminders.map(m => ({ method: 'popup', minutes: m })) };
   if (notes) input.description = notes;
+  if (free) input.availability = 'AVAILABILITY_FREE';
   return tool('Google Calendar', 'create_event', input);
 }
 
@@ -896,8 +897,9 @@ function dLead(id) {
   const field = (k, label, type = 'text', extra = '') => `<label>${label}<input type="${type}" data-lf="${k}" data-id="${esc(id)}" value="${esc(l[k] ?? '')}" ${extra}></label>`;
   return `
   <div class="head"><div class="row" style="gap:12px;align-items:flex-start"><span class="score ${scoreClass(sc)}" style="width:52px;height:52px;font-size:20px" title="How well Meta ads fit them, 0 to 100">${sc}</span>
-    <div><h2>${esc(l.name)}</h2><p class="mute" style="margin:4px 0 0">${esc([l.town, l.state].filter(Boolean).join(', '))}${l.trade ? ' · ' + esc(l.trade) : ''}${l.source ? ' · from ' + esc(l.source) : ''}</p></div></div>
+    <div><h2>${esc(l.name)}</h2><p class="mute" style="margin:4px 0 0">${esc([[l.town, l.state].filter(Boolean).join(', '), l.trade, l.source && 'from ' + l.source].filter(Boolean).join(' · '))}</p></div></div>
     <button class="ghost" data-act="closeDrawer" aria-label="Close">Close</button></div>
+  ${l.status === 'Booking call' && l.next >= today() && K.out ? `<div class="card flat spread" style="margin-bottom:14px"><div><b>Booked call: ${esc(K.out.spoken(l.next, LIB.mins(l.nextAt) == null ? '' : l.nextAt))}</b>${l.booked ? `<br><span class="small mute">They picked it on your page${l.booked.from ? `. Came from ${esc(l.booked.from)}` : ''}</span>` : ''}</div>${planOf(l) ? '' : `<a class="pill pink" style="font-size:15px;padding:8px 14px;text-decoration:none" href="#audit" data-act="auditFor" data-id="${esc(id)}">Make their two ads</a>`}</div>` : ''}
   <div class="row" style="margin-bottom:14px">
     ${l.phone ? `<a class="pill pink" style="font-size:16px;padding:8px 14px;text-decoration:none" href="tel:${esc(digits(l.phone))}">Call ${esc(l.phone)}</a>` : ''}
     <a class="pill" href="${esc(adLib(l.name))}" target="_blank" rel="noopener">See their ads</a>
@@ -1493,6 +1495,7 @@ function vSetup() {
       <label>What you sell (AI uses this in every script and email)<textarea data-sf="offer" rows="3">${esc(s.offer)}</textarea></label>
       <div class="grid g2" style="gap:10px">${f('price', 'Price per client per month ($)', 'number', 'min="0"')}${f('goal', 'Monthly revenue goal ($)', 'number', 'min="0"')}</div>
       ${f('phone', 'Agency phone (shown on ad plans and emails)', 'tel')}${f('website', 'Website or Instagram link')}
+      ${f('page', 'Your booking page', 'url', 'placeholder="https://"', 'Where people pick a time on your calendar. Once it\'s here, Outbound gives you a text with the link to send after a call.')}
       ${f('bizId', 'Your Meta business portfolio ID', 'text', 'inputmode="numeric" placeholder="Numbers only"', 'Clients need it to give you access to their Page and ads. It\'s in Meta Business Suite: Settings, then Business portfolio info.')}
     </div></div>
     <div class="card"><h3>Cold email</h3><div class="grid" style="gap:10px">
@@ -1608,7 +1611,7 @@ document.addEventListener('change', e => {
     if (k === 'stripe') v = v ? (safeUrl(v) || 'https://' + v.replace(/^\w+:\/\//, '')) : '';
     setClient(el.dataset.id, { [k]: v }); return;
   }
-  if (el.dataset.sf) { const k = el.dataset.sf; let v = el.value; if (NUMS.includes(k)) v = num(v) || DEF[k]; if (k === 'bizId') v = v.replace(/\D/g, ''); saveSettings({ [k]: v }); return; }
+  if (el.dataset.sf) { const k = el.dataset.sf; let v = el.value; if (NUMS.includes(k)) v = num(v) || DEF[k]; if (k === 'bizId') v = v.replace(/\D/g, ''); if (k === 'page' && v.trim()) v = 'https://' + v.trim().replace(/^\w+:\/\//, ''); saveSettings({ [k]: v }); return; }
   if (el.dataset.cf || el.dataset.cs) { saveCampField(el); return; }
 });
 document.addEventListener('input', e => {
