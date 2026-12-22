@@ -10,7 +10,7 @@ The page works as a preview until step 1 is done. The phone calls need step 3.
 1. Sign in to the personal Google account your calendar is on. An account managed by an organization may block this.
 2. Open <https://script.new>. Name the project `KBP booking`.
 3. Delete what is in the box, paste in everything from `google-script/Code.gs`, and save.
-4. Look at the settings at the top: your hours, and `neverRing`. Put your partners' emails in `neverRing` so their mail doesn't ring you.
+4. Look at the settings at the top: your hours, `neverRing` and `alwaysRing`. Put your partners' emails in `neverRing` so their mail doesn't ring you, and your clients' emails in `alwaysRing` so theirs always does.
 5. Next to **Run**, pick `setup`, then press **Run**.
 6. Google asks for permission and warns that it hasn't checked this app. That is normal for a script you add yourself. Choose **Advanced**, then **Go to KBP booking**, then **Allow**.
 7. The log at the bottom should say `Booking is ready` and name your first open time.
@@ -65,6 +65,8 @@ Until this is done, alerts pop up from your calendar instead.
 | A lead or client emails you back | within about 5 minutes, with the dollar amount if they wrote one |
 | Stripe emails you about money | within about 5 minutes |
 | Anything on your calendar that starts with `Jarvis`, like `Jarvis: call Smith Roofing` | at that time |
+
+An email rings when it comes from somebody who booked on the page, or when KBP is mentioned anywhere in the conversation, like in your signature. To make a client ring every time, put their address in `alwaysRing` at the top of your copy of the script.
 
 Weekdays it rings from 3 PM to 9 PM, weekends from 9 AM to 9 PM. Whatever happens outside that waits and comes in one call. Booked calls and `Jarvis` events ring at their own time.
 
