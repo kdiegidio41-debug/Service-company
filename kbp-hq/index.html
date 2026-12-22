@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KBP HQ</title>
-<meta name="claude:search" content="KBP HQ is an agency command center led by Jarvis, a chat and voice AI assistant that briefs the team, logs calls, adds clients, tracks free trials, sets reminders and writes emails for approval. An Outbound screen works out which leads across US time zones are open for business right now, deals them out one at a time with an opener, and logs each call in one tap. A Dashboard shows MRR, ARR, clients this week, money on the way, calls per person and the latest updates. Also a lead finder, a lead pipeline, cold email through Gmail, a reply inbox, Google profile check-ups and a client desk. Dark ink bands, ice-blue workspace, hot-pink accents. Similar to a small CRM with a power dialer and an AI chief of staff.">
+<meta name="claude:search" content="KBP HQ is an agency command center led by Jarvis, a chat and voice AI assistant that briefs the team, logs calls, adds clients, tracks free trials, sets reminders and writes emails for approval. An Outbound screen works out which leads across US time zones are open for business right now, deals them out one at a time with an opener, and logs each call in one tap. A Dashboard shows MRR, ARR, clients this week, money on the way, calls per person and the latest updates. Each client links to their Facebook Page and ad account, so Meta ads can be made, turned on, paused and budgeted from here, with spend, leads and calls. Also a lead finder, a lead pipeline, cold email through Gmail, a reply inbox, one-page ad plans for meetings and a client desk. Dark ink bands, ice-blue workspace, hot-pink accents. Similar to a small CRM with a power dialer and an AI chief of staff.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","menu-bar","shortcuts"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -371,13 +371,67 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .obauto:first-of-type{border-top:0;padding-top:0}
 .obauto>span{font-size:14px;text-align:right}
 .obauto p{grid-column:1/-1;margin:0;font-size:14px}
+/* ---------- Meta ads: the client panel, the new-ad form and what an ad looks like ---------- */
+.adpanel{display:grid;gap:16px;margin-bottom:22px;padding:clamp(14px,2.2vw,20px);border-radius:16px;background:var(--panel);border:1.5px solid var(--line)}
+.adpanel .sm,.adform .sm,.adst button{min-height:44px}
+.adpanel h3{font-size:20px}
+.adpanel p{margin:0}
+.adpanel .pre{font-size:14px}
+.adok{background:var(--oksoft)}
+.adsteps{list-style:none;margin:0;padding:0}
+.adsteps li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0 9px 28px;position:relative;border-top:1px solid var(--line);color:var(--mute)}
+.adsteps li:first-child{border-top:0}
+.adsteps li::before{content:"";position:absolute;left:2px;top:15px;width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+.adsteps li.ok::before{background:var(--ok);border-color:var(--ok)}
+.adsteps li.next::before{border-color:var(--pink)}
+.adsteps b{display:block;font-weight:600}
+.adsteps li.ok b,.adsteps li.next b{color:var(--ink)}
+.adsteps li.next>span:last-child{color:var(--pinkdeep);font-weight:700}
+.adsteps li.ok>span:last-child{color:var(--ok);font-weight:600}
+.adtwo{display:grid;gap:16px 20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.adthree{display:grid;gap:10px;grid-template-columns:1.3fr 1fr 1fr}
+.adnums{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:8px}
+.adnums>div{display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:var(--panel2)}
+.adnums span{font-size:13px;font-weight:600;color:var(--mute)}
+.adnums b{font-family:var(--head);font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.adnums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.adcamp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.adcamp:last-child{padding-bottom:0}
+.adcamp b{overflow-wrap:anywhere}
+.adcamp .row{gap:8px}
+.addot{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:var(--ok)}
+.adbud{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.adbud label{width:130px}
+@media(max-width:560px){.adcamp{grid-template-columns:minmax(0,1fr)}}
+.adform{display:grid;gap:16px;padding-top:18px;border-top:1.5px solid var(--line);scroll-margin-top:12px}
+.flab{display:block;margin-bottom:6px;font-size:14px;font-weight:600;color:var(--mute)}
+.adfind{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.adfile{position:relative;overflow:hidden;width:max-content;color:var(--ink)}
+.adfile input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}
+.adfile:focus-within{outline:3px solid var(--pink);outline-offset:2px}
+.adtwo>.grid{align-content:start}
+.adst{gap:8px 12px}
+.adst .tabs button{padding:6px 12px;font-size:14px}
+.admock{overflow:hidden;border-radius:12px;border:1px solid #cfd9dd;background:#fff;color:#0d1b22;color-scheme:light;font-size:15px}
+.adtop{display:flex;gap:10px;align-items:center;padding:12px 14px 0}
+.adtop b,.adtop span{display:block;line-height:1.25}
+.adtop div span{font-size:13px;color:#4a6470}
+.adtop .adava{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#06222e;color:#fff;font-weight:700}
+.adtext{margin:0;padding:10px 14px 12px;white-space:pre-line;overflow-wrap:anywhere}
+.admock img{display:block;width:100%;height:auto}
+.adpic{display:grid;place-items:center;aspect-ratio:1.5;padding:16px;background:#e8f3f7;color:#2c4955;text-align:center;font-size:14px}
+.adpic b{display:block;margin-bottom:4px;font-size:13px;color:#4a6470}
+.adfoot{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;background:#f1f6f8}
+.adfoot b{line-height:1.25;overflow-wrap:anywhere}
+.adfoot .adbtn{flex:none;padding:8px 12px;border-radius:8px;background:#dbe7ec;font-size:14px;font-weight:600}
+@media print{.admock{break-inside:avoid}}
 /* ---------- Dashboard ---------- */
 .dbtop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr);gap:16px}
 @media(max-width:900px){.dbtop{grid-template-columns:minmax(0,1fr)}}
 .dbtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .dbcols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
 .dbcols>div{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-@media(max-width:900px){.dbcols{grid-template-columns:minmax(0,1fr)}.dbcols>div{display:contents}.dbo1{order:1}.dbo2{order:2}.dbo3{order:3}.dbo4{order:4}.dbo5{order:5}.dbo6{order:6}.dbo7{order:7}.dbo8{order:8}}
+@media(max-width:900px){.dbcols{grid-template-columns:minmax(0,1fr)}.dbcols>div{display:contents}.dbo1{order:1}.dbo2,.dbo9{order:2}.dbo3{order:3}.dbo4{order:4}.dbo5{order:5}.dbo6{order:6}.dbo7{order:7}.dbo8{order:8}}
 @media(max-width:480px){.dbtiles{gap:10px}.dbtiles .card{padding:14px}}
 .tlab{margin:0;font-size:14px;font-weight:600;color:var(--mute)}
 .dbbig{margin:8px 0 4px;font-family:var(--head);font-weight:700;font-size:clamp(54px,8vw,88px);line-height:1}
@@ -396,6 +450,8 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .dbrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
 .dbrow p{margin:2px 0 0}
 h3+.dbrow{border-top:0;padding-top:0}
+.dbo9 .spread{margin-bottom:8px}.dbo9 .spread .sm{min-height:44px}
+.dbeach{display:grid;text-align:right;line-height:1.3}.dbeach b{font-variant-numeric:tabular-nums}
 .dbneed{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 h3+.dbneed{border-top:0;padding-top:0}
 .dbneed>i{width:10px;height:10px;border-radius:50%;background:var(--info)}
@@ -444,7 +500,7 @@ details.plain summary{font-size:14px;color:var(--mute)}
       <a href="#find">Find leads</a>
       <a href="#email">Cold email</a>
       <a href="#inbox">Replies</a>
-      <a href="#audit">Check-up</a>
+      <a href="#audit">Ad plan</a>
       <a href="#clients">Clients</a>
       <a href="#setup">Setup</a>
     </nav>
@@ -462,6 +518,7 @@ details.plain summary{font-size:14px;color:var(--mute)}
 <div id="toasts" aria-live="polite"></div>
 <script src="leadlib.js"></script>
 <script src="jarvis.js"></script>
+<script src="ads.js"></script>
 <script src="outbound.js"></script>
 <script src="dashboard.js"></script>
 <script src="app.js"></script>

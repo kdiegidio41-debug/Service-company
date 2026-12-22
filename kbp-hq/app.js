@@ -1,8 +1,8 @@
-/* KBP HQ — lead finder, pipeline, cold email, replies, check-ups and client desk.
+/* KBP HQ — lead finder, pipeline, cold email, replies, ad plans and client desk.
    Runs as a Claude artifact: data lives in the artifact's shared db, AI comes from
    the `sample` capability, email from the viewer's Gmail connector.
-   leadlib.js holds the lead, time zone and calling-hours logic. jarvis.js, outbound.js and
-   dashboard.js add their screens through the K object below. */
+   leadlib.js holds the lead, time zone and calling-hours logic. ads.js (Meta ads per client),
+   jarvis.js, outbound.js and dashboard.js add their screens through the K object below. */
 {
 'use strict';
 
@@ -20,14 +20,18 @@ const GROUPS = [
 ];
 const STOP = new Set(['Replied', 'Booking call', 'Free trial', 'Sold', 'Not interested', 'Wrong number']);
 const HIGH = /roof|hvac|heat|cool|plumb|electric|remodel|kitchen|bath|landscap|lawn|tree|paint|pest|garage|fence|deck|pool|solar|concrete|paving|mason|siding|gutter|window|floor|clean|junk|pressure|power ?wash|handyman|contract|build|auto|detail|chiro|dent|spa|salon|barber|vet|groom|mov/i;
+/* trades where one job is worth enough that a couple of sales can cover our fee and the ad budget */
+const BIG = /roof|hvac|heating|cooling|furnace|plumb|electric|remodel|kitchen|bath|cabinet|landscap|hardscap|\btree|paint|fenc|\bdeck|patio|\bpool|solar|concrete|paving|asphalt|mason|siding|garage|epoxy|floor|foundation|waterproof|restor|insulat|build|construct|contractor|\bmov(er|ing)|junk|pest|extermin|wildlife|ceramic|coating|septic|\bdent(al|ist)/i;
 const TRADES = ['Mobile detailing', 'Auto detailing', 'Ceramic coating', 'Lawn care', 'Landscaping', 'Tree service', 'House cleaning', 'Carpet cleaning', 'Window cleaning', 'Pressure washing', 'Gutter cleaning', 'Junk removal', 'Pest control', 'House painting', 'Garage door repair', 'Handyman', 'Fencing', 'Chimney sweep', 'Pool service', 'Epoxy garage floors', 'Cabinet refinishing', 'Moving company', 'Dog groomer', 'Barber shop', 'Hair salon', 'Chiropractor', 'Auto repair', 'Deck builder', 'Plumber', 'HVAC', 'Electrician', 'Roofer'];
 const CLIENT_ST = ['Trial', 'Active', 'Paused', 'Cancelled'];
-const DELIVERABLES = ['Post on their Google profile every week (4 posts)', 'Reply to every new Google review within 2 days', 'Send the review-request link to their recent customers', 'Upload 5 new photos to the profile', 'Check hours, services and phone are correct', 'Send the monthly report email'];
+const DELIVERABLES = ['Put 2 new ads live', 'Check the ads every Monday and turn off what isn\'t working', 'Make sure every new lead gets a call or text back within an hour', 'Ask which leads turned into jobs', 'Get new job photos or a short video from them', 'Send the monthly report: spend, leads and cost per lead'];
+/* what we know about a lead's own Facebook ads, set by hand after a look in Facebook's ad library */
+const AD_ST = [['', 'Not checked'], ['none', 'Nothing running'], ['running', 'Running ads']];
 const DEF = {
   agency: 'KBP Agency',
-  offer: 'Google Business Profile optimization and Meta ads setup for local businesses, billed monthly',
+  offer: 'Facebook and Instagram ads for local businesses. We make the ads, run them and report the leads, billed monthly',
   price: 300, goal: 2400, dailyCap: 25, mode: 'draft',
-  address: '', phone: '', website: '',
+  address: '', phone: '', website: '', bizId: '', // bizId: our Meta business portfolio, so a client can give us access
   deliverables: DELIVERABLES.join('\n'),
   trialDays: 7, callsPerMeeting: 40, meetingsPerClient: 3, jvName: 'Jarvis',
   skip: '' // never-call rules, one per line, like "PA: window, pressure wash"
@@ -292,6 +296,7 @@ function mcpErr(e, server) {
     case 'selection_required': return `Choose which ${server} account to use, then try again.`;
     case 'held_export': return e.message || 'Connectors can\'t run on this copy of the page.';
     case 'server_unavailable': return `${server} didn't answer. Try again in a minute.`;
+    case 'tool_error': { const p = payloadOf(e.result), m = p?.error?.message || p?.error || p?.message; return typeof m === 'string' && m ? m.slice(0, 400) : e.message || `${server} turned that down.`; }
     default: return e?.message || e?.code || 'Something went wrong';
   }
 }
@@ -304,7 +309,7 @@ function payloadOf(r) {
 }
 async function tool(server, name, input) {
   if (!cap.mcp) throw new Error(`${server} isn't available here. Open KBP HQ inside Claude.`);
-  try { return payloadOf(await cap.mcp.callTool(server, name, input)); } catch (e) { const err = new Error(mcpErr(e, server)); err.code = e?.code; throw err; }
+  try { return payloadOf(await cap.mcp.callTool(server, name, input)); } catch (e) { const err = new Error(mcpErr(e, server)); err.code = e?.code; err.result = e?.result && payloadOf(e.result); throw err; }
 }
 /* a Google Calendar event in the viewer's own time zone (local time, no offset) */
 function calendarEvent({ title, date, time, minutes = 30, notes = '', reminders = [60] }) {
@@ -325,30 +330,38 @@ function firstName(l) {
   const f = raw.split(/[\s(,]/)[0];
   return /^[A-Za-z][a-z'-]{1,}$/.test(f) ? f : 'there';
 }
+/* how well Meta ads would fit them, 0 to 100: does one job pay for the ads, and will a stranger
+   who sees the ad trust the reviews? Businesses with no reviews are the hard sell here. */
+const adTrade = l => BIG.test(`${l.trade || ''} ${l.name || ''}`);
 function score(l) {
   if (l.alive === 'closed') return 0;
-  let s = 0;
+  let s = adTrade(l) ? 24 : HIGH.test(l.trade || '') ? 14 : 8;
   const r = num(l.reviews), g = num(l.rating);
-  s += r == null ? 12 : r === 0 ? 30 : r < 10 ? 28 : r < 25 ? 24 : r < 50 ? 18 : r < 100 ? 10 : 3;
-  s += g == null ? 14 : g < 4 ? 20 : g < 4.5 ? 16 : g < 4.8 ? 10 : 6;
-  s += l.alive === 'active' ? 20 : l.alive === 'unclear' ? 8 : 12;
-  if (digits(l.phone).length >= 10) s += 8;
-  if (emailOk(l.email)) s += 8;
-  s += HIGH.test(l.trade || '') ? 12 : 6;
+  s += r == null ? 12 : r < 10 ? 4 : r < 25 ? 12 : r < 40 ? 18 : r < 150 ? 28 : r < 400 ? 22 : 10; // the very big ones have an agency
+  s += g == null ? 7 : g >= 4.7 ? 16 : g >= 4.4 ? 12 : g >= 4 ? 5 : 0;
+  s += l.alive === 'active' ? 12 : l.alive === 'unclear' ? 3 : 7;
+  if (digits(l.phone).length >= 10) s += 6;
+  if (emailOk(l.email)) s += 4;
+  s += l.adSt === 'none' ? 8 : l.adSt === 'running' ? 5 : 3;
   return Math.min(100, Math.round(s));
 }
 function reasons(l) {
   const out = [], r = num(l.reviews), g = num(l.rating);
-  if (r === 0) out.push('No Google reviews at all');
-  else if (r != null && r < 15) out.push(`Only ${r} reviews`);
-  else if (r != null && r < 50) out.push(`${r} reviews — thin`);
-  if (g != null && g < 4.5 && r) out.push(`${g}★ — unanswered complaints likely`);
-  if (g == null && r !== 0) out.push('No rating shown');
-  if (!l.website) out.push('No website found');
+  if (l.adSt === 'none') out.push('No Facebook ads running');
+  if (l.adSt === 'running') out.push('Already runs Facebook ads');
+  if (adTrade(l)) out.push('Bigger jobs, so one sale can cover the ads');
+  if (r != null && r >= 40) out.push(`${r} reviews, so strangers will trust the ad`);
+  else if (r === 0) out.push('No reviews yet, a harder sell');
+  else if (r != null && r < 10) out.push(`Only ${plural(r, 'review')}, a harder sell`);
+  if (g != null && r && g < 4.3) out.push(`${g}★, so ads will work less well`);
   if (l.alive === 'active') out.push('Recently active');
-  if (l.alive === 'unclear') out.push('Activity unclear — check before calling');
+  if (l.alive === 'unclear') out.push('Activity unclear, check before calling');
   return out;
 }
+/* Facebook's public ad library: every ad a business is running right now */
+const adLib = (name, pageId) => 'https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&' + (pageId ? `view_all_page_id=${encodeURIComponent(pageId)}` : `q=${encodeURIComponent(name || '')}&search_type=keyword_unordered`);
+const adWords = l => l.adSt === 'none' ? 'checked, nothing running' : l.adSt === 'running' ? 'running ads now' : 'not checked';
+const adToggle = l => `<div class="row adst"><span class="small" style="font-weight:600">Facebook ads now</span><div class="tabs" role="group" aria-label="Facebook ads now">${AD_ST.map(([v, t]) => `<button aria-pressed="${(l.adSt || '') === v}" data-act="adMark" data-id="${esc(l.id)}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
 /* is anyone there right now? In their time, with what that means for you */
 function when(l) {
   const c = LIB.callState(l), there = `${LIB.fmtMin(c.min)} there`;
@@ -442,7 +455,7 @@ function vToday() {
   if (!all.length && !cl.length) {
     return `<div class="hero"><div><h1>Let's get your leads in here.</h1><p class="mute" style="font-size:18px;max-width:60ch">KBP HQ keeps every lead, call, email and client in one place that Kris, Brody and Joey all see. Start with the leads you already have, then let AI find more.</p></div></div>
     <div class="grid g2"><div class="card"><h3>Bring in your leads sheet</h3><p class="mute">Pulls every lead from your “KBP Agency — leads” sheet: names, phones, reviews, ratings, who owns them and their call status.</p><a href="#find" class="pill pink" style="text-decoration:none;font-size:15px;padding:8px 14px">Go to Import →</a></div>
-    <div class="card"><h3>Find new businesses with AI</h3><p class="mute">Pick a trade and a town. AI searches the web for businesses that are open and have a weak Google profile.</p><a href="#find" class="pill pink" style="text-decoration:none;font-size:15px;padding:8px 14px">Find leads →</a></div></div>`;
+    <div class="card"><h3>Find new businesses with AI</h3><p class="mute">Pick a trade and a town. AI searches the web for businesses that are open, well liked and worth running Facebook ads for.</p><a href="#find" class="pill pink" style="text-decoration:none;font-size:15px;padding:8px 14px">Find leads →</a></div></div>`;
   }
 
   return `
@@ -499,7 +512,7 @@ const loadingCard = () => `<div class="empty"><h3><span class="spin"></span> Loa
 const stat = (label, val, href) => `<a class="card" href="${href}" style="text-decoration:none;color:inherit;display:grid;gap:6px"><span class="mute small" style="font-weight:600">${esc(label)}</span><span class="big">${esc(val)}</span></a>`;
 function leadItem(l) {
   const sc = score(l), ph = l.phone ? `<a href="tel:${esc(digits(l.phone))}">${esc(l.phone)}</a>` : '';
-  return `<div class="item"><span class="score ${scoreClass(sc)}" title="Opportunity score">${sc}</span>
+  return `<div class="item"><span class="score ${scoreClass(sc)}" title="How well Meta ads fit them, 0 to 100">${sc}</span>
     <div><button class="linkbtn" data-act="openLead" data-id="${esc(l.id)}">${esc(l.name)}</button>
     <div class="s">${[esc(l.town), esc(l.trade), l.reviews != null ? esc(l.reviews) + ' reviews' : '', l.rating != null ? esc(l.rating) + '★' : ''].filter(Boolean).join(' · ')}${l.owner ? ' · ' + esc(l.owner) : ''}</div>
     <div class="s">${[ph, esc(when(l).text), l.next ? `next: ${esc(fmtDate(l.next))}` : ''].filter(Boolean).join(' · ')}</div></div>
@@ -515,7 +528,7 @@ function vFind() {
     : !cap.web ? `<div class="note warn"><b>Web search is off for your account here,</b> so AI can only answer from memory. That's not reliable for real phone numbers and review counts, so the finder stays off. Use Import below, or open KBP HQ in claude.ai on a computer.</div>` : '';
   const res = F.results;
   return `
-  <div class="spread" style="margin-bottom:18px"><div><h1>Find leads</h1><p class="mute" style="max-width:68ch">AI searches the web for local businesses that are <b>still operating</b> and have a <b>weak Google profile</b>: few reviews, a slipping rating, or no website. Those are the ones who need you.</p></div></div>
+  <div class="spread" style="margin-bottom:18px"><div><h1>Find leads</h1><p class="mute" style="max-width:68ch">AI searches the web for local businesses that are <b>still operating</b> and <b>worth running Facebook ads for</b>: owner-run, good reviews, and jobs big enough that one sale can pay for the ads.</p></div></div>
   <div class="grid g2">
     <div class="card">
       <h3>AI lead finder</h3>
@@ -528,12 +541,12 @@ function vFind() {
         <datalist id="tradelist">${TRADES.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
         <div class="grid g2" style="gap:10px">
           <label>How many<select id="f_n">${[5, 10, 15].map(n => `<option ${String(F.n || 10) === String(n) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-          <label>Most Google reviews<select id="f_max">${[[25, 'Under 25'], [50, 'Under 50'], [100, 'Under 100'], [0, 'Any']].map(([v, t]) => `<option value="${v}" ${String(F.max ?? 50) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+          <label>Reviews<select id="f_min">${[[0, 'Any'], [10, '10 or more'], [40, '40 or more']].map(([v, t]) => `<option value="${v}" ${String(F.min ?? 10) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
         </div>
         <label class="check"><input type="checkbox" id="f_email" ${F.email !== false ? 'checked' : ''}> Look for a public email address too (for cold email)</label>
         <div class="row"><button class="go" data-act="runFind" ${F.busy || !cap.sample || !cap.web ? 'disabled' : ''}>${F.busy ? '<span class="spin"></span> Searching the web… (30–90 s)' : 'Find businesses'}</button></div>
         ${F.err ? `<div class="note bad">${esc(F.err)}</div>` : ''}
-        <p class="small mute">AI reads public listings and websites. It can get a number wrong, so check a lead's Google listing before you call. It never scrapes Google Maps directly.</p>
+        <p class="small mute">Reviews matter because people check them after they see an ad. AI reads public listings and websites and can get a number wrong, so check before you call.</p>
       </div>
     </div>
     <div class="card">
@@ -563,8 +576,8 @@ function foundItem(b, i) {
     <input type="checkbox" aria-label="Select ${esc(b.name)}" data-ch="findSel" data-i="${i}" ${S.find.sel[i] ? 'checked' : ''} ${have ? 'disabled' : ''} style="width:22px;height:22px;min-height:0;accent-color:var(--pink)">
     <div><div class="t">${esc(b.name)} ${have ? '<span class="pill">Already a lead</span>' : ''}</div>
       <div class="s">${[b.town, b.state].filter(Boolean).map(esc).join(', ')} · ${esc(b.trade || '')}${b.reviews != null ? ' · ' + esc(b.reviews) + ' reviews' : ''}${b.rating != null ? ' · ' + esc(b.rating) + '★' : ''}</div>
-      <div class="s">${b.phone ? esc(b.phone) : 'no phone found'}${b.email ? ' · ' + esc(b.email) : ''}${safeUrl(b.website) ? ` · <a href="${esc(safeUrl(b.website))}" target="_blank" rel="noopener">website</a>` : ''}</div>
-      ${b.gap ? `<div class="s"><b style="color:var(--ink)">Gap:</b> ${esc(b.gap)}</div>` : ''}
+      <div class="s">${b.phone ? esc(b.phone) : 'no phone found'}${b.email ? ' · ' + esc(b.email) : ''}${safeUrl(b.website) ? ` · <a href="${esc(safeUrl(b.website))}" target="_blank" rel="noopener">website</a>` : ''}${b.fb ? ` · <a href="${esc(b.fb)}" target="_blank" rel="noopener">Facebook page</a>` : ''} · <a href="${esc(adLib(b.name))}" target="_blank" rel="noopener">see their ads</a></div>
+      ${b.why ? `<div class="s"><b style="color:var(--ink)">Why:</b> ${esc(b.why)}</div>` : ''}
       ${b.evidence ? `<div class="s">Activity: ${esc(b.evidence)}</div>` : ''}
       ${src.length ? `<div class="s">Sources: ${src.map((u, k) => `<a href="${esc(u)}" target="_blank" rel="noopener">${k + 1}</a>`).join(' ')}</div>` : ''}
     </div>
@@ -573,40 +586,41 @@ function foundItem(b, i) {
 async function runFind() {
   const F = S.find;
   F.trade = $('#f_trade').value.trim(); F.area = $('#f_area').value.trim();
-  F.n = num($('#f_n').value) || 10; F.max = num($('#f_max').value) ?? 50; F.email = $('#f_email').checked;
+  F.n = num($('#f_n').value) || 10; F.min = num($('#f_min').value) ?? 10; F.email = $('#f_email').checked;
   if (!F.trade || !F.area) { toast('Add a trade and a town first.', true); return; }
   F.busy = true; F.err = ''; F.results = []; F.sel = {}; renderMain();
   try {
-    F.results = await findBusinesses({ trade: F.trade, area: F.area, n: F.n, max: F.max, email: F.email });
+    F.results = await findBusinesses({ trade: F.trade, area: F.area, n: F.n, min: F.min, email: F.email });
     F.results.forEach((b, i) => { F.sel[i] = !S.leads[leadId(b)] && b.alive !== 'closed'; });
     if (!F.results.length) F.err = 'AI came back with nothing. Try a bigger area or a different trade.';
   } catch (e) { F.err = e.message; }
   F.busy = false; renderMain();
 }
-/* web search for real, operating businesses with a weak Google profile (also used by Jarvis) */
-async function findBusinesses({ trade, area, n = 10, max = 50, email = true }) {
+/* web search for real, operating businesses that Meta ads could pay off for (also used by Jarvis) */
+async function findBusinesses({ trade, area, n = 10, min = 10, email = true }) {
   const known = leads().filter(l => (l.town || '').toLowerCase().includes(area.split(',')[0].toLowerCase().trim())).map(l => l.name).slice(0, 80);
   // search terms can reach outside search providers, so nothing about the agency goes in here
-  const prompt = `You research leads for a small agency that improves Google Business Profiles for local businesses.
+  const prompt = `You research leads for a small agency that runs Facebook and Instagram ads for local businesses.
 Find ${n} real local businesses that are operating today.
 Trade: ${trade}
 Area: ${area}
-Look for owner-run businesses with a weak Google presence${max ? `: fewer than ${max} Google reviews, or` : ':'} a rating under 4.5, or no website.
+Look for owner-run businesses that ads could pay off for: ${min ? `${min} or more public reviews, ` : ''}a rating of 4.3 or better, and jobs where one new customer is worth real money.
 Rules:
 - Use web search. Include only businesses you actually found in search results. Never invent a business, phone number, email, review count or rating.
 - Use null for anything you did not find.${email ? ' Include an email only if it is published on their own website or an official listing.' : ' Set email to null.'}
-- "alive": "active" only if you saw evidence of activity in the last 6 months (a recent Google review, a recent social post, a current website, listed hours). "closed" if a listing says permanently closed. Otherwise "unclear". Put that evidence in "evidence".
+- "alive": "active" only if you saw evidence of activity in the last 6 months (a recent review, a recent social post, a current website, listed hours). "closed" if a listing says permanently closed. Otherwise "unclear". Put that evidence in "evidence".
+- "facebook": the full address of their Facebook page, only if you found it.
 - Skip national chains and franchises.${known.length ? `\n- Skip these, we already have them (never search for this list): ${known.join('; ')}.` : ''}
-- "gap": one plain sentence on what is weak about their Google profile.
+- "why": one plain sentence on why ads could pay off for them, from what you found (the jobs they do, their reviews, the area they cover). Never say whether they already run ads. You can't see that.
 Return JSON only, in this shape:
-{"businesses":[{"name":"","trade":"","town":"","state":"","phone":null,"email":null,"website":null,"owner_name":null,"google_reviews":null,"google_rating":null,"alive":"active","evidence":"","gap":"","sources":["https://"]}]}`;
+{"businesses":[{"name":"","trade":"","town":"","state":"","phone":null,"email":null,"website":null,"facebook":null,"owner_name":null,"reviews":null,"rating":null,"alive":"active","evidence":"","why":"","sources":["https://"]}]}`;
   const out = await askJSON(prompt, true);
   const list = Array.isArray(out?.businesses) ? out.businesses : Array.isArray(out) ? out : [];
   return list.filter(b => b && b.name).map(b => ({
     name: String(b.name).slice(0, 120), trade: String(b.trade || trade).slice(0, 60), town: String(b.town || '').slice(0, 60), state: String(b.state || '').slice(0, 20),
-    phone: b.phone ? String(b.phone).slice(0, 30) : '', email: emailOk(b.email) ? String(b.email).trim() : '', website: safeUrl(b.website),
-    ownerName: b.owner_name ? String(b.owner_name).slice(0, 60) : '', reviews: num(b.google_reviews), rating: num(b.google_rating),
-    alive: ['active', 'unclear', 'closed'].includes(b.alive) ? b.alive : 'unclear', evidence: String(b.evidence || '').slice(0, 300), gap: String(b.gap || '').slice(0, 300),
+    phone: b.phone ? String(b.phone).slice(0, 30) : '', email: emailOk(b.email) ? String(b.email).trim() : '', website: safeUrl(b.website), fb: safeUrl(b.facebook),
+    ownerName: b.owner_name ? String(b.owner_name).slice(0, 60) : '', reviews: num(b.reviews), rating: num(b.rating),
+    alive: ['active', 'unclear', 'closed'].includes(b.alive) ? b.alive : 'unclear', evidence: String(b.evidence || '').slice(0, 300), why: String(b.why || '').slice(0, 300),
     sources: Array.isArray(b.sources) ? b.sources.map(String).slice(0, 5) : []
   }));
 }
@@ -615,7 +629,7 @@ function addBusinesses(list, source) {
   const rules = LIB.parseSkip(S.settings.skip), made = [];
   for (const b of list) {
     const id = leadId(b); if (S.leads[id] || LIB.skipped(b, rules)) continue;
-    saveDoc('leads', id, { name: b.name, trade: b.trade, town: b.town, state: b.state, phone: b.phone, email: b.email, website: b.website, ownerName: b.ownerName, askFor: b.ownerName, reviews: b.reviews, rating: b.rating, alive: b.alive, evidence: b.evidence, why: b.gap, sources: b.sources.map(safeUrl).filter(Boolean), status: 'Not called', owner: S.me || '', source }, true);
+    saveDoc('leads', id, { name: b.name, trade: b.trade, town: b.town, state: b.state, phone: b.phone, email: b.email, website: b.website, ownerName: b.ownerName, askFor: b.ownerName, reviews: b.reviews, rating: b.rating, alive: b.alive, evidence: b.evidence, fb: b.fb, why: b.why, sources: b.sources.map(safeUrl).filter(Boolean), status: 'Not called', owner: S.me || '', source }, true);
     made.push(id);
   }
   return made;
@@ -770,7 +784,7 @@ function filtered() {
   if (f.trade) a = a.filter(l => (l.trade || '').toLowerCase() === f.trade.toLowerCase());
   if (q) a = a.filter(l => [l.name, l.town, l.trade, l.phone, l.email, l.notes].join(' ').toLowerCase().includes(q));
   const s = f.sort;
-  a.sort(s === 'reviews' ? (x, y) => (num(x.reviews) ?? 9999) - (num(y.reviews) ?? 9999)
+  a.sort(s === 'reviews' ? (x, y) => (num(y.reviews) ?? -1) - (num(x.reviews) ?? -1)
     : s === 'new' ? (x, y) => (y.createdAt || 0) - (x.createdAt || 0)
     : s === 'name' ? (x, y) => String(x.name).localeCompare(String(y.name))
     : s === 'next' ? (x, y) => String(x.next || '9999').localeCompare(String(y.next || '9999'))
@@ -788,7 +802,7 @@ function vLeads() {
     <label>Status<select data-ch="fstatus"><option value="active">Open pipeline</option><option value="all">Everything</option>${GROUPS.map(g => `<option value="g:${g.key}">${esc(g.label)}</option>`).join('')}${STATUSES.map(s => `<option value="${esc(s)}">· ${esc(s)}</option>`).join('')}</select></label>
     <label>Owner<select data-ch="fowner"><option value="all">Everyone</option>${PEOPLE.map(p => `<option>${p}</option>`).join('')}<option value="none">Unassigned</option></select></label>
     <label>Trade<select data-ch="ftrade"><option value="">All trades</option>${trades.map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
-    <label>Sort<select data-ch="fsort"><option value="score">Best opportunity</option><option value="reviews">Fewest reviews</option><option value="next">Next follow-up</option><option value="new">Newest</option><option value="name">Name</option></select></label>
+    <label>Sort<select data-ch="fsort"><option value="score">Best fit for ads</option><option value="reviews">Most reviews</option><option value="next">Next follow-up</option><option value="new">Newest</option><option value="name">Name</option></select></label>
   </div>
   <div id="leadrows"></div>`;
 }
@@ -838,33 +852,40 @@ function renderDrawer() {
   $('#drawer').innerHTML = html || '<p>Not found. It may have been deleted.</p><button data-act="closeDrawer">Close</button>';
 }
 const OBJ = () => {
-  const p = money(num(S.settings.price) || 300);
+  const p = money(num(S.settings.price) || 300), free = num(S.settings.trialDays) || 7;
   return [
-    ['We get all our work from word of mouth.', 'That’s a great sign — your customers like you. Google reviews are word of mouth that strangers can read. We just make sure the people who already love you leave one, so the next person who searches picks you.'],
-    ['I already have someone for marketing.', 'Fair. Are they asking your customers for reviews every week and replying to every one? If yes, keep them. If not, that’s the gap we fill, and it doesn’t step on what they do.'],
-    ['How much is it?', `${p} a month, billed monthly through Stripe. No long contract. Most of it is the work you don’t have time for: review requests, review replies and weekly posts.`],
+    ['We tried Facebook ads. They didn’t work.', 'That happens a lot. What were you running, and what happened when somebody clicked? Often it was a boosted post, or people reached out and nobody got back to them that day. I’d want to see what you ran before I say we’d do better.'],
+    ['I already boost my posts.', 'A boost usually gets you likes. What we set up asks for one thing, a call or a quote request, and only from people close enough to hire you. Want to see the difference with your own photos?'],
+    ['How much is it?', `${p} a month for us, and our work is free for the first ${free} days. The ad budget is separate. It goes on your own card, straight to Facebook, and I’d start around $20 to $30 a day. You can stop it any time.`],
+    ['That’s a lot.', 'It can be. What’s one good job worth to you? If a couple of extra jobs a month wouldn’t cover it, I’ll tell you not to do it.'],
+    ['We get all our work from word of mouth.', 'That means people like you, and that’s who ads work best for. You can’t turn word of mouth up in a slow month. You can with ads.'],
+    ['I’m already too busy.', 'Good problem to have. Are they the jobs you want? We can run ads for just the bigger ones, and turn them off any week you’re full.'],
+    ['I already have someone for marketing.', 'Fair. Do they tell you every month what you spent and how many calls came from it? If yes, keep them. If not, let me show you two ads and you can compare.'],
+    ['Can you guarantee me leads?', 'No, and I’d be careful with anyone who does. What I can promise is you’ll see every dollar spent and every lead that came in, and you can stop whenever you want.'],
     ['How old are you guys?', 'We’re students, yes. That’s why we’re affordable and quick to answer. Give us a month; if you don’t like what you see, cancel.'],
-    ['Just send me an email.', 'Happy to. What’s the best address? I’ll send a one-page check-up of your Google profile so it’s actually useful. When’s a good time to call after you’ve looked?'],
-    ['I’m busy right now.', 'No problem. Is later today or tomorrow morning better? It takes five minutes.'],
-    ['Google doesn’t matter for my business.', 'When someone needs you today, most search “near me” and call one of the top three on the map. Want me to tell you where you show up right now?']
+    ['Just send me an email.', 'Happy to. What’s the best address? I’ll send two ads I’d run for you, so there’s something real to look at. When’s a good time to call after you’ve seen them?'],
+    ['I’m busy right now.', 'No problem. Is later today or tomorrow morning better? It takes five minutes.']
   ];
 };
 function dLead(id) {
   const l = S.leads[id]; if (!l) return '';
   const sc = score(l), rs = reasons(l), camps = Object.values(S.campaigns);
   const seq = l.seq && S.campaigns[l.seq.campaignId];
-  const sp = S.ai['script:' + id] || l.script;
+  const sp = S.ai['script:' + id] || (l.script?.kind === 'ads' ? l.script : null); // older scripts sold something else
   const field = (k, label, type = 'text', extra = '') => `<label>${label}<input type="${type}" data-lf="${k}" data-id="${esc(id)}" value="${esc(l[k] ?? '')}" ${extra}></label>`;
   return `
-  <div class="head"><div class="row" style="gap:12px;align-items:flex-start"><span class="score ${scoreClass(sc)}" style="width:52px;height:52px;font-size:20px" title="Opportunity score">${sc}</span>
+  <div class="head"><div class="row" style="gap:12px;align-items:flex-start"><span class="score ${scoreClass(sc)}" style="width:52px;height:52px;font-size:20px" title="How well Meta ads fit them, 0 to 100">${sc}</span>
     <div><h2>${esc(l.name)}</h2><p class="mute" style="margin:4px 0 0">${esc([l.town, l.state].filter(Boolean).join(', '))}${l.trade ? ' · ' + esc(l.trade) : ''}${l.source ? ' · from ' + esc(l.source) : ''}</p></div></div>
     <button class="ghost" data-act="closeDrawer" aria-label="Close">Close</button></div>
   <div class="row" style="margin-bottom:14px">
     ${l.phone ? `<a class="pill pink" style="font-size:16px;padding:8px 14px;text-decoration:none" href="tel:${esc(digits(l.phone))}">Call ${esc(l.phone)}</a>` : ''}
-    ${safeUrl(l.maps) ? `<a class="pill" href="${esc(safeUrl(l.maps))}" target="_blank" rel="noopener">Google listing</a>` : ''}
+    <a class="pill" href="${esc(adLib(l.name))}" target="_blank" rel="noopener">See their ads</a>
+    ${safeUrl(l.fb) ? `<a class="pill" href="${esc(safeUrl(l.fb))}" target="_blank" rel="noopener">Facebook page</a>` : ''}
+    ${safeUrl(l.maps) ? `<a class="pill" href="${esc(safeUrl(l.maps))}" target="_blank" rel="noopener">Map</a>` : ''}
     ${safeUrl(l.website) ? `<a class="pill" href="${esc(safeUrl(l.website))}" target="_blank" rel="noopener">Website</a>` : ''}
     ${whenPill(l)}${l.open && l.close ? `<span class="pill">${l.open === '24h' || l.close === '24h' ? 'Listed as open 24 hours' : `Hours ${esc(LIB.fmtMin(LIB.mins(l.open)))}–${esc(LIB.fmtMin(LIB.mins(l.close)))}, their time`}</span>` : ''}
   </div>
+  ${adToggle(l)}
   ${rs.length || l.why ? `<div class="card flat" style="margin-bottom:14px">${l.why ? `<p style="margin-top:0"><b>Why call:</b> ${esc(l.why)}</p>` : ''}<div class="chips">${rs.map(r => `<span class="chip">${esc(r)}</span>`).join('')}</div>${l.evidence ? `<p class="small mute" style="margin-bottom:0">Activity seen: ${esc(l.evidence)}</p>` : ''}</div>` : ''}
   ${l.prep?.opener || l.prep?.facts ? `<div class="card flat" style="margin-bottom:14px"><b>Researched for you</b>${l.prep.facts ? `<p>${esc(l.prep.facts)}</p>` : ''}${l.prep.opener ? `<p style="margin-bottom:0"><b>Open with:</b> “${esc(l.prep.opener)}”</p>` : ''}</div>` : ''}
   <div class="kv" style="margin-bottom:14px">
@@ -876,7 +897,7 @@ function dLead(id) {
   <div class="row" style="margin:8px 0 16px">${[['No answer', 'No answer', 2], ['Call back', 'Call back', 1], ['Booked a meeting', 'Booking call', null], ['Not interested', 'Not interested', null], ['Wrong number', 'Wrong number', null]].map(([t, st, d]) => `<button class="sm" data-act="quickLog" data-id="${esc(id)}" data-st="${esc(st)}" data-d="${d ?? ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
   <label>Notes<textarea data-lf="notes" data-id="${esc(id)}" placeholder="What they said, who to ask for, best time to call…">${esc(l.notes || '')}</textarea></label>
   <details style="margin-top:14px"><summary>Contact details</summary><div class="kv" style="margin-top:10px">
-    ${field('name', 'Business name')}${field('askFor', 'Ask for')}${field('phone', 'Phone', 'tel')}${field('email', 'Email', 'email')}${field('website', 'Website', 'url')}${field('town', 'Town')}${field('state', 'State')}${field('trade', 'Trade')}${field('reviews', 'Google reviews', 'number', 'min="0"')}${field('rating', 'Rating', 'number', 'min="0" max="5" step="0.1"')}
+    ${field('name', 'Business name')}${field('askFor', 'Ask for')}${field('phone', 'Phone', 'tel')}${field('email', 'Email', 'email')}${field('website', 'Website', 'url')}${field('fb', 'Facebook page', 'url')}${field('town', 'Town')}${field('state', 'State')}${field('trade', 'Trade')}${field('reviews', 'Reviews', 'number', 'min="0"')}${field('rating', 'Rating', 'number', 'min="0" max="5" step="0.1"')}
   </div></details>
   <section class="sec"><div class="spread"><h3>Call script</h3><button class="sm" data-act="aiScript" data-id="${esc(id)}" ${S.ai['busy:' + id] || !cap.sample ? 'disabled' : ''}>${S.ai['busy:' + id] ? '<span class="spin"></span> Writing…' : sp ? 'Rewrite with AI' : 'Write with AI'}</button></div>
     ${sp ? `<div class="grid" style="gap:10px;margin-top:10px">
@@ -884,7 +905,7 @@ function dLead(id) {
       <div class="card"><b>The pitch</b><p>${esc(sp.pitch)}</p></div>
       ${Array.isArray(sp.questions) && sp.questions.length ? `<div class="card"><b>Ask</b><ul>${sp.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul></div>` : ''}
       <div class="card"><b>Close</b><p>${esc(sp.close)}</p></div>
-      <div class="card"><b>Voicemail (under 20 seconds)</b><p>${esc(sp.voicemail)}</p></div></div>` : `<p class="mute small">AI writes an opener built on this lead's reviews, rating and town, plus a voicemail.</p>`}
+      <div class="card"><b>Voicemail (under 20 seconds)</b><p>${esc(sp.voicemail)}</p></div></div>` : `<p class="mute small">AI writes an opener from what we know about this lead, plus a voicemail.</p>`}
     <details style="margin-top:10px"><summary>Answers to common pushback</summary>${OBJ().map(([q, a]) => `<p><b>“${esc(q)}”</b><br>${esc(a)}</p>`).join('')}
       <div class="row" style="margin-top:8px"><input id="objq" placeholder="They said something else? Type it"><button class="sm" data-act="aiObj" data-id="${esc(id)}" ${cap.sample ? '' : 'disabled'}>Ask AI</button></div>
       ${S.ai['obj:' + id] ? `<p class="pre" style="margin-top:8px">${esc(S.ai['obj:' + id])}</p>` : ''}</details>
@@ -895,7 +916,7 @@ function dLead(id) {
       : seq ? `<p>In <b>${esc(seq.name)}</b> · ${l.seq.step >= 0 ? `sent step ${l.seq.step + 1} of ${seq.steps.length} on ${esc(fmtDate(l.seq.lastAt))}` : 'waiting for the first email'}${l.seq.stopped ? ' · <b>stopped</b>' : ''}</p><button class="sm" data-act="stopSeq" data-id="${esc(id)}">${l.seq.stopped ? 'Remove from sequence' : 'Stop emails'}</button>`
       : camps.length ? `<div class="row"><select id="enrollc" style="width:auto">${camps.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><button class="sm" data-act="enrollOne" data-id="${esc(id)}">Add to campaign</button></div>` : '<p class="mute small">Make a campaign on the Cold email tab first.</p>'}
   </section>
-  <section class="sec"><div class="row"><a class="pill pink" style="font-size:15px;padding:8px 14px;text-decoration:none" href="#audit" data-act="auditFor" data-id="${esc(id)}">Build a check-up for a meeting</a>
+  <section class="sec"><div class="row"><a class="pill pink" style="font-size:15px;padding:8px 14px;text-decoration:none" href="#audit" data-act="auditFor" data-id="${esc(id)}">Build their ad plan for a meeting</a>
     ${l.clientId && S.clients[l.clientId] ? `<button data-act="openClient" data-id="${esc(l.clientId)}">Open client</button>` : `<button class="go" data-act="makeClient" data-id="${esc(id)}">Make client</button>`}</div></section>
   <section class="sec"><h3>History</h3><div class="log" style="margin-top:8px">${(l.log || []).map(x => `<div><b>${esc(x.by || 'Someone')}</b> · ${esc(fmtWhen(x.at))}<br>${esc(x.text)}</div>`).join('') || '<p class="mute small">Nothing logged yet.</p>'}</div>
     <div class="row" style="margin-top:20px"><button class="sm ghost" data-act="delLead" data-id="${esc(id)}" style="color:var(--bad)">Delete lead</button></div></section>`;
@@ -904,18 +925,19 @@ async function aiScript(id) {
   const l = S.leads[id]; if (!l) return;
   S.ai['busy:' + id] = true; renderDrawer();
   const st = S.settings;
-  const prompt = `Write a short cold-call script for ${S.me || 'a caller'} from ${st.agency}. We sell: ${st.offer}, ${money(num(st.price) || 300)} a month.
-Business: ${l.name}. Trade: ${l.trade || 'local service'}. Town: ${l.town || ''}. Google reviews: ${l.reviews ?? 'unknown'}. Rating: ${l.rating ?? 'unknown'}. Ask for: ${l.askFor || 'the owner'}.
+  const prompt = `Write a short cold-call script for ${S.me || 'a caller'} from ${st.agency}. We sell: ${st.offer}, ${money(num(st.price) || 300)} a month. Our work is free for the first ${num(st.trialDays) || 7} days. The ad budget is separate: it goes on the client's own card, paid straight to Meta.
+Business: ${l.name}. Trade: ${l.trade || 'local service'}. Town: ${l.town || ''}. Reviews: ${l.reviews ?? 'unknown'}. Rating: ${l.rating ?? 'unknown'}. Ask for: ${l.askFor || 'the owner'}.
+Their Facebook ads: ${adWords(l)}.
 What we know: ${[l.why, ...reasons(l), l.notes].filter(Boolean).join('. ')}
-Rules: sound like a real person, plain words, no hype. Use only the facts above; never claim a ranking or a result we can't know. Never promise "#1 on Google". The opener must name something specific about their Google profile in under 25 words.
-Return JSON: {"opener":"","pitch":"2-3 sentences","questions":["3 short discovery questions"],"close":"ask for a 15-minute meeting or a free trial","voicemail":"under 20 seconds"}`;
-  try { const r = await askJSON(prompt); S.ai['script:' + id] = r; await saveLead(id, { script: r }); } catch (e) { toast(e.message, true); }
+Rules: sound like a real person, plain words, no hype. Use only the facts above. Never promise leads, sales or a result. Say whether they run ads only if it was checked; if it wasn't, ask them. The opener is under 25 words and about their own business.
+Return JSON: {"opener":"","pitch":"2-3 sentences","questions":["3 short discovery questions"],"close":"ask for a 15-minute meeting where we show two ads we'd run for them","voicemail":"under 20 seconds"}`;
+  try { const r = { ...await askJSON(prompt), kind: 'ads' }; S.ai['script:' + id] = r; await saveLead(id, { script: r }); } catch (e) { toast(e.message, true); }
   S.ai['busy:' + id] = false; renderDrawer();
 }
 async function aiObj(id) {
   const q = $('#objq')?.value.trim(); if (!q) return;
   const l = S.leads[id]; S.ai['obj:' + id] = 'Thinking…'; renderDrawer();
-  try { S.ai['obj:' + id] = await askText(`I'm on a cold call selling ${S.settings.offer} at ${money(num(S.settings.price) || 300)}/month to ${l.name}, a ${l.trade || 'local business'} in ${l.town || 'town'}. They just said: "${q}". Give me one calm, honest answer I can say out loud (2-3 sentences), then one question that keeps the conversation going. No hype, no promises about rankings.`); } catch (e) { S.ai['obj:' + id] = e.message; }
+  try { S.ai['obj:' + id] = await askText(`I'm on a cold call selling ${S.settings.offer} at ${money(num(S.settings.price) || 300)}/month to ${l.name}, a ${l.trade || 'local business'} in ${l.town || 'town'}. They just said: "${q}". Give me one calm, honest answer I can say out loud (2-3 sentences), then one question that keeps the conversation going. The ad budget is separate and goes on their own card, paid to Meta. No hype, and never promise a number of leads.`); } catch (e) { S.ai['obj:' + id] = e.message; }
   renderDrawer();
 }
 async function makeClient(id) {
@@ -928,44 +950,50 @@ async function makeClient(id) {
 }
 
 /* ======================================================================
-   CHECK-UP (audit one-pager for meetings)
+   AD PLAN (one page for meetings: two ads we'd run, who sees them, what it costs)
    ====================================================================== */
+const planOf = l => (l?.audit?.kind === 'ads' ? l.audit : null); // older one-pagers were about something else
 function vAudit() {
   const A = S.audit, l = S.leads[A.leadId];
-  const d = A.data || l?.audit || null;
+  const d = A.data || planOf(l);
   return `
-  <div class="spread" style="margin-bottom:16px"><div><h1>Google profile check-up</h1><p class="mute" style="max-width:66ch">Bring this to a meeting. AI looks up the business and three nearby competitors, then builds a one-page report: how they compare, what's costing them calls, and your 30-day plan. Download it and print it, or show it on your phone.</p></div></div>
+  <div class="spread" style="margin-bottom:16px"><div><h1>Ad plan</h1><p class="mute" style="max-width:66ch">Bring this to a meeting. AI looks up the business and writes two ads you'd run for them, who would see them, what to spend and what happens in the first week. Download it and print it, or show it on your phone.</p></div></div>
   <div class="card" style="margin-bottom:20px"><div class="grid g3" style="gap:10px;align-items:end">
     <label>Pick a lead<input id="a_lead" list="leadnames" placeholder="Start typing a business…" value="${esc(l ? `${l.name} — ${l.town || ''}` : '')}"></label>
     <label>Or business name<input id="a_name" value="${esc(l ? '' : A.name)}" placeholder="Deluca Painting"></label>
     <label>Town<input id="a_town" value="${esc(l ? '' : A.town)}" placeholder="Warminster, PA"></label>
   </div>
   <datalist id="leadnames">${leads().slice(0, 1200).map(x => `<option value="${esc(`${x.name} — ${x.town || ''}`)}">`).join('')}</datalist>
-  <div class="row" style="margin-top:12px"><button class="go" data-act="runAudit" ${A.busy || !cap.sample || !cap.web ? 'disabled' : ''}>${A.busy ? '<span class="spin"></span> Researching… (about a minute)' : d ? 'Research again' : 'Build the check-up'}</button>
+  <div class="row" style="margin-top:12px"><button class="go" data-act="runAudit" ${A.busy || !cap.sample || !cap.web ? 'disabled' : ''}>${A.busy ? '<span class="spin"></span> Writing the ads… (about a minute)' : d ? 'Write it again' : 'Build the ad plan'}</button>
     ${d ? `<button class="dark" data-act="dlAudit" ${cap.dl ? '' : 'disabled'}>Download to print</button><button data-act="copyAudit">Copy as text</button>` : ''}</div>
   ${!cap.web && cap.tried ? '<p class="note warn" style="margin-top:10px">This needs AI web search, which isn\'t on in this view. Open KBP HQ in claude.ai.</p>' : ''}
   ${A.err ? `<p class="note bad" style="margin-top:10px">${esc(A.err)}</p>` : ''}</div>
-  ${d ? auditPaper(d) + auditPrep(d) : `<div class="empty"><h3>No check-up yet</h3><p>Pick the business you're meeting and click “Build the check-up”.</p></div>`}`;
+  ${d ? auditPaper(d) + auditPrep(d) : `<div class="empty"><h3>No ad plan yet</h3><p>Pick the business you're meeting and click “Build the ad plan”.</p></div>`}`;
+}
+const planBudget = d => Math.max(5, Math.min(200, Math.round(num(d.daily_budget) || 20)));
+/* how one ad looks in someone's feed; also used by the new-ad form in ads.js */
+function adMock({ page, text, headline, button, photo, img }) {
+  return `<div class="admock"><div class="adtop"><span class="adava" aria-hidden="true">${esc(String(page || '?').trim().slice(0, 1).toUpperCase())}</span><div><b>${esc(page)}</b><span>Sponsored</span></div></div>
+    <p class="adtext">${esc(text)}</p>
+    ${img ? `<img src="${esc(img)}" alt="The photo in this ad">` : `<div class="adpic"><span><b>Photo</b>${esc(photo || 'A real photo of their work')}</span></div>`}
+    <div class="adfoot"><b>${esc(headline)}</b><span class="adbtn">${esc(button || 'Call now')}</span></div></div>`;
 }
 function auditPaper(d) {
-  const st = S.settings, g = d.google || {};
-  const sc = Math.max(0, Math.min(100, num(d.presence_score) ?? 50));
-  const comp = [{ name: d.business, reviews: num(g.reviews), you: true }, ...(d.competitors || []).slice(0, 4).map(c => ({ name: c.name, reviews: num(c.reviews), rating: num(c.rating) }))];
-  const mx = Math.max(1, ...comp.map(c => c.reviews || 0));
-  const facts = [['Google reviews', g.reviews ?? '–'], ['Rating', g.rating != null ? g.rating + '★' : '–'], ['Newest review', g.latest_review || '–'], ['Replies to reviews', g.replies_to_reviews || '–'], ['Website', g.has_website === true ? 'Yes' : g.has_website === false ? 'None found' : '–'], ['Recent posts', g.recent_posts === true ? 'Yes' : g.recent_posts === false ? 'None' : '–']];
+  const st = S.settings, price = money(num(st.price) || 300), free = num(st.trialDays) || 7, day = planBudget(d);
+  const li = (a, n) => (Array.isArray(a) ? a : []).slice(0, n);
+  const cost = [['Ad budget', `$${day} a day`, `About ${money(day * 30)} a month, paid to Meta on your own card. Change it or stop it any time.`], ['Our work', `${price} a month`, `Free for the first ${free} days. We make the ads, watch them and report every lead.`]];
   return `<article class="paper" id="paper">
-    <div class="spread" style="align-items:flex-start;margin-bottom:18px"><div><p class="mute" style="margin:0 0 6px;font-weight:600">Google profile check-up · ${esc(fmtDate(Date.now()))}, ${new Date().getFullYear()}</p><h2 style="font-size:clamp(26px,3.4vw,36px)">${esc(d.business)}</h2><p class="mute" style="margin:4px 0 0">${esc(d.town || '')}</p></div>
-      <div class="ring" style="background:conic-gradient(#ff2e7e ${sc * 3.6}deg,#e3eef2 0)" role="img" aria-label="Presence score ${sc} out of 100"><b>${sc}</b></div></div>
-    <div class="grid g3" style="gap:10px;margin-bottom:22px">${facts.map(([k, v]) => `<div style="background:#f1f8fb;border-radius:10px;padding:10px 12px"><div class="mute" style="font-size:13px;font-weight:600">${esc(k)}</div><div style="font-weight:700;font-size:18px">${esc(v)}</div></div>`).join('')}</div>
-    <h3 style="margin-bottom:10px">Reviews next to nearby competitors</h3>
-    <div class="bars" style="margin-bottom:22px">${comp.map(c => `<div class="bar${c.you ? ' hot' : ''}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(c.name)}">${esc(c.you ? 'You' : c.name)}</span><span><i style="width:${((c.reviews || 0) / mx * 100).toFixed(1)}%"></i></span><b>${c.reviews ?? '?'}</b></div>`).join('')}</div>
+    <div style="margin-bottom:20px"><p class="mute" style="margin:0 0 6px;font-weight:600">Facebook and Instagram ad plan · ${esc(fmtDate(Date.now()))}, ${new Date().getFullYear()}</p><h2 style="font-size:clamp(26px,3.4vw,36px)">${esc(d.business)}</h2><p class="mute" style="margin:4px 0 0">${esc([d.town, d.what_they_do].filter(Boolean).join(' · '))}</p></div>
+    <h3 style="margin-bottom:10px">Two ads we'd start with</h3>
+    <div class="grid g2" style="gap:16px;margin-bottom:24px">${li(d.ads, 2).map(a => adMock({ page: d.business, text: a.text, headline: a.headline, button: a.button, photo: a.photo })).join('')}</div>
     <div class="grid g2" style="gap:22px">
-      <div><h3 style="margin-bottom:8px">What's costing you calls</h3>${(d.gaps || []).slice(0, 5).map(x => `<p><b>${esc(x.title)}</b><br><span class="mute">${esc(x.why_it_costs_calls || x.detail || '')}</span></p>`).join('')}
-        ${(d.strengths || []).length ? `<h3 style="margin:16px 0 8px">What's already working</h3><ul style="margin:0;padding-left:20px">${d.strengths.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>
-      <div><h3 style="margin-bottom:8px">Our first 30 days</h3><ol class="steps">${(d.plan_30_days || []).slice(0, 6).map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
-        <div style="margin-top:18px;background:#06222e;color:#e4f3f8;border-radius:12px;padding:16px"><div style="font-family:var(--head);font-size:22px;font-weight:700">${esc(st.agency)} · ${money(num(st.price) || 300)}/month</div><p style="margin:6px 0 0;color:#cfe6ee">${esc(st.offer)}.</p><p style="margin:8px 0 0;color:#cfe6ee">${esc([S.me, st.phone, st.website].filter(Boolean).join(' · '))}</p></div></div>
+      <div><h3 style="margin-bottom:8px">Who sees them</h3><ul style="margin:0;padding-left:20px">${li(d.who_sees_them, 4).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <h3 style="margin:18px 0 8px">What it costs</h3>${cost.map(([k, v, t]) => `<div style="background:#f1f8fb;border-radius:10px;padding:10px 12px;margin-bottom:8px"><div class="spread"><span class="mute" style="font-weight:600">${esc(k)}</span><b style="font-size:18px">${esc(v)}</b></div><div class="mute" style="font-size:14px">${esc(t)}</div></div>`).join('')}</div>
+      <div><h3 style="margin-bottom:8px">Your first ${free} days</h3><ol class="steps">${li(d.first_7_days, 6).map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
+        ${li(d.need_from_them, 5).length ? `<h3 style="margin:18px 0 8px">What we need from you</h3><ul style="margin:0;padding-left:20px">${li(d.need_from_them, 5).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>
     </div>
-    <p class="mute" style="font-size:13px;margin-top:20px">Figures come from public Google and web listings on the date above and change daily. Competitor counts are approximate.</p>
+    <div style="margin-top:22px;background:#06222e;color:#e4f3f8;border-radius:12px;padding:16px"><div style="font-family:var(--head);font-size:22px;font-weight:700">${esc(st.agency)}</div><p style="margin:6px 0 0;color:#cfe6ee">${esc([S.me, st.phone, st.website].filter(Boolean).join(' · '))}</p></div>
+    <p class="mute" style="font-size:13px;margin-top:16px">Nobody can promise how many leads ads will bring. You'll see every dollar spent and every lead that comes in.</p>
   </article>`;
 }
 function auditPrep(d) {
@@ -974,7 +1002,7 @@ function auditPrep(d) {
     <div class="card"><h3>Talking points (just for you)</h3><ul>${(d.talking_points || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <h3 style="margin-top:14px">Questions to ask them</h3><ul>${(d.questions_to_ask || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
     <div class="card"><h3>If they push back</h3>${(d.objections || []).map(o => `<p><b>“${esc(o.they_say)}”</b><br>${esc(o.you_say)}</p>`).join('')}
-      ${src.length ? `<p class="small mute">Where AI looked: ${src.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(' ')}. Check the numbers on their Google listing before the meeting.</p>` : ''}</div></section>`;
+      <p class="small mute">${src.length ? `Where AI looked: ${src.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(' ')}. ` : ''}Read both ads before you show them. AI can get a service or a town wrong.</p></div></section>`;
 }
 function pickAuditLead() {
   const v = $('#a_lead')?.value.trim() || '';
@@ -983,38 +1011,46 @@ function pickAuditLead() {
   S.audit.name = $('#a_name')?.value.trim() || ''; S.audit.town = $('#a_town')?.value.trim() || '';
   return l;
 }
+/* what an ad may and may not say; shared by every prompt that writes one */
+const AD_RULES = `- Use only facts you were given or found. Never invent a price, discount, guarantee, license, award, review or years in business.
+- Plain words, spoken to one customer. The first line of "text" has to make sense on its own. "text" is under 45 words, "headline" is under 40 characters.
+- No emoji, no hashtags, no all caps, and nothing that points at something personal about the reader (age, health, money, religion, family). Meta rejects those.`;
 async function runAudit() {
   const A = S.audit, l = pickAuditLead();
   const name = l ? l.name : A.name, town = l ? [l.town, l.state].filter(Boolean).join(', ') : A.town;
   if (!name) { toast('Pick a lead or type a business name.', true); return; }
   A.busy = true; A.err = ''; A.data = null; renderMain();
-  const prompt = `Research the Google presence of this local business for a sales meeting.
+  const prompt = `Plan Facebook and Instagram ads for this local business, for a first meeting with the owner.
 Business: ${name}
 Town: ${town || 'unknown'}
-Trade: ${l?.trade || 'unknown'}${l?.phone ? `\nPhone: ${l.phone}` : ''}${l?.website ? `\nWebsite: ${l.website}` : ''}
-We are a small agency that improves Google Business Profiles and sets up local ads.
-Use web search. Find their Google Business Profile details and 3 competitors in the same trade nearby, with their review counts.
-Rules: use only facts you found; use null where you did not find something; never invent review counts. Be specific and plain. Gaps must be things we can actually fix (reviews, review replies, photos, posts, hours, services, website link, categories). Never promise a ranking.
+Trade: ${l?.trade || 'unknown'}${l?.phone ? `\nPhone: ${l.phone}` : ''}${l?.website ? `\nWebsite: ${l.website}` : ''}${l?.fb ? `\nFacebook page: ${l.fb}` : ''}
+Use web search to learn what they really do: their services, the towns they cover, what their reviews praise, any offer on their site.
+Rules for the two ads:
+${AD_RULES}
+- Make the two ads different: one leads with a problem the customer has, the other with proof of good work.
+- "button" is "Call now" or "Get quote". "photo" is one picture the owner could take with a phone this week.
+Rules for the rest:
+- "daily_budget": whole dollars from 15 to 50, higher when one job in this trade is worth more.
+- Never predict calls, leads, sales or a cost per lead, and never say whether they already run ads. You can't see that.
 Return JSON only:
-{"business":"","town":"","presence_score":0,"google":{"reviews":null,"rating":null,"latest_review":"e.g. 2 weeks ago","replies_to_reviews":"none|some|most|unknown","has_website":null,"recent_posts":null,"photos":"few|some|many|unknown"},"competitors":[{"name":"","reviews":null,"rating":null}],"strengths":[""],"gaps":[{"title":"","why_it_costs_calls":""}],"plan_30_days":["5 concrete steps"],"talking_points":["4 points"],"questions_to_ask":["4 questions"],"objections":[{"they_say":"","you_say":""}],"sources":["https://"]}
-presence_score: 0-100, how strong their Google profile is next to those competitors.`;
+{"business":"","town":"","what_they_do":"under 12 words","ads":[{"headline":"","text":"","button":"Call now","photo":""},{"headline":"","text":"","button":"Call now","photo":""}],"who_sees_them":["3 short lines: where, how far out, what ages"],"daily_budget":25,"need_from_them":["3 or 4 short things, like access to their Facebook Page and 5 job photos"],"first_7_days":["5 short steps"],"talking_points":["4 points"],"questions_to_ask":["4 questions, one about what a good job is worth"],"objections":[{"they_say":"","you_say":""}],"sources":["https://"]}`;
   try {
     const d = await askJSON(prompt, true);
-    if (!d || typeof d !== 'object' || !d.business) throw new Error('AI didn\'t return a usable check-up. Try again.');
-    A.data = d;
-    if (l) await logLead(l.id, 'Built a Google check-up', { audit: d });
+    if (!d || typeof d !== 'object' || !Array.isArray(d.ads) || !d.ads.some(a => a?.text)) throw new Error('AI didn\'t return a usable ad plan. Try again.');
+    A.data = { ...d, business: d.business || name, town: d.town || town, kind: 'ads' };
+    if (l) await logLead(l.id, 'Built an ad plan', { audit: A.data });
   } catch (e) { A.err = e.message; }
   A.busy = false; renderMain();
 }
 function auditText(d) {
-  const g = d.google || {};
-  return [`Google profile check-up: ${d.business} (${d.town || ''})`, `Presence score: ${d.presence_score}/100`, `Reviews: ${g.reviews ?? '?'} · Rating: ${g.rating ?? '?'}`, '', 'Competitors:', ...(d.competitors || []).map(c => `- ${c.name}: ${c.reviews ?? '?'} reviews`), '', 'What\'s costing you calls:', ...(d.gaps || []).map(x => `- ${x.title}: ${x.why_it_costs_calls || ''}`), '', 'Our first 30 days:', ...(d.plan_30_days || []).map((x, i) => `${i + 1}. ${x}`), '', `${S.settings.agency} · ${money(num(S.settings.price) || 300)}/month`].join('\n');
+  const st = S.settings, day = planBudget(d), list = a => (Array.isArray(a) ? a : []);
+  return [`Facebook and Instagram ad plan: ${d.business}${d.town ? ` (${d.town})` : ''}`, '', ...list(d.ads).slice(0, 2).flatMap((a, i) => [`Ad ${i + 1}: ${a.headline}`, a.text, `Button: ${a.button || 'Call now'}`, `Photo: ${a.photo || ''}`, '']), 'Who sees them:', ...list(d.who_sees_them).map(x => `- ${x}`), '', `Ad budget: $${day} a day, about ${money(day * 30)} a month, paid to Meta on your own card.`, `Our work: ${money(num(st.price) || 300)} a month, free for the first ${num(st.trialDays) || 7} days.`, '', 'First week:', ...list(d.first_7_days).map((x, i) => `${i + 1}. ${x}`), '', st.agency].join('\n');
 }
 async function dlAudit() {
-  const d = S.audit.data || S.leads[S.audit.leadId]?.audit; if (!d || !cap.dl) return;
+  const d = S.audit.data || planOf(S.leads[S.audit.leadId]); if (!d || !cap.dl) return;
   const css = [...document.styleSheets].map(s => { try { return [...s.cssRules].map(r => r.cssText).join('\n'); } catch { return ''; } }).join('\n');
-  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Check-up: ${esc(d.business)}</title><style>${css.replace(/<\/style/gi, '')}\nbody{background:#fff;color:#0d1b22;padding:24px;color-scheme:light}.paper{box-shadow:none;max-width:900px;margin:0 auto}@media print{body{padding:0}.hint{display:none}}</style></head><body><p class="hint" style="max-width:900px;margin:0 auto 12px;color:#4a6470;font:14px Inter,sans-serif">To print or save as PDF: press Ctrl+P (Cmd+P on a Mac).</p>${$('#paper')?.outerHTML || ''}</body></html>`;
-  try { await cap.dl.save({ filename: `Check-up - ${String(d.business).replace(/[^\w .-]/g, '').slice(0, 60)}.html`, data: html }); toast('Saved. Open the file and print it.'); }
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ad plan: ${esc(d.business)}</title><style>${css.replace(/<\/style/gi, '')}\nbody{background:#fff;color:#0d1b22;padding:24px;color-scheme:light}.paper{box-shadow:none;max-width:900px;margin:0 auto}@media print{body{padding:0}.hint{display:none}}</style></head><body><p class="hint" style="max-width:900px;margin:0 auto 12px;color:#4a6470;font:14px Inter,sans-serif">To print or save as PDF: press Ctrl+P (Cmd+P on a Mac).</p>${$('#paper')?.outerHTML || ''}</body></html>`;
+  try { await cap.dl.save({ filename: `Ad plan - ${String(d.business).replace(/[^\w .-]/g, '').slice(0, 60)}.html`, data: html }); toast('Saved. Open the file and print it.'); }
   catch (e) { if (e?.code !== 'declined') toast('Couldn\'t save the file: ' + (e?.message || e?.code), true); }
 }
 
@@ -1022,24 +1058,24 @@ async function dlAudit() {
    COLD EMAIL
    ====================================================================== */
 const TPL = () => ({
-  name: 'Google profile check-up',
+  name: 'Facebook ads intro',
   steps: [
-    { wait: 0, subject: 'quick question about {{business}}', body: `Hi {{first_name}},\n\n{{opener}}\n\nWhen someone near {{town}} searches for a {{trade}}, Google shows three businesses first, and most of the calls go to those three. The order mostly comes down to reviews, replies and how active the profile is.\n\nThat's what we do at {{agency}}: we get your happy customers to leave reviews, reply to every review, and keep your profile active every week. {{price}} a month.\n\nWant a free one-page check-up of your Google profile? No call needed. Just reply "yes".\n\n{{sender}}` },
-    { wait: 3, subject: '', body: `Hi {{first_name}}, floating this back up. The check-up for {{business}} shows where you stand next to other {{trade}}s nearby and the three fixes that matter most. Want it?\n\n{{sender}}` },
-    { wait: 5, subject: '', body: `Hi {{first_name}}, I haven't heard back, so I'll guess now isn't the right time. If more calls from Google becomes a priority, reply "check-up" and I'll send it over.\n\n{{sender}}` }
+    { wait: 0, subject: 'two ads for {{business}}', body: `Hi {{first_name}},\n\n{{opener}}\n\nAt {{agency}} we run Facebook and Instagram ads for local businesses. We make the ads, show them only to people around {{town}}, and the calls come straight to you.\n\nIt's {{price}} a month, and our work is free for the first {{free_days}} days. The ad budget is separate and stays on your own card, so you control it.\n\nWant to see two ads I'd run for {{business}}? No call needed. Just reply "yes".\n\n{{sender}}` },
+    { wait: 3, subject: '', body: `Hi {{first_name}}, floating this back up. I can send two ads written for {{business}}, so you can see exactly what people around {{town}} would see. Want them?\n\n{{sender}}` },
+    { wait: 5, subject: '', body: `Hi {{first_name}}, I haven't heard back, so I'll guess now isn't the right time. If you want more calls coming in later on, reply "ads" and I'll send the two I'd start with.\n\n{{sender}}` }
   ]
 });
 function fillTpl(t, l) {
   const st = S.settings;
-  const map = { first_name: firstName(l), business: l.name || '', town: l.town || 'you', trade: (l.trade || 'business').toLowerCase(), reviews: l.reviews ?? 'a few', rating: l.rating ?? '', opener: l.opener || defaultOpener(l), sender: S.me || 'The KBP team', agency: st.agency, price: money(num(st.price) || 300) };
+  const map = { first_name: firstName(l), business: l.name || '', town: l.town || 'you', trade: (l.trade || 'business').toLowerCase(), reviews: l.reviews ?? 'a few', rating: l.rating ?? '', opener: l.opener || defaultOpener(l), sender: S.me || 'The KBP team', agency: st.agency, price: money(num(st.price) || 300), free_days: num(st.trialDays) || 7 };
   return String(t || '').replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k) => (k in map ? String(map[k]) : m));
 }
 function defaultOpener(l) {
-  const r = num(l.reviews);
-  if (r === 0) return `I looked up ${l.name} on Google and noticed there aren't any reviews on your profile yet.`;
-  if (r != null && r < 25) return `I looked up ${l.name} on Google. You've got ${r} reviews, while the busiest ${(l.trade || 'businesses').toLowerCase()} near you usually have 100 or more.`;
-  if (num(l.rating) != null && num(l.rating) < 4.5) return `I looked up ${l.name} on Google and saw a few reviews that haven't been answered yet.`;
-  return `I came across ${l.name} while looking at ${(l.trade || 'local businesses').toLowerCase()} in ${l.town || 'your area'}.`;
+  const r = num(l.reviews), g = num(l.rating), town = l.town || 'your area';
+  if (l.adSt === 'none') return `I looked up ${l.name} in Facebook's ad library and didn't see any ads running right now.`;
+  if (l.adSt === 'running') return `I saw that ${l.name} is running ads on Facebook, and I had an idea for getting more calls out of them.`;
+  if (r != null && r >= 40 && g != null && g >= 4.5) return `I looked up ${l.name} and saw ${r} reviews at ${g} stars. That's the kind of business ads work well for.`;
+  return `I came across ${l.name} while looking at ${(l.trade || 'local businesses').toLowerCase()} in ${town}.`;
 }
 function footer() {
   const st = S.settings;
@@ -1108,7 +1144,7 @@ function vEmail() {
     </div>
   </div>
   <section class="sec"><h2>Emails in this campaign</h2>
-    <p class="mute small">Merge fields: ${['first_name', 'business', 'town', 'trade', 'reviews', 'opener', 'price', 'sender', 'agency'].map(t => `<span class="tag">{{${t}}}</span>`).join(' ')}. The address and stop line are added to every email.</p>
+    <p class="mute small">Merge fields: ${['first_name', 'business', 'town', 'trade', 'reviews', 'opener', 'price', 'free_days', 'sender', 'agency'].map(t => `<span class="tag">{{${t}}}</span>`).join(' ')}. The address and stop line are added to every email.</p>
     <label style="max-width:420px;margin-bottom:12px">Campaign name<input data-cf="name" value="${esc(c.name)}"></label>
     <div class="grid g3">${c.steps.map((s, i) => `<div class="card"><h3>${i === 0 ? 'Email 1' : `Follow-up ${i}`}</h3>
       ${i ? `<label>Days after the last email<input type="number" min="1" max="30" data-cs="wait" data-i="${i}" value="${esc(s.wait)}"></label>` : ''}
@@ -1148,9 +1184,9 @@ async function aiOpeners() {
   try {
     for (let i = 0; i < todo.length; i += 12) {
       const batch = todo.slice(i, i + 12);
-      const data = batch.map(l => ({ id: l.id, business: l.name, trade: l.trade, town: l.town, google_reviews: l.reviews, rating: l.rating, notes: [l.why, l.evidence].filter(Boolean).join(' ') }));
-      const out = await askJSON(`Write the first line of a cold email to each local business below, from a small agency that helps businesses get more calls from Google.
-Each line: one sentence, under 28 words, about something specific and true from the data given (review count, rating, town, trade). Friendly, plain, no flattery, no exclamation marks, no claims beyond the data. Don't mention the agency.
+      const data = batch.map(l => ({ id: l.id, business: l.name, trade: l.trade, town: l.town, reviews: l.reviews, rating: l.rating, facebook_ads: adWords(l), notes: [l.why, l.evidence].filter(Boolean).join(' ') }));
+      const out = await askJSON(`Write the first line of a cold email to each local business below, from a small agency that runs Facebook and Instagram ads for local businesses.
+Each line: one sentence, under 28 words, about something specific and true from the data given (the work they do, the town, good reviews, or their Facebook ads if they were checked). Friendly, plain, no flattery, no exclamation marks, no claims beyond the data. Never bring up a low rating. Don't mention the agency.
 Data: ${JSON.stringify(data)}
 Return JSON: {"openers":{"<id>":"sentence"}}`);
       const o = out?.openers || {};
@@ -1299,7 +1335,7 @@ Conversation, oldest first:
 ${convo}
 Classify the latest message from them and draft our reply from ${S.me || 'the team'}.
 Categories: interested, question, not_now, not_interested, unsubscribe, out_of_office, client_request, other.
-Reply rules: short, warm, plain text, no hype, answer what they asked. If interested, offer two specific times for a 15-minute call this week. If they say stop or not interested, a one-line polite sign-off and confirm we won't email again. Never promise rankings or results.
+Reply rules: short, warm, plain text, no hype, answer what they asked. If interested, offer two specific times for a 15-minute call this week. If they say stop or not interested, a one-line polite sign-off and confirm we won't email again. The ad budget is separate and goes on their own card, paid to Meta. Never promise results or a number of leads.
 ${who?.kind === 'lead' ? 'suggested_status must be one of: ' + STATUSES.join(', ') + '.' : 'suggested_status: null.'}
 Return JSON: {"category":"","summary":"one sentence","suggested_status":null,"reply":""}`);
     I.tri = r; I.reply = r?.reply || '';
@@ -1355,7 +1391,7 @@ function vClients() {
       <span class="spread"><b style="font-size:18px">${esc(c.name)}</b><span class="pill ${tone}">${esc(c.status)}</span></span>
       <span class="mute small">${esc([c.trade, c.town].filter(Boolean).join(' · '))} · ${money(num(c.price))}/mo${c.trialEnds && c.status === 'Trial' ? ' · trial ends ' + esc(fmtDate(c.trialEnds)) : ''}</span>
       <span class="meter" style="height:12px" role="img" aria-label="${done} of ${dl.length} done this month"><i style="width:${dl.length ? (done / dl.length * 100).toFixed(1) : 0}%"></i></span>
-      <span class="small">${done}/${dl.length} done this month${op ? ` · <b style="color:var(--bad)">${plural(op, 'open request')}</b>` : ''}</span></button>`;
+      <span class="small">${done}/${dl.length} done this month${op ? ` · <b style="color:var(--bad)">${plural(op, 'open request')}</b>` : ''}</span>${K.ads?.line(c) ? `<span class="small">${esc(K.ads.line(c))}</span>` : ''}</button>`;
   }).join('')}</div>`}
   ${open.length ? `<section class="sec"><h2>Open requests</h2><div class="list">${open.sort((a, b) => a.createdAt - b.createdAt).map(t => `<div class="item"><span class="pill ${t.status === 'Open' ? 'bad' : 'warn'}">${esc(t.status)}</span><div><button class="linkbtn" data-act="openClient" data-id="${esc(t.clientId)}">${esc(S.clients[t.clientId]?.name || 'Client')}: ${esc(t.title)}</button><div class="s">${esc(t.channel || '')} · ${esc(fmtWhen(t.createdAt))} · ${esc(t.by || '')}</div></div><span></span></div>`).join('')}</div></section>` : ''}`;
 }
@@ -1367,23 +1403,24 @@ function dClient(id) {
   const out = S.ai['ct:' + id];
   return `
   <div class="head"><div><h2>${esc(c.name)}</h2><p class="mute" style="margin:4px 0 0">${esc([c.trade, c.town].filter(Boolean).join(' · '))}</p></div><button class="ghost" data-act="closeDrawer">Close</button></div>
-  <div class="row" style="margin-bottom:14px">${c.phone ? `<a class="pill pink" style="font-size:16px;padding:8px 14px;text-decoration:none" href="tel:${esc(digits(c.phone))}">Call ${esc(c.phone)}</a>` : ''}${safeUrl(c.stripe) ? `<a class="pill" href="${esc(safeUrl(c.stripe))}" target="_blank" rel="noopener">Payment link</a>` : ''}${safeUrl(c.gbp) ? `<a class="pill" href="${esc(safeUrl(c.gbp))}" target="_blank" rel="noopener">Their Google profile</a>` : ''}</div>
+  <div class="row" style="margin-bottom:14px">${c.phone ? `<a class="pill pink" style="font-size:16px;padding:8px 14px;text-decoration:none" href="tel:${esc(digits(c.phone))}">Call ${esc(c.phone)}</a>` : ''}${safeUrl(c.stripe) ? `<a class="pill" href="${esc(safeUrl(c.stripe))}" target="_blank" rel="noopener">Payment link</a>` : ''}</div>
+  ${K.clientTop.map(f => { try { return f(c); } catch (e) { console.error(e); return ''; } }).join('')}
   <div class="kv">
     <label>Status<select data-cl="status" data-id="${esc(id)}">${CLIENT_ST.map(s => `<option ${s === c.status ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
     ${f('price', 'Price per month ($)', 'number', 'min="0"')}${f('start', 'Started', 'date')}${f('trialEnds', 'Trial ends', 'date')}
-    ${f('name', 'Business name')}${f('trade', 'Trade')}${f('town', 'Town')}${f('contact', 'Contact name')}${f('phone', 'Phone', 'tel')}${f('email', 'Email', 'email')}${f('stripe', 'Stripe payment link', 'url')}${f('gbp', 'Google profile link', 'url')}
+    ${f('name', 'Business name')}${f('trade', 'Trade')}${f('town', 'Town')}${f('contact', 'Contact name')}${f('phone', 'Phone', 'tel')}${f('email', 'Email', 'email')}${f('stripe', 'Stripe payment link', 'url')}
   </div>
-  <label style="margin-top:10px">Notes<textarea data-cl="notes" data-id="${esc(id)}" placeholder="Logins they gave you, what they care about, what to avoid…">${esc(c.notes || '')}</textarea></label>
+  <label style="margin-top:10px">Notes<textarea data-cl="notes" data-id="${esc(id)}" placeholder="Which jobs they want more of, what they care about, what to avoid…">${esc(c.notes || '')}</textarea></label>
   <section class="sec"><h3>${esc(new Date().toLocaleDateString('en-US', { month: 'long' }))} checklist</h3><div class="grid" style="gap:6px;margin-top:8px">${dl.map((d, i) => `<label class="check"><input type="checkbox" data-ch="clientCheck" data-id="${esc(id)}" data-i="${i}" ${ch[i] ? 'checked' : ''}> ${esc(d)}</label>`).join('')}</div></section>
   <section class="sec"><h3>Requests and service log</h3>
-    <div class="grid g2" style="gap:8px;margin-top:8px"><label>What they asked<input id="t_title" placeholder="Wants new holiday hours posted"></label><label>How<select id="t_ch"><option>Call</option><option>Text</option><option>Email</option><option>In person</option></select></label></div>
+    <div class="grid g2" style="gap:8px;margin-top:8px"><label>What they asked<input id="t_title" placeholder="Wants the ads paused for the holidays"></label><label>How<select id="t_ch"><option>Call</option><option>Text</option><option>Email</option><option>In person</option></select></label></div>
     <label style="margin-top:8px">Details<textarea id="t_detail" rows="3"></textarea></label>
     <div class="row" style="margin-top:8px"><button class="dark" data-act="addTicket" data-id="${esc(id)}">Log request</button></div>
     <div class="log" style="margin-top:12px">${tickets.map(t => `<div><div class="spread"><b>${esc(t.title)}</b><select aria-label="Request status" data-ch="ticketSt" data-id="${esc(t.id)}" style="width:auto;min-height:34px;padding:2px 8px;font-size:14px">${['Open', 'Waiting on client', 'Done'].map(s => `<option ${s === t.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div><span class="mute">${esc(t.channel || '')} · ${esc(fmtWhen(t.createdAt))} · ${esc(t.by || '')}</span>${t.detail ? `<div class="pre" style="margin-top:6px;font-size:14px">${esc(t.detail)}</div>` : ''}${t.reply ? `<div class="small" style="margin-top:6px"><b>Our reply:</b> ${esc(t.reply)}</div>` : ''}<div class="row" style="margin-top:6px"><button class="sm" data-act="aiTicket" data-id="${esc(t.id)}" ${cap.sample ? '' : 'disabled'}>Draft a reply with AI</button></div></div>`).join('') || '<p class="mute small">No requests yet.</p>'}</div>
   </section>
   <section class="sec"><h3>AI helpers for this client</h3>
-    <div class="tabs" style="margin:8px 0">${[['review', 'Reply to a Google review'], ['post', 'Write a Google post'], ['report', 'Monthly report email']].map(([k, t]) => `<button aria-pressed="${(S.ai['ctab:' + id] || 'review') === k}" data-act="ctab" data-id="${esc(id)}" data-v="${k}">${t}</button>`).join('')}</div>
-    ${clientTool(id, S.ai['ctab:' + id] || 'review')}
+    <div class="tabs" style="margin:8px 0">${[['ad', 'Write an ad'], ['lead', 'Text back a new lead'], ['report', 'Monthly report email']].map(([k, t]) => `<button aria-pressed="${(S.ai['ctab:' + id] || 'ad') === k}" data-act="ctab" data-id="${esc(id)}" data-v="${k}">${t}</button>`).join('')}</div>
+    ${clientTool(id, S.ai['ctab:' + id] || 'ad')}
     ${out ? `<div class="pre" style="margin-top:10px">${esc(out)}</div><div class="row" style="margin-top:8px"><button class="sm" data-act="copyAi" data-id="${esc(id)}">Copy</button></div>` : ''}
   </section>
   <div class="row" style="margin-top:24px"><button class="sm ghost" data-act="delClient" data-id="${esc(id)}" style="color:var(--bad)">Delete client</button></div>`;
@@ -1391,17 +1428,22 @@ function dClient(id) {
 function clientTool(id, k) {
   const busy = S.ai['cbusy:' + id];
   const btn = label => `<button class="dark" data-act="runClientAi" data-id="${esc(id)}" data-v="${k}" ${busy || !cap.sample ? 'disabled' : ''}>${busy ? '<span class="spin"></span> Writing…' : label}</button>`;
-  if (k === 'review') return `<div class="grid" style="gap:8px"><label>Stars<select id="ca_stars">${[5, 4, 3, 2, 1].map(n => `<option>${n}</option>`).join('')}</select></label><label>Paste the review<textarea id="ca_text" rows="4"></textarea></label>${btn('Write reply')}<p class="small mute">The owner posts the reply from their Google account, or you do if they've added you as a manager on the profile.</p></div>`;
-  if (k === 'post') return `<div class="grid" style="gap:8px"><label>What's the post about?<input id="ca_text" placeholder="Winter furnace tune-up special, booking now"></label>${btn('Write 2 versions')}</div>`;
-  return `<div class="grid g3" style="gap:8px">${[['ca_calls', 'Calls from Google'], ['ca_dirs', 'Direction requests'], ['ca_web', 'Website clicks'], ['ca_views', 'Profile views'], ['ca_rev', 'New reviews'], ['ca_posts', 'Posts made']].map(([i, t]) => `<label>${t}<input id="${i}" type="number" min="0"></label>`).join('')}</div><label style="margin-top:8px">Anything else to mention<input id="ca_text"></label><div style="margin-top:8px">${btn('Write the report')}</div><p class="small mute">Get the numbers from the Performance section of their Google Business Profile.</p>`;
+  if (k === 'ad') return `<div class="grid" style="gap:8px"><label>What should the ad push?<input id="ca_text" placeholder="Spring roof inspections, booking now"></label>${btn('Write 2 versions')}</div>`;
+  if (k === 'lead') return `<div class="grid" style="gap:8px"><label>What did the new lead ask for?<textarea id="ca_text" rows="3" placeholder="Wants a price for a 3-bedroom, found us on Facebook"></textarea></label>${btn('Write the text')}<p class="small mute">Send it to ${esc(S.clients[id]?.contact || 'the owner')} so they can text the lead back right away. A lead that waits a day is usually gone.</p></div>`;
+  const r = K.ads?.reportNums?.(id) || {};
+  return `<div class="grid g2" style="gap:8px">${[['ca_spend', 'Ad spend ($)', r.spend], ['ca_leads', 'Leads', r.leads], ['ca_calls', 'Calls from the ads', r.calls], ['ca_jobs', 'Jobs they booked from it', null]].map(([i, t, v]) => `<label>${t}<input id="${i}" type="number" min="0" value="${v ?? ''}"></label>`).join('')}</div><label style="margin-top:8px">Anything else to mention<input id="ca_text"></label><div style="margin-top:8px">${btn('Write the report')}</div><p class="small mute">${r.note ? esc(r.note) : 'Check their ads above and the first three fill in. Ask the owner how many jobs they booked.'}</p>`;
 }
 async function runClientAi(id, k) {
   const c = S.clients[id]; if (!c) return;
   const v = i => $('#' + i)?.value?.trim() || '';
   let prompt;
-  if (k === 'review') { if (!v('ca_text')) { toast('Paste the review first.', true); return; } prompt = `Write the owner's public reply to this ${v('ca_stars')}-star Google review of ${c.name}, a ${c.trade || 'local business'} in ${c.town || 'town'}. Review: "${v('ca_text')}". Rules: under 70 words, warm and specific to what they said, sign with the business name. For 1-3 stars: thank them, don't argue, don't share private details, invite them to call to make it right. No emoji.`; }
-  else if (k === 'post') { if (!v('ca_text')) { toast('Say what the post is about.', true); return; } prompt = `Write 2 versions of a Google Business Profile post for ${c.name}, a ${c.trade || 'local business'} in ${c.town || 'town'}. Topic: ${v('ca_text')}. Each under 120 words, plain language, mention the town naturally once, end with a clear action (call, book). No hashtags, no emoji. Label them Version 1 and Version 2.`; }
-  else prompt = `Write a short, friendly monthly report email from ${S.me || 'the team'} at ${S.settings.agency} to ${c.contact || 'the owner'} at ${c.name} for ${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}. Numbers this month from their Google profile: calls ${v('ca_calls') || 'n/a'}, direction requests ${v('ca_dirs') || 'n/a'}, website clicks ${v('ca_web') || 'n/a'}, profile views ${v('ca_views') || 'n/a'}, new reviews ${v('ca_rev') || 'n/a'}, posts made ${v('ca_posts') || 'n/a'}. Extra notes: ${v('ca_text') || 'none'}. Rules: plain text, under 160 words, lead with the best number, say what we'll do next month, don't invent numbers or comparisons, include a subject line at the top.`;
+  const who = `${c.name}, a ${c.trade || 'local business'} in ${c.town || 'town'}`;
+  if (k === 'ad') { if (!v('ca_text')) { toast('Say what the ad should push.', true); return; } prompt = `Write 2 versions of a Facebook and Instagram ad for ${who}. What it should push: ${v('ca_text')}.
+Rules:
+${AD_RULES}
+For each version give four lines: Headline, Text, Button (Call now or Get quote), Photo (what the picture should show). Label them Version 1 and Version 2.`; }
+  else if (k === 'lead') { if (!v('ca_text')) { toast('Say what the lead asked for.', true); return; } prompt = `Write the text message the owner of ${who} should send right now to a new lead from their Facebook ad. The lead asked: "${v('ca_text')}". Rules: under 45 words, friendly, says who it's from, one question that moves it to a visit or a call, no invented prices or times, no emoji. Then write a second text for the next day if they don't answer, under 30 words. Label them First text and Next day.`; }
+  else prompt = `Write a short, friendly monthly report email from ${S.me || 'the team'} at ${S.settings.agency} to ${c.contact || 'the owner'} at ${c.name} for ${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}. Numbers this month from their Facebook and Instagram ads: ad spend ${v('ca_spend') ? '$' + v('ca_spend') : 'n/a'}, leads ${v('ca_leads') || 'n/a'}, calls ${v('ca_calls') || 'n/a'}, jobs booked ${v('ca_jobs') || 'n/a'}. Extra notes: ${v('ca_text') || 'none'}. Rules: plain text, under 160 words, start with the number the owner cares about most, give a cost per lead only if both spend and leads are given, say it plainly if a number is bad, say what we'll do next month, don't invent numbers or comparisons, include a subject line at the top.`;
   S.ai['cbusy:' + id] = true; renderDrawer();
   try { S.ai['ct:' + id] = await askText(prompt); } catch (e) { toast(e.message, true); }
   S.ai['cbusy:' + id] = false; renderDrawer();
@@ -1409,7 +1451,7 @@ async function runClientAi(id, k) {
 async function aiTicket(tid) {
   const t = S.tickets[tid], c = S.clients[t?.clientId]; if (!t || !c) return;
   S.ai['ct:' + c.id] = 'Writing…'; renderDrawer();
-  try { S.ai['ct:' + c.id] = await askText(`Draft a short, friendly reply from ${S.me || 'the team'} at ${S.settings.agency} to our client ${c.contact || ''} at ${c.name}. They asked (by ${t.channel}): "${t.title}. ${t.detail || ''}". Say what we'll do and by when (suggest a realistic time, e.g. within 2 days). Plain text, under 90 words, no promises about rankings.`); } catch (e) { S.ai['ct:' + c.id] = e.message; }
+  try { S.ai['ct:' + c.id] = await askText(`Draft a short, friendly reply from ${S.me || 'the team'} at ${S.settings.agency} to our client ${c.contact || ''} at ${c.name}. They asked (by ${t.channel}): "${t.title}. ${t.detail || ''}". Say what we'll do and by when (suggest a realistic time, e.g. within 2 days). Plain text, under 90 words, no promises about results.`); } catch (e) { S.ai['ct:' + c.id] = e.message; }
   renderDrawer();
 }
 
@@ -1426,7 +1468,8 @@ function vSetup() {
       ${f('agency', 'Agency name')}
       <label>What you sell (AI uses this in every script and email)<textarea data-sf="offer" rows="3">${esc(s.offer)}</textarea></label>
       <div class="grid g2" style="gap:10px">${f('price', 'Price per client per month ($)', 'number', 'min="0"')}${f('goal', 'Monthly revenue goal ($)', 'number', 'min="0"')}</div>
-      ${f('phone', 'Agency phone (shown on check-ups and emails)', 'tel')}${f('website', 'Website or Instagram link')}
+      ${f('phone', 'Agency phone (shown on ad plans and emails)', 'tel')}${f('website', 'Website or Instagram link')}
+      ${f('bizId', 'Your Meta business portfolio ID', 'text', 'inputmode="numeric" placeholder="Numbers only"', 'Clients need it to give you access to their Page and ads. It\'s in Meta Business Suite: Settings, then Business portfolio info.')}
     </div></div>
     <div class="card"><h3>Cold email</h3><div class="grid" style="gap:10px">
       ${f('address', 'Mailing address (required by law in every cold email)', 'text', 'placeholder="PO Box 123, Newtown, PA 18940"', 'A PO box or a virtual mailbox works, so you don\'t put a home address in hundreds of emails.')}
@@ -1472,13 +1515,14 @@ const ACT = {
     if (!l.owner && S.me) extra.owner = S.me;
     logLead(d.id, `Called: ${d.t}`, extra);
   },
+  adMark: d => { const l = S.leads[d.id]; if (l) saveLead(d.id, { adSt: (l.adSt || '') === d.v ? '' : d.v }); },
   aiScript: d => aiScript(d.id), aiObj: d => aiObj(d.id), makeClient: d => makeClient(d.id),
   auditFor: d => { S.audit = { ...S.audit, leadId: d.id, data: null, err: '' }; closeDrawer(); location.hash = '#audit'; },
   delLead: async d => { if (await ask('Delete this lead?', 'Its notes and history go too. This can\'t be undone.', 'Delete')) { closeDrawer(); dropLead(d.id); } },
   stopSeq: d => { const l = S.leads[d.id]; if (!l?.seq) return; logLead(d.id, l.seq.stopped ? 'Removed from email sequence' : 'Stopped emails', { seq: l.seq.stopped ? null : { ...l.seq, stopped: true } }); },
   enrollOne: d => { const cid = $('#enrollc')?.value; if (!cid) return; logLead(d.id, `Added to campaign “${S.campaigns[cid]?.name}”`, { seq: { campaignId: cid, step: -1, enrolledAt: Date.now(), stopped: false } }); },
   runAudit, dlAudit,
-  copyAudit: async () => { const d = S.audit.data || S.leads[S.audit.leadId]?.audit; if (!d) return; try { await navigator.clipboard.writeText(auditText(d)); toast('Copied.'); } catch { toast('Copy was blocked. Select the text and copy it instead.', true); } },
+  copyAudit: async () => { const d = S.audit.data || planOf(S.leads[S.audit.leadId]); if (!d) return; try { await navigator.clipboard.writeText(auditText(d)); toast('Copied.'); } catch { toast('Copy was blocked. Select the text and copy it instead.', true); } },
   newCamp, pickCamp: d => { S.mail.cid = d.id; renderMain(); }, enrollMany, aiOpeners, sendBatch, stopBatch: () => { S.mail.stop = true; toast('Stopping after this email…'); },
   delCamp: async d => { if (!(await ask('Delete this campaign?', 'Leads in it stop getting its emails. The send log stays.', 'Delete'))) return; for (const l of leads()) if (l.seq?.campaignId === d.id) await saveLead(l.id, { seq: null }); delete S.campaigns[d.id]; del('campaigns/' + d.id); S.mail.cid = ''; refresh(); },
   checkReplies, openThread: d => openThread(d.id), triage, sendReply: () => replyOut(false), draftReply: () => replyOut(true), applyStatus,
@@ -1528,7 +1572,7 @@ document.addEventListener('change', e => {
     const k = el.dataset.lf, id = el.dataset.id, l = S.leads[id]; if (!l) return;
     let v = el.value;
     if (k === 'reviews' || k === 'rating') v = num(v);
-    if (k === 'website') v = safeUrl(v) || (v ? 'https://' + v.replace(/^\w+:\/\//, '') : '');
+    if (k === 'website' || k === 'fb') v = safeUrl(v) || (v ? 'https://' + v.replace(/^\w+:\/\//, '') : '');
     if (k === 'email') v = v.trim();
     if (k === 'status') { logLead(id, `Status: ${v}`, { status: v }); return; }
     saveLead(id, k === 'next' ? { next: v, nextAt: '' } : { [k]: v }); return; // a new day drops the old call-back time
@@ -1536,10 +1580,10 @@ document.addEventListener('change', e => {
   if (el.dataset.cl) {
     const k = el.dataset.cl; let v = el.value;
     if (k === 'price') v = num(v) || 0;
-    if (k === 'stripe' || k === 'gbp') v = v ? (safeUrl(v) || 'https://' + v.replace(/^\w+:\/\//, '')) : '';
+    if (k === 'stripe') v = v ? (safeUrl(v) || 'https://' + v.replace(/^\w+:\/\//, '')) : '';
     setClient(el.dataset.id, { [k]: v }); return;
   }
-  if (el.dataset.sf) { const k = el.dataset.sf; let v = el.value; if (NUMS.includes(k)) v = num(v) || DEF[k]; saveSettings({ [k]: v }); return; }
+  if (el.dataset.sf) { const k = el.dataset.sf; let v = el.value; if (NUMS.includes(k)) v = num(v) || DEF[k]; if (k === 'bizId') v = v.replace(/\D/g, ''); saveSettings({ [k]: v }); return; }
   if (el.dataset.cf || el.dataset.cs) { saveCampField(el); return; }
 });
 document.addEventListener('input', e => {
@@ -1547,14 +1591,14 @@ document.addEventListener('input', e => {
   if (el.dataset.in === 'q') { S.f.q = el.value; S.f.page = 0; renderLeadRows(); }
 });
 
-/* ---------- modules: what jarvis.js, outbound.js and dashboard.js may use and hook into ---------- */
+/* ---------- modules: what ads.js, jarvis.js, outbound.js and dashboard.js may use and hook into ---------- */
 const K = {
   S, LIB, cap, $, $$, esc, num, money, pad, ymd, today, monthKey, plural, fmtDate, fmtWhen, addDays, hash, rid, sum, lsGet, lsSet, emailOk, safeUrl,
   PEOPLE, STATUSES, GROUPS, CLIENT_ST, VIEWS,
-  toast, ask, refresh, banner, todayBody, openDrawer, closeDrawer,
+  toast, ask, refresh, banner, todayBody, openDrawer, closeDrawer, renderDrawer,
   put, del, saveDoc, logLead, dropLead, unwork, saveSettings, setClient, removeClient, mrrOf, totalMrr,
-  leads, leadId, groupOf, score, scoreClass, reasons, firstName, digits, when, leadItem, stPill, pushback: OBJ, suppressed, delivList, footer, contactIndex,
-  tool, calendarEvent, findBusinesses, addBusinesses, loadSheets, runImport, checkReplies, sentToday,
+  leads, leadId, groupOf, score, scoreClass, reasons, firstName, digits, when, leadItem, stPill, pushback: OBJ, suppressed, delivList, adLib, adWords, adToggle, adMock, planOf, AD_RULES, footer, contactIndex,
+  tool, askJSON, calendarEvent, findBusinesses, addBusinesses, loadSheets, runImport, checkReplies, sentToday,
   views: {},     // view name -> render function
   acts: ACT,     // data-act click handlers
   change: [],    // el => true when handled
@@ -1562,6 +1606,7 @@ const K = {
   mrr: [],       // a monthly-revenue change made in this view
   after: [],     // view name, after the main area renders
   setup: [],     // () => extra Setup cards
+  clientTop: [], // client => a panel at the top of that client's details
   hotMods: {}    // name -> { save, load } across hot reloads
 };
 

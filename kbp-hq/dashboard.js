@@ -112,6 +112,16 @@ function feed(up) {
 }
 const tile = (label, value, note, href) => `<a class="card tile" href="${href}"><span class="tlab">${esc(label)}</span><span class="tval">${esc(value)}</span><span class="tnote">${note}</span></a>`;
 const names = a => a.length > 2 ? `${esc(a[0])}, ${esc(a[1])} and ${a.length - 2} more` : a.map(esc).join(' and ');
+/* every client we owe ads to: is something running, and what did it bring in this week */
+function adsCard() {
+  const A = K.ads, a = A?.clients() || []; if (!a.length) return '';
+  const row = c => {
+    const r = c.ads?.res?.d7, got = r ? r.leads + r.calls : 0, cur = c.ads?.cur;
+    const note = r?.spend ? `${A.cash(r.spend, cur)} spent in 7 days, ${plural(r.leads, 'lead')}, ${plural(r.calls, 'call')}` : c.ads?.at ? 'Nothing spent in the last 7 days' : '';
+    return `<div class="dbrow"><div><button class="linkbtn" data-act="openClient" data-id="${esc(c.id)}">${esc(c.name)}</button><p class="small mute">${esc(A.line(c).replace(/^Ads: ./, t => t.slice(5).toUpperCase()))}</p>${note ? `<p class="small mute">${esc(note)}</p>` : ''}</div>${got ? `<div class="dbeach"><b>${esc(A.cash(r.spend / got, cur))}</b><span class="small mute">a lead or call</span></div>` : ''}</div>`;
+  };
+  return `<section class="card dbo9"><div class="spread"><h3 style="margin:0">Client ads</h3>${a.some(c => c.ad) ? `<button class="sm" data-act="adAll" ${Object.values(S.adsui || {}).some(u => u.busy) ? 'disabled' : ''}>Check them all</button>` : ''}</div>${a.map(row).join('')}</section>`;
+}
 function vDashboard() {
   if (K.cap.db && !(S.loaded.clients && S.loaded.events && S.loaded.leads)) return '<h1>Dashboard</h1><div class="empty" style="margin-top:16px"><h3><span class="spin"></span> Loading your numbers…</h3></div>';
   const n = numbers(), pct = Math.min(100, n.goal ? n.mrr / n.goal * 100 : 0), next = n.trials[0];
@@ -140,6 +150,7 @@ function vDashboard() {
   </div><div>
     <section class="card dbo1"><h3>Needs you</h3>${need.length ? need.slice(0, 7).map(a => `<div class="dbneed ${a.tone}"><i aria-hidden="true"></i><span>${esc(a.text)}</span><button class="sm" data-act="${a.act}" data-id="${esc(a.id || '')}" data-v="${esc(a.v || '')}">${esc(a.label)}</button></div>`).join('') : '<p class="mute" style="margin:0">Nothing is waiting on you.</p>'}</section>
     <section class="card dbo2"><h3>Money on the way</h3>${n.trials.length ? `${n.trials.map(({ c, left }) => `<div class="dbrow"><div><button class="linkbtn" data-act="openClient" data-id="${esc(c.id)}">${esc(c.name)}</button><p class="small mute">${left == null ? 'No end date on the trial. Set one.' : left < 0 ? `Trial ended ${plural(-left, 'day')} ago. Charge them or have the talk.` : left === 0 ? 'Trial ends today. Send the payment link.' : `Trial ends ${esc(fmtDate(c.trialEnds))}, ${plural(left, 'day')} left`}${c.stripe ? '' : ' · <b>no payment link saved</b>'}</p></div><b>+${esc(money(num(c.price)))}</b></div>`).join('')}<p style="margin-bottom:0">${n.trials.length > 1 ? 'If they all stay' : 'If they stay'}, MRR goes to <b>${esc(money(n.mrr + coming))}</b> and ARR to <b>${esc(money((n.mrr + coming) * 12))}</b>.</p>` : `<div class="empty">No free trials running. ${clients().length ? 'The next one comes out of the next meeting you book.' : 'If you have one going, add them on the <a href="#clients">Clients</a> tab so the countdown shows here.'}</div>`}</section>
+    ${adsCard()}
     <section class="card dbo5"><h3>Last 7 days, whole team</h3>${bars(fun, fmax)}<p class="small mute" style="margin-bottom:0">${n.week.calls ? `${rate}% of calls got answered.${n.week.booked ? ` One meeting per ${Math.round(n.week.calls / n.week.booked)} calls.` : ' No meetings booked yet.'}` : 'No calls logged. Every number on this page starts with a call you log on the <a href="#outbound">Outbound</a> tab.'}</p></section>
     <section class="card dbo6"><h3>By person</h3><table class="obrates"><thead><tr><th scope="col">Who</th><th scope="col">Today</th><th scope="col">7 days</th><th scope="col">Answered</th><th scope="col">Booked</th></tr></thead><tbody>${n.by.map(p => `<tr><th scope="row">${esc(p.n)}</th><td>${p.today} of ${p.target}</td><td>${p.calls}</td><td>${p.answered}</td><td>${p.booked}</td></tr>`).join('')}</tbody></table></section>
     <section class="card dbo8"><h3>Pipeline</h3>${bars(pipe.map(p => [p.l, p.n]), pmax)}</section>

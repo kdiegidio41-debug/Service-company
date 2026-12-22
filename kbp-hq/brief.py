@@ -76,12 +76,14 @@ def left(l, t):
 zone = lambda l: l.get('tz') if l.get('tz') in TZ else STATE.get(l.get('state'), 'ET')
 mine = {i: l for i, l in leads.items() if callable_(i, l, '99')}
 if args[:1] == ['pick']:
-    # never called, not researched yet, and open from 3:30 until at least 6 PM Eastern, so they are callable whenever Kris starts. Mostly out west, weakest Google profile first
+    # never called, not researched yet, and open from 3:30 until at least 6 PM Eastern, so they are callable whenever Kris starts. Mostly out west, best fit for Facebook ads first
     want, at330 = int(args[1]), now.replace(hour=15, minute=30, second=0, microsecond=0)
     band = lambda v, steps, top: next((p for lim, p in steps if v < lim), top)
+    # the same idea as score() in app.js: jobs big enough to pay for ads, enough reviews to be trusted, a real owner to ask for
+    BIG = r'roof|hvac|heating|cooling|furnace|plumb|electric|remodel|kitchen|bath|cabinet|landscap|hardscap|\btree|paint|fenc|\bdeck|patio|\bpool|solar|concrete|paving|asphalt|mason|siding|garage|epoxy|floor|foundation|waterproof|restor|insulat|build|construct|contractor|\bmov(er|ing)|junk|pest|extermin|wildlife|ceramic|coating|septic|\bdent(al|ist)'
     def score(l):
         r, g = l.get('reviews'), l.get('rating')
-        return (12 if r is None else band(r, ((1, 30), (10, 28), (25, 24), (50, 18), (100, 10)), 3)) + (14 if g is None else band(g, ((4, 20), (4.5, 16), (4.8, 10)), 6)) + (8 if l.get('askFor') else 0) - (12 if '24h' in (l.get('open'), l.get('close')) else 0)
+        return (24 if re.search(BIG, f"{l.get('trade') or ''} {l.get('name') or ''}", re.I) else 10) + (12 if r is None else band(r, ((10, 4), (25, 12), (40, 18), (150, 28), (400, 22)), 10)) + (7 if g is None else band(g, ((4, 0), (4.4, 5), (4.7, 12)), 16)) + (8 if l.get('askFor') else 0) - (12 if '24h' in (l.get('open'), l.get('close')) else 0)
     pool = sorted(((score(l), i, l) for i, l in mine.items() if i not in worked and i not in prep and left(l, at330) >= 150), key=lambda x: (-x[0], x[1]))
     group = lambda l: {'PT': 'W', 'AK': 'W', 'HI': 'W', 'MT': 'M', 'AZ': 'M'}.get(zone(l), 'E')
     quota, picks = {'W': round(want * .4), 'M': round(want * .33)}, []
@@ -115,8 +117,17 @@ cpm = max(1, math.floor(len(calls) / met + .5)) if real[0] else num(S.get('calls
 mpc = max(1, math.floor(met / len(clients) * 10 + .5) / 10) if real[1] else num(S.get('meetingsPerClient')) or 3
 need = max(0, math.ceil((goal - mrr) / price))
 print(f"PLAN ${price:,.0f} a month per client, so {need} more clients reach the goal. {cpm:g} calls per meeting ({'measured' if real[0] else 'a guess from Setup'}) and {mpc:g} meeting{'' if mpc == 1 else 's'} per client ({'measured' if real[1] else 'a guess from Setup'}): about {math.ceil(need * mpc) * cpm:,.0f} calls")
-print(f"SELLS {str(S.get('offer') or 'Google Business Profile optimization and Meta ads setup').strip()}")
+print(f"SELLS {str(S.get('offer') or 'Meta ads (Facebook and Instagram) for local businesses').strip()}")
 for c in trials: print(f"TRIAL {c.get('name')}: {ends(c.get('trialEnds'))}, ${num(c.get('price')):,.0f} a month after, payment link {'saved' if c.get('stripe') else 'MISSING'}")
+# what each client's ads were doing the last time somebody pressed Check now in KBP HQ
+for c in active + trials:
+    a = c.get('ads') or {}; camps = a.get('camps') or []; on = [k for k in camps if k.get('on') and not k.get('over')]; d = (a.get('res') or {}).get('d7') or {}
+    n = lambda v: f"{num(v):,.0f}"
+    say = 'NO AD ACCOUNT LINKED, so no ads can run' if not c.get('ad') else 'linked, never checked' if not a.get('at') else f"{len(on)} on at ${sum(num(k.get('day')) for k in on):,.0f} a day" if on else 'ALL OFF' if camps else 'NO AD MADE YET'
+    if a.get('at'): say += f", as of {datetime.fromtimestamp(num(a['at']) / 1000, ET).strftime('%A %Y-%m-%d %H:%M')}" + (f": ${n(d.get('spend'))} spent in 7 days, {n(d.get('leads'))} leads, {n(d.get('calls'))} calls (Facebook's estimate)" if num(d.get('spend')) else '')
+    if a.get('at') and (a.get('ready') or {}).get('card') is False: say += '. NO CARD on the ad account'
+    if a.get('wait'): say += f". WAITING FOR {ME.upper()}'S OK: {a['wait'].get('what')}"
+    print(f"ADS {c.get('name')} ({c.get('status')}): {say}")
 print(f"CALLS last workday ({(now - timedelta(days=i)).strftime('%A')} {last}): team {tally(last)}. By person: {', '.join(f'{w} {sum(b == w and d[:10] == last for d, b, _ in calls)}' for w in (ME, 'Brody', 'Joey'))}")
 print(f"CALLS today: team {tally(day)}; {ME} {tally(day, ME)}. {ME}'s target today: {P.get('callGoal') or 30}")
 print(f"CALLS last 7 days: team {tally('week')}. Ever logged: {len(calls)}")
