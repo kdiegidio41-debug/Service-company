@@ -36,9 +36,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 006-toilet: How a toilet flushes
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/bf371d43-a6f8-49c4-8f14-0941ad99417c.mp4
-- Caption: `Your toilet is a siphon machine 🚽 #howitworks #toilet #plumbing #howitsbuilt #learnontiktok`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/e06bbb3f-80ce-45a5-a73c-10d74dc6d4e5.mp4
+- Caption: `Your toilet is secretly a siphon 🚽 How a toilet flushes, from the tank to the vent pipe. What should we explain next? #howitsbuilt #toilet #plumbing #howitworks #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `Your toilet is secretly a siphon 🚽 How a toilet flushes, from the tank to the vent pipe. What should we explain next? #howitsbuilt #toilet #plumbing #howitworks #diy`
 
 ## 007-pond: How a backyard pond is built
 
@@ -54,9 +55,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 009-waterheater: How a water heater works
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/186b9b8f-fe88-4c87-b99d-64fae0d07b91.mp4
-- Caption: `The tank in your basement is fighting fire, rust and pressure all day 🔥🚿 #howitsbuilt #waterheater #plumbing #homeowner #howitworks`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/511aa079-4e63-4938-9358-2d9034341162.mp4
+- Caption: `The metal rod that saves your water heater 🔥🚿 How a water heater works: glass lining, dip tube, anode rod and relief valve. When did you last drain yours? #howitsbuilt #waterheater #plumbing #howitworks #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `The metal rod that saves your water heater 🔥🚿 How a water heater works: glass lining, dip tube, anode rod and relief valve. When did you last drain yours? #howitsbuilt #waterheater #plumbing #howitworks #diy`
 
 ## 010-retainingwall: How a retaining wall holds up a hill
 
@@ -78,9 +80,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 013-chimney: How a fireplace pulls smoke out
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/986fb9f0-8eb2-4bed-81a3-e67dbe4baa69.mp4
-- Caption: `Why the smoke goes up and not into your living room 🔥🧱 #howitsbuilt #fireplace #chimney #homeowner #howitworks`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/be2611f1-4a99-403d-81f0-f38d5efec296.mp4
+- Caption: `Why fireplace smoke goes up, not into your house 🔥 How a fireplace and chimney work: draft, smoke shelf, flue liner and damper. Wood fire or gas? #howitsbuilt #fireplace #chimney #howitworks #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `Why fireplace smoke goes up, not into your house 🔥 How a fireplace and chimney work: draft, smoke shelf, flue liner and damper. Wood fire or gas? #howitsbuilt #fireplace #chimney #howitworks #diy`
 
 ## 014-ac: How air conditioning moves heat outside
 

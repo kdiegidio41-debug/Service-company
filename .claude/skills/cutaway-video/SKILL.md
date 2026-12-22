@@ -53,7 +53,12 @@ videos work:
   emoji, then "How a ___ is built/works:" with the searchable part names, then one genuine question viewers can
   answer ("Is your house on septic or sewer?"), then `#howitsbuilt`, two topic tags, `#howitworks`, and
   `#learnontiktok` on TikTok or `#diy` on Instagram. Captions are search text: name the thing the way people
-  type it. `cover` is only used for `cover.jpg` now; the cold open picks its own frame.
+  type it. `cover` is only used for `cover.jpg` now. The cold open shows the scene at `openAt` seconds
+  (default: just after the last line). After rendering, look at the real first frame
+  (`ffmpeg -ss 0.4 -i final.mp4 -frames:v 1`), not a contact-sheet tile, which starts after the flash. It must
+  show the whole finished build, with the thing the headline names in view. If it shows a close-up or a side
+  scene, set `openAt` to a better moment (a wide shot late in the build) and re-render frames 0–52 with
+  `--resume 1`.
 - The narration still has no call to action or "follow for more"; the caption question is the only ask.
 
 Then run `python3 channel/tools/voice.py <id>` and read the line timings it prints. Beats under

@@ -12,9 +12,9 @@ version: re-render it (`bash channel/make.sh <id>`), host it, and swap the asset
 | --- | --- | --- | --- | --- |
 | 001-pool | 2026-12-22 (sent) | 6b29ab76365ff22725460720 | 6b29abafcc5be11480f6d8b0 | bm_george (d9cfb30f) |
 | 018-skyscraper | 2026-12-23 | 6b29ace9a5fa4d02e3a8b8bb | 6b29ad3f14f5e292b14e6c18 | am_michael + headline (e6b0b901) |
-| 013-chimney | 2026-12-24 | 6b29acf50c4260396de0195a | 6b29ad43d0a54c3fadb3d518 | bm_george (986fb9f0) |
-| 009-waterheater | 2026-12-25 | 6b29acf7a5fa4d02e3a8bbbb | 6b29ad4514f5e292b14e7137 | bm_george (186b9b8f) |
-| 006-toilet | 2026-12-26 | 6b29acf80c4260396de01b3c | 6b29ad4914f5e292b14e71be | bm_george (bf371d43) |
+| 013-chimney | 2026-12-24 | 6b29acf50c4260396de0195a | 6b29ad43d0a54c3fadb3d518 | am_michael + headline (be2611f1) |
+| 009-waterheater | 2026-12-25 | 6b29acf7a5fa4d02e3a8bbbb | 6b29ad4514f5e292b14e7137 | am_michael + headline (511aa079) |
+| 006-toilet | 2026-12-26 | 6b29acf80c4260396de01b3c | 6b29ad4914f5e292b14e71be | am_michael + headline (e06bbb3f) |
 | 002-septic | 2026-12-27 | 6b29acfccc5be11480f779da | 6b29ad4ba5fa4d02e3a8cd29 | bm_george (75e05a59) |
 | 005-foundation | 2026-12-28 | 6b29acfe14f5e292b14e5097 | 6b29ad4da5fa4d02e3a8ce57 | bm_george (59f15861) |
 | 008-roof | 2026-12-29 | 6b29ad00cc5be11480f77a09 | 6b29ad4e14f5e292b14e773a | bm_george (8066dfa0) |
