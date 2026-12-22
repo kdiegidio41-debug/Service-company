@@ -313,12 +313,13 @@ function watchMail_() {
 
 /* ---------- ringing you ---------- */
 
+let told = 0; // keeps alerts from the same moment in order
 /* saves an alert once. "asked" means it has its own time, so it doesn't wait for the ringing hours */
 function tell_(key, text, more) {
   const P = props_(), id = 'S_' + key.replace(/\W/g, '').slice(-140), o = more || {};
   if (P.getProperty(id)) return;
   P.setProperty(id, String(Date.now()));
-  P.setProperty('Q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), JSON.stringify({ text: speak_(text), asked: !!o.asked, until: o.until || Date.now() + 2 * DAY }));
+  P.setProperty('Q_' + Date.now() + '_' + (1000 + told++) + Math.random().toString(36).slice(2, 7), JSON.stringify({ text: speak_(text), asked: !!o.asked, until: o.until || Date.now() + 2 * DAY }));
 }
 function speak_(t) { return String(t).replace(/https?:\/\/\S+/g, 'a link').replace(/[^\x20-\x7e\u00a1-\u024f\u2018-\u201d\u2013\u2014]/g, ' ').replace(/\s+/g, ' ').replace(/([.!?])\s*\.(?=\s|$)/g, '$1').trim().slice(0, 320); }
 function ringing_() {
