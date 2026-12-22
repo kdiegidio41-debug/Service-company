@@ -1,14 +1,15 @@
 /* KBP HQ — lead finder, pipeline, cold email, replies, check-ups and client desk.
    Runs as a Claude artifact: data lives in the artifact's shared db, AI comes from
    the `sample` capability, email from the viewer's Gmail connector.
-   jarvis.js (loaded first) adds the Jarvis home screen through the K object below. */
+   leadlib.js holds the lead, time zone and calling-hours logic. jarvis.js, outbound.js and
+   dashboard.js add their screens through the K object below. */
 {
 'use strict';
 
 /* ---------- constants ---------- */
-const SHEET_ID = '8d61c065-c789-4f41-9e32-b52a1f33ec9d'; // "KBP Agency — leads" Claude Sheet
-const PEOPLE = ['Kris', 'Brody', 'Joey'];
-const STATUSES = ['Not called', 'No answer', 'Call back', 'Emailed', 'Replied', 'Booking call', 'Free trial', 'Sold', 'Not interested', 'Wrong number'];
+const LIB = window.KBP_LIB;
+const { PEOPLE, STATUSES, num, digits, hash, leadId, rowsToLeads } = LIB;
+const BOOK = { slug: '8d61c065-c789-4f41-9e32-b52a1f33ec9d', title: 'KBP Agency — leads' }; // the first leads workbook; later ones are listed in meta/books
 const GROUPS = [
   { key: 'call', label: 'To call', st: ['Not called', 'No answer', 'Call back'] },
   { key: 'emailed', label: 'Emailed', st: ['Emailed'] },
@@ -19,7 +20,7 @@ const GROUPS = [
 ];
 const STOP = new Set(['Replied', 'Booking call', 'Free trial', 'Sold', 'Not interested', 'Wrong number']);
 const HIGH = /roof|hvac|heat|cool|plumb|electric|remodel|kitchen|bath|landscap|lawn|tree|paint|pest|garage|fence|deck|pool|solar|concrete|paving|mason|siding|gutter|window|floor|clean|junk|pressure|power ?wash|handyman|contract|build|auto|detail|chiro|dent|spa|salon|barber|vet|groom|mov/i;
-const TRADES = ['Plumber', 'HVAC', 'Electrician', 'Roofer', 'Painter', 'Landscaper', 'Lawn care', 'Tree service', 'House cleaning', 'Carpet cleaning', 'Pressure washing', 'Gutter cleaning', 'Junk removal', 'Pest control', 'Fence company', 'Deck builder', 'Garage door repair', 'Handyman', 'Auto detailing', 'Auto repair', 'Barber shop', 'Hair salon', 'Dog groomer', 'Chiropractor', 'Moving company'];
+const TRADES = ['Mobile detailing', 'Auto detailing', 'Ceramic coating', 'Lawn care', 'Landscaping', 'Tree service', 'House cleaning', 'Carpet cleaning', 'Window cleaning', 'Pressure washing', 'Gutter cleaning', 'Junk removal', 'Pest control', 'House painting', 'Garage door repair', 'Handyman', 'Fencing', 'Chimney sweep', 'Pool service', 'Epoxy garage floors', 'Cabinet refinishing', 'Moving company', 'Dog groomer', 'Barber shop', 'Hair salon', 'Chiropractor', 'Auto repair', 'Deck builder', 'Plumber', 'HVAC', 'Electrician', 'Roofer'];
 const CLIENT_ST = ['Trial', 'Active', 'Paused', 'Cancelled'];
 const DELIVERABLES = ['Post on their Google profile every week (4 posts)', 'Reply to every new Google review within 2 days', 'Send the review-request link to their recent customers', 'Upload 5 new photos to the profile', 'Check hours, services and phone are correct', 'Send the monthly report email'];
 const DEF = {
@@ -28,11 +29,13 @@ const DEF = {
   price: 300, goal: 2400, dailyCap: 25, mode: 'draft',
   address: '', phone: '', website: '',
   deliverables: DELIVERABLES.join('\n'),
-  trialDays: 7, callsPerMeeting: 40, meetingsPerClient: 3, jvName: 'Jarvis'
+  trialDays: 7, callsPerMeeting: 40, meetingsPerClient: 3, jvName: 'Jarvis',
+  skip: '' // never-call rules, one per line, like "PA: window, pressure wash"
 };
 const NUMS = ['price', 'goal', 'dailyCap', 'trialDays', 'callsPerMeeting', 'meetingsPerClient'];
-const VIEWS = ['jarvis', 'today', 'find', 'leads', 'audit', 'email', 'inbox', 'clients', 'setup'];
-const COLS = ['leads', 'clients', 'tickets', 'campaigns', 'sends', 'suppress', 'tasks', 'events', 'people'];
+const VIEWS = ['jarvis', 'today', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'email', 'inbox', 'clients', 'setup'];
+const COLS = ['leads', 'clients', 'tickets', 'campaigns', 'sends', 'suppress', 'tasks', 'events', 'people', 'stock', 'prep'];
+const NEWEST = { stock: 14, prep: 30 }; // batches kept on screen, newest first; a lead someone worked never drops out
 const PAGE = 50;
 
 /* ---------- small helpers ---------- */
@@ -40,20 +43,17 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const safeUrl = u => (typeof u === 'string' && /^https:\/\//i.test(u.trim())) ? u.trim() : '';
-const num = v => { if (v == null || v === '') return null; const n = typeof v === 'number' ? v : parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return Number.isFinite(n) ? n : null; };
 const money = n => '$' + Math.round(n || 0).toLocaleString('en-US');
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const today = () => ymd(new Date());
 const monthKey = () => today().slice(0, 7);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const digits = s => String(s || '').replace(/\D/g, '');
 const sum = (a, f) => a.reduce((t, x) => t + (f(x) || 0), 0);
 const plural = (n, w, p) => `${n} ${n === 1 ? w : (p || w + 's')}`;
 const fmtDate = t => { if (!t) return ''; const d = typeof t === 'number' ? new Date(t) : new Date(String(t).length === 10 ? t + 'T12:00:00' : t); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
 const fmtWhen = t => { if (!t) return ''; const d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
 const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
-function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
 const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const clean = o => JSON.parse(JSON.stringify(o, (k, v) => (k === 'id' && typeof v === 'string' && v === o.id) ? undefined : v));
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -63,6 +63,7 @@ const emailOk = e => /^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(String(e || ''
 /* ---------- state ---------- */
 const S = {
   leads: {}, clients: {}, tickets: {}, campaigns: {}, sends: {}, suppress: {}, tasks: {}, events: {}, people: {}, memory: [],
+  rev: 0, leadDocs: {}, stock: {}, prep: {}, books: [], auto: [], skipN: 0, // S.leads is built from these by mergeLeads
   settings: { ...DEF }, loaded: {}, dbErr: '', noDb: false, slow: false,
   me: lsGet('kbp.me') || '',
   view: 'today',
@@ -109,24 +110,27 @@ async function boot() {
     if (s) { try { cap.web = !!(await s.limits())?.webSearch; } catch { cap.web = false; } }
     cap.tried = true; refresh();
   }).catch(() => { cap.tried = true; refresh(); });
-  use('mcp').then(m => { cap.mcp = m; refresh(); }).catch(() => {});
+  use('mcp').then(m => { cap.mcp = m; catchUp(); refresh(); }).catch(() => {});
   use('downloads').then(d => { cap.dl = d; refresh(); }).catch(() => {});
 }
 
 function subscribe() {
   const timer = setTimeout(() => { if (!S.loaded.leads) { S.slow = true; refresh(); } }, 10000);
   for (const c of COLS) {
-    cap.db.collection(c).onSnapshot(snap => {
+    const all = cap.db.collection(c), q = NEWEST[c] ? all.orderBy('day', 'desc').limit(NEWEST[c]) : all;
+    q.onSnapshot(snap => {
       const m = {};
       for (const d of snap.docs) m[d.id] = { ...d.data(), id: d.id };
-      S[c] = m;
+      S[c === 'leads' ? 'leadDocs' : c] = m;
+      if (c === 'leads' || NEWEST[c]) mergeLeads();
       if (!snap.metadata.fromCache) { S.loaded[c] = true; if (c === 'leads') { clearTimeout(timer); S.slow = false; } }
-      hook(c);
+      hook(c); catchUp();
       refresh();
     }, e => { S.dbErr = e?.code || 'error'; clearTimeout(timer); refresh(); });
   }
   cap.db.doc('meta/settings').onSnapshot(s => {
     S.settings = { ...DEF, ...(s.exists ? s.data() : {}) };
+    mergeLeads();
     hook('settings');
     refresh();
   }, () => {});
@@ -136,6 +140,33 @@ function subscribe() {
     hook('memory');
     refresh();
   }, () => {});
+  for (const k of ['books', 'auto']) cap.db.doc('meta/' + k).onSnapshot(s => {
+    const list = s.exists ? s.data()?.list : null;
+    S[k] = Array.isArray(list) ? list.filter(x => x && typeof x === 'object') : [];
+    refresh();
+  }, () => {});
+}
+/* S.leads is every lead: untouched ones from the nightly batches in `stock`, then the worked
+   ones, which have their own document in `leads` and win over the batch copy. What the research
+   run found (`prep`) fills in blanks: owner, email, website, what to say and the first line of an email. */
+let packMemo = {};
+function mergeLeads() {
+  const skip = String(S.settings.skip || '');
+  if (packMemo.src !== S.stock || packMemo.skip !== skip) {
+    const rules = LIB.parseSkip(skip), map = {}; let n = 0;
+    for (const p of Object.values(S.stock).sort((a, b) => String(a.day || '').localeCompare(String(b.day || ''))))
+      for (const l of LIB.unpack(p, p.id)) { if (LIB.skipped(l, rules)) n++; else map[l.id] = l; }
+    packMemo = { src: S.stock, skip, map }; S.skipN = n;
+  }
+  const m = { ...packMemo.map };
+  for (const [id, l] of Object.entries(S.leadDocs)) { if (l.gone) delete m[id]; else m[id] = l; }
+  for (const d of Object.values(S.prep).sort((a, b) => (num(a.at) || 0) - (num(b.at) || 0))) for (const p of Array.isArray(d.leads) ? d.leads : []) {
+    const id = p?.phone ? leadId(p) : '', l = m[id]; if (!l) continue;
+    const s = (v, n) => String(v ?? '').trim().slice(0, n);
+    m[id] = { ...l, askFor: l.askFor || s(p.owner, 80), website: l.website || safeUrl(p.website), email: l.email || (emailOk(p.email) ? s(p.email, 120) : ''), alive: l.alive || (['active', 'unclear', 'closed'].includes(p.alive) ? p.alive : ''),
+      opener: l.opener || s(p.line, 300), prep: { at: num(d.at) || 0, facts: s(p.facts, 500), opener: s(p.opener, 500) } };
+  }
+  S.leads = m; S.rev++;
 }
 const hook = c => { for (const f of K.data) { try { f(c); } catch (e) { console.error(e); } } };
 
@@ -168,17 +199,34 @@ const del = path => cap.db ? cap.db.doc(path).delete().then(() => true, e => { t
 function saveDoc(col, id, patch, isNew) {
   const cur = S[col][id];
   const stamp = { updatedAt: Date.now(), updatedBy: S.me || '' };
-  if (!cur || isNew) {
-    const full = { ...(cur || {}), ...patch, ...stamp, createdAt: cur?.createdAt || Date.now() };
+  if (!cur || isNew || cur.packed) { // the first change to a lead from a batch gives it its own document
+    const { packed, ...base } = cur || {};
+    const full = { ...base, ...patch, ...stamp, createdAt: cur?.createdAt || Date.now() };
     S[col][id] = { ...full, id };
+    if (col === 'leads') { S.leadDocs[id] = S[col][id]; S.rev++; }
     refresh();
     return put(`${col}/${id}`, clean({ ...full, id }), false);
   }
   S[col][id] = { ...cur, ...patch, ...stamp };
+  if (col === 'leads') { S.leadDocs[id] = S[col][id]; S.rev++; }
   refresh();
   return put(`${col}/${id}`, clean({ ...patch, ...stamp, id }), true);
 }
 const saveLead = (id, patch) => saveDoc('leads', id, patch);
+/* a lead that is also in a batch needs a marker, or the batch copy would come back */
+function dropLead(id) {
+  const inPack = !!packMemo.map?.[id];
+  delete S.leads[id];
+  if (inPack) S.leadDocs[id] = { id, gone: true }; else delete S.leadDocs[id];
+  S.rev++; refresh();
+  return inPack ? put('leads/' + id, { gone: true, updatedAt: Date.now(), updatedBy: S.me || '' }, false) : del('leads/' + id);
+}
+/* takes back the first change to a lead from a batch: its own document goes, the batch copy stays */
+function unwork(id) {
+  delete S.leadDocs[id];
+  mergeLeads(); refresh();
+  return (wq['leads/' + id] || Promise.resolve()).then(() => del('leads/' + id));
+}
 function logLead(id, text, extra = {}) {
   const l = S.leads[id]; if (!l) return;
   const log = [{ at: Date.now(), by: S.me || '', text }, ...(l.log || [])].slice(0, 60);
@@ -270,8 +318,6 @@ function calendarEvent({ title, date, time, minutes = 30, notes = '', reminders 
 }
 
 /* ---------- lead logic ---------- */
-const leadKey = l => digits(l.phone).slice(-10) || `${l.name || ''}|${l.town || ''}`.toLowerCase().replace(/[^a-z0-9|]/g, '');
-const leadId = l => 'l' + hash(leadKey(l));
 const leads = () => Object.values(S.leads);
 const groupOf = st => GROUPS.find(g => g.st.includes(st)) || GROUPS[0];
 function firstName(l) {
@@ -303,6 +349,14 @@ function reasons(l) {
   if (l.alive === 'unclear') out.push('Activity unclear — check before calling');
   return out;
 }
+/* is anyone there right now? In their time, with what that means for you */
+function when(l) {
+  const c = LIB.callState(l), there = `${LIB.fmtMin(c.min)} there`;
+  if (c.open) return { open: true, text: `Open, ${LIB.closes(c)}`, there, c };
+  if (c.opensIn != null) return { open: false, text: `Opens in ${LIB.fmtSpan(c.opensIn)}`, there, c };
+  return { open: false, text: 'Closed for the day', there, c };
+}
+const whenPill = l => { const w = when(l); return `<span class="pill ${w.open ? 'ok' : ''}">${esc(w.text)} · ${esc(w.there)}</span>`; };
 function scoreClass(n) { return n >= 70 ? 'hi' : n >= 50 ? 'mid' : ''; }
 function stPill(st) {
   const g = groupOf(st).key;
@@ -345,6 +399,7 @@ function route() {
   const h = location.hash.slice(1), home = K.views.jarvis ? 'jarvis' : 'today';
   S.view = h === 'today' || h === 'jarvis' ? home : VIEWS.includes(h) ? h : home;
   renderNav();
+  $('#nav a[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
   renderMain(true);
   window.scrollTo(0, 0);
 }
@@ -409,9 +464,9 @@ function vToday() {
 function todayBody() {
   const st = S.settings, cl = Object.values(S.clients), all = leads();
   if (!all.length && !cl.length) return cap.db && !S.loaded.leads ? loadingCard() : '';
-  const callNext = all.filter(l => groupOf(l.status || 'Not called').key === 'call' && (!l.next || l.next <= today()))
+  const callNext = (K.callQueue ? K.callQueue().list : all.filter(l => groupOf(l.status || 'Not called').key === 'call' && (!l.next || l.next <= today()))
     .filter(l => !S.me || !l.owner || l.owner === S.me)
-    .sort((a, b) => score(b) - score(a)).slice(0, 8);
+    .sort((a, b) => score(b) - score(a))).slice(0, 8);
   const due = all.filter(l => l.next && l.next <= today() && !['won', 'lost'].includes(groupOf(l.status).key)).sort((a, b) => (a.next > b.next ? 1 : -1)).slice(0, 8);
   const emailDue = Object.values(S.campaigns).reduce((t, c) => t + dueList(c).length, 0);
   const sentToday = Object.values(S.sends).filter(x => x.by === S.me && ymd(new Date(x.at)) === today()).length;
@@ -429,8 +484,8 @@ function todayBody() {
   </div>
   <div class="grid g2 sec">
     <div>
-      <div class="spread" style="margin-bottom:10px"><h2>Call these next</h2><a href="#leads" class="small">All leads →</a></div>
-      ${callNext.length ? `<div class="list">${callNext.map(leadItem).join('')}</div>` : `<div class="empty"><h3>Nobody left to call right now</h3><p>Import leads or find new ones with AI.</p></div>`}
+      <div class="spread" style="margin-bottom:10px"><h2>Open now, call these next</h2><a href="#outbound" class="small">Start calling →</a></div>
+      ${callNext.length ? `<div class="list">${callNext.map(leadItem).join('')}</div>` : `<div class="empty"><h3>Nobody to call this minute</h3><p>${all.length ? 'Everyone left on your list is closed right now. The Outbound tab shows when the next ones open.' : 'Import leads or find new ones with AI.'}</p></div>`}
     </div>
     <div>
       <div class="spread" style="margin-bottom:10px"><h2>Follow-ups due</h2></div>
@@ -447,7 +502,7 @@ function leadItem(l) {
   return `<div class="item"><span class="score ${scoreClass(sc)}" title="Opportunity score">${sc}</span>
     <div><button class="linkbtn" data-act="openLead" data-id="${esc(l.id)}">${esc(l.name)}</button>
     <div class="s">${[esc(l.town), esc(l.trade), l.reviews != null ? esc(l.reviews) + ' reviews' : '', l.rating != null ? esc(l.rating) + '★' : ''].filter(Boolean).join(' · ')}${l.owner ? ' · ' + esc(l.owner) : ''}</div>
-    <div class="s">${ph}${l.next ? ` · next: ${esc(fmtDate(l.next))}` : ''}</div></div>
+    <div class="s">${[ph, esc(when(l).text), l.next ? `next: ${esc(fmtDate(l.next))}` : ''].filter(Boolean).join(' · ')}</div></div>
     <div class="acts">${stPill(l.status || 'Not called')}</div></div>`;
 }
 
@@ -467,8 +522,8 @@ function vFind() {
       ${aiNote}
       <div class="grid" style="margin-top:10px">
         <div class="grid g2" style="gap:10px">
-          <label>Trade<input id="f_trade" list="tradelist" placeholder="Plumber" value="${esc(F.trade || '')}"></label>
-          <label>Town, county or zip<input id="f_area" placeholder="Newtown, PA" value="${esc(F.area || '')}"></label>
+          <label>Trade<input id="f_trade" list="tradelist" placeholder="Mobile detailing" value="${esc(F.trade || '')}"></label>
+          <label>Town, county or zip<input id="f_area" placeholder="Tucson, AZ" value="${esc(F.area || '')}"></label>
         </div>
         <datalist id="tradelist">${TRADES.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
         <div class="grid g2" style="gap:10px">
@@ -483,16 +538,17 @@ function vFind() {
     </div>
     <div class="card">
       <h3>Import leads you already have</h3>
-      <p class="mute small">From your “KBP Agency — leads” sheet, a CSV file, or one at a time. Leads already in KBP HQ (same phone, or same name and town) are skipped.</p>
+      <p class="mute small">From your “KBP Agency — leads” sheet, a CSV file, or one at a time. Leads already in KBP HQ (same phone, or same name and town) are never doubled. Import a tab again to bring over results someone typed in the sheet.</p>
       <div class="row" style="margin:10px 0 14px">
         <button class="dark" data-act="loadSheets" ${I.busy ? 'disabled' : ''}>${I.busy && !I.sheets ? '<span class="spin"></span> Reading the sheet…' : 'Import from my leads sheet'}</button>
         <button data-act="pickCsv">Import a CSV</button><input type="file" id="csvfile" accept=".csv,text/csv" hidden>
         <button data-act="newLead">Add one lead</button>
       </div>
-      ${I.sheets ? `<div class="grid" style="gap:8px">${I.sheets.map((s, i) => `<label class="check"><input type="checkbox" data-ch="impSheet" data-i="${i}" ${s.on ? 'checked' : ''}> ${esc(s.name)} <span class="mute small">(${esc(s.rows)} rows${s.hidden ? ', hidden' : ''})</span></label>`).join('')}
-        <div class="row"><button class="go" data-act="runImport" ${I.busy ? 'disabled' : ''}>${I.busy ? '<span class="spin"></span> Importing…' : 'Import checked sheets'}</button></div></div>` : ''}
+      ${I.sheets ? `<div class="grid" style="gap:8px">${I.sheets.map((s, i) => `<label class="check"><input type="checkbox" data-ch="impSheet" data-i="${i}" ${s.on ? 'checked' : ''}> ${esc(s.name)} <span class="mute small">(${esc(s.rows)} rows${s.hidden ? ', hidden' : ''}${s.have ? ', already here' : ''}${S.books.length ? `, ${esc(s.title)}` : ''})</span></label>`).join('')}
+        <div class="row"><button class="go" data-act="runImport" ${I.busy ? 'disabled' : ''}>${I.busy ? '<span class="spin"></span> Importing…' : 'Import checked tabs'}</button></div></div>` : ''}
       ${I.csv ? `<div class="row"><span>${esc(I.csv.name)}: ${plural(I.csv.leads.length, 'lead')} found.</span><button class="go" data-act="runCsv" ${I.busy ? 'disabled' : ''}>Import them</button></div>` : ''}
       ${I.msg ? `<p class="note" style="margin-top:10px">${esc(I.msg)}</p>` : ''}
+      <details style="margin-top:12px"><summary>Connect another leads sheet</summary><label style="margin-top:8px">Link to the sheet in Claude<input id="booklink" type="url" placeholder="https://claude.ai/artifact/…" autocomplete="off"></label><button class="sm" data-act="addBook" style="margin-top:8px" ${I.busy ? 'disabled' : ''}>Connect it</button></details>
     </div>
   </div>
   ${res.length ? `<section class="sec"><div class="spread" style="margin-bottom:10px"><h2>${plural(res.length, 'business', 'businesses')} found</h2>
@@ -554,136 +610,124 @@ Return JSON only, in this shape:
     sources: Array.isArray(b.sources) ? b.sources.map(String).slice(0, 5) : []
   }));
 }
-async function addFound() {
-  const F = S.find; let n = 0;
-  for (const [i, on] of Object.entries(F.sel)) {
-    const b = F.results[i]; if (!on || !b) continue;
-    const id = leadId(b); if (S.leads[id]) continue;
-    saveDoc('leads', id, { name: b.name, trade: b.trade, town: b.town, state: b.state, phone: b.phone, email: b.email, website: b.website, ownerName: b.ownerName, askFor: b.ownerName, reviews: b.reviews, rating: b.rating, alive: b.alive, evidence: b.evidence, why: b.gap, sources: b.sources.map(safeUrl).filter(Boolean), status: 'Not called', owner: S.me || '', source: 'AI finder' }, true);
-    n++;
+/* adds businesses AI found as leads; returns the ids it added */
+function addBusinesses(list, source) {
+  const rules = LIB.parseSkip(S.settings.skip), made = [];
+  for (const b of list) {
+    const id = leadId(b); if (S.leads[id] || LIB.skipped(b, rules)) continue;
+    saveDoc('leads', id, { name: b.name, trade: b.trade, town: b.town, state: b.state, phone: b.phone, email: b.email, website: b.website, ownerName: b.ownerName, askFor: b.ownerName, reviews: b.reviews, rating: b.rating, alive: b.alive, evidence: b.evidence, why: b.gap, sources: b.sources.map(safeUrl).filter(Boolean), status: 'Not called', owner: S.me || '', source }, true);
+    made.push(id);
   }
-  F.sel = {}; toast(`Added ${plural(n, 'lead')}.`); renderMain();
+  return made;
+}
+function addFound() {
+  const F = S.find, made = addBusinesses(F.results.filter((b, i) => F.sel[i]), 'AI finder');
+  F.sel = {}; toast(`Added ${plural(made.length, 'lead')}.`); renderMain();
 }
 
-/* ----- import: the KBP leads sheet (Claude Docs connector) and CSV ----- */
-function cellVal(c) {
-  if (c == null) return null;
-  if (typeof c !== 'object') return c;
-  if ('markdown' in c) return String(c.markdown);
-  if ('number' in c) return c.number;
-  if ('time' in c) return c.time;
-  if ('date' in c) return c.date;
-  if ('dateTime' in c) return c.dateTime;
-  if ('value' in c) return cellVal(c.value);
-  if ('name' in c) return c.name;
-  return null;
-}
-const HEAD = [
-  ['name', /^(business|business name|company|name)$/], ['phone', /^phone/], ['status', /^status/], ['reviews', /^(reviews|review count|google reviews)/],
-  ['rating', /^(rating|stars)/], ['town', /^(town|location|city)/], ['trade', /^(trade|industry|category|type)/], ['why', /^why/],
-  ['notes', /^notes/], ['askFor', /^(ask for|contact|owner name)/], ['maps', /^(maps|map|google maps)/], ['opens', /^opens/], ['closes', /^closes/],
-  ['email', /^e-?mail/], ['website', /^(website|site|url)/], ['owner', /^(owner|assigned|rep)$/]
-];
-function hhmm(t) { const m = /^(\d{1,2}):(\d{2})/.exec(String(t || '')); if (!m) return ''; let h = +m[1]; const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return m[2] === '00' ? `${h}${ap}` : `${h}:${m[2]}${ap}`; }
-function rowsToLeads(rows, source) {
-  let map = null, owner = '';
-  const out = [];
-  for (const raw of rows) {
-    const r = raw.map(cellVal);
-    const filled = r.filter(v => v != null && String(v).trim() !== '');
-    if (!filled.length) continue;
-    const first = String(r.find(v => v != null && String(v).trim() !== '') ?? '');
-    const who = /^\s*(kris|brody|joey)\b/i.exec(first);
-    if (who && filled.length <= 2) { owner = who[1][0].toUpperCase() + who[1].slice(1).toLowerCase(); continue; }
-    const lower = r.map(v => String(v ?? '').toLowerCase().replace(/[^a-z' ()-]/g, '').trim());
-    if (lower.some(x => /^(business|business name|company)$/.test(x))) {
-      map = {};
-      lower.forEach((h, i) => { const hit = HEAD.find(([, re]) => re.test(h)); if (hit && !(hit[0] in map)) map[hit[0]] = i; });
-      continue;
-    }
-    if (!map || map.name == null) continue;
-    const g = k => map[k] != null ? r[map[k]] : null;
-    const name = String(g('name') ?? '').trim(); if (!name) continue;
-    let town = String(g('town') ?? '').trim(), state = '';
-    const tm = /^(.*?),\s*([A-Z]{2})$/.exec(town); if (tm) { town = tm[1]; state = tm[2]; }
-    const mapsRaw = String(g('maps') ?? ''); const mu = /\((https:\/\/[^)\s]+)\)/.exec(mapsRaw) || /(https:\/\/\S+)/.exec(mapsRaw);
-    const status = STATUSES.includes(String(g('status') ?? '')) ? String(g('status')) : 'Not called';
-    const o = String(g('owner') ?? '').trim();
-    const l = {
-      name: name.slice(0, 120), phone: String(g('phone') ?? '').trim(), status, reviews: num(g('reviews')), rating: num(g('rating')), town: town.slice(0, 60), state,
-      trade: String(g('trade') ?? '').trim().slice(0, 60), why: String(g('why') ?? '').trim().slice(0, 400), notes: String(g('notes') ?? '').trim().slice(0, 2000),
-      askFor: String(g('askFor') ?? '').trim().slice(0, 80), maps: mu ? mu[1] : '', email: emailOk(g('email')) ? String(g('email')).trim() : '', website: safeUrl(String(g('website') ?? '')),
-      hours: g('opens') && g('closes') ? `${hhmm(g('opens'))}–${hhmm(g('closes'))}` : '',
-      owner: PEOPLE.find(p => p.toLowerCase() === o.toLowerCase()) || owner || '', source
-    };
-    out.push(l);
+/* ----- import: the KBP leads workbooks (Claude Docs connector) and CSV ----- */
+const docsRead = input => tool('Claude Docs', 'read', input);
+const books = () => [BOOK, ...S.books.filter(b => b.slug && b.slug !== BOOK.slug)];
+async function openBook(ref) {
+  const p = await docsRead({ ref: { object: 'project', id: ref } });
+  const node = (p?.files || p?.value?.files || [])[0]?.content?.id, slug = String(p?.frame?.slug || ref);
+  if (!node) throw new Error('Couldn\'t open it. Make sure you can open that sheet in Claude.');
+  let sheets = p?.workbook?.readSheets?.sheets;
+  if (!sheets) {
+    const r = await docsRead({ ref: { object: 'node', id: node }, container: { kind: 'project', id: slug }, engine: 'workbook', payload: { kind: 'readSheets' } });
+    sheets = (r?.value || r)?.sheets || [];
   }
-  return out;
-}
-async function docsRead(input) {
-  const p = await tool('Claude Docs', 'read', input);
-  return p;
+  return { slug, node, sheets, title: String(p?.value?.name || BOOK.title).slice(0, 120) };
 }
 async function loadSheets() {
-  const I = S.imp; I.busy = true; I.msg = ''; renderMain();
-  try {
-    const p = await docsRead({ ref: { object: 'project', id: SHEET_ID } });
-    const files = p?.files || p?.value?.files || [];
-    const node = files[0]?.content?.id;
-    if (!node) throw new Error('Couldn\'t open the leads sheet. Make sure you can open “KBP Agency — leads” in Claude.');
-    let sheets = p?.workbook?.readSheets?.sheets;
-    if (!sheets) {
-      const r = await docsRead({ ref: { object: 'node', id: node }, container: { kind: 'project', id: SHEET_ID }, engine: 'workbook', payload: { kind: 'readSheets' } });
-      sheets = (r?.value || r)?.sheets || [];
-    }
-    I.node = node;
-    I.sheets = sheets.filter(s => s.filledRange).map(s => {
-      const m = /:([A-Z]+)(\d+)$/.exec(s.filledRange || '');
-      return { name: s.name, range: s.filledRange, lastCol: m ? m[1] : 'N', rows: m ? +m[2] : 0, hidden: !!s.isHidden, on: !s.isHidden && !/old|do not call/i.test(s.name) };
-    });
-    if (!I.sheets.length) I.msg = 'The sheet has no filled tabs.';
-  } catch (e) { I.msg = e.message; }
+  const I = S.imp, tabs = [], errs = []; I.busy = true; I.msg = ''; renderMain();
+  const here = new Set(Object.values(S.stock).map(p => p.label));
+  for (const b of books()) {
+    try {
+      const k = await openBook(b.slug);
+      for (const s of k.sheets) {
+        if (!s.filledRange) continue;
+        const m = /:([A-Z]+)(\d+)$/.exec(s.filledRange), have = here.has(s.name);
+        tabs.push({ book: k.slug, node: k.node, title: k.title, name: s.name, lastCol: m ? m[1] : 'N', rows: m ? +m[2] : 0, hidden: !!s.isHidden, have, on: !s.isHidden && !have && !/old|do not call/i.test(s.name) });
+      }
+    } catch (e) { errs.push(`${b.title || 'A leads sheet'}: ${e.message}`); }
+  }
+  I.sheets = tabs.length ? tabs : null;
+  I.msg = errs.join(' ') || (tabs.length ? '' : 'The sheet has no filled tabs.');
   I.busy = false; renderMain();
 }
-async function readSheetRows(sheet) {
+async function addBook() {
+  const ref = $('#booklink')?.value.trim(); if (!ref) { toast('Paste the sheet\'s link first.', true); return; }
+  const I = S.imp; I.busy = true; renderMain();
+  try {
+    const k = await openBook(ref);
+    if (books().some(b => b.slug === k.slug)) { I.msg = 'That sheet is already connected.'; I.busy = false; renderMain(); return; }
+    S.books = [...S.books, { slug: k.slug, title: k.title }];
+    await put('meta/books', { list: S.books });
+  } catch (e) { I.msg = e.message; I.busy = false; renderMain(); return; }
+  await loadSheets();
+}
+async function readSheetRows(tab) {
   const rows = [], step = 150;
-  for (let start = 1; start <= sheet.rows; start += step) {
-    const end = Math.min(sheet.rows, start + step - 1);
-    const r = await docsRead({ ref: { object: 'node', id: S.imp.node }, container: { kind: 'project', id: SHEET_ID }, engine: 'workbook', payload: { kind: 'readCells', sheet: sheet.name, range: `A${start}:${sheet.lastCol}${end}` } });
-    const v = r?.value || r;
-    const obj = v?.rows || {};
+  for (let start = 1; start <= tab.rows; start += step) {
+    const end = Math.min(tab.rows, start + step - 1);
+    const r = await docsRead({ ref: { object: 'node', id: tab.node }, container: { kind: 'project', id: tab.book }, engine: 'workbook', payload: { kind: 'readCells', sheet: tab.name, range: `A${start}:${tab.lastCol}${end}` } });
+    const obj = (r?.value || r)?.rows || {};
     for (let i = start; i <= end; i++) rows.push(obj[String(i)] || []);
   }
   return rows;
 }
-async function importLeads(list, label) {
-  const I = S.imp, seen = new Set(Object.keys(S.leads)), todo = [];
-  for (const l of list) { const id = leadId(l); if (seen.has(id)) continue; seen.add(id); todo.push([id, l]); }
-  let done = 0, ok = 0;
-  I.msg = `Saving ${plural(todo.length, 'new lead')} from ${label}…`; renderMain();
-  const worker = async () => {
-    while (todo.length) {
-      const [id, l] = todo.shift();
-      if (await saveDoc('leads', id, l, true)) ok++;
-      done++;
-      if (done % 20 === 0) { I.msg = `Saved ${done} of ${done + todo.length}…`; refresh(); }
-    }
-  };
-  await Promise.all([worker(), worker(), worker()]);
-  return { ok, skipped: list.length - done };
+/* saves one tab or file as a batch in `stock`, plus a document in `leads` for each row that already
+   has a result. Safe to repeat: the batch is replaced, and leads someone worked here are left alone. */
+async function saveBatch(rows, { label, day, key, book = '' }) {
+  const rules = LIB.parseSkip(S.settings.skip), seen = new Set(), fresh = [], worked = [], n = { added: 0, had: 0, left: 0, failed: 0 };
+  for (const l of rows) {
+    const id = leadId(l);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    if (LIB.skipped(l, rules)) { n.left++; continue; }
+    if (S.leads[id] || S.leadDocs[id]) n.had++; else n.added++;
+    if (l.status === 'Not called' && !l.notes) fresh.push(l); else if (!S.leadDocs[id]) worked.push([id, l]);
+  }
+  for (const [i, p] of LIB.pack(fresh, { label, day, book, at: Date.now(), by: S.me || '' }).entries()) {
+    const id = key + (i ? '-' + (i + 1) : '');
+    if (!(await put('stock/' + id, clean(p), false))) { n.failed++; continue; }
+    S.stock = { ...S.stock, [id]: { ...p, id } };
+  }
+  mergeLeads(); refresh();
+  const at = day < today() ? new Date(day + 'T12:00:00').getTime() : Date.now();
+  for (const [id, l] of worked) {
+    const log = [{ at, by: l.owner || '', text: `From the sheet: ${l.status}${l.notes ? ' — ' + l.notes.slice(0, 300) : ''}` }];
+    if (!(await saveDoc('leads', id, { ...l, log, next: l.status === 'No answer' ? LIB.workday(1) : '' }, true))) n.failed++;
+  }
+  return n;
 }
+const doneMsg = n => `${n.failed ? 'Some of it didn\'t save. Try again. ' : ''}Added ${plural(n.added, 'new lead')}${n.had ? `; ${n.had} ${n.had === 1 ? 'was' : 'were'} already here` : ''}${n.left ? `; ${n.left} left out by your never-call rules` : ''}.`;
 async function runImport() {
-  const I = S.imp; const picks = (I.sheets || []).filter(s => s.on);
+  const I = S.imp, picks = (I.sheets || []).filter(s => s.on);
   if (!picks.length) { toast('Check at least one tab.', true); return; }
-  I.busy = true; renderMain();
+  I.busy = true; synced = true; renderMain(); // an import by hand is this visit's catch-up
+  const t = { added: 0, had: 0, left: 0, failed: 0 };
   try {
-    let all = [];
-    for (const s of picks) { I.msg = `Reading “${s.name}”…`; renderMain(); all = all.concat(rowsToLeads(await readSheetRows(s), `Sheet: ${s.name}`)); }
-    const r = await importLeads(all, 'the sheet');
-    I.msg = `Done. Added ${plural(r.ok, 'lead')}; ${r.skipped} were already here.`;
-    I.sheets = null;
+    for (const s of picks) {
+      I.msg = `Reading “${s.name}”…`; renderMain();
+      const day = LIB.tabDay(s.name), n = await saveBatch(rowsToLeads(await readSheetRows(s), s.name), { label: s.name, day: day || today(), key: day || 'tab-' + hash(s.book + s.name), book: s.title });
+      for (const k in t) t[k] += n[k];
+    }
+    I.msg = doneMsg(t); I.sheets = null; lsSet('kbp.sheet', '1');
   } catch (e) { I.msg = e.message; }
   I.busy = false; renderMain();
+}
+/* The nightly run saves its list here itself. If today's never arrived, get it from the sheet, once
+   per visit, and only in a browser where someone has already imported by hand. */
+let synced = false;
+async function catchUp() {
+  if (synced || !cap.mcp || !S.loaded.stock || !S.loaded.leads || S.imp.busy || lsGet('kbp.sheet') !== '1') return;
+  synced = true;
+  if (Object.values(S.stock).some(p => String(p.day) >= today())) return;
+  await loadSheets();
+  if ((S.imp.sheets || []).some(s => s.on)) { for (const s of S.imp.sheets) if (LIB.tabDay(s.name) < today()) s.on = false; }
+  if ((S.imp.sheets || []).some(s => s.on)) { await runImport(); toast(S.imp.msg); } else S.imp.sheets = null;
 }
 function parseCSV(text) {
   const rows = []; let row = [], cell = '', q = false;
@@ -709,8 +753,8 @@ async function onCsv(file) {
 async function runCsv() {
   const I = S.imp; if (!I.csv) return;
   I.busy = true; renderMain();
-  const r = await importLeads(I.csv.leads, I.csv.name);
-  I.msg = `Done. Added ${plural(r.ok, 'lead')}; ${r.skipped} were already here.`; I.csv = null; I.busy = false; renderMain();
+  I.msg = doneMsg(await saveBatch(I.csv.leads, { label: 'CSV: ' + I.csv.name, day: today(), key: 'csv-' + hash(I.csv.name + I.csv.leads.length) }));
+  I.csv = null; I.busy = false; renderMain();
 }
 
 /* ======================================================================
@@ -819,9 +863,10 @@ function dLead(id) {
     ${l.phone ? `<a class="pill pink" style="font-size:16px;padding:8px 14px;text-decoration:none" href="tel:${esc(digits(l.phone))}">Call ${esc(l.phone)}</a>` : ''}
     ${safeUrl(l.maps) ? `<a class="pill" href="${esc(safeUrl(l.maps))}" target="_blank" rel="noopener">Google listing</a>` : ''}
     ${safeUrl(l.website) ? `<a class="pill" href="${esc(safeUrl(l.website))}" target="_blank" rel="noopener">Website</a>` : ''}
-    ${l.hours ? `<span class="pill">Open ${esc(l.hours)}</span>` : ''}
+    ${whenPill(l)}${l.open && l.close ? `<span class="pill">${l.open === '24h' || l.close === '24h' ? 'Listed as open 24 hours' : `Hours ${esc(LIB.fmtMin(LIB.mins(l.open)))}–${esc(LIB.fmtMin(LIB.mins(l.close)))}, their time`}</span>` : ''}
   </div>
   ${rs.length || l.why ? `<div class="card flat" style="margin-bottom:14px">${l.why ? `<p style="margin-top:0"><b>Why call:</b> ${esc(l.why)}</p>` : ''}<div class="chips">${rs.map(r => `<span class="chip">${esc(r)}</span>`).join('')}</div>${l.evidence ? `<p class="small mute" style="margin-bottom:0">Activity seen: ${esc(l.evidence)}</p>` : ''}</div>` : ''}
+  ${l.prep?.opener || l.prep?.facts ? `<div class="card flat" style="margin-bottom:14px"><b>Researched for you</b>${l.prep.facts ? `<p>${esc(l.prep.facts)}</p>` : ''}${l.prep.opener ? `<p style="margin-bottom:0"><b>Open with:</b> “${esc(l.prep.opener)}”</p>` : ''}</div>` : ''}
   <div class="kv" style="margin-bottom:14px">
     <label>Status<select data-lf="status" data-id="${esc(id)}">${STATUSES.map(s => `<option ${s === (l.status || 'Not called') ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
     <label>Owner<select data-lf="owner" data-id="${esc(id)}"><option value="">Unassigned</option>${PEOPLE.map(p => `<option ${p === l.owner ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
@@ -1375,8 +1420,8 @@ function vSetup() {
   const s = S.settings, sup = Object.values(S.suppress).sort((a, b) => b.at - a.at);
   const f = (k, label, type = 'text', extra = '', hint = '') => `<label>${label}<input type="${type}" data-sf="${k}" value="${esc(s[k] ?? '')}" ${extra}>${hint ? `<span class="small mute" style="font-weight:400">${hint}</span>` : ''}</label>`;
   return `
-  <h1 style="margin-bottom:16px">Setup</h1>
-  <div class="grid g2">
+  <h1>Setup</h1>
+  <div class="setcols">
     <div class="card"><h3>Your agency</h3><div class="grid" style="gap:10px">
       ${f('agency', 'Agency name')}
       <label>What you sell (AI uses this in every script and email)<textarea data-sf="offer" rows="3">${esc(s.offer)}</textarea></label>
@@ -1415,17 +1460,21 @@ const ACT = {
   closeDrawer, openLead: d => openDrawer('lead', d.id), openClient: d => openDrawer('client', d.id),
   layout: d => { S.f.layout = d.v; renderMain(); }, page: d => { S.f.page += +d.v; renderLeadRows(); $('#leadrows')?.scrollIntoView({ block: 'start' }); },
   runFind, addFound, findAll: () => { S.find.results.forEach((b, i) => { S.find.sel[i] = !S.leads[leadId(b)] && b.alive !== 'closed'; }); renderMain(); },
-  loadSheets, runImport, runCsv, pickCsv: () => $('#csvfile')?.click(),
+  loadSheets, runImport, runCsv, addBook, pickCsv: () => $('#csvfile')?.click(),
   newLead: async () => {
     const id = 'l' + rid();
     await saveDoc('leads', id, { name: 'New lead', status: 'Not called', owner: S.me || '', source: 'Added by hand' }, true);
     openDrawer('lead', id);
     setTimeout(() => { const n = $('#drawer details'); if (n) n.open = true; }, 0);
   },
-  quickLog: d => { const st = d.st, extra = { status: st }; if (d.d !== '') extra.next = addDays(+d.d); logLead(d.id, `Called: ${d.t}`, extra); },
+  quickLog: d => {
+    const l = S.leads[d.id] || {}, extra = { status: d.st, nextAt: '', next: d.d === '' ? '' : d.st === 'No answer' ? LIB.retry(l) : LIB.workday(+d.d) };
+    if (!l.owner && S.me) extra.owner = S.me;
+    logLead(d.id, `Called: ${d.t}`, extra);
+  },
   aiScript: d => aiScript(d.id), aiObj: d => aiObj(d.id), makeClient: d => makeClient(d.id),
   auditFor: d => { S.audit = { ...S.audit, leadId: d.id, data: null, err: '' }; closeDrawer(); location.hash = '#audit'; },
-  delLead: async d => { if (await ask('Delete this lead?', 'Its notes and history go too. This can\'t be undone.', 'Delete')) { closeDrawer(); delete S.leads[d.id]; del('leads/' + d.id); refresh(); } },
+  delLead: async d => { if (await ask('Delete this lead?', 'Its notes and history go too. This can\'t be undone.', 'Delete')) { closeDrawer(); dropLead(d.id); } },
   stopSeq: d => { const l = S.leads[d.id]; if (!l?.seq) return; logLead(d.id, l.seq.stopped ? 'Removed from email sequence' : 'Stopped emails', { seq: l.seq.stopped ? null : { ...l.seq, stopped: true } }); },
   enrollOne: d => { const cid = $('#enrollc')?.value; if (!cid) return; logLead(d.id, `Added to campaign “${S.campaigns[cid]?.name}”`, { seq: { campaignId: cid, step: -1, enrolledAt: Date.now(), stopped: false } }); },
   runAudit, dlAudit,
@@ -1498,14 +1547,14 @@ document.addEventListener('input', e => {
   if (el.dataset.in === 'q') { S.f.q = el.value; S.f.page = 0; renderLeadRows(); }
 });
 
-/* ---------- modules: what jarvis.js may use and hook into ---------- */
+/* ---------- modules: what jarvis.js, outbound.js and dashboard.js may use and hook into ---------- */
 const K = {
-  S, cap, $, $$, esc, num, money, pad, ymd, today, monthKey, plural, fmtDate, fmtWhen, addDays, hash, rid, sum, lsGet, lsSet, emailOk, safeUrl,
+  S, LIB, cap, $, $$, esc, num, money, pad, ymd, today, monthKey, plural, fmtDate, fmtWhen, addDays, hash, rid, sum, lsGet, lsSet, emailOk, safeUrl,
   PEOPLE, STATUSES, GROUPS, CLIENT_ST, VIEWS,
   toast, ask, refresh, banner, todayBody, openDrawer, closeDrawer,
-  put, del, saveDoc, logLead, saveSettings, setClient, removeClient, mrrOf, totalMrr,
-  leads, leadId, groupOf, score, reasons, suppressed, delivList, footer, contactIndex,
-  tool, calendarEvent, findBusinesses, loadSheets, runImport, checkReplies, sentToday,
+  put, del, saveDoc, logLead, dropLead, unwork, saveSettings, setClient, removeClient, mrrOf, totalMrr,
+  leads, leadId, groupOf, score, scoreClass, reasons, firstName, digits, when, leadItem, stPill, pushback: OBJ, suppressed, delivList, footer, contactIndex,
+  tool, calendarEvent, findBusinesses, addBusinesses, loadSheets, runImport, checkReplies, sentToday,
   views: {},     // view name -> render function
   acts: ACT,     // data-act click handlers
   change: [],    // el => true when handled
