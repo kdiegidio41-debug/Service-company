@@ -66,7 +66,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 011-deck: How a deck is built
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/1e1b2a29-d53e-4ace-9add-57f301556857.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/6d71c9e6-25cc-440a-8403-9d8197570a92.mp4
 - Caption: `What's actually holding your deck up 🪵🏡 #howitsbuilt #deck #diy #construction #howitworks`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
