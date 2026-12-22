@@ -231,10 +231,31 @@ function unwork(id) {
   mergeLeads(); refresh();
   return (wq['leads/' + id] || Promise.resolve()).then(() => del('leads/' + id));
 }
-function logLead(id, text, extra = {}) {
+function logLead(id, text, extra = {}, redo = false) {
   const l = S.leads[id]; if (!l) return;
-  const log = [{ at: Date.now(), by: S.me || '', text }, ...(l.log || [])].slice(0, 60);
+  const old = l.log || [];
+  const log = [{ at: redo ? old[0].at : Date.now(), by: S.me || '', text }, ...old.slice(redo ? 1 : 0)].slice(0, 60);
   return saveLead(id, { log, ...extra });
+}
+/* A different answer within five minutes fixes the last one instead of adding to it, so one phone
+   call never counts as two. An entry with a note stays. */
+function isRedo(l, text) {
+  const x = l.log?.[0];
+  return !!x && x.text !== text && /^(Called|Status): /.test(x.text) && !x.text.includes(' — ') && (x.by || '') === (S.me || '') && Date.now() - x.at < 3e5;
+}
+/* The status menu brings people back on the same day the call buttons do. A day somebody picked stays. */
+function setStatus(id, st) {
+  const l = S.leads[id]; if (!l) return;
+  const text = `Status: ${st}`, redo = isRedo(l, text), was = redo ? { ...l, log: l.log.slice(1) } : l;
+  const auto = s => s === 'No answer' ? LIB.retry(was) : s === 'Call back' ? LIB.workday(1) : '';
+  const picked = l.next && !(redo && l.next === auto(l.status)) ? l.next : '';
+  const next = auto(st) ? (picked > today() ? picked : auto(st)) : st === 'Booking call' ? picked
+    : /^(Not called|Not interested|Wrong number)$/.test(st) ? '' : l.next || '';
+  const extra = { status: st };
+  if (next !== (l.next || '')) { extra.next = next; extra.nextAt = ''; }
+  if (!l.owner && S.me && LIB.outcome(text)) extra.owner = S.me;
+  if (auto(st)) toast(`Back on your list ${fmtDate(next)}.`);
+  return logLead(id, text, extra, redo);
 }
 function saveSettings(patch) {
   S.settings = { ...S.settings, ...patch };
@@ -1514,9 +1535,10 @@ const ACT = {
     setTimeout(() => { const n = $('#drawer details'); if (n) n.open = true; }, 0);
   },
   quickLog: d => {
-    const l = S.leads[d.id] || {}, extra = { status: d.st, nextAt: '', next: d.d === '' ? '' : d.st === 'No answer' ? LIB.retry(l) : LIB.workday(+d.d) };
+    const l = S.leads[d.id] || {}, text = `Called: ${d.t}`, redo = isRedo(l, text), was = redo ? { ...l, log: l.log.slice(1) } : l;
+    const extra = { status: d.st, nextAt: '', next: d.d === '' ? '' : d.st === 'No answer' ? LIB.retry(was) : LIB.workday(+d.d) };
     if (!l.owner && S.me) extra.owner = S.me;
-    logLead(d.id, `Called: ${d.t}`, extra);
+    logLead(d.id, text, extra, redo);
   },
   adMark: d => { const l = S.leads[d.id]; if (l) saveLead(d.id, { adSt: (l.adSt || '') === d.v ? '' : d.v }); },
   aiScript: d => aiScript(d.id), aiObj: d => aiObj(d.id), makeClient: d => makeClient(d.id),
@@ -1557,7 +1579,7 @@ const CH = {
   fowner: el => { S.f.owner = el.value; S.f.page = 0; renderLeadRows(); },
   ftrade: el => { S.f.trade = el.value; S.f.page = 0; renderLeadRows(); },
   fsort: el => { S.f.sort = el.value; S.f.page = 0; renderLeadRows(); },
-  rowStatus: el => logLead(el.dataset.id, `Status: ${el.value}`, { status: el.value }),
+  rowStatus: el => setStatus(el.dataset.id, el.value),
   rowOwner: el => saveLead(el.dataset.id, { owner: el.value }),
   findSel: el => { S.find.sel[el.dataset.i] = el.checked; const b = $('[data-act=addFound]'); if (b) b.textContent = `Add ${Object.values(S.find.sel).filter(Boolean).length} to leads`; },
   impSheet: el => { S.imp.sheets[+el.dataset.i].on = el.checked; },
@@ -1577,7 +1599,7 @@ document.addEventListener('change', e => {
     if (k === 'reviews' || k === 'rating') v = num(v);
     if (k === 'website' || k === 'fb') v = safeUrl(v) || (v ? 'https://' + v.replace(/^\w+:\/\//, '') : '');
     if (k === 'email') v = v.trim();
-    if (k === 'status') { logLead(id, `Status: ${v}`, { status: v }); return; }
+    if (k === 'status') { setStatus(id, v); return; }
     saveLead(id, k === 'next' ? { next: v, nextAt: '' } : { [k]: v }); return; // a new day drops the old call-back time
   }
   if (el.dataset.cl) {
