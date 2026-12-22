@@ -1,0 +1,81 @@
+# The KBP page and Jarvis's phone calls
+
+- `public/` is the page: somebody clicks the ad, sees your open times and books a call.
+- `google-script/Code.gs` runs inside your own Google account. It reads your calendar for open times, puts bookings on it, and rings your phone.
+
+The page works as a preview until step 1 is done. The phone calls need step 3.
+
+## 1. Connect your calendar (about 10 minutes, on a computer)
+
+1. Sign in to the personal Google account your calendar is on. A school or work account may block this.
+2. Open <https://script.new>. Name the project `KBP booking`.
+3. Delete what is in the box, paste in everything from `google-script/Code.gs`, and save.
+4. Look at the settings at the top: your hours, and `neverRing`. Put your partners' emails in `neverRing` so their mail doesn't ring you.
+5. Next to **Run**, pick `setup`, then press **Run**.
+6. Google asks for permission and warns that it hasn't checked this app. That is normal for a script you add yourself. Choose **Advanced**, then **Go to KBP booking**, then **Allow**.
+7. The log at the bottom should say `Booking is ready` and name your first open time.
+8. Press **Deploy**, **New deployment**. Next to "Select type" press the gear and choose **Web app**. Set **Execute as** to **Me** and **Who has access** to **Anyone**. Press **Deploy**.
+9. Copy the web app link. It ends in `/exec`. Send it to Claude, who puts it in the page.
+
+That link only shows open times and takes bookings. It can't show anybody what is on your calendar.
+
+## 2. Put the page online (about 5 minutes)
+
+1. In Netlify: **Add new project**, **Import an existing project**, **GitHub**, `Service-company`.
+2. Branch: `claude/eloquent-albattani-bpuffk`. Base directory: `kbp-site`. Leave the rest alone and deploy.
+3. Send Claude the page's address. It goes into the `page` line of the script, so people can pick another time from their email.
+
+It updates by itself whenever the page changes on GitHub. A real domain can be added later under **Domain management**.
+
+## 3. Let Jarvis call you
+
+Twilio places the calls and only opens accounts for adults, so a parent has to sign up and own the account.
+
+1. Sign up at <https://www.twilio.com/try-twilio> **with your cell as the number it checks**. On the free trial that is the only number it can call.
+2. Get a phone number there when it offers one.
+3. In the Google script press the gear on the left (**Project Settings**), go down to **Script Properties**, and add these four:
+
+   | Property | Value |
+   | --- | --- |
+   | `TWILIO_SID` | Account SID, on the Twilio home page |
+   | `TWILIO_TOKEN` | Auth Token, on the same page |
+   | `TWILIO_FROM` | the Twilio phone number |
+   | `MY_CELL` | your own cell |
+
+4. Back in the editor pick `testCall` and press **Run**. Your phone should ring within a few seconds. On the trial a short Twilio message plays first and may ask you to press a key.
+
+Never paste the token into a chat, an email or the code. Script Properties is the only place it belongs.
+
+Until this is done, alerts pop up from your calendar instead.
+
+## What rings you
+
+| What happened | When it rings |
+| --- | --- |
+| Somebody books or moves a call | within about 5 minutes |
+| A booked call is coming up | about 10 minutes before |
+| A lead or client emails you back | within about 5 minutes, with the dollar amount if they wrote one |
+| Stripe emails you about money | within about 5 minutes |
+| Anything on your calendar that starts with `Jarvis`, like `Jarvis: call Smith Roofing` | at that time |
+
+Weekdays it rings from 3 PM to 9 PM, weekends from 9 AM to 9 PM. Whatever happens outside that waits and comes in one call. Booked calls and `Jarvis` events ring at their own time.
+
+It never calls or texts your leads. Calls to people with a computer voice need their written permission first, and the fines are per call.
+
+## Day to day
+
+- **Block a time:** put anything on your calendar.
+- **Close a day:** add an all-day event called `Off`.
+- **Move a booked call:** drag it on your calendar. They get an email with the new time.
+- **Cancel one:** delete it and tell them yourself. Nothing is sent for you.
+- **Change your hours:** edit the top of the script and save, then **Deploy**, **Manage deployments**, the pencil, Version: **New version**, **Deploy**. The link stays the same.
+
+## Links for your ads
+
+Add the trade to the page's address and the headline and sample ads match it: `?t=roofing`, `?t=hvac`, `?t=plumbing`, `?t=remodeling`, `?t=landscaping`, `?t=pest`. These change the headline only: `tree`, `detailing`, `cleaning`, `painting`, `electric`, `fencing`, `concrete`, `junk`, `garage`, `moving`, `handyman`, `pool`, `flooring`, `gutters`.
+
+Add `&utm_source=facebook&utm_content=video-1` too, with your own names. Each booking on your calendar then says which ad it came from.
+
+## Settings in the page
+
+They are at the top of `public/index.html`: `script` (the web app link), `pixel` (the Meta Pixel ID, numbers only) and `email` (a public KBP address). With a pixel, Meta is told about each visit and each booked call (`Schedule`), so the ad can be set to look for people who book.

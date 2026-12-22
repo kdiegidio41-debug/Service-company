@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>See two ads made for your business, free | KBP Agency</title>
+<meta name="claude:search" content="A landing page for a Facebook and Instagram ads agency. A local business owner picks a day and a time from a live calendar, fills in a short form and books a free 15-minute phone call. Also shows sample ads by trade, a small town with an area slider, what happens after booking, what it costs and common questions. Navy, hot pink and ice blue. Similar to a Calendly booking page joined to a sales page.">
+<meta name="description" content="We make two Facebook and Instagram ads for your business, then go through them with you on a free 15-minute call. Pick a time.">
+<link rel="canonical" href="__SITE__/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="See two ads made for your business, free">
+<meta property="og:description" content="Pick a time. We make two ads for your business and go through them with you on a 15-minute call.">
+<meta property="og:image" content="__SITE__/share.png">
+<meta property="og:url" content="__SITE__/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06222e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="touch-icon.png">
+<link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<script>
+/* The only settings on this page */
+window.KBP = {
+  script: '',   // the Google script's web app link. Empty means preview: sample times, and nothing is booked
+  pixel: '',    // the Meta Pixel ID, numbers only. Empty means no pixel
+  email: ''     // a public KBP email address, once there is one
+};
+</script>
+<style>
+@font-face{font-family:'Space Grotesk';src:url(fonts/space-grotesk.woff2) format('woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--navy:#06222e;--sea:#0c3242;--ice:#dff1f7;--soft:#bfe0ec;--pink:#ff2e7e;--go:#e4166a;--godeep:#c40f57;--ink:#06222e;--mute:#3f5c68;--line:#c4dce5;--ok:#08744a;--bad:#b0103c;--head:'Space Grotesk',ui-sans-serif,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Inter,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.05;margin:0;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(28px,min(8.4vw,2.6vw + 21px),54px)}
+h2{font-size:clamp(29px,3.6vw,44px)}
+h3{font-size:20px;line-height:1.2;letter-spacing:0}
+p{margin:0}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+[tabindex='-1']:focus{outline:0}
+[hidden]{display:none!important}
+.band{padding-block:clamp(48px,6vw,88px);padding-inline:max(16px,calc(50vw - 600px),4vw)}
+.lead{max-width:60ch;margin-top:16px;color:var(--mute)}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:14px 26px;border-radius:12px;background:var(--go);color:#fff;font-weight:700;font-size:18px;text-decoration:none;text-align:center}
+.go:hover{background:var(--godeep)}
+.go:disabled{opacity:.75;cursor:progress}
+.preview{background:#ffe9a8;color:#3d2a0c;text-align:center;font-size:15px;padding:9px 16px}
+
+/* top */
+.top{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:10px;padding-inline:max(16px,calc(50vw - 600px),4vw)}
+.mark{font-family:var(--head);font-weight:700;font-size:25px;line-height:1;display:flex;align-items:baseline;gap:6px;text-decoration:none}
+.mark i{width:10px;height:10px;border-radius:50%;background:var(--pink)}
+.mark small{font:500 15px Inter,sans-serif;color:var(--soft)}
+.top>a:last-child{font-weight:600;font-size:16px;text-underline-offset:4px;padding-block:10px}
+
+/* first screen */
+.hero{background:var(--navy);color:#fff;padding-block:clamp(8px,2.4vw,40px) clamp(44px,5vw,72px);display:grid;gap:22px}
+.hero .lead{color:var(--soft);margin-top:14px;font-size:clamp(17px,1.4vw,19px)}
+@media(min-width:1000px){.hero{grid-template-columns:minmax(0,1fr) clamp(400px,36vw,448px);column-gap:clamp(32px,4vw,56px);grid-template-areas:"copy side" "ads side";grid-template-rows:auto 1fr;row-gap:34px;align-items:start}.copy{grid-area:copy}.side{grid-area:side;position:sticky;top:20px}.ads{grid-area:ads}}
+
+/* booking card */
+.book{background:#fff;color:var(--ink);border-radius:18px;padding:22px 20px;scroll-margin-top:14px}
+@media(min-width:480px){.book{padding:28px}}
+.book h2{font-size:clamp(22px,6.8vw,27px)}
+.book .sub{color:var(--mute);margin-top:6px;font-size:16px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:5px;margin-top:16px}
+@media(min-width:480px){.days{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}}
+.days button{border:1.5px solid var(--line);border-radius:12px;padding:7px 0;min-height:58px;font-size:14px;line-height:1.25;color:var(--mute)}
+.days b{display:block;color:var(--ink);font-size:19px}
+.days button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:var(--soft)}
+.days button[aria-pressed=true] b{color:#fff}
+.dayname{font-weight:600;margin-top:16px;font-size:16px}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px;margin-top:10px}
+.times button{border:1.5px solid var(--go);border-radius:10px;min-height:48px;font-weight:600;font-size:16px;color:var(--godeep)}
+.days button:hover{border-color:var(--navy)}
+.times button:hover{background:var(--go);color:#fff}
+.zone{margin-top:14px;font-size:15px;color:var(--mute)}
+.wait span{display:block;height:58px;border-radius:12px;background:var(--ice);animation:wait 1.2s ease-in-out infinite alternate}
+@keyframes wait{to{opacity:.45}}
+.picked{overflow-wrap:anywhere;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--ice);border-radius:12px;padding:14px 16px;margin-top:16px;font-weight:600;line-height:1.35}
+.picked button{font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;flex:none}
+form{display:grid;gap:13px;margin-top:16px}
+label{display:grid;gap:5px;font-weight:600;font-size:15px}
+label span{font-weight:400;color:var(--mute)}
+input{width:100%;min-height:50px;border:1.5px solid #8fb0bd;border-radius:10px;padding:10px 13px;font-size:17px;background:#fff}
+input[aria-invalid=true]{border-color:var(--bad);background:#fff5f8}
+.err{color:var(--bad);font-weight:600;font-size:15px}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fine{font-size:14px;line-height:1.5;color:var(--mute)}
+form .go{width:100%}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid #fff6;border-top-color:#fff;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(1turn)}}
+.done svg{width:54px;height:54px;display:block;margin-bottom:14px}
+.done{overflow-wrap:anywhere}
+.done p{margin-top:12px}
+.done ul{margin:18px 0 20px;padding:0;list-style:none;display:grid;gap:12px}
+.done li{padding-left:28px;position:relative}
+.done li::before{content:"";position:absolute;left:4px;top:.45em;width:10px;height:10px;border-radius:50%;background:var(--pink)}
+.plain{display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--navy);font-weight:600;text-decoration:none}
+
+.facts{list-style:none;margin:20px 0 0;padding:0 4px;display:grid;gap:10px;font-weight:500;font-size:16px;line-height:1.4}
+.facts li{padding-left:30px;position:relative}
+.facts li::before{content:"";position:absolute;left:3px;top:.2em;width:15px;height:8px;border:solid var(--pink);border-width:0 0 3px 3px;transform:rotate(-48deg)}
+
+/* sample ads */
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:4px 16px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px solid #3b6172;font-weight:600;font-size:16px;color:#fff}
+.chips button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--navy)}
+@media(min-width:1000px){.chips{flex-wrap:wrap;margin-inline:0;padding-inline:0}}
+.pair{display:grid;grid-auto-flow:column;grid-auto-columns:min(84%,330px);gap:14px;margin:14px -16px 0;padding-inline:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none}
+.pair::-webkit-scrollbar{display:none}
+@media(min-width:640px){.pair{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));margin-inline:0;padding-inline:0;overflow:visible}}
+.ad{background:#fff;color:var(--ink);border-radius:14px;overflow:hidden;scroll-snap-align:start;display:grid;grid-template-rows:auto 1fr auto auto}
+.ad header{display:flex;align-items:center;gap:10px;padding:13px 14px 0;line-height:1.25;font-size:15px}
+.ad header i{width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;font:700 16px/36px var(--head);text-align:center;flex:none}
+.ad header small{display:block;font-size:13px;color:var(--mute)}
+.ad header b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad>p{padding:10px 14px 12px;font-size:15px;line-height:1.42}
+.art{aspect-ratio:1/1;position:relative;overflow:hidden;display:grid;container-type:inline-size}
+.art svg{width:100%;height:100%;display:block;grid-area:1/1}
+.art strong{grid-area:1/1;align-self:start;font:700 28px/1.04 var(--head);font-size:clamp(20px,10.2cqw,35px);letter-spacing:-.02em;padding:5.5cqw 5.5cqw 0;z-index:1;text-wrap:balance}
+.ad footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#eef6f9;font-weight:700;font-size:15px;line-height:1.25}
+.ad footer span{flex:none;background:#cfe3ea;border-radius:8px;padding:9px 12px;font-size:14px}
+.note{color:var(--soft);font-size:15px;margin-top:14px}
+
+/* the town */
+.town{background:var(--ice);padding-bottom:0}
+.town label{display:grid;gap:8px;max-width:520px;margin-top:24px;font-size:18px}
+input[type=range]{-webkit-appearance:none;appearance:none;border:0;padding:0;min-height:44px;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:var(--navy)}
+input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:var(--navy)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:var(--pink);border:4px solid #fff;margin-top:-13px;box-shadow:0 1px 5px #06222e66}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--pink);border:4px solid #fff;box-shadow:0 1px 5px #06222e66}
+.town svg{display:block;width:100vw;margin-inline:calc(50% - 50vw);height:clamp(230px,35vw,560px);margin-top:18px}
+
+/* steps */
+.steps{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:26px}
+.steps li{display:grid;gap:7px;border-top:4px solid var(--navy);padding-top:16px}
+.steps li:last-child{border-color:var(--pink)}
+.steps small{font-size:15px;color:var(--mute);font-weight:600}
+.steps p{color:var(--mute);font-size:16px}
+@media(min-width:640px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:960px){.steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
+
+/* price */
+.price{background:var(--pink)}
+.price dl{margin:34px 0 0;display:grid;gap:28px}
+.price dt{font:700 clamp(46px,5.4vw,72px)/1 var(--head);letter-spacing:-.03em}
+.price dd{margin:10px 0 0;font-weight:500}
+.price dd b{display:block;font-size:19px}
+.price>p{margin-top:34px;font-size:19px;font-weight:600;max-width:58ch}
+@media(min-width:760px){.price dl{grid-template-columns:1fr 1fr 1.35fr}}
+
+/* questions */
+.asks{display:grid;gap:30px}
+@media(min-width:960px){.asks{grid-template-columns:380px minmax(0,1fr);column-gap:72px}}
+details{border-bottom:1.5px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font:700 19px/1.3 var(--head);padding:18px 0;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:12px;height:12px;flex:none;margin-right:4px;border-right:3px solid var(--go);border-bottom:3px solid var(--go);transform:translateY(-3px) rotate(45deg)}
+details[open] summary::after{transform:translateY(3px) rotate(-135deg)}
+details p{padding:0 34px 20px 0;color:var(--mute);max-width:64ch}
+
+/* the end */
+.last{background:var(--navy);color:#fff}
+.last .lead{color:var(--soft)}
+.soon{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.foot{background:#041821;color:var(--soft);font-size:15px;padding-block:32px 40px;padding-inline:max(16px,calc(50vw - 600px),4vw);display:grid;gap:12px}
+.foot .mark{color:#fff}
+.foot p{max-width:80ch}
+.bar{position:fixed;inset:auto 0 0;z-index:9;background:#fff;box-shadow:0 -2px 14px #06222e33;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar .go{width:100%}
+@media(min-width:1000px){.bar{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<p class="preview" id="preview" hidden>Preview. The times are samples and nothing gets booked yet.</p>
+<header class="top">
+  <a class="mark" href="#book"><span>KBP</span><i aria-hidden="true"></i> <small>Agency</small></a>
+  <a href="#book">Pick a time</a>
+</header>
+
+<main>
+<section class="band hero">
+  <div class="copy">
+    <h1>See two ads made for <span id="noun">your business</span> before you pay a cent.</h1>
+    <p class="lead">We make both ads, then call you and go through them. Like them? We run them on Facebook and Instagram.</p>
+  </div>
+
+  <div class="side">
+  <section class="book" id="book" aria-labelledby="bookh">
+    <div id="pick">
+      <h2 id="bookh">Pick a time for your call</h2>
+      <p class="sub">15 minutes by phone with Kris. Free.</p>
+      <p class="err" id="pickerr" role="alert" hidden style="margin-top:14px"></p>
+      <div id="open" aria-live="polite">
+        <div class="days wait" aria-label="Loading the calendar"><span></span><span></span><span></span><span></span></div>
+        <p class="zone">Loading open times…</p>
+      </div>
+    </div>
+    <div id="fill" hidden>
+      <h2 id="fillh" tabindex="-1">Where should we call you?</h2>
+      <div class="picked"><span id="when"></span><button type="button" id="change">Change</button></div>
+      <form id="form" novalidate>
+        <label for="name">Your name<input id="name" name="name" autocomplete="name" maxlength="60" required></label>
+        <label for="business">Business name<input id="business" name="business" autocomplete="organization" maxlength="80" required></label>
+        <label for="phone">Mobile number<input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" required></label>
+        <label for="email">Email<input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" autocapitalize="off" spellcheck="false" required></label>
+        <label for="note"><b style="font-weight:600">What jobs do you want more of? <span>Optional</span></b><input id="note" name="note" autocomplete="off" maxlength="200"></label>
+        <div class="trap" aria-hidden="true"><label for="extra">Leave this empty<input id="extra" name="kbp-extra" tabindex="-1" autocomplete="off"></label></div>
+        <p class="err" id="err" role="alert" hidden></p>
+        <button class="go" id="send">Book my free call</button>
+        <p class="fine">We'll call and email you about this booking. We never sell your details. <a href="privacy.html">Privacy</a></p>
+      </form>
+    </div>
+    <div class="done" id="done" tabindex="-1" hidden></div>
+  </section>
+  <ul class="facts"><li>You see every ad before it runs</li><li>The first 7 days of our work are free</li><li>The ads run in your own account, so you own everything</li></ul>
+  </div>
+
+  <section class="ads" aria-label="Sample ads">
+    <div class="chips" id="chips" role="group" aria-label="Pick your trade"></div>
+    <div class="pair" id="pair" role="group" aria-label="Two sample ads"></div>
+    <p class="note">These are samples we wrote to show the idea. Yours will use your own photos, your town and your offer.</p>
+  </section>
+</section>
+
+<section class="band town">
+  <h2>Shown only to people close enough to hire you</h2>
+  <p class="lead">We start with how far you'll drive for a job and leave everybody else out, so your money goes to homes you can actually work on. Try it.</p>
+  <label for="miles"><span style="color:var(--ink);font-weight:600">You drive up to <output id="milesout" for="miles">20</output> miles for a job</span><input id="miles" type="range" min="15" max="50" step="5" value="20"></label>
+  <svg id="town" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A small town at dusk. Homes inside your area have their lights on, homes outside it are dark."></svg>
+</section>
+
+<section class="band">
+  <h2>What happens after you pick a time</h2>
+  <ol class="steps">
+    <li><small>Right now</small><h3>You pick a time</h3><p>It takes about a minute. You get an email with the details and a calendar file.</p></li>
+    <li><small>Before the call</small><h3>We make your two ads</h3><p>Send us a few photos of your work if you have them. If you don't, we'll work with what we can find.</p></li>
+    <li><small>On the call</small><h3>We go through them</h3><p>Who would see them, what to spend, and what happens when somebody taps. Ask us anything.</p></li>
+    <li><small>If you like them</small><h3>We turn them on</h3><p>In your own ad account, so you own everything. Our work is free for the first 7 days.</p></li>
+  </ol>
+</section>
+
+<section class="band price">
+  <h2>What it costs</h2>
+  <dl>
+    <div><dt>$0</dt><dd><b>The call and both ads</b>Yours to look at, whatever you decide.</dd></div>
+    <div><dt>$0</dt><dd><b>Our first 7 days of work</b>We set everything up and run it.</dd></div>
+    <div><dt>You decide</dt><dd><b>Your ad budget</b>It goes on your own card, straight to Meta. We'd start around $20 to $30 a day, and you can stop it any time.</dd></div>
+  </dl>
+  <p>After the 7 days it's one flat price a month. You'll hear the number on the call, before you decide anything.</p>
+</section>
+
+<section class="band asks">
+  <div><h2>Straight answers</h2><p class="lead">What owners usually want to know first.</p></div>
+  <div>
+    <details open><summary>I tried Facebook ads and they didn't work.</summary><p>That happens a lot. Often it was a boosted post, or people reached out and nobody got back to them that day. Tell us what you ran and we'll tell you straight whether we'd do better.</p></details>
+    <details><summary>Can you promise me leads?</summary><p>No, and be careful with anyone who does. What we can promise is that you'll see every ad before it runs, every dollar that gets spent and every lead that comes in.</p></details>
+    <details><summary>What happens when somebody taps the ad?</summary><p>They call you, message you or ask for a quote, whichever suits how you work. It comes straight to you. We never sell your leads or share them with another business.</p></details>
+    <details><summary>Do I need a website or a big following?</summary><p>No. People can reach you straight from the ad. You do need a Facebook Page, and that's free to make.</p></details>
+    <details><summary>What kinds of businesses is this for?</summary><p>Local service businesses: roofing, HVAC, plumbing, remodeling, landscaping, pest control and anyone else who gets hired by people nearby.</p></details>
+    <details><summary>What if I'm already busy?</summary><p>Then we run ads for only the jobs you want more of, and you can pause them any week you're full.</p></details>
+  </div>
+</section>
+
+<section class="band last">
+  <h2 id="lasth">Two ads, 15 minutes, no charge</h2>
+  <p class="lead" id="lastp">These are the next open times.</p>
+  <div class="soon" id="soon"><a class="go" href="#book">Pick a time</a></div>
+</section>
+</main>
+
+<footer class="foot">
+  <a class="mark" href="#book"><span>KBP</span><i aria-hidden="true"></i> <small>Agency</small></a>
+  <p>Facebook and Instagram ads for local service businesses. Based in Pennsylvania, working across the US.<span id="mail"></span></p>
+  <p>KBP Agency is an independent business. This site is not part of Facebook, Instagram or Meta, and they don't endorse it.</p>
+  <p><a href="privacy.html">Privacy</a></p>
+</footer>
+<div class="bar" id="bar" hidden><a class="go" href="#book" id="barlink">Pick a time</a></div>
+
+<script>
+{
+const C = window.KBP, $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const Q = new URLSearchParams(location.search), MIN = 6e4;
+
+/* ---------- sample ads ---------- */
+const ant = (x, y, r, s) => { const legs = [[-4, 8], [0, 0], [5, -9]].map(([a, b]) => `M${a} -7l${b * -.6 - 2} -13l${b * -1.1} -10M${a} 7l${b * -.6 - 2} 13l${b * -1.1} 10`).join(''), body = `<ellipse cx="-22" rx="19" ry="13"/><ellipse rx="10" ry="7"/><circle cx="16" r="9"/><path d="${legs}M22 -5l14 -11M22 5l14 11" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`; return `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><g transform="rotate(${-r}) translate(${7} ${11}) rotate(${r})" fill="#4a2110" stroke="#4a2110" opacity=".35">${body}</g><g fill="#2a120d" stroke="#2a120d">${body}</g><ellipse cx="-25" cy="-4" rx="9" ry="4" fill="#fff" opacity=".28"/></g>`; };
+const SCENE = {
+  roofing: ['A house roof at sunset with a few shingles missing and a ladder against it', `<defs><linearGradient id="ro1" x2="0" y2="1"><stop stop-color="#22305e"/><stop offset=".45" stop-color="#b8487f"/><stop offset=".75" stop-color="#ffb38a"/></linearGradient><linearGradient id="ro2" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#6d8ba6"/><stop offset="1" stop-color="#233b52"/></linearGradient><pattern id="ro3" width="44" height="36" patternUnits="userSpaceOnUse" patternTransform="skewX(-22)"><path d="M0 1h44M0 19h44M22 1v18M0 19v18" stroke="#122433" stroke-opacity=".55" stroke-width="2.6" fill="none"/></pattern></defs>
+<rect width="400" height="400" fill="url(#ro1)"/><circle cx="238" cy="92" r="33" fill="#ffeed8"/><path d="M0 196q60-34 128-12t118-18 154 16v150H0z" fill="#8a3f78" opacity=".7"/><path d="M0 232l26-22 26 22v60H0zM58 240l20-16 20 16v50H58z" fill="#4b2a5e"/><path d="M14 240h12v12H14zM72 246h9v10h-9z" fill="#ffd98a"/>
+<path d="M314 78h54v80h-54z" fill="#b4574a"/><path d="M314 78h17v80h-17z" fill="#83372f"/><path d="M306 66h70v15h-70z" fill="#e39a83"/><path d="M314 98h54M314 118h54" stroke="#83372f" stroke-width="2"/>
+<path d="M122 132h298v184H22z" fill="url(#ro2)"/><path d="M122 132h298v184H22z" fill="url(#ro3)"/><path d="M116 124h304v13H109z" fill="#b9d2e2"/>
+<path d="M196 205h46l-8 18h26l-9 20h-26l-7 16h-44l8-18h-20z" fill="#0c1722"/><path d="M196 205h46l-3 6h-46z" fill="#d8b48c"/>
+<path d="M14 312h406v17H10z" fill="#f2f8fa"/><path d="M10 329h410v8H10z" fill="#0b1722" opacity=".45"/><path d="M34 337h386v70H34z" fill="#d4bba9"/><path d="M34 337h386v14H34z" fill="#8d7365" opacity=".55"/><path d="M-10 410v-66q22-34 48-18t30 40v44z" fill="#2c2147"/><path d="M250 356h92v50h-92z" fill="#ffd98a"/><path d="M296 356v50M250 380h92" stroke="#fff" stroke-width="5"/>
+<path d="M88 412L142 258M130 412L180 262" stroke="#fff3de" stroke-width="8" stroke-linecap="round"/><path d="M97 388l42 0M107 360l41 1M116 334l40 1M125 308l40 1M134 283l39 1" stroke="#fff3de" stroke-width="6"/>`],
+  hvac: ['A thermostat on the wall reading 54 degrees, with snow outside the window', `<defs><linearGradient id="hv1" x2="1" y2="1"><stop stop-color="#e6f4f9"/><stop offset="1" stop-color="#9cc6d9"/></linearGradient><linearGradient id="hv2" x2="0" y2="1"><stop stop-color="#0f2748"/><stop offset="1" stop-color="#3a6796"/></linearGradient><radialGradient id="hv3" cx=".35" cy=".3" r=".9"><stop stop-color="#1b4a5e"/><stop offset="1" stop-color="#051a24"/></radialGradient></defs>
+<rect width="400" height="400" fill="url(#hv1)"/><path d="M-10 -10h186v226H-10z" fill="#7fa9bd" opacity=".45" transform="translate(8 12)"/><path d="M-10 -10h186v226H-10z" fill="#fff"/><path d="M-10 -10h170v210H-10z" fill="url(#hv2)"/><path d="M-10 160q44-26 90-10t80-8v58H-10z" fill="#eaf6fb"/><path d="M40 150l22-54 22 54z" fill="#17395c"/><path d="M47 134l15-38 15 38q-15 7-30 0z" fill="#fff"/>
+<g fill="#fff"><circle cx="24" cy="30" r="5"/><circle cx="104" cy="22" r="4"/><circle cx="136" cy="70" r="6"/><circle cx="20" cy="96" r="4"/><circle cx="110" cy="112" r="4"/><circle cx="66" cy="58" r="4"/></g><path d="M78 -10v210M-10 86h170" stroke="#fff" stroke-width="9"/><path d="M-10 212h204v18H-10z" fill="#fff"/><path d="M-10 230h204v7H-10z" fill="#5f8ea4" opacity=".5"/>
+<circle cx="246" cy="262" r="118" fill="#4f8097" opacity=".45"/><circle cx="256" cy="248" r="118" fill="#fbfdfe"/><circle cx="256" cy="248" r="118" fill="none" stroke="#c9dfe8" stroke-width="3"/><circle cx="256" cy="248" r="101" fill="url(#hv3)"/>
+<g fill="none" stroke-width="12" stroke-linecap="round" transform="rotate(135 256 248)"><circle cx="256" cy="248" r="82" stroke="#1f5063" stroke-dasharray="386 130"/><circle cx="256" cy="248" r="82" stroke="#ff2e7e" stroke-dasharray="74 442"/></g>
+<text x="260" y="268" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="66" fill="#fff">54°</text><text x="256" y="298" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="18" fill="#9ed6ea">inside</text>`],
+  plumbing: ['A copper pipe dripping onto a wet basement floor', `<defs><linearGradient id="pl1" x2="0" y2="1"><stop stop-color="#1b7383"/><stop offset="1" stop-color="#0a3a47"/></linearGradient><linearGradient id="pl2" x2="0" y2="1"><stop stop-color="#e2f9ff"/><stop offset="1" stop-color="#46b9dc"/></linearGradient></defs>
+<rect width="400" height="400" fill="url(#pl1)"/><path d="M0 76h400M0 154h400M0 232h400M64 0v76M212 0v76M352 0v76M138 76v78M290 76v78M64 154v78M212 154v78M352 154v78M138 232v80M290 232v80" stroke="#0c4a58" stroke-width="5"/><path d="M0 312h400v88H0z" fill="#0a2f3a"/><path d="M0 312h400v7H0z" fill="#2c8b9c"/>
+<g fill="none"><path d="M272 -10V122q0 62-62 62H-10" stroke="#07303b" stroke-width="60" opacity=".5" transform="translate(-14 16)"/><path d="M272 -10V122q0 62-62 62H-10" stroke="#8c4622" stroke-width="60"/><path d="M276 -10V122q0 66-66 66H-10" stroke="#d98249" stroke-width="42"/><path d="M286 -10V122q0 74-76 76H-10" stroke="#ffd2a4" stroke-width="7" opacity=".9" transform="translate(0 -24)"/></g>
+<g><rect x="232" y="34" width="82" height="36" rx="7" fill="#a85a2f"/><rect x="286" y="34" width="14" height="36" fill="#ffc793"/><rect x="82" y="144" width="36" height="82" rx="7" fill="#a85a2f"/><rect x="82" y="156" width="36" height="13" fill="#ffc793"/></g>
+<path d="M204 214h56l-10 14h-36z" fill="#46b9dc"/><path d="M232 238c17 27 25 38 25 51a25 25 0 1 1-50 0c0-13 8-24 25-51z" fill="url(#pl2)"/><path d="M219 288a13 13 0 0 0 9 13" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>
+<ellipse cx="226" cy="358" rx="176" ry="32" fill="#2a9dc0"/><ellipse cx="230" cy="354" rx="134" ry="21" fill="#63cbe6"/><ellipse cx="232" cy="352" rx="72" ry="11" fill="none" stroke="#e2f9ff" stroke-width="4"/><ellipse cx="232" cy="352" rx="30" ry="5" fill="#e2f9ff"/>`],
+  remodeling: ['A bright kitchen with navy cabinets, white counters and pink lamps', `<defs><linearGradient id="re1" x2="0" y2="1"><stop stop-color="#fbf0e2"/><stop offset="1" stop-color="#f0dcc6"/></linearGradient><linearGradient id="re2" x2="0" y2="1"><stop stop-color="#8fd0ea"/><stop offset="1" stop-color="#e4f6fb"/></linearGradient><pattern id="re3" width="44" height="26" patternUnits="userSpaceOnUse" y="6"><path d="M0 1h44M0 14h44M22 1v13M0 14v13" stroke="#d9c4ae" stroke-width="2.4" fill="none"/></pattern></defs>
+<rect width="400" height="400" fill="url(#re1)"/><path d="M0 176h400v86H0z" fill="#fffaf3"/><path d="M0 176h400v86H0z" fill="url(#re3)"/>
+<path d="M226 24h146v142H226z" fill="#fff"/><path d="M237 35h124v120H237z" fill="url(#re2)"/><path d="M237 122q34-24 66-6t58-10v49H237z" fill="#7cb98b"/><path d="M299 35v120M237 92h124" stroke="#fff" stroke-width="7"/><path d="M218 162h162v12H218z" fill="#fff"/><path d="M218 174h162v5H218z" fill="#b89f86" opacity=".5"/>
+<path d="M22 134h178v11H22z" fill="#8f5c39"/><path d="M22 145h178v6H22z" fill="#c4a88d" opacity=".7"/><path d="M36 106h38q-2 28-19 28t-19-28z" fill="#0f5a72"/><path d="M84 110h34q-2 24-17 24t-17-24z" fill="#e4166a"/><path d="M134 96h12v38h-12zM150 88h12v46h-12zM166 100h12v34h-12z" fill="#5d8797"/>
+<path d="M66 -6v26M152 -6v26" stroke="#06222e" stroke-width="4"/><path d="M14 134L46 52h40l32 82zM100 134l32-82h40l32 82z" fill="#ffe7a8" opacity=".45"/><path d="M32 54a34 38 0 0 1 68 0z" fill="#e4166a"/><path d="M118 54a34 38 0 0 1 68 0z" fill="#e4166a"/><path d="M77 22q16 9 18 32h-10q-2-20-15-33zM163 22q16 9 18 32h-10q-2-20-15-33z" fill="#ff8fb8"/>
+<path d="M272 262v-46q0-24 24-24t24 24v10" fill="none" stroke="#5a7683" stroke-width="11" stroke-linecap="round"/><path d="M254 254h36v8h-36z" fill="#5a7683"/><path d="M52 234h64q-4 28-32 28t-32-28z" fill="#fff" stroke="#d9c4ae" stroke-width="2"/><g fill="#ffc531"><circle cx="70" cy="228" r="12"/><circle cx="90" cy="224" r="13"/><circle cx="102" cy="231" r="10"/></g>
+<path d="M0 262h400v20H0z" fill="#fff"/><path d="M0 282h400v10H0z" fill="#062b39"/><path d="M0 290h400v110H0z" fill="#124a60"/><g fill="none" stroke="#2a728c" stroke-width="5"><path d="M14 306h112v100H14zM144 306h112v100H144zM274 306h112v100H274z"/></g><g fill="#f1c069"><circle cx="112" cy="336" r="7"/><circle cx="158" cy="336" r="7"/><circle cx="372" cy="336" r="7"/></g>`],
+  lawn: ['Mowing neat stripes across a green lawn toward a white house', `<defs><linearGradient id="la1" x2="0" y2="1"><stop stop-color="#7fc8ea"/><stop offset="1" stop-color="#e9f8fc"/></linearGradient><linearGradient id="la2" x2="0" y2="1"><stop stop-color="#ff5a98"/><stop offset="1" stop-color="#c40f57"/></linearGradient></defs>
+<rect width="400" height="220" fill="url(#la1)"/><circle cx="318" cy="62" r="30" fill="#fff3bf"/><path d="M34 74h70a16 16 0 0 0-10-26 26 26 0 0 0-48 0 15 15 0 0 0-12 26z" fill="#fff" opacity=".9"/>
+<g fill="#2f7f49"><circle cx="24" cy="150" r="46"/><circle cx="82" cy="164" r="34"/><circle cx="378" cy="148" r="52"/><circle cx="318" cy="166" r="30"/></g><g fill="#57a862"><circle cx="34" cy="138" r="32"/><circle cx="388" cy="134" r="36"/></g>
+<path d="M136 134h132v66H136z" fill="#fff"/><path d="M136 134h22v66h-22z" fill="#cfdde3"/><path d="M122 138l80-56 80 56z" fill="#3a566b"/><path d="M202 82l80 56h-16l-72-50z" fill="#7393aa"/><path d="M190 158h26v42h-26z" fill="#e4166a"/><path d="M166 152h16v18h-16zM226 152h22v18h-22z" fill="#8fc7dd"/>
+<path d="M0 198h400v202H0z" fill="#3c9a48"/>${[-9, -7, -5, -3, -1, 1, 3, 5, 7, 9].map(i => `<path d="M${200 + (i - .5) * 21} 198h21L${200 + (i + .5) * 74} 400h-74z" fill="#63bd5b"/>`).join('')}<path d="M0 198h400v9H0z" fill="#1f6b34" opacity=".4"/>
+<ellipse cx="200" cy="322" rx="92" ry="16" fill="#1b5c2d" opacity=".55"/><path d="M106 270q0-6 6-6h22v58h-22q-6 0-6-6zM266 264h22q6 0 6 6v46q0 6-6 6h-22z" fill="#0e1d25"/><path d="M110 276h6v34h-6zM284 276h6v34h-6z" fill="#46616f"/><path d="M134 262h132q12 0 12 12v32q0 12-12 12H134q-12 0-12-12v-32q0-12 12-12z" fill="url(#la2)"/><path d="M136 262h128q10 0 12 8H124q2-8 12-8z" fill="#ffb3cf"/><path d="M160 234h80q8 0 8 8v28h-96v-28q0-8 8-8z" fill="#22414f"/><path d="M168 226h64v12h-64z" fill="#5b7f90"/>
+<path d="M146 304L104 410M254 304l42 106" stroke="#0e1d25" stroke-width="12" stroke-linecap="round"/><path d="M118 366h164" stroke="#0e1d25" stroke-width="9"/>`],
+  pest: ['Ants walking in a line across a kitchen floor to a cookie', `<defs><linearGradient id="pe1" x2="0" y2="1"><stop stop-color="#e8b27a"/><stop offset="1" stop-color="#c37f45"/></linearGradient></defs>
+<rect width="400" height="400" fill="url(#pe1)"/><path d="M0 172h400M0 250h400M0 334h400M120 94v78M300 94v78M196 172v78M60 250v84M286 250v84M170 334v66M380 334v66" stroke="#a5662f" stroke-width="4"/><path d="M0 173h400M0 251h400M0 335h400" stroke="#f3c998" stroke-width="2" transform="translate(0 3)"/>
+<path d="M0 0h400v88H0z" fill="#fff6ea"/><path d="M0 60h400v7H0z" fill="#dfcdb8"/><path d="M0 88h400v18H0z" fill="#7a4720" opacity=".4"/><path d="M296 90V62a24 24 0 0 1 48 0v28z" fill="#241009"/>
+<circle cx="74" cy="352" r="96" fill="#7a4720" opacity=".35" transform="translate(10 14)"/><circle cx="74" cy="352" r="96" fill="#d99a4e"/><path d="M74 256a96 96 0 0 1 96 96h-12a84 84 0 0 0-84-84z" fill="#f4c684"/><g fill="#4a2413"><ellipse cx="52" cy="306" rx="17" ry="13"/><ellipse cx="112" cy="330" rx="15" ry="18"/><ellipse cx="58" cy="368" rx="18" ry="14"/><ellipse cx="122" cy="384" rx="14" ry="12"/></g><g fill="#f4c684"><circle cx="186" cy="322" r="6"/><circle cx="196" cy="346" r="4"/><circle cx="178" cy="300" r="4"/></g>
+${ant(318, 112, 106, .62)}${ant(300, 164, 116, .72)}${ant(268, 214, 134, .84)}${ant(216, 262, 146, 1.02)}${ant(330, 300, 200, 1.5)}`]
+};
+const TRADES = {
+  roofing: { label: 'Roofing', ads: [['Storm come through last night? We\'ll check your roof for free and tell you straight if it needs work.', 'Free roof check this week', 'Book a check'], ['Send us a photo of it. We\'ll tell you today if it\'s the roof or something else.', 'Get an answer today', 'Send a photo']], big: 'Brown spot on the ceiling?', field: '#ff2e7e', ink: '#06222e', crop: '96 176 260 130' },
+  hvac: { label: 'HVAC', ads: [['Furnace running and the house is still cold? We have openings today.', 'Heat back on today', 'Call now'], ['A tune-up now costs a lot less than a new furnace in February.', 'Book a furnace tune-up', 'Book now']], big: 'Tune it up before it quits.', field: '#ff8a4c', ink: '#06222e', crop: '130 150 250 125' },
+  plumbing: { label: 'Plumbing', ads: [['Water on the basement floor? Shut the main valve, then call us. A real person picks up.', 'We can be there today', 'Call now'], ['The age is on the label. Past ten years, get a price before it leaks.', 'Get a price in five minutes', 'Get a price']], big: 'How old is your water heater?', field: '#bfe0ec', ink: '#06222e', crop: '90 250 280 140' },
+  remodeling: { label: 'Remodeling', ads: [['Same kitchen since 1998? Here\'s what a new one costs, before anybody comes to your house.', 'See the price range', 'Get a price'], ['Most of the mess is over sooner than you\'d think. Ask us how long yours would take.', 'Ask about your kitchen', 'Send message']], big: 'Hate your kitchen? We can fix that.', field: '#f6d9b8', ink: '#06222e', crop: '10 180 330 165' },
+  lawn: { label: 'Lawn care', ads: [['You cut it Saturday and it\'s long again by Thursday. Let us do every cut this season.', 'Same crew, same day, every week', 'Get a price'], ['Tell us your address. We\'ll send a price without coming to the door.', 'Get your price by text', 'Get a price']], big: 'Get your Saturdays back.', field: '#0d4f2b', ink: '#fff', crop: '60 186 290 145' },
+  pest: { label: 'Pest control', ads: [['Ants in the kitchen again? We find where they get in and close it up.', 'Inspection this week', 'Book now'], ['It\'s probably not the house settling. We\'ll find out what it is and how it got in.', 'Find out what it is', 'Call now']], big: 'Hearing scratching in the walls?', field: '#ffc24b', ink: '#06222e', crop: '190 40 200 100' }
+};
+const NOUN = { roofing: 'your roofing company', hvac: 'your HVAC company', plumbing: 'your plumbing company', remodeling: 'your remodeling company', lawn: 'your lawn care business', pest: 'your pest control company', landscaping: 'your landscaping company', tree: 'your tree service', detailing: 'your detailing business', cleaning: 'your cleaning business', painting: 'your painting company', electric: 'your electrical company', fencing: 'your fence company', concrete: 'your concrete company', junk: 'your junk removal business', garage: 'your garage door company', moving: 'your moving company', handyman: 'your handyman business', pool: 'your pool company', flooring: 'your flooring company', gutters: 'your gutter company' };
+const asked = String(Q.get('t') || '').toLowerCase().replace(/[^a-z]/g, ''), known = Object.keys(NOUN).find(k => asked && (asked.startsWith(k) || k.startsWith(asked))) || '';
+const LIKE = { landscaping: 'lawn', tree: 'lawn', painting: 'remodeling', flooring: 'remodeling', concrete: 'remodeling', fencing: 'remodeling', handyman: 'remodeling', gutters: 'roofing' }; // no samples of their own, so the closest ones
+let trade = TRADES[known] ? known : LIKE[known] || 'roofing', chosen = known ? (TRADES[known] ? TRADES[known].label : known[0].toUpperCase() + known.slice(1)) : '', biz = '';
+if (known) $('noun').textContent = NOUN[known];
+const svg = (k, box) => `<svg viewBox="${box || '0 0 400 400'}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(SCENE[k][0])}">${SCENE[k][1]}</svg>`;
+function paintAds() {
+  const t = TRADES[trade], who = biz || 'Your business name';
+  const card = (i, art) => `<article class="ad"><header><i aria-hidden="true">${esc(who.trim()[0].toUpperCase())}</i><div><b>${esc(who)}</b><small>Sample ad</small></div></header><p>${esc(t.ads[i][0])}</p>${art}<footer>${esc(t.ads[i][1])}<span>${esc(t.ads[i][2])}</span></footer></article>`;
+  $('pair').tabIndex = matchMedia('(min-width:640px)').matches ? -1 : 0; // on phones it scrolls sideways, so keys must reach it
+  $('chips').innerHTML = Object.entries(TRADES).map(([k, v]) => `<button type="button" id="t-${k}" data-t="${k}" aria-pressed="${k === trade}">${v.label}</button>`).join('');
+  $('pair').innerHTML = card(0, `<div class="art">${svg(trade)}</div>`) + card(1, `<div class="art" style="background:${t.field};color:${t.ink};grid-template-rows:46% 54%"><strong style="grid-area:1/1">${esc(t.big)}</strong><div style="grid-area:2/1">${svg(trade, t.crop)}</div></div>`);
+}
+paintAds();
+$('chips').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; trade = b.dataset.t; chosen = TRADES[trade].label; paintAds(); $('t-' + trade).focus({ preventScroll: true }); };
+
+/* ---------- the town: lights go on inside the area ---------- */
+const HOMES = []; { let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (const [y, k, n, off] of [[232, .56, 19, 0], [286, .78, 14, 30], [352, 1.06, 11, -20]]) for (let i = 0; i < n; i++) { const x = -40 + off + (i + .5) * (1280 / n) + (rnd() - .5) * 26; if (y > 240 && Math.abs(x - 600) < 120 * k) continue; HOMES.push({ x, y, k, w: 62 + rnd() * 18, h: 40 + rnd() * 12, r: 26 + rnd() * 12, c: ['#2a657c', '#2f6f87', '#24596f', '#377b92'][Math.floor(rnd() * 4)] }); } }
+function paintTown() {
+  const m = Number($('miles').value), rx = 235 + (m - 15) * 12.5, ry = rx * .3, inside = h => ((h.x - 600) / rx) ** 2 + ((h.y - 300) / ry) ** 2 <= 1 || (Math.abs(h.x - 600) < rx * .9 && Math.abs(h.y - 300) < 70 && m >= 45);
+  $('milesout').textContent = m;
+  const home = h => { const on = inside(h), win = on ? '#ffd98a' : '#0a2a38', w = h.w, H = h.h; return `<g transform="translate(${h.x.toFixed(1)} ${h.y}) scale(${h.k})" opacity="${on ? 1 : .62}"><path d="M${-w / 2} 0v${-H}h${w}v${H}z" fill="${h.c}"/><path d="M${-w / 2} 0v${-H}h${w * .3}v${H}z" fill="#06222e" opacity=".3"/><path d="M${-w / 2 - 7} ${-H}L0 ${-H - h.r}L${w / 2 + 7} ${-H}z" fill="${on ? '#8a3f78' : '#143d4f'}"/><path d="M0 ${-H - h.r}L${w / 2 + 7} ${-H}h${-w * .42}L${-w * .08} ${-H - h.r * .84}z" fill="${on ? '#c2568c' : '#1f5166'}"/><path d="M${-w * .1} ${-H + 12}h14v14h-14zM${w * .22} ${-H + 12}h14v14h-14z" fill="${win}"/>${on ? `<path d="M${-w * .1} 0h36l12 12h-40z" fill="#ffd98a" opacity=".22"/>` : ''}</g>`; };
+  $('town').innerHTML = `<defs><linearGradient id="to1" x2="0" y2="1"><stop offset=".18" stop-color="#dff1f7"/><stop offset=".36" stop-color="#ffc4d8"/><stop offset=".54" stop-color="#c2568c"/><stop offset=".6" stop-color="#3a3f6b"/></linearGradient><linearGradient id="to2" x2="0" y2="1"><stop stop-color="#0e3e50"/><stop offset="1" stop-color="#06222e"/></linearGradient></defs><rect width="1200" height="420" fill="url(#to1)"/><path d="M0 196q140-66 300-30t310-22 300 26 290-18v240H0z" fill="#5d4378" opacity=".75"/><path d="M0 222q200-34 420-10t400-12 380 14v210H0z" fill="url(#to2)"/>
+    ${HOMES.filter(h => h.y < 240).map(home).join('')}
+    <g fill="none" stroke="#ff2e7e"><ellipse cx="600" cy="300" rx="${rx}" ry="${ry}" fill="#ff2e7e" fill-opacity=".13" stroke-width="5"/><ellipse cx="600" cy="300" rx="${rx * .62}" ry="${ry * .62}" stroke-width="2.5" opacity=".55"/></g>
+    ${HOMES.filter(h => h.y > 240 && h.y < 300).map(home).join('')}
+    <g transform="translate(600 306)"><ellipse cy="3" rx="74" ry="9" fill="#04151d" opacity=".6"/><path d="M-58 0v-62h116v62z" fill="#fff"/><path d="M-58 0v-62h30v62z" fill="#c9dde6"/><path d="M-66 -62h132v-13h-132z" fill="#0f3444"/><path d="M-66 -50h132l-10 -14h-112z" fill="#e4166a"/><path d="M-44 -50l6 -14h22l-3 14zM0 -50v-14h22l4 14z" fill="#ffd1e2"/><path d="M-46 -38h52v28h-52z" fill="#ffe7a8"/><path d="M18 -40h26v40h-26z" fill="#0c3242"/><text y="-84" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="25" fill="#06222e" stroke="#ffe1ec" stroke-width="6" paint-order="stroke">You</text></g>
+    ${HOMES.filter(h => h.y > 300).map(home).join('')}`;
+}
+let moved = false;
+$('miles').oninput = () => { moved = true; paintTown(); };
+paintTown();
+
+/* ---------- where they came from, so each ad can be judged by the calls it books ---------- */
+const from = ['utm_source', 'utm_campaign', 'utm_content'].map(k => (Q.get(k) || '').slice(0, 60)).filter(Boolean).join(', ') || (Q.get('fbclid') ? 'Facebook or Instagram' : (document.referrer && !document.referrer.includes(location.host) ? document.referrer.replace(/^https?:\/\/(www\.)?/, '').split('/')[0].slice(0, 60) : ''));
+let pixel = () => {};
+if (/^\d{8,20}$/.test(C.pixel) && !navigator.globalPrivacyControl) {
+  const f = window.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); }; window._fbq = f; f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
+  const s = document.createElement('script'); s.async = true; s.src = 'https://connect.facebook.net/en_US/fbevents.js'; document.head.append(s);
+  f('init', C.pixel); f('track', 'PageView'); pixel = (kind, name) => f(kind, name);
+}
+
+/* ---------- the calendar ---------- */
+const live = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(C.script);
+const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York';
+const fmt = (t, o) => new Date(t).toLocaleString('en-US', o), clock = t => fmt(t, { hour: 'numeric', minute: '2-digit' }), long = t => `${fmt(t, { weekday: 'long', month: 'long', day: 'numeric' })} at ${clock(t)}`;
+const dayOf = t => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }, away = t => Math.round((new Date(t).setHours(12, 0, 0, 0) - new Date().setHours(12, 0, 0, 0)) / 864e5);
+const nick = t => ['Today', 'Tomorrow'][away(t)] || '', zoneName = (() => { for (const s of ['longGeneric', 'long', 'short']) try { const p = new Intl.DateTimeFormat('en-US', { timeZoneName: s }).formatToParts(new Date()).find(x => x.type === 'timeZoneName'); if (p) return p.value; } catch { /* older browsers don't know every style */ } return ''; })();
+let times = [], day = '', every = false, slot = 0, minutes = 15, busy = false, booked = 0;
+const sample = () => { const out = []; for (let d = 1; d < 11; d++) { const t = new Date(); t.setDate(t.getDate() + d); if (t.getDay() && !/^(11-2[45]|0-1)$/.test(t.getMonth() + '-' + t.getDate())) for (let h = t.getDay() === 6 ? 10 : 16, end = t.getDay() === 6 ? 16 : 20; h < end; h += .5) if ((d * 7 + h * 2) % 5 > 1) out.push(new Date(t).setHours(Math.floor(h), h % 1 ? 30 : 0, 0, 0)); } return out; };
+async function ask(options, wait) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), wait);
+  try { const r = await fetch(C.script, { ...options, signal: stop.signal, credentials: 'omit', redirect: 'follow' }), j = await r.json(); if (!j || typeof j !== 'object') throw 0; return j; } finally { clearTimeout(t); }
+}
+async function load(again) {
+  if (!live) { $('preview').hidden = false; times = sample(); paint(); return; }
+  if (again) $('open').innerHTML = '<div class="days wait"><span></span><span></span><span></span><span></span></div><p class="zone">Loading open times…</p>';
+  for (let i = 0; i < 2; i++) try { const r = await ask({}, 20000); if (!r.ok || !Array.isArray(r.times)) throw 0; minutes = Number(r.minutes) || 15; times = r.times.map(Number).filter(t => t > Date.now()).sort((a, b) => a - b); paint(); return; } catch { /* one more try */ }
+  $('open').innerHTML = `<p class="err" style="margin-top:18px">The calendar didn't load.</p><p class="zone">Check your connection and try again.${C.email ? ` Or email us at <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.` : ''}</p><button type="button" class="go" id="retry" style="margin-top:14px">Try again</button>`;
+  $('retry').onclick = () => load(true); $('lastp').textContent = 'Pick a time that suits you.';
+}
+function paint() {
+  const days = [...new Map(times.map(t => [dayOf(t), t]))].map(([k]) => [k, times.find(t => dayOf(t) === k)]).slice(0, 12);
+  if (!days.length) { $('open').innerHTML = '<p class="dayname">Every time is taken right now.</p><p class="zone">New times open up each day, so check back tomorrow.</p>'; $('soon').innerHTML = ''; $('lastp').textContent = 'Every time is taken right now. New ones open up each day.'; return; }
+  if (!days.some(d => d[0] === day)) day = days[0][0];
+  const few = days.length > 6 && !every && days.findIndex(d => d[0] === day) < 5; // one row to start with
+  const list = times.filter(t => dayOf(t) === day);
+  $('open').innerHTML = `<div class="days" role="group" aria-label="Day">${(few ? days.slice(0, 5) : days).map(([k, t]) => `<button type="button" data-day="${k}" aria-pressed="${k === day}">${fmt(t, { weekday: 'short' })} <b>${new Date(t).getDate()}</b></button>`).join('')}${few ? '<button type="button" id="more">More <b aria-hidden="true">+</b></button>' : ''}</div>
+    <p class="dayname">${nick(list[0]) ? nick(list[0]) + ', ' : ''}${fmt(list[0], { weekday: 'long', month: 'short', day: 'numeric' })}</p>
+    <div class="times" role="group" aria-label="Time">${list.map(t => `<button type="button" data-slot="${t}">${clock(t)}</button>`).join('')}</div>
+    <p class="zone">Times are in your time zone${zoneName ? `, ${esc(zoneName)}` : ''}.</p>`;
+  if (!booked) { $('soon').innerHTML = times.slice(0, 3).map(t => `<button type="button" class="go" data-slot="${t}">${nick(t) || fmt(t, { weekday: 'short' })} at ${clock(t)}</button>`).join(''); $('barlink').textContent = `Next open: ${nick(times[0]) || fmt(times[0], { weekday: 'long' })}, ${clock(times[0])}`; }
+}
+function show(id) {
+  for (const x of ['pick', 'fill', 'done']) $(x).hidden = x !== id;
+  $('book').setAttribute('aria-labelledby', id === 'fill' ? 'fillh' : id === 'done' ? 'doneh' : 'bookh');
+  if ($('book').getBoundingClientRect().top < 0 || $('book').getBoundingClientRect().top > innerHeight * .4) $('book').scrollIntoView({ block: 'start' });
+}
+function choose(t) { slot = t; $('when').textContent = long(t); $('pickerr').hidden = true; $('err').hidden = true; show('fill'); $('fillh').focus({ preventScroll: true }); pixel('trackCustom', 'PickedTime'); }
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-day]'), s = e.target.closest('[data-slot]');
+  if (e.target.closest('#more')) { every = true; paint(); document.querySelectorAll('[data-day]')[5].focus({ preventScroll: true }); }
+  if (d) { day = d.dataset.day; paint(); document.querySelector(`[data-day="${day}"]`)?.focus({ preventScroll: true }); }
+  if (s) choose(Number(s.dataset.slot));
+});
+$('change').onclick = () => { show('pick'); $('bookh').scrollIntoView({ block: 'nearest' }); };
+
+/* ---------- booking ---------- */
+const digits = v => String(v).replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''), pretty = d => `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+const CHECK = { name: v => v.trim().length > 1 || 'Please add your name.', business: v => v.trim().length > 1 || 'Please add the name of your business.', phone: v => /^[2-9]\d\d[2-9]\d{6}$/.test(digits(v)) || 'Please enter a 10-digit phone number.', email: v => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.trim()) || 'Please check your email address.' };
+const say = (text, id) => { $('err').textContent = text; $('err').hidden = !text; for (const k in CHECK) $(k).setAttribute('aria-invalid', String(k === id)); if (id && $(id)) $(id).focus(); };
+$('phone').onblur = () => { const d = digits($('phone').value); if (d.length === 10) $('phone').value = pretty(d); };
+$('business').oninput = () => { biz = $('business').value.trim().slice(0, 40); clearTimeout(paintAds.t); paintAds.t = setTimeout(paintAds, 250); };
+$('form').onsubmit = async e => {
+  e.preventDefault(); if (busy) return;
+  for (const k in CHECK) { const r = CHECK[k]($(k).value); if (r !== true) return say(r, k); }
+  say(''); busy = true;
+  const b = $('send'), label = b.textContent; b.disabled = true; b.innerHTML = '<span class="spin"></span>Booking…';
+  const slow = setTimeout(() => { b.innerHTML = '<span class="spin"></span>Almost there…'; }, 6000);
+  const sent = { slot, name: $('name').value, business: $('business').value, phone: $('phone').value, email: $('email').value, trade: chosen, note: [$('note').value.trim() && `Wants more: ${$('note').value.trim()}`, moved && `Drives up to ${$('miles').value} miles`].filter(Boolean).join('. '), from, zone, extra: $('extra').value };
+  let r;
+  try { r = live ? await ask({ method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(sent) }, 45000) : await new Promise(ok => setTimeout(() => ok({ ok: true, slot, emailed: true }), 700)); }
+  catch { r = { ok: false, message: 'We couldn\'t reach the calendar. Press the button again. You won\'t be booked twice.' }; }
+  clearTimeout(slow); busy = false; b.disabled = false; b.textContent = label;
+  if (r.ok) return finish(Number(r.slot) || slot, r);
+  if (r.code === 'taken' && Array.isArray(r.times)) { times = r.times.map(Number).filter(t => t > Date.now()); $('pickerr').textContent = r.message; $('pickerr').hidden = false; paint(); show('pick'); return; }
+  say(r.message || 'Something went wrong. Please try again.', r.code === 'field' ? r.field : '');
+};
+function finish(t, r) {
+  booked = t; const stamp = x => new Date(x).toISOString().replace(/[-:]|\.\d+/g, ''), phone = pretty(digits($('phone').value));
+  const add = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Call with Kris at KBP Agency') + '&dates=' + stamp(t) + '/' + stamp(t + minutes * MIN) + '&details=' + encodeURIComponent(`Kris will call you at ${phone}.`);
+  $('done').innerHTML = `<svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="27" fill="#08744a"/><path d="M15 28l9 9 16-19" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg><h2 id="doneh">${!live ? 'This is what they\'ll see' : r.moved ? 'Your call is moved' : 'You\'re booked'}</h2>
+    <p><b>${long(t)}</b></p><p>Kris will call you at <b>${esc(phone)}</b>.</p>
+    <ul>${r.emailed === false ? '<li>We couldn\'t send your confirmation email, so save the time now.</li>' : `<li>The details are on their way to ${esc($('email').value.trim())}. Check spam if you don't see them.</li>`}<li>Reply to that email with a few photos of your work and we'll put them in your ads.</li><li>Keep your phone on you. It may come up as a number you don't know.</li></ul>
+    <a class="plain" href="${add}" target="_blank" rel="noopener">Add to Google Calendar</a>`;
+  show('done'); $('done').focus({ preventScroll: true }); $('bar').hidden = true;
+  $('lasth').textContent = 'Talk to you soon'; $('lastp').textContent = `Your call is ${long(t)}.`; $('soon').innerHTML = '';
+  pixel('track', 'Schedule');
+}
+
+/* the button at the bottom of a phone, once the calendar has scrolled away */
+if ('IntersectionObserver' in window) { const seen = new IntersectionObserver(([x]) => { $('bar').hidden = x.isIntersecting || !!booked || x.boundingClientRect.top > 0; }); seen.observe($('book')); }
+if (C.email) $('mail').innerHTML = ` <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>`;
+load();
+}
+</script>
+</body>
+</html>

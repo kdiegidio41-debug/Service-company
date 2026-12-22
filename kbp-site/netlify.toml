@@ -1,0 +1,5 @@
+# The KBP Agency page. In Netlify, set the base directory to "kbp-site" so this file is used and not the one in the main folder.
+# The command writes the site's real address into the share tags, so links look right when somebody posts them.
+[build]
+  command = "sed -i \"s|__SITE__|$URL|g\" public/index.html"
+  publish = "public"
