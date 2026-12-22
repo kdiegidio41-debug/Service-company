@@ -24,7 +24,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 004-driveway: How an asphalt driveway is built
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/950781e7-ca9f-49e6-8f80-cacf6de88744.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/3473f3c7-f96f-400c-8fb7-cfb56370ef8f.mp4
 - Caption: `Your driveway is rocks glued together with crude oil 🛣️ #howitsbuilt #driveway #asphalt #homeowner #howitworks`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
