@@ -30,7 +30,7 @@ skip to step 3. Keep the backlog at least 10 topics deep; add ideas that follow 
 Copy the shape of `videos/001-pool/script.json`. The format rules come from what made the reference
 videos work:
 
-- **205–245 words.** Since Dec 22, 2026 the voice is `am_puck` at speed 1.2 with 0.15 s pauses and a 1.4 s tail
+- **205–245 words.** Since Dec 22, 2026 the voice is `am_michael` (the owner's pick) at speed 1.2 with 0.15 s pauses and a 1.4 s tail
   (the owner found George too slow). That reads about 4 words a second, so a video runs 50–66 s. The old
   60-second floor is off for the growth phase: Creator Rewards only pays after 10k followers, and a tighter
   video holds more of its viewers. Raise `MIN_TOTAL` in `voice.py` back to 62.5 once the accounts pass 10k.

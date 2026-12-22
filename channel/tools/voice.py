@@ -40,7 +40,7 @@ def main(vid):
     out.mkdir(parents=True, exist_ok=True)
     spec = json.loads((vdir / "script.json").read_text())
     lines = spec["lines"]
-    voice = spec.get("voice", "am_puck")  # Dec 22, 2026: owner found George too slow; faster American voice
+    voice = spec.get("voice", "am_michael")  # Dec 22, 2026: owner picked Michael (American male) at speed 1.2
     lang = "en-gb" if voice.startswith("b") else "en-us"
     gap = spec.get("gap", 0.3)
     tail = spec.get("tail", 2.4)

@@ -5,7 +5,7 @@ Instagram `6b29a9d701be4a856ca4d7d4`. The free plan holds 10 scheduled posts per
 
 **Owner's standing permission (Dec 21, 2026):** post every day without asking. The daily run queues, swaps and fixes posts on its own and only reports back.
 
-Since Dec 22 every video gets the `am_puck` voice and the cold-open headline. A row still marked `bm_george` is the old
+Since Dec 22 every video gets the `am_michael` voice and the cold-open headline. A row marked `bm_george` or `am_puck` is an old
 version: re-render it (`bash channel/make.sh <id>`), host it, and swap the asset and the caption (`caption` / `captionIG` from its script.json).
 
 | Video | Date | TikTok post | Instagram post | Voice |
