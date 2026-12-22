@@ -102,6 +102,6 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 017-frenchdrain: How a French drain fixes a soggy yard
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/206fa876-aade-4d2b-9e15-ee988f0ababa.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/13cc6885-4914-4a18-85f4-42179384dfb3.mp4
 - Caption: `Where the puddle in your yard actually goes 💧 #howitsbuilt #frenchdrain #drainage #yardwork #howitworks`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
