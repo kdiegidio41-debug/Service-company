@@ -84,7 +84,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 014-ac: How air conditioning moves heat outside
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/bd01175d-dddb-48f4-869a-bfac0dde03c9.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/42090f5c-662f-4f2d-9e0d-ec11da3af9fe.mp4
 - Caption: `Your AC doesn't make cold, it moves heat ❄️🔥 #howitsbuilt #airconditioning #hvac #homeowner #howitworks`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
