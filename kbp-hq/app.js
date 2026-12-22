@@ -1,6 +1,7 @@
 /* KBP HQ — lead finder, pipeline, cold email, replies, check-ups and client desk.
    Runs as a Claude artifact: data lives in the artifact's shared db, AI comes from
-   the `sample` capability, email from the viewer's Gmail connector. */
+   the `sample` capability, email from the viewer's Gmail connector.
+   jarvis.js (loaded first) adds the Jarvis home screen through the K object below. */
 {
 'use strict';
 
@@ -26,10 +27,12 @@ const DEF = {
   offer: 'Google Business Profile optimization and Meta ads setup for local businesses, billed monthly',
   price: 300, goal: 2400, dailyCap: 25, mode: 'draft',
   address: '', phone: '', website: '',
-  deliverables: DELIVERABLES.join('\n')
+  deliverables: DELIVERABLES.join('\n'),
+  trialDays: 7, callsPerMeeting: 40, meetingsPerClient: 3, jvName: 'Jarvis'
 };
-const VIEWS = ['today', 'find', 'leads', 'audit', 'email', 'inbox', 'clients', 'setup'];
-const COLS = ['leads', 'clients', 'tickets', 'campaigns', 'sends', 'suppress'];
+const NUMS = ['price', 'goal', 'dailyCap', 'trialDays', 'callsPerMeeting', 'meetingsPerClient'];
+const VIEWS = ['jarvis', 'today', 'find', 'leads', 'audit', 'email', 'inbox', 'clients', 'setup'];
+const COLS = ['leads', 'clients', 'tickets', 'campaigns', 'sends', 'suppress', 'tasks', 'events', 'people'];
 const PAGE = 50;
 
 /* ---------- small helpers ---------- */
@@ -59,7 +62,7 @@ const emailOk = e => /^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(String(e || ''
 
 /* ---------- state ---------- */
 const S = {
-  leads: {}, clients: {}, tickets: {}, campaigns: {}, sends: {}, suppress: {},
+  leads: {}, clients: {}, tickets: {}, campaigns: {}, sends: {}, suppress: {}, tasks: {}, events: {}, people: {}, memory: [],
   settings: { ...DEF }, loaded: {}, dbErr: '', noDb: false, slow: false,
   me: lsGet('kbp.me') || '',
   view: 'today',
@@ -118,14 +121,23 @@ function subscribe() {
       for (const d of snap.docs) m[d.id] = { ...d.data(), id: d.id };
       S[c] = m;
       if (!snap.metadata.fromCache) { S.loaded[c] = true; if (c === 'leads') { clearTimeout(timer); S.slow = false; } }
+      hook(c);
       refresh();
     }, e => { S.dbErr = e?.code || 'error'; clearTimeout(timer); refresh(); });
   }
   cap.db.doc('meta/settings').onSnapshot(s => {
     S.settings = { ...DEF, ...(s.exists ? s.data() : {}) };
+    hook('settings');
+    refresh();
+  }, () => {});
+  cap.db.doc('meta/memory').onSnapshot(s => {
+    const f = s.exists ? s.data()?.facts : null;
+    S.memory = Array.isArray(f) ? f : [];
+    hook('memory');
     refresh();
   }, () => {});
 }
+const hook = c => { for (const f of K.data) { try { f(c); } catch (e) { console.error(e); } } };
 
 /* one write at a time per document; returns true/false, never throws */
 const wq = {};
@@ -178,6 +190,35 @@ function saveSettings(patch) {
   return put('meta/settings', clean(S.settings), false);
 }
 
+/* ---------- clients and recurring revenue ----------
+   Every client change goes through setClient, so a change in monthly revenue is
+   recorded as an event: Jarvis reports "+$300 this week" and celebrates it. */
+const mrrOf = c => (c && c.status === 'Active' ? num(c.price) || 0 : 0);
+const totalMrr = () => sum(Object.values(S.clients), mrrOf);
+function mrrEvent(c, delta) {
+  if (!delta || !c) return;
+  const id = 'e' + rid();
+  const ev = { type: 'mrr', delta, clientId: c.id || '', name: c.name || 'A client', status: c.status || '', mrr: totalMrr(), by: S.me || '', at: Date.now() };
+  S.events[id] = { ...ev, id };
+  put(`events/${id}`, ev, false);
+  for (const f of K.mrr) { try { f({ ...ev, id }); } catch (e) { console.error(e); } }
+}
+function setClient(id, patch, isNew) {
+  const was = mrrOf(S.clients[id]);
+  const p = saveDoc('clients', id, patch, isNew);
+  mrrEvent(S.clients[id], mrrOf(S.clients[id]) - was);
+  return p;
+}
+function removeClient(id) {
+  const c = S.clients[id]; if (!c) return Promise.resolve(false);
+  const was = mrrOf(c);
+  delete S.clients[id];
+  if (was) mrrEvent({ ...c, status: 'Deleted' }, -was);
+  for (const t of Object.values(S.tickets)) if (t.clientId === id) { delete S.tickets[t.id]; del('tickets/' + t.id); }
+  refresh();
+  return del('clients/' + id);
+}
+
 /* ---------- AI and connectors ---------- */
 function aiErr(e) {
   const c = e?.code;
@@ -216,6 +257,16 @@ function payloadOf(r) {
 async function tool(server, name, input) {
   if (!cap.mcp) throw new Error(`${server} isn't available here. Open KBP HQ inside Claude.`);
   try { return payloadOf(await cap.mcp.callTool(server, name, input)); } catch (e) { const err = new Error(mcpErr(e, server)); err.code = e?.code; throw err; }
+}
+/* a Google Calendar event in the viewer's own time zone (local time, no offset) */
+function calendarEvent({ title, date, time, minutes = 30, notes = '', reminders = [60] }) {
+  const start = new Date(`${date}T${time}:00`);
+  if (isNaN(start)) return Promise.reject(new Error('That date or time isn\'t valid.'));
+  const end = new Date(start.getTime() + minutes * 60000);
+  const local = d => `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+  const input = { summary: title, startTime: local(start), endTime: local(end), overrideReminders: reminders.map(m => ({ method: 'popup', minutes: m })) };
+  if (notes) input.description = notes;
+  return tool('Google Calendar', 'create_event', input);
 }
 
 /* ---------- lead logic ---------- */
@@ -281,17 +332,20 @@ function flush() {
 document.addEventListener('focusout', () => setTimeout(() => { if ((pendMain || pendDrawer)) refresh(); }, 350));
 
 function renderNav() {
+  const cur = S.view === 'today' ? 'jarvis' : S.view;
   for (const a of $$('#nav a')) {
     const v = a.getAttribute('href').slice(1);
-    if (v === S.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (v === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
+  const jl = $('#nav a[href="#jarvis"]'), nm = String(S.settings.jvName || '').trim().slice(0, 24) || 'Jarvis';
+  if (jl && jl.textContent !== nm) jl.textContent = nm;
   const me = $('#me'); if (me && me.value !== S.me) me.value = S.me;
 }
 function route() {
-  const h = location.hash.slice(1);
-  S.view = VIEWS.includes(h) ? h : 'today';
+  const h = location.hash.slice(1), home = K.views.jarvis ? 'jarvis' : 'today';
+  S.view = h === 'today' || h === 'jarvis' ? home : VIEWS.includes(h) ? h : home;
   renderNav();
-  renderMain();
+  renderMain(true);
   window.scrollTo(0, 0);
 }
 function banner() {
@@ -302,10 +356,17 @@ function banner() {
   if (!S.me) out.push(`<div class="note"><b>Who's using this?</b> Pick your name at the top right, so calls, emails and the daily email limit are logged to you.</div>`);
   return out.length ? `<div class="grid" style="margin-bottom:18px">${out.join('')}</div>` : '';
 }
-function renderMain() {
-  const v = { today: vToday, find: vFind, leads: vLeads, audit: vAudit, email: vEmail, inbox: vInbox, clients: vClients, setup: vSetup }[S.view] || vToday;
-  $('#main').innerHTML = banner() + v();
+function renderMain(force) {
+  // Jarvis patches its chat and numbers in place, so never rebuild it under someone typing
+  if (!force && S.view === 'jarvis' && fieldFocused($('#main'))) { pendMain = true; return; }
+  pendMain = false;
+  const v = { today: vToday, find: vFind, leads: vLeads, audit: vAudit, email: vEmail, inbox: vInbox, clients: vClients, setup: vSetup, ...K.views }[S.view] || vToday;
+  let html;
+  try { html = (S.view === 'jarvis' ? '' : banner()) + v(); }
+  catch (e) { console.error(e); html = `<div class="note bad"><b>This screen hit an error:</b> ${esc(e?.message || e)}. The other tabs still work.</div>`; }
+  $('#main').innerHTML = html;
   if (S.view === 'leads') renderLeadRows();
+  for (const f of K.after) { try { f(S.view); } catch (e) { console.error(e); } }
 }
 
 /* ======================================================================
@@ -314,24 +375,13 @@ function renderMain() {
 function vToday() {
   const st = S.settings, cl = Object.values(S.clients);
   const active = cl.filter(c => c.status === 'Active'), trials = cl.filter(c => c.status === 'Trial');
-  const mrr = sum(active, c => num(c.price)), goal = num(st.goal) || 2400, price = num(st.price) || 300;
+  const mrr = totalMrr(), goal = num(st.goal) || 2400, price = num(st.price) || 300;
   const need = Math.max(0, Math.ceil((goal - mrr) / price));
   const pct = Math.min(100, goal ? mrr / goal * 100 : 0);
   const all = leads();
   const title = mrr >= goal ? `${money(mrr)} a month. Goal hit.` : `${money(mrr)} a month. ${plural(need, 'more client')} to reach ${money(goal)}.`;
   const counts = GROUPS.map(g => ({ ...g, n: all.filter(l => g.st.includes(l.status || 'Not called')).length }));
   const maxN = Math.max(1, ...counts.map(c => c.n));
-  const callNext = all.filter(l => groupOf(l.status || 'Not called').key === 'call' && (!l.next || l.next <= today()))
-    .filter(l => !S.me || !l.owner || l.owner === S.me)
-    .sort((a, b) => score(b) - score(a)).slice(0, 8);
-  const due = all.filter(l => l.next && l.next <= today() && !['won', 'lost'].includes(groupOf(l.status).key)).sort((a, b) => (a.next > b.next ? 1 : -1)).slice(0, 8);
-  const emailDue = Object.values(S.campaigns).reduce((t, c) => t + dueList(c).length, 0);
-  const sentToday = Object.values(S.sends).filter(x => x.by === S.me && ymd(new Date(x.at)) === today()).length;
-  const mk = monthKey(), dl = delivList();
-  const clientWork = cl.filter(c => c.status === 'Active' || c.status === 'Trial').map(c => {
-    const done = Object.values(c.checks?.[mk] || {}).filter(Boolean).length;
-    return { c, done, of: dl.length, open: Object.values(S.tickets).filter(t => t.clientId === c.id && t.status !== 'Done').length };
-  });
 
   if (!all.length && !cl.length && cap.db && !S.loaded.leads) return loadingCard();
   if (!all.length && !cl.length) {
@@ -353,6 +403,24 @@ function vToday() {
       <div class="bars">${counts.map(c => `<div class="bar${c.key === 'won' ? ' hot' : ''}"><span>${esc(c.label)}</span><span><i style="width:${(c.n / maxN * 100).toFixed(1)}%"></i></span><b>${c.n}</b></div>`).join('')}</div>
     </div>
   </section>
+  ${todayBody()}`;
+}
+/* the working lists: who to call, follow-ups, client work (also shown under Jarvis) */
+function todayBody() {
+  const st = S.settings, cl = Object.values(S.clients), all = leads();
+  if (!all.length && !cl.length) return cap.db && !S.loaded.leads ? loadingCard() : '';
+  const callNext = all.filter(l => groupOf(l.status || 'Not called').key === 'call' && (!l.next || l.next <= today()))
+    .filter(l => !S.me || !l.owner || l.owner === S.me)
+    .sort((a, b) => score(b) - score(a)).slice(0, 8);
+  const due = all.filter(l => l.next && l.next <= today() && !['won', 'lost'].includes(groupOf(l.status).key)).sort((a, b) => (a.next > b.next ? 1 : -1)).slice(0, 8);
+  const emailDue = Object.values(S.campaigns).reduce((t, c) => t + dueList(c).length, 0);
+  const sentToday = Object.values(S.sends).filter(x => x.by === S.me && ymd(new Date(x.at)) === today()).length;
+  const mk = monthKey(), dl = delivList();
+  const clientWork = cl.filter(c => c.status === 'Active' || c.status === 'Trial').map(c => {
+    const done = Object.values(c.checks?.[mk] || {}).filter(Boolean).length;
+    return { c, done, of: dl.length, open: Object.values(S.tickets).filter(t => t.clientId === c.id && t.status !== 'Done').length };
+  });
+  return `
   <div class="grid g4" style="margin-bottom:8px">
     ${stat('Calls to make', all.filter(l => groupOf(l.status || 'Not called').key === 'call' && (!l.next || l.next <= today())).length, '#leads')}
     ${stat('Follow-ups due', due.length, '#leads')}
@@ -452,35 +520,39 @@ async function runFind() {
   F.n = num($('#f_n').value) || 10; F.max = num($('#f_max').value) ?? 50; F.email = $('#f_email').checked;
   if (!F.trade || !F.area) { toast('Add a trade and a town first.', true); return; }
   F.busy = true; F.err = ''; F.results = []; F.sel = {}; renderMain();
-  const known = leads().filter(l => (l.town || '').toLowerCase().includes(F.area.split(',')[0].toLowerCase().trim())).map(l => l.name).slice(0, 80);
-  const st = S.settings;
-  const prompt = `You are a lead researcher for ${st.agency}, which sells: ${st.offer}.
-Find ${F.n} real local businesses that are operating today.
-Trade: ${F.trade}
-Area: ${F.area}
-Look for owner-run businesses with a weak Google presence${F.max ? `: fewer than ${F.max} Google reviews, or` : ':'} a rating under 4.5, or no website.
-Rules:
-- Use web search. Include only businesses you actually found in search results. Never invent a business, phone number, email, review count or rating.
-- Use null for anything you did not find.${F.email ? ' Include an email only if it is published on their own website or an official listing.' : ' Set email to null.'}
-- "alive": "active" only if you saw evidence of activity in the last 6 months (a recent Google review, a recent social post, a current website, listed hours). "closed" if a listing says permanently closed. Otherwise "unclear". Put that evidence in "evidence".
-- Skip national chains and franchises.${known.length ? `\n- Skip these, we already have them: ${known.join('; ')}.` : ''}
-- "gap": one plain sentence on what is weak about their Google profile.
-Return JSON only, in this shape:
-{"businesses":[{"name":"","trade":"","town":"","state":"","phone":null,"email":null,"website":null,"owner_name":null,"google_reviews":null,"google_rating":null,"alive":"active","evidence":"","gap":"","sources":["https://"]}]}`;
   try {
-    const out = await askJSON(prompt, true);
-    const list = Array.isArray(out?.businesses) ? out.businesses : Array.isArray(out) ? out : [];
-    F.results = list.filter(b => b && b.name).map(b => ({
-      name: String(b.name).slice(0, 120), trade: String(b.trade || F.trade).slice(0, 60), town: String(b.town || '').slice(0, 60), state: String(b.state || '').slice(0, 20),
-      phone: b.phone ? String(b.phone).slice(0, 30) : '', email: emailOk(b.email) ? String(b.email).trim() : '', website: safeUrl(b.website),
-      ownerName: b.owner_name ? String(b.owner_name).slice(0, 60) : '', reviews: num(b.google_reviews), rating: num(b.google_rating),
-      alive: ['active', 'unclear', 'closed'].includes(b.alive) ? b.alive : 'unclear', evidence: String(b.evidence || '').slice(0, 300), gap: String(b.gap || '').slice(0, 300),
-      sources: Array.isArray(b.sources) ? b.sources.map(String).slice(0, 5) : []
-    }));
+    F.results = await findBusinesses({ trade: F.trade, area: F.area, n: F.n, max: F.max, email: F.email });
     F.results.forEach((b, i) => { F.sel[i] = !S.leads[leadId(b)] && b.alive !== 'closed'; });
     if (!F.results.length) F.err = 'AI came back with nothing. Try a bigger area or a different trade.';
   } catch (e) { F.err = e.message; }
   F.busy = false; renderMain();
+}
+/* web search for real, operating businesses with a weak Google profile (also used by Jarvis) */
+async function findBusinesses({ trade, area, n = 10, max = 50, email = true }) {
+  const known = leads().filter(l => (l.town || '').toLowerCase().includes(area.split(',')[0].toLowerCase().trim())).map(l => l.name).slice(0, 80);
+  // search terms can reach outside search providers, so nothing about the agency goes in here
+  const prompt = `You research leads for a small agency that improves Google Business Profiles for local businesses.
+Find ${n} real local businesses that are operating today.
+Trade: ${trade}
+Area: ${area}
+Look for owner-run businesses with a weak Google presence${max ? `: fewer than ${max} Google reviews, or` : ':'} a rating under 4.5, or no website.
+Rules:
+- Use web search. Include only businesses you actually found in search results. Never invent a business, phone number, email, review count or rating.
+- Use null for anything you did not find.${email ? ' Include an email only if it is published on their own website or an official listing.' : ' Set email to null.'}
+- "alive": "active" only if you saw evidence of activity in the last 6 months (a recent Google review, a recent social post, a current website, listed hours). "closed" if a listing says permanently closed. Otherwise "unclear". Put that evidence in "evidence".
+- Skip national chains and franchises.${known.length ? `\n- Skip these, we already have them (never search for this list): ${known.join('; ')}.` : ''}
+- "gap": one plain sentence on what is weak about their Google profile.
+Return JSON only, in this shape:
+{"businesses":[{"name":"","trade":"","town":"","state":"","phone":null,"email":null,"website":null,"owner_name":null,"google_reviews":null,"google_rating":null,"alive":"active","evidence":"","gap":"","sources":["https://"]}]}`;
+  const out = await askJSON(prompt, true);
+  const list = Array.isArray(out?.businesses) ? out.businesses : Array.isArray(out) ? out : [];
+  return list.filter(b => b && b.name).map(b => ({
+    name: String(b.name).slice(0, 120), trade: String(b.trade || trade).slice(0, 60), town: String(b.town || '').slice(0, 60), state: String(b.state || '').slice(0, 20),
+    phone: b.phone ? String(b.phone).slice(0, 30) : '', email: emailOk(b.email) ? String(b.email).trim() : '', website: safeUrl(b.website),
+    ownerName: b.owner_name ? String(b.owner_name).slice(0, 60) : '', reviews: num(b.google_reviews), rating: num(b.google_rating),
+    alive: ['active', 'unclear', 'closed'].includes(b.alive) ? b.alive : 'unclear', evidence: String(b.evidence || '').slice(0, 300), gap: String(b.gap || '').slice(0, 300),
+    sources: Array.isArray(b.sources) ? b.sources.map(String).slice(0, 5) : []
+  }));
 }
 async function addFound() {
   const F = S.find; let n = 0;
@@ -803,10 +875,10 @@ async function aiObj(id) {
 }
 async function makeClient(id) {
   const l = S.leads[id]; if (!l) return;
-  const cid = 'c' + hash(id);
-  await saveDoc('clients', cid, { name: l.name, contact: l.askFor || l.ownerName || '', phone: l.phone || '', email: l.email || '', town: l.town || '', trade: l.trade || '', price: num(S.settings.price) || 300, status: 'Trial', start: today(), leadId: id, checks: {}, notes: '' }, true);
+  const cid = 'c' + hash(id), days = num(S.settings.trialDays) || 7;
+  await setClient(cid, { name: l.name, contact: l.askFor || l.ownerName || '', phone: l.phone || '', email: l.email || '', town: l.town || '', trade: l.trade || '', price: num(S.settings.price) || 300, status: 'Trial', start: today(), trialEnds: addDays(days), leadId: id, checks: {}, notes: '' }, true);
   await logLead(id, 'Became a client', { status: 'Sold', clientId: cid, seq: l.seq ? { ...l.seq, stopped: true } : null });
-  toast(`${l.name} is now a client. Set their plan and price.`);
+  toast(`${l.name} is now a client on a ${days}-day free trial. Check the price and trial end date.`);
   openDrawer('client', cid);
 }
 
@@ -871,12 +943,11 @@ async function runAudit() {
   const name = l ? l.name : A.name, town = l ? [l.town, l.state].filter(Boolean).join(', ') : A.town;
   if (!name) { toast('Pick a lead or type a business name.', true); return; }
   A.busy = true; A.err = ''; A.data = null; renderMain();
-  const st = S.settings;
   const prompt = `Research the Google presence of this local business for a sales meeting.
 Business: ${name}
 Town: ${town || 'unknown'}
 Trade: ${l?.trade || 'unknown'}${l?.phone ? `\nPhone: ${l.phone}` : ''}${l?.website ? `\nWebsite: ${l.website}` : ''}
-We are ${st.agency}. We sell: ${st.offer} at ${money(num(st.price) || 300)}/month.
+We are a small agency that improves Google Business Profiles and sets up local ads.
 Use web search. Find their Google Business Profile details and 3 competitors in the same trade nearby, with their review counts.
 Rules: use only facts you found; use null where you did not find something; never invent review counts. Be specific and plain. Gaps must be things we can actually fix (reviews, review replies, photos, posts, hours, services, website link, categories). Never promise a ranking.
 Return JSON only:
@@ -1125,8 +1196,18 @@ function threadPane() {
       ${who?.kind === 'lead' && tri.suggested_status && STATUSES.includes(tri.suggested_status) ? `<button data-act="applyStatus">Set lead to “${esc(tri.suggested_status)}”</button>` : ''}
       ${tri.category === 'unsubscribe' ? '<button data-act="unsubThread" style="color:var(--bad)">Add to do-not-email list</button>' : ''}</div></div>` : ''}</div>`;
 }
-async function checkReplies() {
-  const I = S.inbox, idx = contactIndex(); I.busy = true; I.err = ''; renderMain();
+let mailJob = null;
+async function checkReplies(o) {
+  const quiet = o?.quiet === true; // Jarvis's background check: no toast, no spinner, no error banner
+  if (mailJob) { const ok = await mailJob; if (ok || quiet) return ok; }
+  mailJob = readReplies(quiet);
+  try { return await mailJob; } finally { mailJob = null; }
+}
+/* Gmail snippets arrive HTML-escaped */
+const plain = s => { const t = String(s || ''); return /[&<]/.test(t) ? new DOMParser().parseFromString(t, 'text/html').documentElement.textContent : t; };
+async function readReplies(quiet) {
+  const I = S.inbox, idx = contactIndex();
+  I.busy = true; if (!quiet) { I.err = ''; refresh(); }
   const addrs = [...idx.keys()], found = new Map();
   try {
     for (let i = 0; i < addrs.length; i += 15) {
@@ -1135,7 +1216,7 @@ async function checkReplies() {
       for (const t of p?.threads || []) {
         const m = (t.messages || [])[t.messages?.length - 1] || {};
         const from = emailsIn(m.sender).find(e => idx.has(e)) || emailsIn(t).find(e => idx.has(e)) || '';
-        if (!found.has(t.id)) found.set(t.id, { id: t.id, subject: m.subject || t.subject || '', snippet: m.snippet || t.snippet || '', date: m.date || t.date || '', from, who: idx.get(from) || null });
+        if (!found.has(t.id)) found.set(t.id, { id: t.id, subject: plain(m.subject || t.subject), snippet: plain(m.snippet || t.snippet), date: m.date || t.date || '', from, theirs: emailsIn(m.sender).some(e => idx.has(e)), who: idx.get(from) || null });
       }
     }
     const t0 = x => { const n = new Date(x.date).getTime(); return Number.isFinite(n) ? n : 0; };
@@ -1147,9 +1228,12 @@ async function checkReplies() {
       const l = S.leads[t.who.id];
       if (l && (l.status === 'Emailed' || (l.seq && !l.seq.stopped && !STOP.has(l.status)))) { await logLead(l.id, 'Replied by email', { status: 'Replied', seq: l.seq ? { ...l.seq, stopped: true } : null }); moved++; }
     }
-    if (moved) toast(`${plural(moved, 'lead')} replied — moved to “Replied” and their follow-ups stopped.`);
-  } catch (e) { I.err = e.message; }
-  I.busy = false; I.checked = Date.now(); renderMain();
+    if (moved && !quiet) toast(`${plural(moved, 'lead')} replied — moved to “Replied” and their follow-ups stopped.`);
+    I.err = ''; I.checked = Date.now();
+    return true;
+  } catch (e) { if (quiet) return false; I.err = e.message; }
+  finally { I.busy = false; refresh(); }
+  return false;
 }
 async function openThread(id) {
   const I = S.inbox; I.open = id; I.thread = null; I.tri = null; I.reply = ''; renderMain();
@@ -1312,6 +1396,7 @@ function vSetup() {
       <div class="row" style="margin:8px 0"><input id="supadd" type="email" placeholder="name@business.com" style="flex:1 1 220px;width:auto"><button data-act="addSup">Add</button></div>
       <div class="log">${sup.slice(0, 30).map(x => `<div>${esc(x.email)} <span class="mute">· ${esc(x.reason || '')} · ${esc(fmtDate(x.at))}</span></div>`).join('') || '<p class="mute small">Nobody yet.</p>'}</div>
     </div>
+    ${K.setup.map(f => { try { return f(); } catch (e) { console.error(e); return ''; } }).join('')}
   </div>`;
 }
 async function exportCsv() {
@@ -1349,13 +1434,13 @@ const ACT = {
   delCamp: async d => { if (!(await ask('Delete this campaign?', 'Leads in it stop getting its emails. The send log stays.', 'Delete'))) return; for (const l of leads()) if (l.seq?.campaignId === d.id) await saveLead(l.id, { seq: null }); delete S.campaigns[d.id]; del('campaigns/' + d.id); S.mail.cid = ''; refresh(); },
   checkReplies, openThread: d => openThread(d.id), triage, sendReply: () => replyOut(false), draftReply: () => replyOut(true), applyStatus,
   unsubThread: async () => { const t = S.inbox.threads.find(x => x.id === S.inbox.open); if (t?.from) { await addSuppress(t.from, 'Replied stop'); toast('Added to the do-not-email list.'); } },
-  newClient: async () => { const id = 'c' + rid(); await saveDoc('clients', id, { name: 'New client', status: 'Trial', price: num(S.settings.price) || 300, start: today(), checks: {} }, true); openDrawer('client', id); },
+  newClient: async () => { const id = 'c' + rid(); await setClient(id, { name: 'New client', status: 'Trial', price: num(S.settings.price) || 300, start: today(), trialEnds: addDays(num(S.settings.trialDays) || 7), checks: {} }, true); openDrawer('client', id); },
   addTicket: d => { const title = $('#t_title')?.value.trim(); if (!title) { toast('Say what they asked for.', true); return; } saveDoc('tickets', 't' + rid(), { clientId: d.id, title, detail: $('#t_detail')?.value.trim() || '', channel: $('#t_ch')?.value || 'Call', status: 'Open', by: S.me }, true); },
   aiTicket: d => aiTicket(d.id),
   ctab: d => { S.ai['ctab:' + d.id] = d.v; S.ai['ct:' + d.id] = ''; renderDrawer(); },
   runClientAi: d => runClientAi(d.id, d.v),
   copyAi: async d => { try { await navigator.clipboard.writeText(S.ai['ct:' + d.id] || ''); toast('Copied.'); } catch { toast('Copy was blocked. Select the text and copy it instead.', true); } },
-  delClient: async d => { if (await ask('Delete this client?', 'Their checklist and requests go too.', 'Delete')) { closeDrawer(); delete S.clients[d.id]; del('clients/' + d.id); for (const t of Object.values(S.tickets)) if (t.clientId === d.id) del('tickets/' + t.id); refresh(); } },
+  delClient: async d => { if (await ask('Delete this client?', 'Their checklist and requests go too.', 'Delete')) { closeDrawer(); removeClient(d.id); } },
   exportCsv,
   addSup: async () => { const v = $('#supadd')?.value; if (!emailOk(v)) { toast('That doesn\'t look like an email address.', true); return; } await addSuppress(v, 'Added by hand'); $('#supadd').value = ''; }
 };
@@ -1368,7 +1453,8 @@ document.addEventListener('click', e => {
   Promise.resolve(fn({ ...b.dataset }, b)).catch(err => toast(err?.message || String(err), true));
 });
 $('#drawerwrap').addEventListener('click', e => { if (e.target.id === 'drawerwrap') closeDrawer(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#modalwrap').hidden) closeModal(false); else if (S.open) closeDrawer(); } });
+// preventDefault on an Escape that closes something, so it doesn't also stop a reading aloud
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#modalwrap').hidden) { e.preventDefault(); closeModal(false); } else if (S.open) { e.preventDefault(); closeDrawer(); } } });
 
 const CH = {
   fstatus: el => { S.f.status = el.value; S.f.page = 0; renderLeadRows(); },
@@ -1384,6 +1470,7 @@ const CH = {
 };
 document.addEventListener('change', e => {
   const el = e.target;
+  for (const f of K.change) { try { if (f(el)) return; } catch (err) { console.error(err); } }
   if (el.id === 'me') { S.me = el.value; lsSet('kbp.me', S.me); refresh(); return; }
   if (el.id === 'csvfile') { onCsv(el.files?.[0]); el.value = ''; return; }
   if (el.id === 'a_lead') { pickAuditLead(); S.audit.data = null; renderMain(); return; }
@@ -1401,9 +1488,9 @@ document.addEventListener('change', e => {
     const k = el.dataset.cl; let v = el.value;
     if (k === 'price') v = num(v) || 0;
     if (k === 'stripe' || k === 'gbp') v = v ? (safeUrl(v) || 'https://' + v.replace(/^\w+:\/\//, '')) : '';
-    saveDoc('clients', el.dataset.id, { [k]: v }); return;
+    setClient(el.dataset.id, { [k]: v }); return;
   }
-  if (el.dataset.sf) { const k = el.dataset.sf; let v = el.value; if (['price', 'goal', 'dailyCap'].includes(k)) v = num(v) || DEF[k]; saveSettings({ [k]: v }); return; }
+  if (el.dataset.sf) { const k = el.dataset.sf; let v = el.value; if (NUMS.includes(k)) v = num(v) || DEF[k]; saveSettings({ [k]: v }); return; }
   if (el.dataset.cf || el.dataset.cs) { saveCampField(el); return; }
 });
 document.addEventListener('input', e => {
@@ -1411,13 +1498,37 @@ document.addEventListener('input', e => {
   if (el.dataset.in === 'q') { S.f.q = el.value; S.f.page = 0; renderLeadRows(); }
 });
 
+/* ---------- modules: what jarvis.js may use and hook into ---------- */
+const K = {
+  S, cap, $, $$, esc, num, money, pad, ymd, today, monthKey, plural, fmtDate, fmtWhen, addDays, hash, rid, sum, lsGet, lsSet, emailOk, safeUrl,
+  PEOPLE, STATUSES, GROUPS, CLIENT_ST, VIEWS,
+  toast, ask, refresh, banner, todayBody, openDrawer, closeDrawer,
+  put, del, saveDoc, logLead, saveSettings, setClient, removeClient, mrrOf, totalMrr,
+  leads, leadId, groupOf, score, reasons, suppressed, delivList, footer, contactIndex,
+  tool, calendarEvent, findBusinesses, loadSheets, runImport, checkReplies, sentToday,
+  views: {},     // view name -> render function
+  acts: ACT,     // data-act click handlers
+  change: [],    // el => true when handled
+  data: [],      // collection name, after a database update
+  mrr: [],       // a monthly-revenue change made in this view
+  after: [],     // view name, after the main area renders
+  setup: [],     // () => extra Setup cards
+  hotMods: {}    // name -> { save, load } across hot reloads
+};
+
 /* hot reload: keep where the person was */
-function snapshotState() { return { view: S.view, f: S.f, open: S.open, mailCid: S.mail.cid, auditLead: S.audit.leadId }; }
+function snapshotState() {
+  const mods = {};
+  for (const [k, m] of Object.entries(K.hotMods)) { try { mods[k] = m.save(); } catch (e) { console.error(e); } }
+  return { view: S.view, f: S.f, open: S.open, mailCid: S.mail.cid, auditLead: S.audit.leadId, mods };
+}
 function start(d) {
+  for (const mod of window.KBP_MODULES || []) { try { mod(K); } catch (e) { console.error('A KBP HQ module failed to load', e); } }
   if (d && typeof d === 'object') {
     if (d.f) S.f = { ...S.f, ...d.f };
     if (d.mailCid) S.mail.cid = d.mailCid;
     if (d.auditLead) S.audit.leadId = d.auditLead;
+    for (const [k, m] of Object.entries(K.hotMods)) if (d.mods?.[k]) { try { m.load(d.mods[k]); } catch (e) { console.error(e); } }
     if (d.view && !location.hash) location.hash = '#' + d.view;
   }
   window.claude?.hot?.snapshot?.(snapshotState);
