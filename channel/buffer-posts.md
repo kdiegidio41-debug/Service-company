@@ -16,7 +16,7 @@ Instagram `6b29a9d701be4a856ca4d7d4`. The free plan holds 10 scheduled posts per
 | 005-foundation | 2026-12-28 | 6b29acfe14f5e292b14e5097 | 6b29ad4da5fa4d02e3a8ce57 | bm_george (59f15861) |
 | 008-roof | 2026-12-29 | 6b29ad00cc5be11480f77a09 | 6b29ad4e14f5e292b14e773a | bm_george (8066dfa0) |
 | 003-basement | 2026-12-30 | 6b29ad29cb590a9c24eb2f63 | 6b29ad51d0a54c3fadb3dc71 | bm_george (a0c0b224) |
-| 015-sewer | 2026-12-31 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | af_heart, swapping to George |
+| 015-sewer | 2026-12-31 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | bm_george (55224ba9) |
 
 To swap in a re-rendered file:
 1. Upload it to Higgsfield (media_upload, then `tools/upload.sh`, then media_confirm).
