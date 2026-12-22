@@ -477,7 +477,7 @@ function todayBody() {
   });
   return `
   <div class="grid g4" style="margin-bottom:8px">
-    ${stat('Calls to make', all.filter(l => groupOf(l.status || 'Not called').key === 'call' && (!l.next || l.next <= today())).length, '#leads')}
+    ${stat('Calls to make', all.filter(l => groupOf(l.status || 'Not called').key === 'call' && (!l.next || l.next <= today())).length.toLocaleString('en-US'), '#leads')}
     ${stat('Follow-ups due', due.length, '#leads')}
     ${stat('Emails ready to send', emailDue, '#email')}
     ${stat(`Emails sent today${S.me ? ' by ' + S.me : ''}`, `${sentToday} / ${num(st.dailyCap) || 25}`, '#email')}
@@ -1531,7 +1531,7 @@ document.addEventListener('change', e => {
     if (k === 'website') v = safeUrl(v) || (v ? 'https://' + v.replace(/^\w+:\/\//, '') : '');
     if (k === 'email') v = v.trim();
     if (k === 'status') { logLead(id, `Status: ${v}`, { status: v }); return; }
-    saveLead(id, { [k]: v }); return;
+    saveLead(id, k === 'next' ? { next: v, nextAt: '' } : { [k]: v }); return; // a new day drops the old call-back time
   }
   if (el.dataset.cl) {
     const k = el.dataset.cl; let v = el.value;

@@ -56,8 +56,9 @@ const txt = (x, y, t, a = 'middle', cls = '') => `<text x="${x.toFixed(1)}" y="$
 function ticks(top) { const raw = top / 4, p = 10 ** Math.floor(Math.log10(raw || 1)), step = [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= raw && k % 1 === 0) || Math.max(1, Math.ceil(raw)); const a = []; for (let v = 0; v <= top; v += step) a.push(v); return a; }
 function mrrChart(el) {
   const ev = mrrEvents(); if (!ev.length) return;
-  const W = el.clientWidth, H = 230, L = 50, R = 16, T = 24, B = 26, now = Date.now(), goal = V.goal();
-  const t0 = Math.min(ev[0].at - 2 * DAY, now - 14 * DAY), top = Math.max(goal, ...ev.map(e => num(e.mrr) || 0)) * 1.06;
+  const now = Date.now(), goal = V.goal(), top = Math.max(goal, ...ev.map(e => num(e.mrr) || 0)) * 1.06;
+  const W = el.clientWidth, H = 230, L = Math.max(50, Math.ceil(8 + 7.6 * Math.max(...ticks(top).map(v => money(v).length)))), R = 16, T = 24, B = 26; // room for the longest amount
+  const t0 = Math.min(ev[0].at - 2 * DAY, now - 14 * DAY);
   const x = t => L + (t - t0) / (now - t0) * (W - L - R), y = v => T + (1 - v / top) * (H - T - B);
   const pts = [{ at: t0, v: Math.max(0, (num(ev[0].mrr) || 0) - (num(ev[0].delta) || 0)) }, ...ev.map(e => ({ at: e.at, v: num(e.mrr) || 0 }))], end = pts[pts.length - 1];
   let d = `M${x(t0).toFixed(1)} ${y(pts[0].v).toFixed(1)}`; for (const p of pts.slice(1)) d += `H${x(p.at).toFixed(1)}V${y(p.v).toFixed(1)}`; d += `H${x(now).toFixed(1)}`;

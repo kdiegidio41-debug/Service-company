@@ -1,4 +1,4 @@
-import json, glob, os, re, sys
+import json, glob, math, os, re, sys
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo as Z
 # KBP HQ briefing. python3 -I brief.py <folder>          the facts for a phone update
@@ -107,8 +107,16 @@ def ends(d):
     n = (datetime.fromisoformat(d).date() - now.date()).days
     return f"{'ENDED' if n < 0 else 'ends'} {d} ({'today' if n == 0 else 'tomorrow' if n == 1 else f'in {n} days' if n > 0 else 'yesterday' if n == -1 else f'{-n} days ago'})"
 print(f"NOW {now.strftime('%A %Y-%m-%d %H:%M')} Eastern. {holiday(now) and 'NO COLD CALLS TODAY, ' + holiday(now) + '. '}Address {ME} as: {P.get('address') or 'sir'}")
-print(f"MONEY MRR ${mrr:.0f} of the ${goal:.0f} goal ({'+' if gain >= 0 else '-'}${abs(gain):.0f} in the last 7 days), ARR ${mrr * 12:.0f}. {len(active)} paying clients, {len(trials)} on a free trial, {len(clients)} clients in KBP HQ in total. New this week: {', '.join(new) or 'none'}")
-for c in trials: print(f"TRIAL {c.get('name')}: {ends(c.get('trialEnds'))}, ${num(c.get('price')):.0f} a month after, payment link {'saved' if c.get('stripe') else 'MISSING'}")
+print(f"MONEY MRR ${mrr:,.0f} of the ${goal:,.0f} goal ({'+' if gain >= 0 else '-'}${abs(gain):,.0f} in the last 7 days), ARR ${mrr * 12:,.0f}. {len(active)} paying clients, {len(trials)} on a free trial, {len(clients)} clients in KBP HQ in total. New this week: {', '.join(new) or 'none'}")
+# the same plan the app shows: measured from logged calls once there are enough, a guess from Setup before that
+met = sum(1 for l in worked.values() if not l.get('gone') and (l.get('status') in ('Booking call', 'Free trial', 'Sold') or l.get('clientId'))) + sum(1 for c in clients.values() if not c.get('leadId'))
+real = len(calls) >= 40 and met >= 1, met >= 4 and len(clients) >= 1
+cpm = max(1, math.floor(len(calls) / met + .5)) if real[0] else num(S.get('callsPerMeeting')) or 40
+mpc = max(1, math.floor(met / len(clients) * 10 + .5) / 10) if real[1] else num(S.get('meetingsPerClient')) or 3
+need = max(0, math.ceil((goal - mrr) / price))
+print(f"PLAN ${price:,.0f} a month per client, so {need} more clients reach the goal. {cpm:g} calls per meeting ({'measured' if real[0] else 'a guess from Setup'}) and {mpc:g} meeting{'' if mpc == 1 else 's'} per client ({'measured' if real[1] else 'a guess from Setup'}): about {math.ceil(need * mpc) * cpm:,.0f} calls")
+print(f"SELLS {str(S.get('offer') or 'Google Business Profile optimization and Meta ads setup').strip()}")
+for c in trials: print(f"TRIAL {c.get('name')}: {ends(c.get('trialEnds'))}, ${num(c.get('price')):,.0f} a month after, payment link {'saved' if c.get('stripe') else 'MISSING'}")
 print(f"CALLS last workday ({(now - timedelta(days=i)).strftime('%A')} {last}): team {tally(last)}. By person: {', '.join(f'{w} {sum(b == w and d[:10] == last for d, b, _ in calls)}' for w in (ME, 'Brody', 'Joey'))}")
 print(f"CALLS today: team {tally(day)}; {ME} {tally(day, ME)}. {ME}'s target today: {P.get('callGoal') or 30}")
 print(f"CALLS last 7 days: team {tally('week')}. Ever logged: {len(calls)}")

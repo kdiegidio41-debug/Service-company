@@ -192,7 +192,7 @@ Live numbers:
 - MRR ${money(mrr())} of a ${money(goal())} goal (ARR ${money(mrr() * 12)}); ${plural(p.need, 'more client')} needed. Change in the last 7 days: ${money(weekGain())}.
 - Clients: ${cl}.
 - Pipeline: ${pipe}. Follow-ups due today or earlier${me() ? ' for ' + me() : ''}: ${dueLeads().length}.
-- Calls today: ${K.PEOPLE.map(n => `${n} ${callsOn(today(), n)} of ${target(p, n)}`).join(', ')}. To reach the goal: about ${p.callsNeeded} calls, ${p.perPerson} a day each for 4 weeks, using ${p.cpm} calls per meeting and ${p.mpc} meetings per client (${p.cpmReal || p.mpcReal ? 'partly from the team\'s real numbers' : 'starting guesses'}).
+- Calls today: ${K.PEOPLE.map(n => `${n} ${callsOn(today(), n)} of ${target(p, n)}`).join(', ')}. To reach the goal: about ${p.callsNeeded} calls, ${p.perPerson} a day each for 4 weeks, using ${plural(p.cpm, 'call')} per meeting and ${plural(p.mpc, 'meeting')} per client (${p.cpmReal || p.mpcReal ? 'partly from the team\'s real numbers' : 'guesses from Setup'}).
 - Outbound: ${(q => q.off ? `no cold calls today (${q.off})` : q.all.length ? `${q.all.length} on ${me() ? me() + '\'s' : 'the'} list open right now (${openWords(q)}); best next call: ${firstUp(q)} (id ${q.all[0].l.id})` : 'nobody on the list is open right now')(openNow())}. The calling moves west as each time zone closes: ${K.out?.routeText() || 'no leads yet'}.
 - Reminders: ${rem}.
 - Leads who replied and are waiting: ${replied().map(l => `${l.name} (id ${l.id})`).join(', ') || 'none'}.
@@ -327,7 +327,7 @@ function toolsFor(m) {
       const l = findLead(i.id), patch = {}, bits = [];
       if (i.status && K.STATUSES.includes(i.status)) { patch.status = i.status; bits.push(`status ${i.status}`); }
       if (i.owner != null && i.owner !== '') { patch.owner = person(i.owner); bits.push(`owner ${patch.owner || 'nobody'}`); }
-      if (i.next_follow_up === 'none') { patch.next = ''; bits.push('no follow-up'); } else if (isDate(i.next_follow_up)) { patch.next = i.next_follow_up; bits.push(`follow up ${fmtDate(i.next_follow_up)}`); }
+      if (i.next_follow_up === 'none') { patch.next = patch.nextAt = ''; bits.push('no follow-up'); } else if (isDate(i.next_follow_up)) { patch.next = i.next_follow_up; patch.nextAt = ''; bits.push(`follow up ${fmtDate(i.next_follow_up)}`); }
       if (i.add_note) { patch.notes = [l.notes, `${fmtDate(Date.now())}: ${str(i.add_note, 800)}`].filter(Boolean).join('\n'); bits.push('note added'); }
       if (i.email) { if (!K.emailOk(i.email)) throw new Error('That email address is not valid.'); patch.email = str(i.email, 120); bits.push('email saved'); }
       if (i.phone) { patch.phone = str(i.phone, 30); bits.push('phone saved'); }
@@ -825,8 +825,8 @@ function aiNote() {
 }
 function planLine(p) {
   if (!p.need) return `Goal reached. Raise it on the Setup tab and I'll re-plan.`;
-  const src = p.cpmReal || p.mpcReal ? 'from your real numbers so far' : `my starting guess: ${p.cpm} calls per meeting, ${p.mpc} meetings per client, until you log more calls`;
-  return `To hit ${money(goal())}: ${plural(p.need, 'client')}, about ${p.meetingsNeeded} meetings, about ${p.callsNeeded.toLocaleString('en-US')} calls. That's ${p.perPerson} calls a day each for 4 weeks (${src}).`;
+  const src = p.cpmReal || p.mpcReal ? 'from your real numbers so far' : `a guess from Setup until you log more calls: ${plural(p.cpm, 'call')} per meeting, ${plural(p.mpc, 'meeting')} per client`;
+  return `To hit ${money(goal())}: ${plural(p.need, 'client')}, about ${plural(p.meetingsNeeded, 'meeting')}, about ${p.callsNeeded.toLocaleString('en-US')} calls. That's ${p.perPerson} calls a day each for 4 weeks (${src}).`;
 }
 function alertHtml(a) {
   return `<div class="alert ${a.tone}"><i aria-hidden="true"></i><span>${esc(a.text)}</span>${a.act ? `<button class="jvlink" data-act="${a.act}" data-id="${esc(a.id || '')}" data-v="${esc(a.v || '')}">${esc(a.label)}</button>` : ''}</div>`;
