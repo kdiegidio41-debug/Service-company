@@ -60,7 +60,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 010-retainingwall: How a retaining wall holds up a hill
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/c19e00f6-f0f0-4461-bf56-0cf2181f8e11.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/9828823d-5711-46ed-b60e-efd10809768c.mp4
 - Caption: `Why backyard walls don't just fall over 🧱⛰️ #howitsbuilt #retainingwall #landscaping #construction #howitworks`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
