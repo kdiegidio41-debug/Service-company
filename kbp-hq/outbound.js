@@ -210,8 +210,8 @@ const CITIES = {
   AK: ['Anchorage, AK', 'Wasilla, AK', 'Fairbanks, AK'],
   HI: ['Honolulu, HI', 'Hilo, HI', 'Kahului, HI', 'Kailua-Kona, HI']
 };
-/* trades where one job is worth enough to pay for ads */
-const LIKE = ['Landscaping', 'Tree service', 'Roofing', 'House painting', 'Fencing', 'Pest control', 'Garage door repair', 'Epoxy garage floors', 'Deck builder', 'Junk removal'];
+/* trades where one job is worth enough to pay for ads; the first four are named the way the nightly leads name them */
+const LIKE = ['Roofing', 'HVAC', 'Plumbing', 'Remodeling', 'Landscaping', 'Tree service', 'House painting', 'Fencing', 'Pest control', 'Garage door repair', 'Epoxy garage floors', 'Deck builder', 'Junk removal'];
 /* the furthest west that still has over an hour of business left; tomorrow's safest bet if nowhere does */
 const bestZone = () => ['PT', 'AZ', 'MT', 'CT', 'ET', 'AK', 'HI'].find(k => { const m = LIB.zoneClock(k).min; return m >= 480 && m <= 945; }) || 'PT';
 function nextSearch(zone) {
@@ -225,7 +225,7 @@ async function findMore(zone) {
   if (O.finding) return;
   if (!K.cap.web) { toast('Web search isn\'t available in this view. Open KBP HQ in Claude.', true); return; }
   const { trade, area } = nextSearch(zone);
-  O.finding = `Looking for ${trade.toLowerCase()} businesses in ${area}. This takes about a minute.`; K.refresh();
+  O.finding = `Looking for ${trade === 'HVAC' ? trade : trade.toLowerCase()} businesses in ${area}. This takes about a minute.`; K.refresh();
   try {
     const found = (await K.findBusinesses({ trade, area, n: 10, min: 10, email: true })).filter(b => b.alive !== 'closed' && K.digits(b.phone).length >= 10);
     const n = K.addBusinesses(found, 'Outbound (AI finder)').length;
