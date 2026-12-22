@@ -1,11 +1,13 @@
 {
   "title": "How a sprinkler system works",
-  "voice": "bm_george",
-  "speed": 1.0,
-  "gap": 0.3,
-  "tail": 2.4,
+  "voice": "am_puck",
+  "speed": 1.2,
+  "gap": 0.15,
+  "tail": 1.4,
   "cover": 62.0,
-  "caption": "What's hiding under your lawn 💦🌱 #howitsbuilt #sprinklers #lawncare #homeowner #howitworks",
+  "caption": "Why sprinkler heads pop up 💦 How a lawn sprinkler system works: backflow preventer, zones, valves and timer. Sprinklers or a hose? #howitsbuilt #sprinklers #lawncare #howitworks #learnontiktok",
+  "captionIG": "Why sprinkler heads pop up 💦 How a lawn sprinkler system works: backflow preventer, zones, valves and timer. Sprinklers or a hose? #howitsbuilt #sprinklers #lawncare #howitworks #diy",
+  "hook": "Why sprinkler heads *pop up*",
   "lines": [
     { "beat": "hook",       "text": "Watering a whole lawn with a hose takes forever, and you'd still miss half the grass." },
     { "beat": "pipe",       "text": "So you bury plastic pipes under the lawn and tap into the water line coming into the house." },

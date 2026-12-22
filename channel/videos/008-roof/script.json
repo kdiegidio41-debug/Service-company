@@ -1,11 +1,13 @@
 {
   "title": "How a roof keeps water out",
-  "voice": "bm_george",
-  "speed": 1.0,
-  "gap": 0.3,
-  "tail": 2.4,
+  "voice": "am_puck",
+  "speed": 1.2,
+  "gap": 0.15,
+  "tail": 1.4,
   "cover": 66.0,
-  "caption": "Every layer on your roof has one job 🏠🌧️ #howitsbuilt #roofing #homeowner #construction #howitworks",
+  "caption": "Why roof shingles overlap like fish scales 🏠🌧️ How a roof keeps water out, layer by layer. Ever had a roof leak? #howitsbuilt #roofing #homeowner #howitworks #learnontiktok",
+  "captionIG": "Why roof shingles overlap like fish scales 🏠🌧️ How a roof keeps water out, layer by layer. Ever had a roof leak? #howitsbuilt #roofing #homeowner #howitworks #diy",
+  "hook": "Why shingles overlap like *fish scales*",
   "lines": [
     { "beat": "hook",     "text": "If your roof were just flat boards, every rainstorm would drip right onto your bed." },
     { "beat": "pitch",    "text": "So you tilt the roof, so rain runs off instead of sitting on top." },

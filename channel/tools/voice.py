@@ -12,7 +12,8 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MIN_TOTAL = 62.5      # seconds. TikTok's Creator Rewards only pays on videos over one minute.
+MIN_TOTAL = 40.0      # seconds. Growth phase (Dec 22, 2026): faster narration beats the 60 s Creator Rewards
+                      # floor, which only pays after 10k followers anyway. Raise to 62.5 once the accounts get there.
 MIN_SPEED = 0.9       # slower than this starts to sound sleepy
 LEAD = 0.25           # silence before the first word
 
@@ -39,7 +40,7 @@ def main(vid):
     out.mkdir(parents=True, exist_ok=True)
     spec = json.loads((vdir / "script.json").read_text())
     lines = spec["lines"]
-    voice = spec.get("voice", "bm_george")  # owner picked George (British male) on 2026-12-21
+    voice = spec.get("voice", "am_puck")  # Dec 22, 2026: owner found George too slow; faster American voice
     lang = "en-gb" if voice.startswith("b") else "en-us"
     gap = spec.get("gap", 0.3)
     tail = spec.get("tail", 2.4)

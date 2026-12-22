@@ -5,10 +5,13 @@ Instagram `6b29a9d701be4a856ca4d7d4`. The free plan holds 10 scheduled posts per
 
 **Owner's standing permission (Dec 21, 2026):** post every day without asking. The daily run queues, swaps and fixes posts on its own and only reports back.
 
+Since Dec 22 every video gets the `am_puck` voice and the cold-open headline. A row still marked `bm_george` is the old
+version: re-render it (`bash channel/make.sh <id>`), host it, and swap the asset and the caption (`caption` / `captionIG` from its script.json).
+
 | Video | Date | TikTok post | Instagram post | Voice |
 | --- | --- | --- | --- | --- |
 | 001-pool | 2026-12-22 (sent) | 6b29ab76365ff22725460720 | 6b29abafcc5be11480f6d8b0 | bm_george (d9cfb30f) |
-| 016-icerink | 2026-12-23 | 6b29ace9a5fa4d02e3a8b8bb | 6b29ad3f14f5e292b14e6c18 | bm_george (a4f98945) |
+| 018-skyscraper | 2026-12-23 | 6b29ace9a5fa4d02e3a8b8bb | 6b29ad3f14f5e292b14e6c18 | am_puck + headline (fefb28e1) |
 | 013-chimney | 2026-12-24 | 6b29acf50c4260396de0195a | 6b29ad43d0a54c3fadb3d518 | bm_george (986fb9f0) |
 | 009-waterheater | 2026-12-25 | 6b29acf7a5fa4d02e3a8bbbb | 6b29ad4514f5e292b14e7137 | bm_george (186b9b8f) |
 | 006-toilet | 2026-12-26 | 6b29acf80c4260396de01b3c | 6b29ad4914f5e292b14e71be | bm_george (bf371d43) |

@@ -2,6 +2,8 @@
 
 Work top to bottom. When a video is finished, move its line to `log.md`. Mix small home topics
 with a few big ones, and favor topics people actually search ("how is a ___ built").
+Growth phase (Dec 22, 2026): alternate a big structure with a home topic. Big structures
+(skyscraper, tunnel, bridge, dam) reach a much wider audience than septic tanks.
 
 Rules for picking a topic:
 - It has to be buildable as a chain of at least 8 "but… so you…" problems.
@@ -28,13 +30,15 @@ Rules for picking a topic:
 - [x] 015-sewer: where your toilet goes in a city (built; see log.md)
 - [x] 016-icerink: how a backyard ice rink is built (built; see log.md)
 - [x] 017-frenchdrain: how a French drain fixes a soggy yard (built; see log.md)
-- [ ] 018-garagedoor: how a garage door lifts 200 pounds (torsion spring, cables, drums, opener)
-- [ ] 019-skyscraper: how a skyscraper stands on mud (piles, bedrock, raft foundation)
-- [ ] 020-tunnel: how a subway tunnel is dug under a city (boring machine, segments, grout, pumps)
-- [ ] 021-solar: how rooftop solar panels power a house (cells, inverter, racking and flashing, meter, grid)
-- [ ] 022-furnace: how a furnace heats a house (burner, heat exchanger, blower, filter, ducts, flue)
-- [ ] 023-garbagedisposal: how a garbage disposal grinds food (impellers, grind ring, motor, trap, dishwasher drain)
-- [ ] 024-washer: how a washing machine cleans clothes (drum, agitation, pump, drain hose, spin cycle, suspension)
-- [ ] 025-elevator: how an elevator lifts you (counterweight, cables, sheave, motor, brakes, safety governor)
-- [ ] 026-fence: how a fence stays standing (post holes below the frost line, gravel, concrete, rails, pickets, gate sag)
-- [ ] 027-treehouse: how a treehouse holds up in a growing tree (floating brackets, beams, joists, room for the trunk to grow)
+- [x] 018-skyscraper: how a skyscraper is built (built Dec 22, 2026; see log.md)
+- [ ] 019-tunnel: how a subway tunnel is dug under a city (boring machine, segments, grout, pumps)
+- [ ] 020-garagedoor: how a garage door lifts 200 pounds (torsion spring, cables, drums, opener)
+- [ ] 021-elevator: how an elevator lifts you (counterweight, cables, sheave, motor, brakes, safety governor)
+- [ ] 022-solar: how rooftop solar panels power a house (cells, inverter, racking and flashing, meter, grid)
+- [ ] 023-bridge: how a suspension bridge holds up a road (towers, main cables, hangers, anchorages, deck)
+- [ ] 024-furnace: how a furnace heats a house (burner, heat exchanger, blower, filter, ducts, flue)
+- [ ] 025-dam: how a dam holds back a lake (cofferdam, bedrock, concrete in blocks, cooling pipes, spillway)
+- [ ] 026-garbagedisposal: how a garbage disposal grinds food (impellers, grind ring, motor, trap, dishwasher drain)
+- [ ] 027-washer: how a washing machine cleans clothes (drum, agitation, pump, drain hose, spin cycle, suspension)
+- [ ] 028-fence: how a fence stays standing (post holes below the frost line, gravel, concrete, rails, pickets, gate sag)
+- [ ] 029-treehouse: how a treehouse holds up in a growing tree (floating brackets, beams, joists, room for the trunk to grow)

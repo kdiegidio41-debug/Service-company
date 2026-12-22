@@ -30,8 +30,15 @@ skip to step 3. Keep the backlog at least 10 topics deep; add ideas that follow 
 Copy the shape of `videos/001-pool/script.json`. The format rules come from what made the reference
 videos work:
 
-- **205–215 words.** The voice reads about 3.5 words a second, and the video has to stay over
-  60 seconds for TikTok to pay on it. `voice.py` refuses scripts that come out too short.
+- **205–245 words.** Since Dec 22, 2026 the voice is `am_puck` at speed 1.2 with 0.15 s pauses and a 1.4 s tail
+  (the owner found George too slow). That reads about 4 words a second, so a video runs 50–66 s. The old
+  60-second floor is off for the growth phase: Creator Rewards only pays after 10k followers, and a tighter
+  video holds more of its viewers. Raise `MIN_TOTAL` in `voice.py` back to 62.5 once the accounts pass 10k.
+- **`hook`: the headline on screen for the first 3 seconds.** The video opens on the finished build (the
+  moment just after the last line) under this headline for 1.6 s, then flashes back to the start. Write a
+  claim or question the video pays off, true to the script, under about 40 characters, with one `*word*`
+  that turns yellow: "Why backyard rinks need a *WHITE* tarp", "Your toilet is secretly a *siphon*".
+  This is what a muted viewer decides on, so make it the most surprising true thing in the script.
 - **The first line is the hook,** about the viewer's own house or yard, with no intro. Example: "If your house
   isn't on a city sewer, every time you flush, it goes into your backyard."
 - **A chain of 8–12 problems:** "But [problem]. So you [fix]." Each fix causes the next problem.
@@ -42,8 +49,12 @@ videos work:
   action or a "follow for more".
 - **Facts:** check every number and claim with a web search before building. Soften claims you can't
   pin down ("often", "about"). A wrong fact in the comments costs more than the video gains.
-- Also fill in `title`, `caption` (one line, plus 4–5 hashtags, always including `#howitsbuilt`) and `cover`
-  (the second that makes the best thumbnail, usually the finished build).
+- Also fill in `title`, `caption` (TikTok) and `captionIG` (Instagram): the headline as a sentence with one
+  emoji, then "How a ___ is built/works:" with the searchable part names, then one genuine question viewers can
+  answer ("Is your house on septic or sewer?"), then `#howitsbuilt`, two topic tags, `#howitworks`, and
+  `#learnontiktok` on TikTok or `#diy` on Instagram. Captions are search text: name the thing the way people
+  type it. `cover` is only used for `cover.jpg` now; the cold open picks its own frame.
+- The narration still has no call to action or "follow for more"; the caption question is the only ask.
 
 Then run `python3 channel/tools/voice.py <id>` and read the line timings it prints. Beats under
 about 1.2 s need a visual change that reads instantly.

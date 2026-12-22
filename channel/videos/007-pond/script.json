@@ -1,11 +1,13 @@
 {
   "title": "How a backyard pond is built",
-  "voice": "bm_george",
-  "speed": 1.0,
-  "gap": 0.3,
-  "tail": 2.4,
+  "voice": "am_puck",
+  "speed": 1.2,
+  "gap": 0.15,
+  "tail": 1.4,
   "cover": 62.0,
-  "caption": "A pond is a tiny water treatment plant 🐟 #howitsbuilt #pond #koi #backyard #howitworks",
+  "caption": "A backyard pond is a tiny water treatment plant 🐟 How a pond is built: liner, pump, skimmer, filter and plants. Would you build one? #howitsbuilt #pond #backyard #howitworks #learnontiktok",
+  "captionIG": "A backyard pond is a tiny water treatment plant 🐟 How a pond is built: liner, pump, skimmer, filter and plants. Would you build one? #howitsbuilt #pond #backyard #howitworks #diy",
+  "hook": "A pond is a tiny *water treatment plant*",
   "lines": [
     { "beat": "hook",     "text": "If you dig a hole in your yard and fill it with water, it soaks right into the dirt." },
     { "beat": "liner",    "text": "So you line the hole with a rubber *liner*, which holds every drop." },

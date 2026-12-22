@@ -1,11 +1,13 @@
 {
   "title": "How air conditioning moves heat outside",
-  "voice": "bm_george",
-  "speed": 1.0,
-  "gap": 0.3,
-  "tail": 2.4,
+  "voice": "am_puck",
+  "speed": 1.2,
+  "gap": 0.15,
+  "tail": 1.4,
   "cover": 65.0,
-  "caption": "Your AC doesn't make cold, it moves heat ❄️🔥 #howitsbuilt #airconditioning #hvac #homeowner #howitworks",
+  "caption": "Your AC doesn't make cold. It moves heat ❄️ How air conditioning works: refrigerant, compressor, condenser and expansion valve. What do you set yours to? #howitsbuilt #airconditioning #hvac #howitworks #learnontiktok",
+  "captionIG": "Your AC doesn't make cold. It moves heat ❄️ How air conditioning works: refrigerant, compressor, condenser and expansion valve. What do you set yours to? #howitsbuilt #airconditioning #hvac #howitworks #diy",
+  "hook": "Your AC doesn't make cold. It *moves heat*.",
   "lines": [
     { "beat": "hook",       "text": "On a hot day, the sun pours heat into your house, and an open window just lets more in." },
     { "beat": "coil",       "text": "So you run indoor air across a coil filled with ice-cold liquid called *refrigerant*." },

@@ -1,11 +1,13 @@
 {
   "title": "How a water heater works",
-  "voice": "bm_george",
-  "speed": 1.0,
-  "gap": 0.3,
-  "tail": 2.4,
+  "voice": "am_puck",
+  "speed": 1.2,
+  "gap": 0.15,
+  "tail": 1.4,
   "cover": 64.0,
-  "caption": "The tank in your basement is fighting fire, rust and pressure all day 🔥🚿 #howitsbuilt #waterheater #plumbing #homeowner #howitworks",
+  "caption": "The metal rod that saves your water heater 🔥🚿 How a water heater works: glass lining, dip tube, anode rod and relief valve. When did you last drain yours? #howitsbuilt #waterheater #plumbing #howitworks #learnontiktok",
+  "captionIG": "The metal rod that saves your water heater 🔥🚿 How a water heater works: glass lining, dip tube, anode rod and relief valve. When did you last drain yours? #howitsbuilt #waterheater #plumbing #howitworks #diy",
+  "hook": "The metal rod that *saves* your water heater",
   "lines": [
     { "beat": "hook",       "text": "Every hot shower you take starts in a tank that's been keeping water hot all day." },
     { "beat": "tank",       "text": "So you start with a big steel tank, often fifty gallons." },

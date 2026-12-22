@@ -1,11 +1,13 @@
 {
   "title": "How a backyard ice rink is built",
-  "voice": "bm_george",
-  "speed": 1.0,
-  "gap": 0.3,
-  "tail": 2.4,
+  "voice": "am_puck",
+  "speed": 1.2,
+  "gap": 0.15,
+  "tail": 1.4,
   "cover": 62.0,
-  "caption": "Turn your lawn into a hockey rink ⛸️🏒 #howitsbuilt #backyardrink #hockey #winter #howitworks",
+  "caption": "Why backyard rinks need a white tarp ⛸️ How a backyard ice rink is built, from the frame to the flood coat. Would you build one? #howitsbuilt #backyardrink #hockey #howitworks #learnontiktok",
+  "captionIG": "Why backyard rinks need a white tarp ⛸️ How a backyard ice rink is built, from the frame to the flood coat. Would you build one? #howitsbuilt #backyardrink #hockey #howitworks #diy",
+  "hook": "Why backyard rinks need a *WHITE* tarp",
   "lines": [
     { "beat": "hook",   "text": "If you just sprayed water on your lawn in winter, you'd get lumpy ice with grass poking through." },
     { "beat": "level",  "text": "So you pick the flattest spot in the yard, because water always finds the low end." },

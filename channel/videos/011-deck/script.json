@@ -1,11 +1,13 @@
 {
   "title": "How a deck is built",
-  "voice": "bm_george",
-  "speed": 1.0,
-  "gap": 0.3,
-  "tail": 2.4,
+  "voice": "am_puck",
+  "speed": 1.2,
+  "gap": 0.15,
+  "tail": 1.4,
   "cover": 62.5,
-  "caption": "What's actually holding your deck up 🪵🏡 #howitsbuilt #deck #diy #construction #howitworks",
+  "caption": "What stops a deck from ripping off the house 🪵 How a deck is built: ledger, flashing, footings, beams and joists. Who's building one this spring? #howitsbuilt #deck #construction #howitworks #learnontiktok",
+  "captionIG": "What stops a deck from ripping off the house 🪵 How a deck is built: ledger, flashing, footings, beams and joists. Who's building one this spring? #howitsbuilt #deck #construction #howitworks #diy",
+  "hook": "What stops a deck *ripping off* the house",
   "lines": [
     {
       "beat": "hook",

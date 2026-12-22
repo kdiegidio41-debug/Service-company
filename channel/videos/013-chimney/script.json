@@ -1,11 +1,13 @@
 {
   "title": "How a fireplace pulls smoke out",
-  "voice": "bm_george",
-  "speed": 1.0,
-  "gap": 0.3,
-  "tail": 2.4,
+  "voice": "am_puck",
+  "speed": 1.2,
+  "gap": 0.15,
+  "tail": 1.4,
   "cover": 62.0,
-  "caption": "Why the smoke goes up and not into your living room 🔥🧱 #howitsbuilt #fireplace #chimney #homeowner #howitworks",
+  "caption": "Why fireplace smoke goes up, not into your house 🔥 How a fireplace and chimney work: draft, smoke shelf, flue liner and damper. Wood fire or gas? #howitsbuilt #fireplace #chimney #howitworks #learnontiktok",
+  "captionIG": "Why fireplace smoke goes up, not into your house 🔥 How a fireplace and chimney work: draft, smoke shelf, flue liner and damper. Wood fire or gas? #howitsbuilt #fireplace #chimney #howitworks #diy",
+  "hook": "Why fireplace smoke goes *UP*",
   "lines": [
     { "beat": "hook",    "text": "If you lit a fire in the middle of your living room, the whole house would fill with smoke." },
     { "beat": "box",     "text": "So you build it in a brick box against the wall, where the heat bounces back into the room." },

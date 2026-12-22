@@ -1,11 +1,13 @@
 {
   "title": "How a basement stays dry",
-  "voice": "bm_george",
-  "speed": 1.0,
-  "gap": 0.3,
-  "tail": 2.4,
+  "voice": "am_puck",
+  "speed": 1.2,
+  "gap": 0.15,
+  "tail": 1.4,
   "cover": 40.0,
-  "caption": "Why your basement isn't a swimming pool 🌧️ #howitworks #basement #homeowner #howitsbuilt #learnontiktok",
+  "caption": "Why your basement isn't a swimming pool 🌧️ How a basement stays dry: membrane, drain pipe and sump pump. Has yours ever flooded? #howitsbuilt #basement #homeowner #howitworks #learnontiktok",
+  "captionIG": "Why your basement isn't a swimming pool 🌧️ How a basement stays dry: membrane, drain pipe and sump pump. Has yours ever flooded? #howitsbuilt #basement #homeowner #howitworks #diy",
+  "hook": "Why your basement isn't a *swimming pool*",
   "lines": [
     {
       "beat": "hook",

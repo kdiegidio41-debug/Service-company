@@ -1,11 +1,13 @@
 {
   "title": "How a toilet flushes",
-  "voice": "bm_george",
-  "speed": 1.0,
-  "gap": 0.3,
-  "tail": 2.4,
+  "voice": "am_puck",
+  "speed": 1.2,
+  "gap": 0.15,
+  "tail": 1.4,
   "cover": 25.0,
-  "caption": "Your toilet is a siphon machine 🚽 #howitworks #toilet #plumbing #howitsbuilt #learnontiktok",
+  "caption": "Your toilet is secretly a siphon 🚽 How a toilet flushes, from the tank to the vent pipe. What should we explain next? #howitsbuilt #toilet #plumbing #howitworks #learnontiktok",
+  "captionIG": "Your toilet is secretly a siphon 🚽 How a toilet flushes, from the tank to the vent pipe. What should we explain next? #howitsbuilt #toilet #plumbing #howitworks #diy",
+  "hook": "Your toilet is secretly a *siphon*",
   "lines": [
     { "beat": "hook",       "text": "If a toilet were just a bowl with a hole in it, your bathroom would smell like a sewer." },
     { "beat": "trap",       "text": "So the pipe bends up and back down, and that bend always holds a little water, which blocks the gas." },

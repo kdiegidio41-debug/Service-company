@@ -1,11 +1,13 @@
 {
   "title": "How an asphalt driveway is built",
-  "voice": "bm_george",
-  "speed": 1.0,
-  "gap": 0.3,
-  "tail": 2.4,
+  "voice": "am_puck",
+  "speed": 1.2,
+  "gap": 0.15,
+  "tail": 1.4,
   "cover": 62.0,
-  "caption": "Your driveway is rocks glued together with crude oil 🛣️ #howitsbuilt #driveway #asphalt #homeowner #howitworks",
+  "caption": "Your driveway is rocks glued together with crude oil 🛣️ How an asphalt driveway is built, layer by layer. Asphalt or concrete? #howitsbuilt #driveway #asphalt #howitworks #learnontiktok",
+  "captionIG": "Your driveway is rocks glued together with crude oil 🛣️ How an asphalt driveway is built, layer by layer. Asphalt or concrete? #howitsbuilt #driveway #asphalt #howitworks #diy",
+  "hook": "Your driveway is glued with *crude oil*",
   "lines": [
     { "beat": "hook",     "text": "If you drive on your lawn every day, you get two deep, muddy ruts." },
     { "beat": "topsoil",  "text": "So you dig out the soft topsoil, because it squishes and settles." },

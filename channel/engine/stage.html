@@ -15,11 +15,17 @@
     paint-order: stroke fill; letter-spacing: 0.01em; transform-origin: 50% 60%;
     text-shadow: 0 0.06em 0.12em rgba(0,0,0,0.45); }
   #cap span.hl { color: #ffd23f; }
+  /* the hook headline: big text over the first seconds, so the opening frame says what the video is */
+  #hook { position: absolute; left: 6%; right: 6%; top: 12.5%; text-align: center; font-family: 'Fredoka', sans-serif;
+    font-weight: 700; color: #fff; line-height: 1.08; paint-order: stroke fill; transform-origin: 50% 50%;
+    text-shadow: 0 0.06em 0.14em rgba(0,0,0,0.5); opacity: 0; }
+  #hook b { color: #ffd23f; font-weight: 700; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
 </style>
 <script type="importmap">{ "imports": { "three": "../node_modules/three/build/three.module.js" } }</script>
 </head>
 <body>
-<div id="stage"><canvas id="c"></canvas><div id="vignette"></div><div id="cap"><span></span></div></div>
+<div id="stage"><canvas id="c"></canvas><div id="vignette"></div><div id="cap"><span></span></div><div id="hook"></div><div id="flash"></div></div>
 <script type="module">
 import { createStage } from './engine.js';
 try {
@@ -35,11 +41,30 @@ try {
   await document.fonts.load(`700 ${Math.round(H * 0.054)}px Fredoka`);
 
   const timeline = await (await fetch(`../out/${id}/timeline.json`)).json();
+  const script = await (await fetch(`../videos/${id}/script.json`)).json();
   const sceneModule = await import(`../videos/${id}/scene.js`);
   const ctx = createStage({ canvas, width: W, height: H, timeline, captionEl: document.getElementById('cap') });
   const update = await sceneModule.build(ctx);
+
+  // Cold open: if the script has a "hook" headline, the first coldOpen seconds show the finished build
+  // (the cover moment) under that headline, then a quick flash cuts back to the start of the build.
+  const hookEl = document.getElementById('hook'), flashEl = document.getElementById('flash');
+  const hook = script.hook || '';
+  const cold = hook ? (script.coldOpen ?? 1.6) : 0, last = timeline.lines[timeline.lines.length - 1],
+    cover = script.openAt ?? Math.min(timeline.duration - 0.1, last.end + 0.6),  // just after the last line: the finished build
+    hookUntil = hook ? (script.hookUntil ?? 3.2) : 0;
+  if (hook) {
+    hookEl.innerHTML = hook.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\*([^*]+)\*/g, '<b>$1</b>');
+    hookEl.style.fontSize = Math.round(H * 0.062) + 'px';
+    hookEl.style.webkitTextStroke = `${Math.round(H * 0.011)}px #141414`;
+  }
+  const clamp = x => Math.max(0, Math.min(1, x));
   window.duration = timeline.duration;
-  window.renderAt = t => ctx.frame(t, update);
+  window.renderAt = t => {
+    ctx.frame(t, update, t < cold ? cover : t);
+    hookEl.style.opacity = hook ? String(1 - clamp((t - (hookUntil - 0.35)) / 0.35)) : '0';
+    flashEl.style.opacity = cold ? String(t >= cold ? 0.7 * (1 - clamp((t - cold) / 0.2)) : 0) : '0';
+  };
   window.renderAt(0);
   window.ready = true;
 } catch (e) {

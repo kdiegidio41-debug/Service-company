@@ -564,10 +564,12 @@ export function createStage({ canvas, width, height, timeline, captionEl }) {
     capWord.style.transform = `scale(${pop.toFixed(3)})`;
   };
 
-  ctx.frame = (t, update) => {
-    tl.t = t;
-    update(t);
-    shotFn(t);
+  // vt is the moment the picture shows; t is the moment the words are at. They differ only during the
+  // cold open, when the video opens on the finished build (vt = cover) while the hook line is read.
+  ctx.frame = (t, update, vt = t) => {
+    tl.t = vt;
+    update(vt);
+    shotFn(vt);
     captions(t);
     renderer.render(scene, camera);
   };

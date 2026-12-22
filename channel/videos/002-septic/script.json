@@ -1,11 +1,13 @@
 {
   "title": "How a septic tank works",
-  "voice": "bm_george",
-  "speed": 1.0,
-  "gap": 0.3,
-  "tail": 2.4,
+  "voice": "am_puck",
+  "speed": 1.2,
+  "gap": 0.15,
+  "tail": 1.4,
   "cover": 30.0,
-  "caption": "Where it ALL goes when you're not on a sewer 🚽 #howitworks #septic #homeowner #howitsbuilt #learnontiktok",
+  "caption": "Where your flush goes when you're not on a sewer 🚽 How a septic system works, from the tank to the drain field. Is your house on septic or sewer? #howitsbuilt #septic #homeowner #howitworks #learnontiktok",
+  "captionIG": "Where your flush goes when you're not on a sewer 🚽 How a septic system works, from the tank to the drain field. Is your house on septic or sewer? #howitsbuilt #septic #homeowner #howitworks #diy",
+  "hook": "Where your flush goes with *no sewer*",
   "lines": [
     {
       "beat": "hook",

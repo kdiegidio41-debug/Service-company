@@ -1,11 +1,13 @@
 {
   "title": "How a French drain fixes a soggy yard",
-  "voice": "bm_george",
-  "speed": 1.0,
-  "gap": 0.3,
-  "tail": 2.4,
+  "voice": "am_puck",
+  "speed": 1.2,
+  "gap": 0.15,
+  "tail": 1.4,
   "cover": 64.2,
-  "caption": "Where the puddle in your yard actually goes 💧 #howitsbuilt #frenchdrain #drainage #yardwork #howitworks",
+  "caption": "Where the puddle in your yard actually goes 💧 How a French drain fixes a soggy yard: trench, fabric, gravel and pipe. Does your yard flood? #howitsbuilt #frenchdrain #drainage #howitworks #learnontiktok",
+  "captionIG": "Where the puddle in your yard actually goes 💧 How a French drain fixes a soggy yard: trench, fabric, gravel and pipe. Does your yard flood? #howitsbuilt #frenchdrain #drainage #howitworks #diy",
+  "hook": "Where the puddle in your yard *goes*",
   "lines": [
     { "beat": "hook",    "text": "If your yard turns into a swamp every time it rains, the water can't sink through the hard clay underneath." },
     { "beat": "dig",     "text": "So you dig a trench through the soggy spot, about a foot and a half deep." },

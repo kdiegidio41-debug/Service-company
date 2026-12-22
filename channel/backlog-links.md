@@ -105,3 +105,9 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/13cc6885-4914-4a18-85f4-42179384dfb3.mp4
 - Caption: `Where the puddle in your yard actually goes 💧 #howitsbuilt #frenchdrain #drainage #yardwork #howitworks`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
+
+## 018-skyscraper: How a skyscraper is built
+
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/fefb28e1-ed8e-45f6-a1af-20022bdec03f.mp4
+- Caption: `Why skyscrapers don't tip over 🏙️ How a skyscraper is built, from the piles to the damper. What should we build next? #howitsbuilt #skyscraper #construction #engineering #learnontiktok`
+- Instagram caption: `Why skyscrapers don't tip over 🏙️ How a skyscraper is built, from the piles to the damper. What should we build next? #howitsbuilt #skyscraper #construction #engineering #architecture`

@@ -1,11 +1,13 @@
 {
   "title": "Where your toilet goes in a city",
-  "voice": "bm_george",
-  "speed": 1.0,
-  "gap": 0.3,
-  "tail": 2.4,
+  "voice": "am_puck",
+  "speed": 1.2,
+  "gap": 0.15,
+  "tail": 1.4,
   "cover": 65.0,
-  "caption": "Every flush takes a trip across town 🚽🏙️ #howitsbuilt #sewer #civilengineering #infrastructure #howitworks",
+  "caption": "Your flush takes a trip across town 🚽🏙️ Where sewage goes in a city: lateral, sewer main, lift station and treatment plant. Did you know it goes this far? #howitsbuilt #sewer #engineering #howitworks #learnontiktok",
+  "captionIG": "Your flush takes a trip across town 🚽🏙️ Where sewage goes in a city: lateral, sewer main, lift station and treatment plant. Did you know it goes this far? #howitsbuilt #sewer #engineering #howitworks #infrastructure",
+  "hook": "Your flush takes a trip across *town*",
   "lines": [
     { "beat": "hook",     "text": "When you flush, everything disappears in seconds, but it still has a long trip ahead." },
     { "beat": "lateral",  "text": "So a pipe called the *lateral* carries it from your house, under the yard, to the street." },
