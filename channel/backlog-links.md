@@ -108,6 +108,6 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 018-skyscraper: How a skyscraper is built
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/fefb28e1-ed8e-45f6-a1af-20022bdec03f.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/e6b0b901-907e-4541-98ea-25cfd86a0d2a.mp4
 - Caption: `Why skyscrapers don't tip over 🏙️ How a skyscraper is built, from the piles to the damper. What should we build next? #howitsbuilt #skyscraper #construction #engineering #learnontiktok`
 - Instagram caption: `Why skyscrapers don't tip over 🏙️ How a skyscraper is built, from the piles to the damper. What should we build next? #howitsbuilt #skyscraper #construction #engineering #architecture`
