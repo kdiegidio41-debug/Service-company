@@ -7,7 +7,7 @@ Instagram `6b29a9d701be4a856ca4d7d4`. The free plan holds 10 scheduled posts per
 
 | Video | Date | TikTok post | Instagram post | Voice |
 | --- | --- | --- | --- | --- |
-| 001-pool | 2026-12-22 | 6b29ab76365ff22725460720 | 6b29abafcc5be11480f6d8b0 | bm_george (d9cfb30f) |
+| 001-pool | 2026-12-22 (sent) | 6b29ab76365ff22725460720 | 6b29abafcc5be11480f6d8b0 | bm_george (d9cfb30f) |
 | 016-icerink | 2026-12-23 | 6b29ace9a5fa4d02e3a8b8bb | 6b29ad3f14f5e292b14e6c18 | bm_george (a4f98945) |
 | 013-chimney | 2026-12-24 | 6b29acf50c4260396de0195a | 6b29ad43d0a54c3fadb3d518 | bm_george (986fb9f0) |
 | 009-waterheater | 2026-12-25 | 6b29acf7a5fa4d02e3a8bbbb | 6b29ad4514f5e292b14e7137 | bm_george (186b9b8f) |
@@ -17,6 +17,7 @@ Instagram `6b29a9d701be4a856ca4d7d4`. The free plan holds 10 scheduled posts per
 | 008-roof | 2026-12-29 | 6b29ad00cc5be11480f77a09 | 6b29ad4e14f5e292b14e773a | bm_george (8066dfa0) |
 | 003-basement | 2026-12-30 | 6b29ad29cb590a9c24eb2f63 | 6b29ad51d0a54c3fadb3dc71 | bm_george (a0c0b224) |
 | 015-sewer | 2026-12-31 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | bm_george (55224ba9) |
+| 004-driveway | 2027-01-01 | 6b2ac45b203a5e256673c04e | 6b2ac45c411dac8c342e99b8 | bm_george (3473f3c7) |
 
 To swap in a re-rendered file:
 1. Upload it to Higgsfield (media_upload, then `tools/upload.sh`, then media_confirm).
