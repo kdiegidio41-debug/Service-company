@@ -123,7 +123,7 @@ for c in trials: print(f"TRIAL {c.get('name')}: {ends(c.get('trialEnds'))}, ${nu
 for c in active + trials:
     a = c.get('ads') or {}; camps = a.get('camps') or []; on = [k for k in camps if k.get('on') and not k.get('over')]; d = (a.get('res') or {}).get('d7') or {}
     n = lambda v: f"{num(v):,.0f}"
-    say = 'NO AD ACCOUNT LINKED, so no ads can run' if not c.get('ad') else 'linked, never checked' if not a.get('at') else f"{len(on)} on at ${sum(num(k.get('day')) for k in on):,.0f} a day" if on else 'ALL OFF' if camps else 'NO AD MADE YET'
+    say = "NO AD ACCOUNT LINKED in KBP HQ, so their ads can't be seen or run from there" if not c.get('ad') else 'linked, never checked' if not a.get('at') else f"{len(on)} on at ${sum(num(k.get('day')) for k in on):,.0f} a day" if on else 'ALL OFF' if camps else 'NO AD MADE YET'
     if a.get('at'): say += f", as of {datetime.fromtimestamp(num(a['at']) / 1000, ET).strftime('%A %Y-%m-%d %H:%M')}" + (f": ${n(d.get('spend'))} spent in 7 days, {n(d.get('leads'))} leads, {n(d.get('calls'))} calls (Facebook's estimate)" if num(d.get('spend')) else '')
     if a.get('at') and (a.get('ready') or {}).get('card') is False: say += '. NO CARD on the ad account'
     if a.get('wait'): say += f". WAITING FOR {ME.upper()}'S OK: {a['wait'].get('what')}"

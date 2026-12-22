@@ -537,7 +537,7 @@ function alerts() {
   const list3 = [];
   for (const c of mine()) {
     const a = c.ads || EMPTY, camps = a.camps || [];
-    const say = !c.ad ? ['bad', 'no ad account linked, so no ads can run.'] : a.wait ? ['bad', 'an ad change is waiting for your OK.'] : !a.at ? ['warn', 'their ads are linked but nobody has checked them.']
+    const say = !c.ad ? ['bad', 'no ad account linked yet, so their ads can\'t be seen or run from here.'] : a.wait ? ['bad', 'an ad change is waiting for your OK.'] : !a.at ? ['warn', 'their ads are linked but nobody has checked them.']
       : a.ready?.card === false ? ['bad', 'no card on their ad account, so ads won\'t show.'] : !camps.length ? ['bad', 'no ad made yet.'] : !camps.some(live) ? ['bad', 'their ads are all off.']
       : Date.now() - a.at > 3 * 864e5 ? ['warn', `nobody has checked their ads since ${fmtDate(a.at)}.`] : null;
     if (say) list3.push({ tone: say[0], text: `${c.name}: ${say[1]}`, act: 'openClient', id: c.id, v: '', label: 'Open' });
