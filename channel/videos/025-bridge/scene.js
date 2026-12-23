@@ -1,0 +1,137 @@
+// 025 - How do you build a bridge in a river? One world: a river cut open at z = 0. The riverbed is y = 0, the surface is y = 5,
+// and a box of steel sheets stands in the middle. Everything is driven by a few numbers: water level inside, sheets, braces, seal, pier, deck.
+import {
+  THREE, lerp, clamp01, smooth, rng, makeDuck, shapeOf, instanced,
+} from '../../engine/engine.js';
+import { makeKit } from '../../engine/kit.js';
+
+export function build(ctx) {
+  const { scene, tl, lib } = ctx, K = makeKit(ctx), W = K.word;
+  const WL = 5, BX = 2.1, BZ = -4.1, TOP = 6.0, SEAL = 0.95;
+  const basic = K.basic;
+
+  // ---------- sky, hills, riverbed ----------
+  K.studio('#4aa8ec', '#d9f0ff', scene, { w: 1800, h: 420, y: 120, z: -190 }); scene.background = new THREE.Color('#d3ecfb');
+  { const R = rng(3); for (let i = 0; i < 9; i++) { const w = 60 + R() * 50, h = 9 + R() * 12, p = []; for (let k = 0; k <= 16; k++) p.push([-w / 2 + w * k / 16, h * Math.sin(Math.PI * k / 16) ** 0.8]); K.flat(p, basic({ color: ['#8cc79a', '#76b588', '#9bd1a6'][i % 3], fog: false, side: THREE.DoubleSide }), (i - 4) * 38 + R() * 14, WL - 0.5, -150 - i * 1.5); }
+    for (let i = 0; i < 26; i++) K.box(3 + R() * 3, 5 + R() * 13, 3, basic({ color: ['#f2ede2', '#c9d6e6', '#f3dcc2'][i % 3], fog: false }), -70 + i * 5.4 + R() * 3, WL + 3, -140, scene, false); }
+  scene.add(new THREE.Mesh(new THREE.ShapeGeometry(shapeOf([[-140, 0], [260, 0], [260, -60], [-140, -60]])), lib.soil()));
+  { const sand = new THREE.Mesh(new THREE.PlaneGeometry(140, 16), lib.std({ color: '#c9a873' })); sand.rotation.x = -Math.PI / 2; sand.position.set(0, 0, -8); sand.receiveShadow = true; scene.add(sand); K.box(140, 0.14, 0.3, '#d8b881', 0, -0.05, -0.12, scene); }
+  { const R = rng(9); for (let i = 0; i < 26; i++) { const s = 0.1 + R() * 0.22, x = (R() - 0.5) * 24; if (Math.abs(x) < BX + 0.35) continue; const m = K.ball(s, ['#9aa0a6', '#7f868d', '#b5a48c'][i % 3], x, s * 0.35, -0.3 - R() * 1.2, scene, 10); m.scale.y = 0.7; } }
+
+  // ---------- water ----------
+  const deep = K.canvasTex(8, 256, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#58b6f0'); q.addColorStop(0.5, '#2f86cf'); q.addColorStop(1, '#1d5f9f'); g.fillStyle = q; g.fillRect(0, 0, w, h); });
+  const faceMat = basic({ map: deep, transparent: true, opacity: 0.8, depthWrite: false }), backMat = basic({ map: deep }), inMat = basic({ map: deep, transparent: true, opacity: 0.46, depthWrite: false });
+  for (const s of [-1, 1]) { const m = K.rect(70 - BX, WL, faceMat, s * (BX + (70 - BX) / 2), WL / 2, 0.02); m.renderOrder = 2; }
+  K.rect(160, WL, backMat, 0, WL / 2, -13);
+  const surfMat = lib.std({ color: '#4fabe8', roughness: 0.35, side: THREE.DoubleSide }), surf = (x0, x1, z0, z1) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z0 - z1), surfMat); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, WL, (z0 + z1) / 2); m.receiveShadow = true; scene.add(m); return m; };
+  surf(-260, -BX, 0, -170); surf(BX, 260, 0, -170); surf(-BX, BX, BZ, -170);
+  const plug = surf(-BX, BX, 0, BZ), inFace = K.rect(2 * BX, 1, inMat, 0, 0, 0.03, scene, 'bottom'); inFace.renderOrder = 2;
+  const glints = instanced(ctx, new THREE.BoxGeometry(1, 0.02, 0.07), basic({ color: '#dff3ff', transparent: true, opacity: 0.75 }), 90), gR = rng(17), gP = Array.from({ length: 90 }, () => [(gR() - 0.5) * 60, -0.4 - gR() ** 1.6 * 46, 0.4 + gR() * 1.1, gR() * 6]);
+  const foam = [-1, 1].map(s => K.box(60, 0.07, 0.08, basic({ color: '#e8f7ff' }), s * (BX + 30), WL + 0.01, 0.03, scene, false)), foamIn = K.box(2 * BX, 0.07, 0.08, basic({ color: '#e8f7ff' }), 0, WL, 0.04, scene, false);
+  // fish, all outside the box
+  const mkFish = c => { const g = K.group(), m = lib.std({ color: c, roughness: 0.5 }); const b = K.ball(0.2, m, 0, 0, 0, g, 16); b.scale.set(1.35, 0.8, 0.45); const tail = K.group(-0.24, 0, 0, g), q = K.add(new THREE.ConeGeometry(0.15, 0.24, 4), m, -0.09, 0, 0, tail); q.rotation.z = -Math.PI / 2; q.scale.z = 0.3; K.ball(0.045, '#ffffff', 0.15, 0.04, 0.075, g, 10); K.ball(0.024, '#111111', 0.17, 0.04, 0.11, g, 8); return { g, tail }; };
+  const fish = [['#ff8a3c', -2.75, 2.1, 1], ['#ffd23f', 2.7, 1.5, -1], ['#ff6b8a', 2.95, 3.3, -1], ['#ff8a3c', -3.3, 3.6, 1], ['#ffd23f', -4.2, 1.0, 1], ['#ff6b8a', 4.4, 2.3, -1], ['#ff8a3c', 5.6, 3.7, -1], ['#ffd23f', -5.8, 2.6, 1], ['#ff8a3c', 8, 1.6, -1], ['#ff6b8a', -8.5, 3.2, 1]].map(q => ({ ...mkFish(q[0]), x: q[1], y: q[2], d: q[3] }));
+
+  // ---------- the box of steel sheets ----------
+  const rust = ['#b0653c', '#9a5430'], sheets = [];
+  const nB = 10, wB = 2 * BX / nB; for (let i = 0; i < nB; i++) { const m = K.box(wB + 0.02, 7.8, 0.12, rust[i % 2], 0, 0, 0, scene); sheets.push({ m, x: -BX + wB * (i + 0.5), z: BZ + (i % 2 ? 0.16 : 0) }); }
+  for (const s of [-1, 1]) { const g = K.group(); K.box(0.16, 7.8, -BZ, rust[1], 0, 0, 0, g); for (let k = 0; k < 5; k++) K.box(0.26, 7.8, 0.36, rust[0], 0, 0, -1.7 + k * 0.82, g); K.box(0.2, 7.8, 0.05, '#d9925f', 0, 0, -BZ / 2 + 0.03, g); sheets.push({ m: g, x: s * BX, z: BZ / 2, side: s }); }
+  const order = [10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11], SY = -1.8 + 3.9;       // sheets run from y -1.8 to 6.0
+  const ghostF = K.box(2 * BX, 7.6, 0.06, lib.std({ color: '#e08a55', transparent: true, opacity: 0.35, depthWrite: false }), 0, SY, 0.05, scene, false); ghostF.renderOrder = 5;
+  const hammer = K.group(); K.rbox(0.95, 0.62, 0.7, 0.08, '#ffc62e', 0, 0.36, 0, hammer); K.box(0.5, 0.2, 0.4, '#39415a', 0, 0.0, 0, hammer); const hRope = K.rod(0.035, '#20242c'), knock = [0, 1].map(i => K.burst({ n: 22, color: '#ffe27a', size: 0.06, speed: 4, life: 0.4, seed: 30 + i }));
+  // the crane barge beside the box
+  const barge = K.group(); K.box(6.4, 1.0, 3.6, '#39415a', 0, 0, 0, barge); K.box(6.5, 0.16, 3.7, '#ffc62e', 0, 0.52, 0, barge); K.rbox(1.7, 1.5, 1.7, 0.12, '#ffc62e', 0.6, 1.5, 0, barge); K.box(0.9, 0.7, 0.05, '#9fdcff', 0.4, 1.7, 0.87, barge); K.box(1.0, 0.9, 1.3, '#39415a', 1.8, 1.2, 0, barge);
+  const tip = [0.0, 13.6, -2.4]; const boom = [-0.22, 0.22].map(dz => K.rod(0.07, '#ffc62e')), lace = Array.from({ length: 12 }, () => K.rod(0.035, '#ffc62e'));
+  // ---------- braces ----------
+  const or = lib.std({ color: '#ff9a1f', roughness: 0.5 }), brace = []; for (const y of [4.55, 2.75]) for (const z of [-0.45, -3.25]) { const g = K.group(); K.box(2 * BX - 0.16, 0.3, 0.3, or, 0, 0, 0, g); for (const s of [-1, 1]) K.box(0.14, 0.62, 0.62, '#39415a', s * (BX - 0.16), 0, 0, g); brace.push({ g, y, z }); }
+  const push = Array.from({ length: 8 }, (_, i) => K.flat([[-0.42, 0.11], [0.06, 0.11], [0.06, 0.27], [0.42, 0], [0.06, -0.27], [0.06, -0.11], [-0.42, -0.11]], basic({ color: '#ffffff', transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthTest: false }), 0, 0, 0.12)); push.forEach(m => { m.renderOrder = 6; });
+  // ---------- seal, pumps, pier ----------
+  const conc = lib.std({ map: lib.tex.concrete, color: '#eef0f2', roughness: 0.85 }), sealM = K.box(2 * BX - 0.1, 1, 4.1, conc, 0, 0, -1.96), mound = K.ball(1, conc, 0, 0, -0.5, scene, 24), pour = K.group(0, 0, 0.0); K.cyl(0.2, 0.2, 9, '#8b96a3', 0, 4.5, 0, pour, 20); K.cyl(0.75, 0.22, 0.8, '#ffc62e', 0, 7.0, 0, pour, 24);
+  const upJ = instanced(ctx, new THREE.SphereGeometry(1, 10, 8), lib.std({ color: '#7cc8f7', roughness: 0.2, emissive: '#2f86cf', emissiveIntensity: 0.5 }), 120), upA = [-1.3, 0, 1.3].map(x => K.flat([[-0.13, -0.5], [-0.13, 0.05], [-0.32, 0.05], [0, 0.45], [0.32, 0.05], [0.13, 0.05], [0.13, -0.5]], basic({ color: '#7fd0ff', side: THREE.DoubleSide }), x, 0, 0.1)), noWay = K.cross(2.0, 0, 1.5, 0.6);
+  const pumps = [-1, 1].map(s => { const g = K.group(s * 1.62, 0, -0.75); K.cyl(0.24, 0.24, 0.6, '#ffc62e', 0, 0.3, 0, g, 20); K.cyl(0.27, 0.27, 0.1, '#39415a', 0, 0.62, 0, g, 20); const hose = K.tube([[s * 1.62, 1.3, -0.75], [s * 1.62, 4, -0.75], [s * 1.66, 6.2, -0.75], [s * 2.0, 6.6, -0.75], [s * 2.36, 6.45, -0.75]], 0.09, '#2b3140', scene, { segs: 80 }); const jet = K.tube([[s * 2.36, 6.45, -0.75], [s * 2.62, 6.2, -0.75], [s * 2.82, 5.6, -0.75], [s * 2.9, 5.0, -0.75]], 0.11, basic({ color: '#a9dcff' }), scene, { segs: 40 }); const dots = K.dots(new THREE.CatmullRomCurve3([[s * 2.36, 6.45, -0.6], [s * 2.62, 6.2, -0.6], [s * 2.82, 5.6, -0.6], [s * 2.9, 5.0, -0.6]].map(p => new THREE.Vector3(...p))), 7, { r: 0.075, color: '#ffffff' }); return { g, hose, jet, dots }; });
+  const PZ = -1.85, column = h => [h, 0][0];
+  const pierAt = (x, parent) => { const g = K.group(x, 0, PZ, parent); K.box(2.9, 0.7, 2.6, conc, 0, SEAL + 0.35, 0, g); K.rbox(1.35, 6.0, 1.7, 0.2, conc, 0, SEAL + 0.7 + 2.9, 0, g); return g; };
+  const foot = K.box(2.9, 0.7, 2.6, conc, 0, 0, PZ), col = K.box(1.35, 1, 1.7, conc, 0, 0, PZ), capM = K.group(0, 0, PZ), mkCap = p => { K.box(3.0, 0.42, 3.0, conc, 0, 0.55, 0, p); K.box(2.2, 0.42, 2.4, conc, 0, 0.14, 0, p); }; mkCap(capM);
+  const bars = []; for (const x of [-0.52, -0.17, 0.17, 0.52]) for (const z of [-0.65, 0.65]) bars.push(K.cyl(0.035, 0.035, 1, '#c96a34', x, 0, PZ + z, scene, 8)); const ties = Array.from({ length: 12 }, () => K.box(1.16, 0.045, 1.42, '#c96a34', 0, 0, PZ));
+  // ---------- the finished bridge ----------
+  const SP = 9, XS = [-18, -9, 0, 9, 18, 27, 36, 45], CAPY = 6.9, ROAD = 8.35, others = XS.filter(x => x).map(x => { const g = pierAt(x, scene), c = K.group(0, CAPY, 0, g); mkCap(c); return { g, x }; });
+  const segs = XS.map(x => { const g = K.group(x + SP / 2, 0, PZ); for (const z of [-1, 1]) K.box(SP, 0.62, 0.34, '#4a78b8', 0, 7.96, z * 0.95, g); K.box(SP, 0.22, 3.7, '#3a3f48', 0, 8.35, 0, g); for (const z of [-1, 1]) { K.box(SP, 0.5, 0.14, '#e8ebee', 0, 8.68, z * 1.82, g); } for (let k = 0; k < 4; k++) K.box(1.1, 0.03, 0.12, '#ffd84d', -3.4 + k * 2.25, 8.475, 0, g); return { g, x }; });
+  const cars = [['#ff5a5a', 1], ['#ffd23f', -1], ['#4cc9f0', 1], ['#7ae582', -1], ['#ffffff', 1], ['#c77dff', -1]].map(([c, d], i) => { const g = K.group(); K.rbox(1.7, 0.46, 0.84, 0.14, c, 0, 0.42, 0, g); K.rbox(0.95, 0.42, 0.72, 0.13, '#d9f0ff', -0.08, 0.8, 0, g); K.rbox(0.8, 0.1, 0.74, 0.04, c, -0.08, 1.02, 0, g); for (const x of [-0.52, 0.52]) for (const z of [-0.4, 0.4]) { const w = K.cyl(0.19, 0.19, 0.12, '#1d2026', x, 0.2, z, g, 16); w.rotation.x = Math.PI / 2; } return { g, d, o: i * 6.1 }; });
+  // ---------- crew ----------
+  const crew = K.ducks(5, { hat: 'hard' }), boss = makeDuck(ctx); scene.add(boss.group);
+  const dash = basic({ color: '#ffe14d', toneMapped: false, depthTest: false, transparent: true }), dashes = []; { const pts = []; const step = 0.42; for (let y = 5.9; y >= 0; y -= step) pts.push([-BX, y, 1]); for (let x = -BX + 0.2; x <= BX; x += step) pts.push([x, 0, 0]); for (let y = 0.1; y <= 5.9; y += step) pts.push([BX, y, 1]); pts.forEach(p => { const m = K.rect(p[2] ? 0.15 : 0.3, p[2] ? 0.3 : 0.15, dash, p[0], p[1], 0.2); m.renderOrder = 7; dashes.push(m); }); }
+  const tagHole = K.tag('dry hole', { h: 0.95, color: '#ffe14d' }), tagSeal = K.tag('concrete seal', { h: 0.72, color: '#ffe14d' }), tagBed = K.tag('bottom of the river', { h: 0.4, color: '#7fd0ff' }), tagPier = K.tag('pier', { h: 0.85, color: '#ffe14d' }), splash = K.burst({ n: 46, color: '#bfe6ff', size: 0.08, speed: 3.2, g: 9, life: 1.1, up: 0.5, seed: 44 }), shower = K.spray({ n: 90, color: '#bfe6ff', seed: 6, spread: 0.7, floor: SEAL, len: 0.3, w: 0.05 });
+
+  // =============== timing and camera ===============
+  const S0 = tl.start('sheets') - 0.1, tAll = W('sheets', 'all') - 0.05, tLock = W('sheets', 'lock') - 0.1, tBr = W('brace', 'steel') - 0.15, tSo = W('seal', 'so') - 0.05, tPour = W('seal', 'pour') - 0.1, tNow = W('pump', 'now') - 0.12, tPump = W('pump', 'pumps') - 0.1, tPull = W('flood', 'pull') - 0.1, D0 = tl.start('deck') - 0.2, SPLASH = 0.5;
+  const pit = { pos: [1.3, 7.3, 16.6], look: [0, 2.45, -1], fov: 34 };
+  ctx.shots([
+    { at: 0, offset: 0, ...pit, blend: 0.01, push: 0.06 },
+    { at: 'hole', pos: [3.0, 9.6, 21.5], look: [0.35, 3.3, -1], fov: 34, blend: 0.01, push: 0.05 },
+    { at: 'sheets', pos: [1.6, 9.0, 19.5], look: [0.2, 3.5, -1.5], fov: 34, blend: 0.5, push: 0.05 },
+    { at: tLock, offset: 0, pos: [1.0, 7.6, 11.5], look: [0.5, 4.3, -3], fov: 34, blend: 0.45, push: 0.05 },
+    { at: tAll, offset: 0, pos: [-6.4, 14.5, 14.5], look: [0, 3.0, -1.9], fov: 34, blend: 0.6, push: 0.05 },
+    { at: 'brace', pos: [0.9, 6.8, 16.4], look: [0, 2.7, -1], fov: 34, blend: 0.01, push: 0.05 },
+    { at: 'seal', pos: [0.8, 5.6, 16.6], look: [0, 1.9, -1], fov: 34, blend: 0.5, push: 0.05 },
+    { at: 'pump', pos: [1.0, 7.0, 17.2], look: [0, 2.7, -1], fov: 34, blend: 0.01, push: 0.03 },
+    { at: tNow, offset: 0, pos: [1.6, 3.6, 9.6], look: [0, 2.45, -1.2], fov: 34, blend: 0.5, push: 0.06 },
+    { at: 'pier', pos: [1.7, 8.4, 19.0], look: [0, 3.5, -1], fov: 34, blend: 0.4, push: 0 },
+    { at: 'flood', pos: [1.5, 8.2, 18.6], look: [0, 3.2, -1], fov: 34, blend: 0.4, push: 0.03 },
+    { at: 'deck', pos: [-21, 15.5, 16.5], look: [8.5, 4.2, -3.2], fov: 40, blend: 0.9, push: 0.05 },
+    { at: 'end', pos: [-12.5, 12.4, 10.0], look: [2.4, 6.6, -2.4], fov: 38, blend: 0.9, push: 0.08 },
+  ]);
+
+  // three jolts of the hammer: returns how far above its final spot a sheet is
+  const drive = k => { if (k <= 0) return 12; if (k >= 1) return 0; if (k < 0.34) return lerp(10, 1.9, smooth(0, 1, k / 0.34)); const h = (k - 0.34) / 0.66 * 3, n = Math.floor(h), f = h - n; return 1.9 * (1 - (n + Math.min(1, Math.max(0, f - 0.55) / 0.12)) / 3); };
+
+  return t => {
+    const beat = tl.lines.reduce((b, l) => (t >= l.start - 0.2 ? l.beat : b), 'hook'), O = ['hook', 'hole', 'sheets', 'brace', 'seal', 'pump', 'pier', 'flood', 'deck', 'end'], at = O.indexOf(beat), hook = beat === 'hook', late = beat === 'deck' || beat === 'end'; ctx.shake = 0;
+
+    // water level inside the box
+    let L = WL; const dryL = SEAL + 0.02;
+    if (hook || beat === 'pier') L = 0; if (beat === 'seal') L = t < tSo ? lerp(WL, 2.3, smooth(W('seal', 'pumped') - 0.1, W('seal', 'now') + 0.25, t)) : lerp(2.3, WL, smooth(tSo, tSo + 0.35, t));
+    if (beat === 'pump') { L = lerp(WL, dryL, smooth(tPump, tNow + 0.15, t)); if (t > tNow + 0.15) L = 0; } if (beat === 'flood') L = lerp(dryL, WL, smooth(tl.start('flood') - 0.1, tPull - 0.05, t));
+    const bob = 0.03 * Math.sin(t * 3); plug.visible = L > 0.1; plug.position.y = L + bob; inFace.visible = L > 0.1; inFace.scale.y = Math.max(0.01, L); foamIn.visible = L > 0.1; foamIn.position.y = L + bob; foam.forEach(f => { f.position.y = WL + bob; });
+    glints.mesh.visible = true; gP.forEach((p, i) => { const x = ((p[0] + t * 0.8 + 30) % 60) - 30; if (Math.abs(x) < BX + 0.8 && p[1] > BZ - 0.3) { glints.hide(i); return; } glints.set(i, x, WL + 0.03, p[1], p[2] * (0.6 + 0.4 * Math.sin(t * 2 + p[3])), 0, 0, 0, 1, 1); }); glints.done();
+    fish.forEach((f, i) => { const near = i < 4, x = near ? f.x + 0.16 * Math.sin(t * 1.1 + i) * f.d : ((f.x + f.d * t * 0.7 + 30) % 60 + 60) % 60 - 30; f.g.visible = near ? !late : Math.abs(x) > BX + 0.5 || late; f.g.position.set(x, f.y + 0.1 * Math.sin(t * 1.7 + i * 2), 0.22); f.g.rotation.y = f.d > 0 ? 0 : Math.PI; f.tail.rotation.y = 0.6 * Math.sin(t * 9 + i); f.g.scale.setScalar(near ? 1.15 : 1.4); });
+
+    // sheets, hammer, barge
+    const dt = (tAll - S0 - 0.45) / 12, dur = 0.95, hit = beat === 'sheets';
+    let hx = 0, hz = BZ, hy = 30, hv = 0; sheets.forEach((q, i) => {
+      const n = order.indexOf(i); let off = 0; if (beat === 'hole') off = 40; if (hit) { const k = (t - S0 - n * dt) / dur; off = drive(k); if (k > 0.2 && k < 1) { hx = q.x; hz = q.z; hy = SY + 3.9 + off; hv = 1; } }
+      if (beat === 'flood') off = 11 * smooth(tPull + n * 0.045, tPull + 0.75 + n * 0.045, t); if (late) off = 40;
+      q.m.visible = off < 11.5; const squeeze = q.side && beat === 'brace' ? -q.side * 0.16 * (smooth(W('brace', 'pushes') - 0.1, W('brace', 'pushes') + 0.3, t) - smooth(tBr + 0.35, tBr + 0.55, t)) * (1 + 0.25 * Math.sin(t * 30)) : 0; q.m.position.set(q.x + squeeze, SY + off, q.z);
+    });
+    hammer.visible = hit && hv > 0; hRope.visible = hammer.visible; if (hammer.visible) { const j = 0.04 * Math.sin(t * 60); hammer.position.set(hx, hy + j, hz); hRope.between([hx, hy + 0.7, hz], tip); ctx.shake = 0.012; } knock.forEach((b, i) => b.at(hit && t < tAll ? (t - S0 + i * 0.13) % 0.27 : -1, hx, SY + 3.9 - 0.1, hz + 0.3));
+    ghostF.visible = hit && t > tAll; ghostF.material.opacity = 0.45 * K.fade(tAll, tAll + 0.3, tl.end('sheets') - 0.4, tl.end('sheets') - 0.2, t);
+    const bOn = at >= 1 && at <= 4 && !late, bx = 6.4; barge.visible = bOn; barge.position.set(bx, WL + 0.12 + bob, -3.2); const hv2 = bOn; boom.forEach((b, i) => { b.visible = hv2; if (hv2) b.between([bx - 0.3, WL + 1.6, -3.2 + (i ? 0.22 : -0.22)], [tip[0], tip[1], tip[2] + (i ? 0.1 : -0.1)]); }); lace.forEach((b, i) => { b.visible = hv2; if (hv2) { const a = i / 12, c = (i + 1) / 12, s = i % 2 ? 1 : -1, P = (k, z) => [lerp(bx - 0.3, tip[0], k), lerp(WL + 1.6, tip[1], k), lerp(-3.2, tip[2], k) + z * lerp(0.22, 0.1, k)]; b.between(P(a, s), P(c, -s)); } });
+    // the plan: a dashed outline
+    const dk = beat === 'hole' ? smooth(W('hole', 'make') - 0.35, W('hole', 'hole'), t) : 0; dashes.forEach((m, i) => { m.visible = dk * dashes.length > i; }); dash.opacity = 0.75 + 0.25 * Math.sin(t * 9); tagHole.show(beat === 'hole' ? smooth(W('hole', 'dry') - 0.05, W('hole', 'dry') + 0.2, t) : 0, 0, 1.5, 0.6);
+    // pressure arrows, braces
+    const pk = beat === 'brace' ? smooth(W('brace', 'river') - 0.1, W('brace', 'river') + 0.15, t) : 0; push.forEach((m, i) => { const s = i % 2 ? 1 : -1, y = 0.7 + Math.floor(i / 2) * 1.15; m.visible = pk > 0.02; m.position.set(s * (BX + 0.62 - 0.14 * ((t * 2.2 + i * 0.1) % 1)), y, 0.14); m.scale.set(-s * pk, pk, 1); });
+    brace.forEach((b, i) => { const a = tBr + i * 0.22; let y = b.y, v = true; if (at < 3 && !hook) v = false; if (beat === 'brace') { v = t > a - 0.02; y = b.y + 7 * (1 - smooth(a, a + 0.28, t)); } if (beat === 'flood') { y = b.y + 10 * smooth(tl.start('flood') + 0.35 + i * 0.06, tPull + 0.2, t); } if (late) v = false; b.g.visible = v && y < b.y + 8; b.g.position.set(0, y, b.z); });
+    // water pushing up through the bottom, then the seal
+    const boil = beat === 'seal' ? K.fade(W('seal', 'water') - 0.25, W('seal', 'water'), tSo - 0.05, tSo + 0.1, t) : 0; upA.forEach((m, i) => { m.visible = boil > 0.02; m.position.y = -0.75 + 0.18 * Math.sin(t * 9 + i); m.scale.setScalar(Math.max(0.01, boil) * 1.15); });
+    for (let i = 0; i < 120; i++) { if (boil < 0.02) { upJ.hide(i); continue; } const k = (t * 1.6 + (i * 0.618) % 1) % 1, b = (i % 3) - 1; upJ.set(i, b * 1.3 + 0.5 * Math.sin(i * 2.4) * k, 0.05 + 2.7 * k * (1.25 - k), -0.5 - (i % 5) * 0.35 + 0.3, (0.05 + 0.08 * ((i * 7) % 5) / 5) * boil); } upJ.done(); noWay.visible = beat === 'seal' && t > W('seal', 'bottom') - 0.05 && t < tSo;
+    let sk = at > 4 || hook ? 1 : 0; if (beat === 'seal') sk = clamp01((t - tPour - 0.3) / (tl.end('seal') - 0.35 - tPour - 0.3)); sealM.visible = sk > 0.03; const sh = (SEAL + 0.3) * smooth(0, 1, sk); sealM.scale.y = Math.max(0.01, sh); sealM.position.y = -0.3 + sh / 2; mound.visible = sk > 0 && sk < 0.985; mound.position.y = -0.3 + sh * 0.9; mound.scale.set(0.5 + 1.1 * Math.min(1, sk * 2), 0.3 * (1 - sk) + 0.12, 0.62);
+    const pk2 = beat === 'seal' ? smooth(tSo + 0.05, tPour + 0.2, t) : 0; pour.visible = pk2 > 0.01 && t < tl.end('seal'); pour.position.y = lerp(9, 0.35 + sh, pk2); tagSeal.show(beat === 'seal' ? smooth(W('seal', 'concrete') - 0.05, W('seal', 'concrete') + 0.2, t) : 0, 0, -1.25, 0.6);
+    // pumps
+    const on = hook ? 1 : beat === 'pump' ? smooth(tPump - 0.25, tPump, t) : beat === 'pier' ? 1 - smooth(tl.start('pier') + 1.2, tl.start('pier') + 1.4, t) : 0; pumps.forEach(p => { p.g.visible = p.hose.visible = on > 0.02; p.g.position.y = SEAL; const j = on > 0.9 && (beat === 'hook' || beat === 'pump'); p.jet.visible = j; p.dots.flow(t * 5, 0, 1, j ? 1 : 0); });
+    // the pier: steel first, concrete right behind it
+    const PT = 7.05, k = hook ? 0.3 + 0.02 * t : beat === 'pier' ? 0.02 + 0.98 * smooth(tl.start('pier') - 0.1, tl.end('pier') - 0.7, t) : at > 6 ? 1 : 0, h = (PT - SEAL - 0.7) * clamp01(k * 1.06 - 0.06), fk = clamp01(k * 9); foot.visible = k > 0.005; foot.scale.y = Math.max(0.01, fk); foot.position.y = SEAL + 0.35 * fk; col.visible = h > 0.02; col.scale.y = Math.max(0.01, h); col.position.y = SEAL + 0.7 + h / 2;
+    const bt = Math.min(PT - 0.1, SEAL + 0.7 + h + 1.5 * clamp01(k * 6)), bv = k > 0.03 && k < 0.985; bars.forEach(b => { b.visible = bv; const len = Math.max(0.05, bt - SEAL - 0.5); b.scale.y = len; b.position.y = SEAL + 0.5 + len / 2; }); ties.forEach((m, i) => { const y = SEAL + 1.0 + i * 0.5; m.visible = bv && y < bt - 0.1 && y > SEAL + 0.7 + h; m.position.y = y; });
+    const ck = hook ? 0 : beat === 'pier' ? smooth(tl.end('pier') - 0.75, tl.end('pier') - 0.4, t) : at > 6 ? 1 : 0; capM.visible = ck > 0.01; capM.position.y = CAPY + 3 * (1 - ck); tagPier.show(beat === 'pier' ? smooth(W('pier', 'pier') - 0.05, W('pier', 'pier') + 0.2, t) : 0, 0, 1.75, 0.7);
+    // the rest of the bridge
+    others.forEach((o, i) => { const a = D0 + 0.05 + i * 0.1, q = late ? smooth(a, a + 0.55, t) : 0; o.g.visible = q > 0.01; o.g.position.y = -9 * (1 - q); }); segs.forEach((s, i) => { const a = W('deck', 'lay') - 0.75 + i * 0.13, q = late ? smooth(a, a + 0.4, t) : 0; s.g.visible = q > 0.01; s.g.position.y = 9 * (1 - q); });
+    cars.forEach((c, i) => { const v = late && t > W('deck', 'top') - 0.45; c.g.visible = v; const x = (((c.d * (t * 6.5 + c.o)) % 40) + 40) % 40 - 17; c.g.position.set(x, ROAD + 0.11, PZ + (c.d > 0 ? 0.85 : -0.85)); c.g.rotation.y = c.d > 0 ? 0 : Math.PI; c.g.scale.setScalar(1.15 * (v ? smooth(W('deck', 'top') - 0.45, W('deck', 'top') - 0.2, t) : 0.01) + 0.001); });
+
+    // the crew
+    crew.show(true); const dry = hook || (beat === 'pump' && t > tNow - 0.15) || beat === 'pier', spots = [[-1.45, -2.9, 0.5], [1.5, -2.6, 2.6], [-0.95, -0.65, -0.4], [1.0, -0.55, 3.6], [1.55, -1.6, 2.2]];
+    spots.forEach((p, i) => {
+      if (dry) { const a = tNow - 0.1 + i * 0.12, fall = beat === 'pump' ? 1 - smooth(a, a + 0.45, t) : 0, out = beat === 'pier' ? smooth(tl.end('pier') - 1.0 + i * 0.06, tl.end('pier') - 0.5 + i * 0.06, t) : 0; crew.set(i, p[0], SEAL + 0.12 * Math.abs(Math.sin(t * 6 + i * 1.3)) + 6 * fall + 7 * out, p[1], 0.82, p[2], 0.16 * Math.sin(t * 6 + i * 1.3)); } else if (bOn && i < 2) crew.set(i, bx - 2.4 + i * 0.95, WL + 0.72 + bob + 0.1 * Math.abs(Math.sin(t * 5 + i)), -2.2, 1.0, 3.3, 0); else crew.hide(i);
+    }); crew.done();
+    const wet = hook ? t - SPLASH : -1; splash.at(wet, -1.55, TOP - 0.1, -0.5); shower.at(t, -1.5, TOP, -0.6, hook && wet > 0 && wet < 1.1 ? 1 : 0, wet);
+    boss.group.visible = dry; const jf = beat === 'pump' ? 1 - smooth(tNow - 0.1, tNow + 0.4, t) : 0, jo = beat === 'pier' ? smooth(tl.end('pier') - 0.95, tl.end('pier') - 0.45, t) : 0; boss.group.position.set(hook ? -0.15 : beat === 'pump' ? 0 : -0.1, SEAL + 6 * jf + 7 * jo + 0.35 * (hook ? K.hop(SPLASH + 0.1, SPLASH + 0.5, t) : K.hop(tNow + 0.45, tNow + 0.8, t)), beat === 'pump' || hook ? -0.4 : -0.35); if (hook) boss.group.position.y += 0; boss.group.rotation.set(0, hook ? (t < SPLASH ? -1.1 : -2.0) : -1.25, 0); boss.group.scale.setScalar(beat === 'pump' ? 1.3 : 1.25);
+    tagBed.show(beat === 'pump' ? smooth(W('pump', 'bottom') - 0.1, W('pump', 'bottom') + 0.15, t) : 0, 0, 3.75, 0.8);
+  };
+}

@@ -104,7 +104,7 @@ export function build(ctx) {
   const dA = K.dots(fullPath(-1), 130, { r: 0.085, parent: S }), dB = K.dots(fullPath(4), 130, { r: 0.085, parent: S });
   // where along the path each bulb's filament sits
   cells.forEach(c => { let best = 9; for (let k = 0; k <= 1600; k++) { const q = dA.at(k / 1600), d = Math.hypot(q.x - c.x, q.y - c.y - 1.85); if (d < best) { best = d; c.u = k / 1600; } } });
-  const tag120 = K.tag('120 volts', { h: 1.15, color: '#ffe14d', parent: S }), tagV = cells.map(() => K.tag('2.5', { h: 0.85, color: '#ffffff', parent: S }));
+  const tag120 = K.tag('120 volts', { h: 1.15, color: '#ffe14d', parent: S }), tagV = cells.map(() => K.tag('2.5V', { h: 0.78, color: '#ffffff', parent: S }));
   const deadSmoke = K.smoke({ n: 12, color: '#aab0c4', opacity: 0.45, seed: 4, parent: S });
   const fixSparks = K.burst({ n: 40, color: '#fff2a0', size: 0.08, speed: 5, life: 0.7, seed: 8, parent: S });
 
