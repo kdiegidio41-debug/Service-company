@@ -1,0 +1,26 @@
+{
+  "title": "Why one dead bulb kills a string of Christmas lights",
+  "voice": "am_michael",
+  "speed": 1.2,
+  "gap": 0.12,
+  "tail": 0.4,
+  "minTotal": 20,
+  "cover": 0.5,
+  "hook": "Why ONE dead bulb kills the *whole string*",
+  "coldOpen": 0,
+  "hookUntil": 3.0,
+  "caption": "Why one dead bulb kills the whole string of Christmas lights 🎄 How mini lights work: series wiring, the filament and a hidden backup wire called a shunt. Do you fix yours or just buy new ones? #howitsbuilt #christmaslights #christmas #howitworks #learnontiktok",
+  "captionIG": "Why one dead bulb kills the whole string of Christmas lights 🎄 How mini lights work: series wiring, the filament and a hidden backup wire called a shunt. Do you fix yours or just buy new ones? #howitsbuilt #christmaslights #christmas #howitworks #diy",
+  "lines": [
+    { "beat": "hook",  "text": "One dead bulb can kill your whole string of Christmas lights." },
+    { "beat": "line",  "text": "They're wired in a line, so power has to go through every *bulb* to reach the next one." },
+    { "beat": "volts", "text": "About fifty bulbs share the power from your wall, so each one only gets two and a half volts." },
+    { "beat": "break", "text": "When one *filament* burns out, the line is cut, and everything goes dark." },
+    { "beat": "shunt", "text": "But look closer. Wrapped around the wires inside is a tiny backup wire, called a *shunt*." },
+    { "beat": "coat",  "text": "It has a coating that blocks power, so normally, it does nothing." },
+    { "beat": "zap",   "text": "But when the filament breaks, all 120 volts hit that coating at once, burn it off, and the power takes a detour." },
+    { "beat": "back",  "text": "So one bulb goes out, and the rest stay on." },
+    { "beat": "loose", "text": "But that backup can fail. And if a bulb is loose, or missing, there's no detour at all." },
+    { "beat": "fix",   "text": "So before you throw them out, push every bulb in tight. Because remember," }
+  ]
+}

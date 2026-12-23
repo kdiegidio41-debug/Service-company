@@ -44,6 +44,7 @@ def main(vid):
     lang = "en-gb" if voice.startswith("b") else "en-us"
     gap = spec.get("gap", 0.3)
     tail = spec.get("tail", 2.4)
+    min_total = spec.get("minTotal", MIN_TOTAL)   # short, loopable videos set a lower floor in script.json
     clean = lambda s: s.replace("*", "")
 
     kokoro = Kokoro(str(ROOT / ".cache/kokoro-v1.0.int8.onnx"), str(ROOT / ".cache/voices-v1.0.bin"))
@@ -60,20 +61,20 @@ def main(vid):
 
     speed = spec.get("speed", 1.0)
     clips, sr = synth(speed)
-    if total(clips, sr, gap) < MIN_TOTAL:
+    if total(clips, sr, gap) < min_total:
         speech = sum(len(c) / sr for c in clips)
-        need = MIN_TOTAL - LEAD - gap * (len(clips) - 1) - tail
+        need = min_total - LEAD - gap * (len(clips) - 1) - tail
         speed2 = max(MIN_SPEED, round(speed * speech / need - 0.005, 2))
         if speed2 < speed:
             print(f"  narration too short at speed {speed}; re-reading at speed {speed2}")
             speed = speed2
             clips, sr = synth(speed)
-    while total(clips, sr, gap) < MIN_TOTAL and gap < 0.45:
+    while total(clips, sr, gap) < min_total and gap < 0.45:
         gap = round(gap + 0.02, 2)
     T = total(clips, sr, gap)
-    if T < MIN_TOTAL:
+    if T < min_total:
         sys.exit(f"Script too short: {T:.1f}s even at speed {speed} with {gap}s pauses. "
-                 f"Add about {int((MIN_TOTAL - T) * 3.4) + 1} words.")
+                 f"Add about {int((min_total - T) * 3.4) + 1} words.")
 
     audio, timeline_lines, words = [np.zeros(int(LEAD * sr), dtype=np.float32)], [], []
     t = LEAD

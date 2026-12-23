@@ -1,0 +1,25 @@
+{
+  "title": "What's inside a firework",
+  "voice": "am_michael",
+  "speed": 1.2,
+  "gap": 0.12,
+  "tail": 0.4,
+  "minTotal": 20,
+  "cover": 0.5,
+  "hook": "What's *inside* a firework",
+  "coldOpen": 0,
+  "hookUntil": 3.0,
+  "caption": "What's inside a firework 🎆 How a firework works: the lift charge, the fuse, the burst charge and the stars, plus the metals that make the colors. What's your favorite color? #howitsbuilt #fireworks #newyearseve #howitworks #learnontiktok",
+  "captionIG": "What's inside a firework 🎆 How a firework works: the lift charge, the fuse, the burst charge and the stars, plus the metals that make the colors. What's your favorite color? #howitsbuilt #fireworks #newyearseve #howitworks #science",
+  "lines": [
+    { "beat": "hook",  "text": "This is what's inside a firework." },
+    { "beat": "tube",  "text": "The *shell* sits at the bottom of a tube. Under it is the *lift charge*, a pouch of black powder." },
+    { "beat": "lift",  "text": "When that blows, the shell shoots up, sometimes a thousand feet." },
+    { "beat": "fuse",  "text": "But it can't go off yet. So the same blast lights a slow *fuse*, that burns on the way up." },
+    { "beat": "burst", "text": "When it reaches the middle, the *burst charge* goes off, and rips the shell open." },
+    { "beat": "stars", "text": "And out fly the *stars*. Every streak of light you see is one of these little balls, burning." },
+    { "beat": "ring",  "text": "How they're packed is the shape you get. Pack them in a ring, and you get a ring in the sky." },
+    { "beat": "color", "text": "And the color is metal. *Strontium* burns red. *Barium* burns green. *Copper* burns blue, and that's the hardest one to make." },
+    { "beat": "end",   "text": "So when everyone looks up at midnight, tell them," }
+  ]
+}

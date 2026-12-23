@@ -1,0 +1,26 @@
+{
+  "title": "What happens if an elevator cable snaps",
+  "voice": "am_michael",
+  "speed": 1.2,
+  "gap": 0.12,
+  "tail": 0.4,
+  "minTotal": 20,
+  "cover": 0.5,
+  "hook": "What if the elevator cable *SNAPS*?",
+  "coldOpen": 0,
+  "hookUntil": 3.0,
+  "caption": "What happens if an elevator cable snaps? 🛗 How elevator safety works: steel cables, the counterweight, the governor, wedge brakes and buffers. Stairs or elevator after this? #howitsbuilt #elevator #engineering #howitworks #learnontiktok",
+  "captionIG": "What happens if an elevator cable snaps? 🛗 How elevator safety works: steel cables, the counterweight, the governor, wedge brakes and buffers. Stairs or elevator after this? #howitsbuilt #elevator #engineering #howitworks #didyouknow",
+  "lines": [
+    { "beat": "hook",   "text": "What happens if an elevator cable snaps?" },
+    { "beat": "cables", "text": "Honestly, nothing. An elevator hangs from several steel *cables*, and each one can hold it alone." },
+    { "beat": "weight", "text": "On the other end is a *counterweight*, and it's heavier than the empty car." },
+    { "beat": "up",     "text": "So if the brakes ever fail, an empty elevator doesn't fall down. It usually falls up." },
+    { "beat": "drop",   "text": "But say every single cable snaps. Now it's really falling." },
+    { "beat": "gov",    "text": "A wheel up top, called the *governor*, feels it going too fast, and grabs its rope." },
+    { "beat": "wedge",  "text": "That rope yanks steel *wedges* into the rails, and they bite down until the car stops." },
+    { "beat": "buffer", "text": "And at the bottom, there's a giant shock absorber, called a *buffer*, just in case." },
+    { "beat": "story",  "text": "In 1945, a plane hit the Empire State Building and cut every cable on one elevator, even the safety one. The woman inside fell 75 floors, and lived." },
+    { "beat": "end",    "text": "So next time you're in one, you'll know exactly" }
+  ]
+}
