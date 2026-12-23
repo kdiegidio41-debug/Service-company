@@ -129,7 +129,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 021-firesprinklers: How fire sprinklers really work
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/f7b4a56e-c659-4247-b57c-5b29cd16dde4.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/b900d007-1b46-4c39-88e6-d1ad46e658fb.mp4
 - Caption: `Movies lied to you about fire sprinklers 🔥 How a fire sprinkler really works: the glass bulb, the heat trigger, and why they don't all go off at once. Which movie got you? #howitsbuilt #firesprinkler #firesafety #howitworks #learnontiktok`
 - Instagram caption: `Movies lied to you about fire sprinklers 🔥 How a fire sprinkler really works: the glass bulb, the heat trigger, and why they don't all go off at once. Which movie got you? #howitsbuilt #firesprinkler #firesafety #howitworks #didyouknow`
 
@@ -147,7 +147,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 024-balldrop: How the New Year's Eve ball drops
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/10c7fe39-afe1-413e-8bba-44024fa05cfa.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/88c524fc-a9b9-4c28-9bb6-8b2894affd11.mp4
 - Caption: `How the New Year's Eve ball really drops 🎉 Inside the Times Square ball drop: the winch, the pole, 5,280 crystals and a 60 second countdown. Would you stand in Times Square all night for it? #howitsbuilt #newyearseve #timessquare #balldrop #learnontiktok`
 - Instagram caption: `How the New Year's Eve ball really drops 🎉 Inside the Times Square ball drop: the winch, the pole, 5,280 crystals and a 60 second countdown. Would you stand in Times Square all night for it? #howitsbuilt #newyearseve #timessquare #balldrop #nyc`
 
@@ -159,6 +159,6 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 026-gaspump: How a gas pump knows your tank is full
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/5f583d61-7412-49f9-b8c8-59aa6ba12c3c.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/b404c704-50d0-46b5-a76f-58766ea4a7e9.mp4
 - Caption: `How a gas pump knows when your tank is full ⛽ Inside the nozzle: the tiny hole, the air tube, the diaphragm and the click. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #learnontiktok`
 - Instagram caption: `How a gas pump knows when your tank is full ⛽ Inside the nozzle: the tiny hole, the air tube, the diaphragm and the click. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #didyouknow`

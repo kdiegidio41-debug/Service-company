@@ -24,10 +24,10 @@ old version: re-render it (`bash channel/make.sh <id>`), host it, and swap the a
 | 022-clawmachine | 2026-12-24 | 1 | 6b29acf7a5fa4d02e3a8bbbb | 6b29ad4514f5e292b14e7137 | new voice (752a667e) |
 | 013-chimney | 2026-12-24 | 2 | 6b2ac45b203a5e256673c04e | 6b2ac45c411dac8c342e99b8 | new voice (c9747a5d) |
 | 020-elevator | 2026-12-25 | 1 | 6b29acf80c4260396de01b3c | 6b29ad4914f5e292b14e71be | new voice (75a7b1c0) |
-| 021-firesprinklers | 2026-12-25 | 2 | 6b29acfccc5be11480f779da | 6b29ad4ba5fa4d02e3a8cd29 | new format, am_michael (f7b4a56e) |
-| 026-gaspump | 2026-12-26 | 1 | 6b29ad00cc5be11480f77a09 | 6b29ad4e14f5e292b14e773a | new format, am_michael (5f583d61) |
+| 021-firesprinklers | 2026-12-25 | 2 | 6b29acfccc5be11480f779da | 6b29ad4ba5fa4d02e3a8cd29 | new voice (b900d007) |
+| 026-gaspump | 2026-12-26 | 1 | 6b29ad00cc5be11480f77a09 | 6b29ad4e14f5e292b14e773a | new voice (b404c704) |
 | 025-bridge | 2026-12-26 | 2 | 6b29acfe14f5e292b14e5097 | 6b29ad4da5fa4d02e3a8ce57 | new format, am_michael (6d70663d) |
-| 024-balldrop | 2026-12-30 | 2 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | new format, am_michael (10c7fe39) |
+| 024-balldrop | 2026-12-30 | 2 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | new voice (88c524fc) |
 | 023-fireworks | 2026-12-31 | 1 | 6b29ad29cb590a9c24eb2f63 | 6b29ad51d0a54c3fadb3dc71 | new format, am_michael (84025808) |
 
 Open slots to fill next, in order: Dec 27, 28 and 29 (both slots), Dec 30 slot 1, Dec 31 slot 2, then Jan 1 onward. The ball drop goes out the

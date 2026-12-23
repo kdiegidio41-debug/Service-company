@@ -54,8 +54,9 @@ Copy `videos/024-balldrop/script.json` (it has all the settings) and follow the 
 - `caption` (TikTok) and `captionIG`: the headline as a sentence with one emoji, then the searchable part names, then one
   question people can answer, then `#howitsbuilt`, three topic tags and `#learnontiktok` (TikTok) or a fourth topic tag (Instagram).
 
-Then run `python3 channel/tools/voice.py <id>`. It writes the narration and the timeline, then `tools/align.py` locks every
-word to the real pauses in the audio. Never run it while a render is going. It prints the words a minute: 215 to 245 is right.
+Then run `python3 channel/tools/voice.py <id>`. It writes the narration and the timeline, then `tools/align.py` pins every
+word to where a speech-to-text model hears it, so captions and pictures land on the voice. It names words that may sound blurred; add a clearer
+pronunciation to `SAY` in `voice.py` if one really is wrong. Never run it while a render is going. It prints the words a minute: 215 to 250 is right.
 
 ## 3. Build the scene (`channel/videos/<id>/scene.js`)
 
