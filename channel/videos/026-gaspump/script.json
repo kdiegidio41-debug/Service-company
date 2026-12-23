@@ -1,8 +1,5 @@
 {
   "title": "How a gas pump knows your tank is full",
-  "voice": "am_michael",
-  "speed": 1.2,
-  "gap": 0.12,
   "tail": 0.4,
   "minTotal": 20,
   "cover": 0.5,
@@ -12,14 +9,14 @@
   "caption": "How a gas pump knows when your tank is full ⛽ Inside the nozzle: the tiny hole, the air tube, the diaphragm and the click. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #learnontiktok",
   "captionIG": "How a gas pump knows when your tank is full ⛽ Inside the nozzle: the tiny hole, the air tube, the diaphragm and the click. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #didyouknow",
   "lines": [
-    { "beat": "hook",  "text": "Your gas pump knows when your tank is full." },
-    { "beat": "none",  "text": "But there's no computer in the nozzle. It's done with air." },
-    { "beat": "hole",  "text": "Near the tip is a tiny *hole*, with a thin tube that runs back into the handle." },
-    { "beat": "suck",  "text": "As gas rushes through, it sucks air in through that hole." },
-    { "beat": "cover", "text": "But when your tank fills up, the gas covers the hole. No more air." },
-    { "beat": "trip",  "text": "So the suction yanks on a rubber *diaphragm* instead. That trips a latch, and the valve slams shut." },
-    { "beat": "early", "text": "And if it keeps clicking off too early? That's gas splashing back over the hole." },
-    { "beat": "top",   "text": "Either way, don't top it off. The extra can flood a filter that's only made for fumes." },
-    { "beat": "end",   "text": "When it clicks, just stop." }
+    { "beat": "hook",  "text": "Your gas pump knows when your tank is full," },
+    { "beat": "none",  "text": "but there's no computer in the nozzle, it's done with air." },
+    { "beat": "hole",  "text": "See, near the tip is a tiny *hole*, with a thin tube that runs back into the handle," },
+    { "beat": "suck",  "text": "so as gas rushes through, it sucks air in through that hole." },
+    { "beat": "cover", "text": "But when your tank fills up, the gas covers the hole, so there's no more air," },
+    { "beat": "trip",  "text": "and the suction yanks on a rubber *diaphragm* instead, which trips a latch, and the valve slams shut." },
+    { "beat": "early", "text": "And if it keeps clicking off too early, that's gas splashing back over the hole." },
+    { "beat": "top",   "text": "But either way, don't top it off, because the extra can flood a filter that's only made for fumes." },
+    { "beat": "end",   "text": "So when it clicks, just stop." }
   ]
 }

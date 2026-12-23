@@ -2,7 +2,10 @@
 """Re-times the words in out/<id>/timeline.json to the real pauses in out/<id>/voice.wav.
 voice.py only estimates word times from syllables; numbers ("1945") and full stops in the middle of
 a line threw that off by up to a second. This finds the silences in each line, matches them to the
-punctuation, and spreads the words over the speech in between. Runs automatically after voice.py."""
+punctuation, and spreads the words over the speech in between. Then a small speech-to-text model listens to the
+narration and pins every word to the moment it's heard (without the model it keeps the pause timing).
+Runs automatically after voice.py."""
+import difflib
 import itertools
 import json
 import pathlib
@@ -95,13 +98,73 @@ def align_line(tokens, clip, sr):
     return times
 
 
+def hear(audio, sr):
+    """The narration as a speech-to-text model hears it: [(word, seconds)], or None if the model isn't installed."""
+    model = ROOT / ".cache/asr/model.int8.onnx"
+    try:
+        import sherpa_onnx
+    except ImportError:
+        return None
+    if not model.exists():
+        return None
+    rec = sherpa_onnx.OfflineRecognizer.from_nemo_ctc(model=str(model), tokens=str(model.with_name("tokens.txt")), num_threads=2)
+    s, n = rec.create_stream(), int(len(audio) * 16000 / sr)      # the model listens at 16 kHz
+    s.accept_waveform(16000, np.interp(np.arange(n) * sr / 16000, np.arange(len(audio)), audio).astype(np.float32))
+    rec.decode_stream(s)
+    out = []
+    for tok, t in zip(s.result.tokens, s.result.timestamps):
+        if tok.startswith((" ", "\u2581")) or not out:
+            out.append([tok.replace("\u2581", "").strip(), t])
+        else:
+            out[-1][0] += tok
+    return out
+
+
+def pin(words, first, heard):
+    """Moves each word to where it was heard. `first` holds the index of the first word of every line (the audio is cut there, so
+    those times are exact). Words the model wrote differently ("18" / "eighteen") are spread between their neighbours."""
+    norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+    pairs = [(m.a + k, heard[m.b + k][1]) for m in difflib.SequenceMatcher(None, [norm(w["w"]) for w in words], [norm(h) for h, _ in heard],
+             autojunk=False).get_matching_blocks() for k in range(m.size)]
+    if len(pairs) < 0.6 * len(words):
+        return None
+    lag = float(np.median([words[i]["start"] - t for i, t in pairs]))      # the model reports words slightly early or late, always by the same amount
+    at = {i: words[i]["start"] for i in first}
+    for i, t in pairs:
+        if i not in at and abs(t + lag - words[i]["start"]) < 0.9:
+            at[i] = t + lag
+    keep, last = {}, -1.0
+    for i in sorted(at):                                                  # times must run forward; a line's first word always wins
+        while i in first and keep and max(keep) not in first and at[i] <= keep[max(keep)] + 0.04:
+            del keep[max(keep)]
+        last = keep[max(keep)] if keep else -1.0
+        if at[i] > last + 0.04 or i in first:
+            keep[i] = at[i]
+    idx, starts = sorted(keep), [w["start"] for w in words]
+    line_of = [max(f for f in first if f <= i) for i in range(len(words))]
+    for a, b in zip(idx, idx[1:] + [None]):
+        run = list(range(a, b if b is not None else len(words)))
+        if b is not None and line_of[b] != line_of[a]:                    # up to the end of this line, not into the pause after it
+            stop = words[run[-1]]["end"]
+        else:
+            stop = keep[b] if b is not None else words[-1]["end"]
+        w = [0.35 + syllables(words[i]["w"]) for i in run]
+        for k, i in enumerate(run):
+            starts[i] = keep[a] + (stop - keep[a]) * sum(w[:k]) / sum(w)
+    for i, w in enumerate(words):
+        nxt = starts[i + 1] if i + 1 < len(words) and line_of[i + 1] == line_of[i] else w["end"]
+        w["start"], w["end"] = round(starts[i], 3), round(max(starts[i] + 0.05, min(nxt, max(w["end"], starts[i] + 0.12)) if nxt > starts[i] else starts[i] + 0.05), 3)
+    return lag
+
+
 def main(vid):
     out = ROOT / "out" / vid
     spec, tl = json.loads((ROOT / "videos" / vid / "script.json").read_text()), json.loads((out / "timeline.json").read_text())
     audio, sr = sf.read(out / "voice.wav")
-    words, moved = [], []
+    words, first = [], []
     for ln, src in zip(tl["lines"], spec["lines"]):
         tokens = src["text"].split()
+        first.append(len(words))
         clip = audio[int(ln["start"] * sr): int(ln["end"] * sr)]
         for tok, (a, b) in zip(tokens, align_line(tokens, clip, sr)):
             display = re.sub(r"[^\w'’-]", "", tok.replace("*", ""))
@@ -109,10 +172,20 @@ def main(vid):
                 words.append({"w": display, "start": round(ln["start"] + a, 3), "end": round(ln["start"] + b, 3), "hl": "*" in tok})
     if len(words) != len(tl["words"]):
         sys.exit(f"align: {vid} has {len(words)} words in the script but {len(tl['words'])} in the timeline; run voice.py again")
-    moved = [abs(a["start"] - b["start"]) for a, b in zip(words, tl["words"])]
-    tl["words"], tl["aligned"] = words, True
+    by_pause, heard = [w["start"] for w in words], hear(audio, sr)
+    pinned = heard is not None and pin(words, set(first), heard) is not None
+    moved = [abs(a["start"] - b) for a, b in zip(words, by_pause)]
+    tl["words"], tl["aligned"] = words, "heard" if pinned else "pauses"
     (out / "timeline.json").write_text(json.dumps(tl, indent=1))
-    print(f"  aligned {vid}: words moved {np.mean(moved):.2f}s on average, {max(moved):.2f}s at most")
+    if pinned:
+        norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+        said, got = [norm(w["w"]) for w in words], {norm(h) for h, _ in heard}
+        like = lambda n: any(difflib.SequenceMatcher(None, n, g).ratio() > 0.78 for g in got)      # a small spelling slip isn't a blurred word
+        miss = sorted({w["w"] for w, n in zip(words, said) if n not in got and not re.search(r"\d", n) and not like(n)})
+        print(f"  aligned {vid}: every word pinned to where it's heard (moved {np.mean(moved):.2f}s on average, {max(moved):.2f}s at most)"
+              + (f"; check how these sound: {', '.join(miss)}" if miss else "; every word is clear"))
+    else:
+        print(f"  aligned {vid} to its pauses only (no speech model in .cache/asr; run setup.sh)")
 
 
 if __name__ == "__main__":

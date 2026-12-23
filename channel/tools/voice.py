@@ -12,8 +12,13 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+VOICE = "am_michael/am_fenrir"   # sound/delivery: Michael's sound with Fenrir's livelier pitch and timing (Dec 23, 2026).
+SPEED = 1.22                     # where the first read starts; the pace below decides the final speed
+SYLLABLES = 5.0                  # a second, pauses included (about 235 words a minute): lively but easy to follow
+GAP = 0.12                       # the basic pause between lines, in seconds; rhythm() varies it
 MIN_TOTAL = 40.0      # seconds. Growth phase (Dec 22, 2026): faster narration beats the 60 s Creator Rewards
                       # floor, which only pays after 10k followers anyway. Raise to 62.5 once the accounts get there.
+SAY = {"detour": "dˈiːtˌʊɹ"}      # words the voice blurs, spelled out in sounds (it said "deter"); align.py lists suspects after each run
 MIN_SPEED = 0.9       # slower than this starts to sound sleepy
 LEAD = 0.25           # silence before the first word
 
@@ -35,14 +40,59 @@ def trim(a, sr, thr=0.012):
     return a[max(0, idx[0] - int(0.02 * sr)): min(len(a), idx[-1] + int(0.06 * sr))]
 
 
+def style(kokoro, name):
+    """'am_michael' is one voice. 'am_michael/am_fenrir' takes the sound from the first and the delivery (pitch, stress,
+    timing) from the second: Kokoro keeps them in separate halves of each voice."""
+    sound, _, delivery = name.partition("/")
+    v = kokoro.voices[sound].copy()
+    if delivery:
+        v[..., 128:] = kokoro.voices[delivery][..., 128:]
+    return v.astype(np.float32)
+
+
+def sounds(kokoro, text, lang):
+    """The line as phonemes, with the words in SAY swapped for their clearer version."""
+    p = kokoro.tokenizer.phonemize(text, lang)
+    for word, clear in SAY.items():
+        if re.search(rf"\b{word}\b", text, flags=re.I):
+            usual = kokoro.tokenizer.phonemize(word, lang).strip()
+            if usual not in p:
+                print(f'  note: "{word}" is said differently in this line, so SAY did not apply')
+            p = p.replace(usual, clear)
+    return p
+
+
+def rhythm(lines):
+    """Pace of each line and the pause after it (as a multiple of the gap), so the read isn't one flat speed: linked lines
+    run together, there's a beat before every "But", short lines land slower and long ones move faster.
+    A line can set its own with "pace" (1 = normal) and "pause" (seconds) in script.json."""
+    out = []
+    for i, ln in enumerate(lines):
+        text = ln["text"].replace("*", "").strip()
+        nxt = lines[i + 1]["text"].replace("*", "").strip().lower() if i + 1 < len(lines) else ""
+        n = len(text.split())
+        pace = 1.03 if i == 0 else 0.96 if n <= 7 else 1.05 if n >= 20 else 1.0
+        if text.endswith("?"):
+            rest = 2.0
+        elif re.match(r"but\b", nxt):
+            rest = 1.6
+        elif text.endswith(",") or re.match(r"(so|and|because|which)\b", nxt):
+            rest = 0.6
+        else:
+            rest = 1.1
+        out.append((ln.get("pace", pace), ln.get("pause"), rest))
+    return out
+
+
 def main(vid):
     vdir, out = ROOT / "videos" / vid, ROOT / "out" / vid
     out.mkdir(parents=True, exist_ok=True)
     spec = json.loads((vdir / "script.json").read_text())
     lines = spec["lines"]
-    voice = spec.get("voice", "am_michael")  # Dec 22, 2026: owner picked Michael (American male) at speed 1.2
+    voice = spec.get("voice", VOICE)
     lang = "en-gb" if voice.startswith("b") else "en-us"
-    gap = spec.get("gap", 0.3)
+    gap = spec.get("gap", GAP)
+    beats = rhythm(lines)
     tail = spec.get("tail", 2.4)
     min_total = spec.get("minTotal", MIN_TOTAL)   # short, loopable videos set a lower floor in script.json
     clean = lambda s: s.replace("*", "")
@@ -51,19 +101,30 @@ def main(vid):
 
     def synth(speed):
         clips, sr = [], 24000
-        for ln in lines:
-            a, sr = kokoro.create(clean(ln["text"]), voice=voice, speed=speed, lang=lang)
+        for ln, (pace, _, _) in zip(lines, beats):
+            a, sr = kokoro.create(sounds(kokoro, clean(ln["text"]), lang), voice=sound, speed=speed * pace, lang=lang, is_phonemes=True)
             clips.append(trim(a, sr))
         return clips, sr
 
-    def total(clips, sr, gap):
-        return LEAD + sum(len(c) / sr for c in clips) + gap * (len(clips) - 1) + tail
+    def pauses(gap):
+        return [gap * rest if fixed is None else fixed for _, fixed, rest in beats[:-1]]
 
-    speed = spec.get("speed", 1.0)
+    def total(clips, sr, gap):
+        return LEAD + sum(len(c) / sr for c in clips) + sum(pauses(gap)) + tail
+
+    sound = style(kokoro, voice)
+    speed = spec.get("speed", SPEED)
     clips, sr = synth(speed)
+    if "speed" not in spec:                       # short words make a script race and long ones make it drag, so even it out
+        speech, count = sum(len(c) / sr for c in clips), sum(syllables(w) for ln in lines for w in ln["text"].split())
+        rate = count / (speech + sum(pauses(gap)))
+        if abs(rate / SYLLABLES - 1) > 0.045:
+            speed = round(speed * speech / (count / SYLLABLES - sum(pauses(gap))), 3)
+            print(f"  {rate:.2f} syllables a second at the first read; reading again at speed {speed}")
+            clips, sr = synth(speed)
     if total(clips, sr, gap) < min_total:
         speech = sum(len(c) / sr for c in clips)
-        need = min_total - LEAD - gap * (len(clips) - 1) - tail
+        need = min_total - LEAD - sum(pauses(gap)) - tail
         speed2 = max(MIN_SPEED, round(speed * speech / need - 0.005, 2))
         if speed2 < speed:
             print(f"  narration too short at speed {speed}; re-reading at speed {speed2}")
@@ -98,8 +159,9 @@ def main(vid):
         audio.append(clip.astype(np.float32))
         t += d
         if i < len(lines) - 1:
-            audio.append(np.zeros(int(gap * sr), dtype=np.float32))
-            t += gap
+            rest = pauses(gap)[i]
+            audio.append(np.zeros(int(rest * sr), dtype=np.float32))
+            t += rest
     audio.append(np.zeros(int(tail * sr), dtype=np.float32))
     pcm = np.concatenate(audio)
     sf.write(out / "voice.wav", pcm, sr)
@@ -107,7 +169,8 @@ def main(vid):
     (out / "timeline.json").write_text(json.dumps(
         {"video": vid, "voice": voice, "speed": speed, "gap": gap, "duration": duration,
          "lines": timeline_lines, "words": words}, indent=1))
-    print(f"  voice: {voice}, speed {speed}, pauses {gap}s, {len(words)} words, {duration:.1f}s total")
+    print(f"  voice: {voice}, speed {speed}, pauses {min(pauses(gap)):.2f}-{max(pauses(gap)):.2f}s, {len(words)} words, "
+          f"{duration:.1f}s total, {len(words) / duration * 60:.0f} words a minute")
     import align
     align.main(vid)          # lock the word times to the real pauses in the audio
 

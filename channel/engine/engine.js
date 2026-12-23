@@ -589,5 +589,32 @@ export function createStage({ canvas, width, height, timeline, captionEl }) {
     });
     return out;
   };
+  // Two surfaces in almost the same place flicker through each other, which a still doesn't show. This draws the moment twice with
+  // slightly different depth steps: only surfaces that fight come out different. tools/render.js --flicker uses it.
+  ctx.fightsAt = (t, update) => {
+    const gl = renderer.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, near = camera.near, px = [];
+    tl.t = t; update(t); shotFn(t);
+    for (const k of [1, 1.17]) {
+      camera.near = near * k; camera.updateProjectionMatrix(); renderer.render(scene, camera);
+      const a = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, a); px.push(a);
+    }
+    camera.near = near; camera.updateProjectionMatrix();
+    let n = 0, sx = 0, sy = 0; const hits = [];
+    for (let i = 0; i < W * H; i++) {
+      const o = i * 4; if (Math.abs(px[0][o] - px[1][o]) + Math.abs(px[0][o + 1] - px[1][o + 1]) + Math.abs(px[0][o + 2] - px[1][o + 2]) < 40) continue;
+      const x = i % W, y = (i / W) | 0; n++; sx += x; sy += y; hits.push([x, y]);
+    }
+    if (n / (W * H) < 0.0004) return null;
+    // what is there: the nearest surfaces behind the changed pixels
+    const ray = new THREE.Raycaster(), seen = new Map(), shownUp = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+    for (let k = 0; k < 9; k++) {
+      const [x, y] = hits[Math.floor((k + 0.5) / 9 * hits.length)];
+      ray.setFromCamera(new THREE.Vector2((x + 0.5) / W * 2 - 1, (y + 0.5) / H * 2 - 1), camera);
+      const h = ray.intersectObjects(scene.children, true).filter(q => q.object.isMesh && shownUp(q.object)).slice(0, 2);
+      const name = h.map(q => `${q.object.geometry.type.replace('Geometry', '')} #${(Array.isArray(q.object.material) ? q.object.material[0] : q.object.material).color?.getHexString() ?? '?'}`).join(' and ') + (h[1] ? `, ${(h[1].distance - h[0].distance).toFixed(3)} apart` : '');
+      seen.set(name, (seen.get(name) || 0) + 1);
+    }
+    return { share: n / (W * H), x: sx / n / W, y: 1 - sy / n / H, what: [...seen].sort((a, b) => b[1] - a[1])[0][0] };
+  };
   return ctx;
 }

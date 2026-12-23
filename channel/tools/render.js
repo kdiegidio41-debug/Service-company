@@ -4,6 +4,7 @@
 //   node tools/render.js <id> --times 1,5.5,20   just those moments -> out/<id>/stills (for checking)
 //   node tools/render.js <id> --tags 1           no pictures: lists labels that are cut off, or cover the caption, the headline or each other
 //                                                (add --times 3,9.5 to print where each label sits at those moments)
+//   node tools/render.js <id> --flicker 1        no pictures: finds surfaces that flicker through each other, and names them
 // Options: --w 720 --h 1280 --fps 30 --workers 3 --resume 1 (keep frames already rendered; only use if the scene hasn't changed)
 const { chromium } = require('playwright');
 const http = require('http');
@@ -28,7 +29,7 @@ function serve() {
 
 function parseArgs() {
   const a = process.argv.slice(2);
-  const opt = { id: a[0], w: 720, h: 1280, fps: 30, workers: 3, times: null, resume: 0, tags: 0 };
+  const opt = { id: a[0], w: 720, h: 1280, fps: 30, workers: 3, times: null, resume: 0, tags: 0, flicker: 0 };
   for (let i = 1; i < a.length; i += 2) {
     const k = a[i].replace(/^--/, ''), v = a[i + 1];
     if (k === 'times') opt.times = v.split(',').map(Number); else opt[k] = Number(v);
@@ -101,8 +102,29 @@ async function checkTags(port, opt) {
   } finally { await browser.close(); }
 }
 
+// Looks for surfaces that flicker through each other, four times a second through the whole video.
+async function checkFlicker(port, opt) {
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  try {
+    const page = await browser.newPage({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 1 });
+    page.on('pageerror', e => console.error('[page error]', e.message));
+    await page.goto(`http://127.0.0.1:${port}/engine/stage.html?video=${opt.id}&w=360&h=640`);
+    await page.waitForFunction('window.ready === true || !!window.failed', null, { timeout: 180000 });
+    const failed = await page.evaluate('window.failed'); if (failed) throw new Error(failed);
+    const total = await page.evaluate('window.duration'), runs = [];
+    for (const t of opt.times || Array.from({ length: Math.floor(total * 4) }, (_, i) => i / 4 + 0.05)) {
+      const f = await page.evaluate(t => window.fightsAt(t), t); if (!f) continue;
+      const r = runs[runs.length - 1];
+      if (r && t - r.to < 0.6 && Math.hypot(r.x - f.x, r.y - f.y) < 0.25) { r.to = t; if (f.share > r.share) Object.assign(r, f); } else runs.push({ from: t, to: t, ...f });
+    }
+    console.log(`  ${opt.id}: ${runs.length ? runs.length + ' places flicker' : 'no flicker'}`);
+    for (const r of runs) console.log(`    ${r.from.toFixed(1)}-${r.to.toFixed(1)}s  ${(r.share * 100).toFixed(2)}% of the picture, ${Math.round(r.x * 100)}% across, ${Math.round(r.y * 100)}% down: ${r.what}`);
+  } finally { await browser.close(); }
+}
+
 (async () => {
   const opt = parseArgs();
+  if (opt.flicker) { const srv = await serve(); try { await checkFlicker(srv.address().port, opt); } finally { srv.close(); } return; }
   if (opt.tags) { const srv = await serve(); try { await checkTags(srv.address().port, opt); } finally { srv.close(); } return; }
   const out = path.join(ROOT, 'out', opt.id);
   const timeline = JSON.parse(fs.readFileSync(path.join(out, 'timeline.json'), 'utf8'));

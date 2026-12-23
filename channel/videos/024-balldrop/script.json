@@ -1,8 +1,5 @@
 {
   "title": "How the New Year's Eve ball drops",
-  "voice": "am_michael",
-  "speed": 1.2,
-  "gap": 0.12,
   "tail": 0.4,
   "minTotal": 20,
   "cover": 0.5,
@@ -13,12 +10,12 @@
   "captionIG": "How the New Year's Eve ball really drops 🎉 Inside the Times Square ball drop: the winch, the pole, 5,280 crystals and a 60 second countdown. Would you stand in Times Square all night for it? #howitsbuilt #newyearseve #timessquare #balldrop #nyc",
   "lines": [
     { "beat": "hook",    "text": "How does the New Year's Eve ball actually drop?" },
-    { "beat": "lower",   "text": "It doesn't. It gets lowered, down a pole, on top of a building in Times Square." },
-    { "beat": "big",     "text": "And it's huge. Over twelve feet wide, and about six tons, like an elephant." },
-    { "beat": "crystal", "text": "It's covered in more than five thousand *crystals*, with lights glowing behind them." },
-    { "beat": "winch",   "text": "So a computer runs a motor called a *winch*, that lets out the cable at one steady speed. The whole trip takes exactly sixty seconds." },
+    { "beat": "lower",   "text": "It doesn't, it gets lowered down a pole, on top of a building in Times Square," },
+    { "beat": "big",     "text": "and it's huge, over twelve feet wide, and about six tons, like an elephant." },
+    { "beat": "crystal", "text": "And it's covered in more than five thousand *crystals*, with lights glowing behind them," },
+    { "beat": "winch",   "text": "so a computer runs a motor called a *winch*, that lets out the cable at one steady speed, and the whole trip takes exactly sixty seconds." },
     { "beat": "start",   "text": "It starts at eleven fifty-nine, and reaches the bottom right at midnight." },
-    { "beat": "years",   "text": "It's come down almost every New Year's Eve since 1907. It only skipped two, during World War Two, when the city had to dim its lights." },
+    { "beat": "years",   "text": "And it's come down almost every New Year's Eve since 1907, but it skipped two, during World War Two, when the city had to dim its lights." },
     { "beat": "end",     "text": "So when everybody's counting down, ask them," }
   ]
 }

@@ -147,7 +147,7 @@ export function build(ctx) {
   const hSmoke = K.smoke({ n: 12, color: '#b9c0d6', opacity: 0.4, seed: 14, parent: H });
   const burn = K.burst({ n: 46, color: '#8fe9ff', size: 0.08, speed: 4.5, life: 0.6, seed: 21, parent: H });
   const bolts = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.BufferGeometry(), K.basic({ color: '#ffffff', toneMapped: false })); H.add(m); return m; });
-  const tagShunt = K.tag('shunt', { h: 0.95, color: '#ffe14d', parent: H }), tagZap = K.tag('120 volts!', { h: 0.72, color: '#ffe14d', parent: H }), tagBlock = K.tag('blocked', { h: 0.8, color: '#ff6b5e', parent: H });
+  const tagShunt = K.tag('shunt', { h: 0.72, color: '#ffe14d', parent: H }), tagZap = K.tag('120 volts!', { h: 0.72, color: '#ffe14d', parent: H }), tagBlock = K.tag('blocked', { h: 0.8, color: '#ff6b5e', parent: H });
 
   // =============== camera ===============
   const W = K.word, cutGrid = W('break', 'line') - 0.1, cutTree = W('fix', 'because') - 0.12, tPop = W('hook', 'bulb') + 0.12;
@@ -223,7 +223,7 @@ export function build(ctx) {
       dA.flow(t * 7, 0, tl.on('volts') ? 1 : front, onA ? 1 : 0); dB.flow(t * 7, 0, 1, isBack && power > 0.5 ? 1 : 0);
       tag120.show(tl.on('volts') && !tl.on('break') ? smooth(W('volts', 'wall') - 0.15, W('volts', 'wall') + 0.15, t) : 0, 0, 6.2, 1.2);
       const v0 = W('volts', 'two') - 0.55;
-      tagV.forEach((g, i) => g.show(tl.on('volts') && !tl.on('break') ? smooth(v0 + i * 0.1, v0 + i * 0.1 + 0.2, t) : 0, cells[i].x, cells[i].y + 1.0, 1.0));
+      tagV.forEach((g, i) => g.show(i < 6 && tl.on('volts') && !tl.on('break') ? smooth(v0 + i * 0.1, v0 + i * 0.1 + 0.2, t) : 0, cells[i].x, cells[i].y + 1.0, 1.0));
       deadSmoke.at(t, cells[4].x, cells[4].y + 2.4, 0.5, { on: breakOff ? smooth(cutGrid, cutGrid + 0.3, t) : 0, rise: 2.2, size: 0.32 });
       fixSparks.at(t - tPush - 0.05, cells[5].x, cells[5].y + 0.8, 0.8);
       // the duck lands on the loose bulb and pushes it home
@@ -260,7 +260,7 @@ export function build(ctx) {
         for (let k = 0; k <= 8; k++) pts.push(new THREE.Vector3(lerp(-PX, PX, k / 8) + (k % 8 ? (q() - 0.5) * 0.2 : 0), (i - 1) * 0.45 + (k % 8 ? (q() - 0.5) * 0.55 : 0), 0.45));
         b.geometry.dispose(); b.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0), 32, 0.035, 5, false);
       });
-      tagShunt.show(beat === 'shunt' ? smooth(W('shunt', 'shunt') - 0.1, W('shunt', 'shunt') + 0.15, t) : 0, 0, -1.35, 1.4);
+      tagShunt.show(beat === 'shunt' ? smooth(W('shunt', 'shunt') - 0.1, W('shunt', 'shunt') + 0.1, t) : 0, 0.1, -0.42, 1.4);
       tagBlock.show(beat === 'coat' ? smooth(W('coat', 'blocks') - 0.05, W('coat', 'blocks') + 0.2, t) : 0, 0, -1.25, 1.4);
       tagZap.show(beat === 'zap' ? K.fade(tHit - 0.35, tHit - 0.1, tBurn + 0.5, tBurn + 0.8, t) : 0, 0, -1.3, 1.4);
       duck.group.visible = false;

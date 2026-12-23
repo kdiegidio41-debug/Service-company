@@ -17,11 +17,13 @@ bash channel/make.sh 024-balldrop
 That runs these steps; each can also run on its own:
 
 1. `python3 tools/voice.py <id>` reads `videos/<id>/script.json` and writes the narration (`out/<id>/voice.wav`) and
-   `out/<id>/timeline.json`, which records when every line and word is spoken. It finishes by running `tools/align.py`, which locks
-   the words to the real pauses in the audio, so captions and animation land on the voice.
+   `out/<id>/timeline.json`, which records when every line and word is spoken. It finishes by running `tools/align.py`, where a small
+   speech-to-text model listens to the narration and pins every word to the moment it's heard, so captions and animation land on
+   the voice. It also lists words the voice may have blurred.
 2. `node tools/render.js <id> --workers 3` renders every frame of `videos/<id>/scene.js` in headless Chromium (about 2 minutes
    for a new video). `--times 1,5,20` renders just those moments into `out/<id>/stills` for checking. `--tags 1` draws nothing and
    lists, in about 3 seconds, every label that is cut off, too low, or covering the caption, the headline or another label.
+   `--flicker 1` finds surfaces that flicker through each other, which stills don't show (about 20 seconds).
    `--resume 1` keeps frames already rendered if the machine restarted.
 3. `bash tools/mux.sh <id>` encodes `out/<id>/final.mp4` (1080×1920, loudness −14 LUFS) and `out/<id>/cover.jpg`.
 
@@ -44,9 +46,26 @@ machine (the narration voice downloads from GitHub).
 
 ## Narration voice
 
-Kokoro (`am_michael` at speed 1.2 since Dec 22, 2026, the owner's pick; before that `bm_george`, and the first posts used
-`af_heart`), an open model under the Apache 2.0 license, which allows commercial use. It runs locally, so narration costs
-nothing. To try another voice, set `"voice"` in a script.
+Kokoro, an open model under the Apache 2.0 license, which allows commercial use. It runs locally, so narration costs nothing.
+
+Since Dec 23, 2026 the voice is **Michael's sound with Fenrir's delivery** (`am_michael/am_fenrir`), set once at the top of
+`tools/voice.py`. The owner picked Michael but found the read flat, and sent a clip from another channel with the rhythm they want.
+We measured that clip's delivery and matched it. We did not copy its narrator's voice, which belongs to someone else.
+
+| Measured | The clip | Ours before | Ours now |
+| --- | --- | --- | --- |
+| Pitch range, in semitones | 14.5 | 9.8 | 14.6 |
+| Words a minute | 236 | 197 | 229 |
+| Typical pause, longest pauses | 0.17 s, 0.26 s | 0.27 s, 0.46 s | 0.18 s, 0.25 s |
+| Share of the time that is silence | 8% | 14% | 6% |
+
+(Ours: the skyscraper video.) Half of the clip's rhythm is its writing: one running chain of "but" and "so" instead of separate
+statements. The skill has the rule. `voice.py` does the rest: it varies the pace and the pauses line by line, then sets the overall
+speed so every video runs at 5 syllables a second.
+
+- **Another voice for one video:** `"voice"` in its script, either one name (`am_liam`) or sound/delivery (`am_michael/am_liam`).
+- **A word that comes out wrong:** add it to `SAY` in `tools/voice.py`, spelled in sounds.
+- Earlier voices: `am_michael` alone from Dec 22, `bm_george` before that, `af_heart` for the first posts.
 
 ## When and how often to post
 

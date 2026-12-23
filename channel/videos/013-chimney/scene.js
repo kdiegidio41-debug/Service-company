@@ -137,7 +137,7 @@ export function build(ctx) {
     { at: 'liner', ...TALL },
     { at: 'rain', ...TOP },
     { at: 'damper', pos: [0.4, 1.6, 3.8], look: [1.15, 1.3, -0.3] },
-    { at: 'end', pos: [-2.6, 3.0, 9.8], look: [-0.1, 2.3, -1.2], push: 0.06 },
+    { at: 'end', pos: [-1.9, 3.2, 12.6], look: [0.2, 2.75, -1.2], push: 0.06 },
   ]);
 
   const T = id => tl.start(id);

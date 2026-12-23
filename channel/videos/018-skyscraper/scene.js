@@ -26,6 +26,7 @@ export function build(ctx) {
   const before = scene.children.length;
   ctx.buildYard({ profile: [[-0.01, 0], [-0.01, -0.002], [0.01, -0.002], [0.01, 0]], depth: 0.01, rockTop: ROCK });
   scene.children.slice(before).forEach(o => { if (o.position.z < -10 && o.position.z > -100) o.visible = false; });
+  ctx.camera.near = 2;      // finer depth, so thin layers far away don't flicker
   lib.mat.grass.map = null; lib.mat.grass.color.set('#b3b0a8'); lib.mat.grass.needsUpdate = true;
   lib.mat.grassDark.map = null; lib.mat.grassDark.color.set('#8f8c86'); lib.mat.grassDark.needsUpdate = true;
   scene.fog.near = 90; scene.fog.far = 240;
@@ -206,8 +207,8 @@ export function build(ctx) {
     }
 
     // mat
-    pit.visible = tl.on('raft');
     const mk = tl.p('raft', 0.25, 0.85);
+    pit.visible = tl.on('raft') && mk < 0.99;      // gone once the concrete covers it, or the two flicker through each other in wide shots
     mat.visible = mk > 0.001; mat.scale.y = Math.max(1e-3, mk);
     matTop.visible = mk > 0.98;
 

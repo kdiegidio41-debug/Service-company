@@ -35,12 +35,17 @@ fact in the comments costs more than the video gains. Keep the links for the own
 
 Copy `videos/024-balldrop/script.json` (it has all the settings) and follow the format:
 
-- **110–175 words, 30–48 seconds.** Voice `am_michael`, speed 1.2 (the owner's pick), `gap` 0.12, `tail` 0.4, `minTotal` 20.
+- **110–175 words, 28–45 seconds.** Set `tail` 0.4 and `minTotal` 20. Leave `voice`, `speed` and `gap` out: the channel's voice is set once, at the
+  top of `tools/voice.py`.
 - **`hook`: the headline on screen for the first 3 seconds.** Under about 40 characters, one `*word*` turns yellow. It's
   what a muted viewer decides on: "What if the elevator cable *SNAPS*?", "Movies *lied* about fire sprinklers".
 - **The first line is the question or the claim, said in under 2.5 seconds.** No intro, no greeting.
-- **Then a surprise by second 5** ("It doesn't. It gets lowered."), and after that every line answers "so what
-  happens next?" with "but" and "so". Two or three jokes or gags per video; short sentences; talk like a friend.
+- **Then a surprise by second 5** ("It doesn't, it gets lowered down a pole"). Two or three jokes or gags per video; talk like a friend.
+- **Write one running chain, not a list of facts.** Every line hands over to the next: "but" (a new problem), "so" (the fix), "because",
+  "and". End a line with a comma when the next one carries on. "The claw isn't broken. It's weak. It closes with a coil." makes any voice
+  sound flat; "because the claw isn't broken, it's weak, and a lot of the time, that's on purpose" doesn't.
+- `voice.py` varies the pace and the pauses by itself: linked lines run together, and there's a beat before every "But". For the one line that
+  should really land, set its own `"pace"` (0.9 is slower) or `"pause"` (seconds of silence after it).
 - **The last line runs back into the first**, so the loop feels seamless ("So when everybody's counting down, ask
   them," → "How does the New Year's Eve ball actually drop?").
 - Name a part when it appears, and wrap the name in `*asterisks*` so its caption turns yellow.
@@ -50,7 +55,7 @@ Copy `videos/024-balldrop/script.json` (it has all the settings) and follow the 
   question people can answer, then `#howitsbuilt`, three topic tags and `#learnontiktok` (TikTok) or a fourth topic tag (Instagram).
 
 Then run `python3 channel/tools/voice.py <id>`. It writes the narration and the timeline, then `tools/align.py` locks every
-word to the real pauses in the audio. Never run it while a render is going.
+word to the real pauses in the audio. Never run it while a render is going. It prints the words a minute: 215 to 245 is right.
 
 ## 3. Build the scene (`channel/videos/<id>/scene.js`)
 
@@ -74,11 +79,14 @@ Put the subject between 50% and 80%.
 
 ```bash
 node channel/tools/render.js <id> --tags 1                               # 3 seconds: labels a viewer couldn't read
+node channel/tools/render.js <id> --flicker 1                            # 20 seconds: surfaces that flicker through each other
 node channel/tools/render.js <id> --times 0.02,1.2,3.1,… --workers 1     # stills take seconds
 ```
 
-The first one must come back "all readable": it finds labels that are cut off, too low, or covering the caption, the headline or
-each other, including halfway through a camera move, which stills miss. Then tile the stills and look at every one.
+The first must come back "all readable": it finds labels that are cut off, too low, or covering the caption, the headline or each
+other, including halfway through a camera move, which stills miss. The second must say "no flicker"; if not, it names the two surfaces:
+move them apart, hide the covered one, or set `ctx.camera.near = 2` in a scene with only wide shots. Then tile the stills (include the
+last moment of every line, where a fast read cuts animations short) and look at every one.
 Fix anything on this list before the full render:
 
 - A label that covers a face or the part it names. Labels are wider than they look; keep them near the middle.
@@ -110,7 +118,7 @@ render with `--resume 1` and run `mux.sh` again. Never edit a scene while it's r
   (a faster pace, another platform, a paid tool) needs a yes first.
 - Never touch a post that has already gone out, and never change account settings.
 - Free tools only. Never spend paid credits.
-- Never copy another channel's look, name, catchphrase or mascot.
+- Never copy another channel's look, name, catchphrase or mascot, and never clone a real person's voice unless they agreed to it.
 - If a fact can't be verified, the line goes. If a scene can't be made to look right, don't post it: use a backlog video instead.
 - Once the accounts pass 10,000 followers, TikTok's Creator Rewards only pays on videos over one minute. Ask the owner then whether
   to go back to 61–75 s videos.
