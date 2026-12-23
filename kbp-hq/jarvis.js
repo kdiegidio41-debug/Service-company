@@ -93,7 +93,8 @@ function alerts() {
   const out = [];
   for (const { c, left } of trials()) {
     const e = K.care?.trialEnd(c), o = { act: e?.act || 'openClient', id: c.id, label: e?.label || 'Open' }; // what there is to show for it comes before the bill
-    if (left == null) out.push({ ...o, tone: 'warn', text: `${c.name}'s free trial has no end date. Set one so it doesn't become a free month.` });
+    if (K.ads?.waits(c)) out.push({ ...o, tone: 'info', text: `${c.name}'s free trial starts the day their ads go on.` });
+    else if (left == null) out.push({ ...o, tone: 'warn', text: `${c.name}'s free trial has no end date. Set one so it doesn't become a free month.` });
     else if (left < 0) out.push({ ...o, tone: 'bad', text: `${c.name}'s free trial ended ${plural(-left, 'day')} ago. ${e?.text || 'Charge them or have the talk today.'}` });
     else if (left === 0) out.push({ ...o, tone: 'bad', text: `${c.name}'s free trial ends today. ${e?.text || 'Send the payment link.'}` });
     else if (left <= 2) out.push({ ...o, tone: 'warn', text: `${c.name}'s free trial ends ${left === 1 ? 'tomorrow' : 'in 2 days'}. ${e?.text || 'Have the payment link ready.'}` });
@@ -124,6 +125,8 @@ function nextMove() {
   if (r.length) return `Answer ${r[0].name} first. A warm reply goes cold in a day.`;
   const u = unready()[0];
   if (u && K.callTime(u) - Date.now() < 30 * 36e5) return `Make two ads for ${u.name} before your call ${callWhen(u)}. That's what they booked for.`;
+  const z = !callsOn(today(), me()) && trials().find(x => K.ads?.waits(x.c))?.c; // nothing counts down for this one, so it comes up before the day's first call
+  if (z) return `${z.ad ? `Get ${z.name}'s ads on` : `Get into ${z.name}'s ad account`} before you start calling. Their free trial${num(z.price) ? `, and ${money(num(z.price))} a month after it,` : ''} waits on that.`;
   const w = K.care?.waiting();
   if (w) return `Send ${w.name} their weekly report first. It's written, and clients who see results keep paying.`;
   if (!K.leads().length) return 'Import your leads sheet so I can line up your calls.';
@@ -176,7 +179,7 @@ function briefing() {
 /* ---------- what Claude reads on every message ---------- */
 function rules(tools = true) {
   const st = S.settings, p = plan();
-  const cl = clients().map(c => `${c.name} (id ${c.id}, ${c.status}, ${money(num(c.price))}/mo${c.status === 'Trial' && c.trialEnds ? `, trial ends ${c.trialEnds}` : ''}${c.stripe ? ', has payment link' : ''}${K.ads?.line(c) ? `, ${K.ads.line(c).replace('Ads:', 'ads')}` : ''})`).join('; ') || 'none yet';
+  const cl = clients().map(c => `${c.name} (id ${c.id}, ${c.status}, ${money(num(c.price))}/mo${c.status === 'Trial' && c.trialEnds ? `, trial ends ${c.trialEnds}` : K.ads?.waits(c) ? ', free trial starts when their ads go on' : ''}${c.stripe ? ', has payment link' : ''}${K.ads?.line(c) ? `, ${K.ads.line(c).replace('Ads:', 'ads')}` : ''})`).join('; ') || 'none yet';
   const pipe = K.GROUPS.map(g => `${g.label.toLowerCase()} ${K.leads().filter(l => g.st.includes(l.status || 'Not called')).length}`).join(', ');
   const rem = myTasks().slice(0, 6).map(t => `${t.text} (due ${t.due}${t.time ? ' ' + t.time : ''}, id ${t.id})`).join('; ') || 'none';
   const mem = (S.memory || []).map(f => '- ' + f.text).join('\n') || '- nothing saved yet';
@@ -281,9 +284,11 @@ const findLead = v => findIn(K.leads(), v, 'lead');
 /* the undo step for a change to a lead; one straight from a nightly batch just goes back to it */
 const leadUndo = (l, keys) => ({ col: 'leads', id: l.id, prev: before('leads', l.id, keys), packed: !!l.packed });
 const findClient = v => findIn(clients(), v, 'client');
+/* a free trial ends on a day, or waits for the client's ads */
+const WHEN = 'YYYY-MM-DD, or "with ads" when the free trial should start the day their ads go on', withAds = v => /\bads?\b/i.test(v || '');
 function clientOut(c) {
   const mk = K.monthKey(), dl = K.delivList();
-  return { id: c.id, name: c.name, status: c.status, price: num(c.price), started: c.start || '', trial_ends: c.trialEnds || '', trial_days_left: c.status === 'Trial' && c.trialEnds ? dayDiff(c.trialEnds) : null, contact: c.contact || '', phone: c.phone || '', email: c.email || '', has_payment_link: !!c.stripe, ads: K.ads?.line(c).replace('Ads: ', '') || '', open_requests: Object.values(S.tickets).filter(t => t.clientId === c.id && t.status !== 'Done').map(t => ({ id: t.id, request: t.title, status: t.status })), checklist_done: `${Object.values(c.checks?.[mk] || {}).filter(Boolean).length} of ${dl.length}` };
+  return { id: c.id, name: c.name, status: c.status, price: num(c.price), started: c.start || '', trial_ends: c.trialEnds || (K.ads?.waits(c) ? 'not started: it starts the day their ads go on' : ''), trial_days_left: c.status === 'Trial' && c.trialEnds ? dayDiff(c.trialEnds) : null, contact: c.contact || '', phone: c.phone || '', email: c.email || '', has_payment_link: !!c.stripe, ads: K.ads?.line(c).replace('Ads: ', '') || '', open_requests: Object.values(S.tickets).filter(t => t.clientId === c.id && t.status !== 'Done').map(t => ({ id: t.id, request: t.title, status: t.status })), checklist_done: `${Object.values(c.checks?.[mk] || {}).filter(Boolean).length} of ${dl.length}` };
 }
 
 const BUSY = { search_leads: 'Searching your leads', run_outbound: 'Checking who\'s open', dashboard_numbers: 'Pulling your numbers', get_lead: 'Opening the lead', log_call: 'Logging the call', update_lead: 'Updating the lead', add_lead: 'Adding the lead', list_clients: 'Checking your clients', update_client: 'Updating the client', add_client: 'Adding the client', log_client_request: 'Logging the request', close_client_request: 'Updating the request', check_client_ads: 'Reading their ads on Facebook', start_new_ad: 'Opening the new-ad form', change_client_ads: 'Getting the change ready', check_client_leads: 'Reading who came in', prepare_client_report: 'Writing their report', log_client_jobs: 'Saving their jobs', add_reminder: 'Setting a reminder', list_reminders: 'Checking reminders', complete_reminder: 'Checking it off', prepare_email: 'Writing the email', add_calendar_event: 'Getting the calendar event ready', check_calendar: 'Reading your calendar', check_email_replies: 'Checking Gmail for replies', search_email: 'Searching your email', read_email: 'Reading that email', find_new_leads: 'Starting the lead search', import_leads_sheet: 'Starting the import', remember: 'Saving that', open_in_app: 'Opening it' };
@@ -315,7 +320,7 @@ function toolsFor(m) {
     });
 
   add('dashboard_numbers', 'The business numbers: MRR, ARR, goal, change in the last 7 days, new clients this week, paying clients, free trials with days left, and the last 7 days of calls, answers and meetings for each person.',
-    {}, [], () => { const n = K.dash.numbers(); return { mrr: n.mrr, arr: n.arr, goal: n.goal, clients_needed: n.need, mrr_change_7_days: n.gain, new_clients_7_days: n.fresh.map(c => c.name), paying_clients: n.paying.map(c => c.name), free_trials: n.trials.map(t => ({ name: t.c.name, price: num(t.c.price), ends: t.c.trialEnds || '', days_left: t.left, has_payment_link: !!t.c.stripe })), last_7_days: { ...n.week, trials_started: n.started, started_paying: n.paid, booked_on_our_page: n.page.length, page_bookings_came_from: n.from }, by_person: n.by.map(p => ({ name: p.n, today: p.today, target: p.target, calls_7_days: p.calls, answered: p.answered, booked: p.booked })), open_client_requests: n.open.length }; });
+    {}, [], () => { const n = K.dash.numbers(); return { mrr: n.mrr, arr: n.arr, goal: n.goal, clients_needed: n.need, mrr_change_7_days: n.gain, new_clients_7_days: n.fresh.map(c => c.name), paying_clients: n.paying.map(c => c.name), free_trials: n.trials.map(t => ({ name: t.c.name, price: num(t.c.price), ends: t.c.trialEnds || (K.ads?.waits(t.c) ? 'not started: it starts the day their ads go on' : ''), days_left: t.left, has_payment_link: !!t.c.stripe })), last_7_days: { ...n.week, trials_started: n.started, started_paying: n.paid, booked_on_our_page: n.page.length, page_bookings_came_from: n.from }, by_person: n.by.map(p => ({ name: p.n, today: p.today, target: p.target, calls_7_days: p.calls, answered: p.answered, booked: p.booked })), open_client_requests: n.open.length }; });
 
   add('get_lead', 'Get one lead in full: contact details, status, owner, next follow-up, why they are worth calling, notes and the last 8 history entries.',
     { id: { type: 'string', description: 'Lead id, or the exact business name' } }, ['id'],
@@ -377,12 +382,13 @@ function toolsFor(m) {
     {}, [], () => ({ mrr: mrr(), clients: clients().map(clientOut) }));
 
   add('update_client', 'Change a client: status (Active means paying; it adds to MRR), monthly price, trial end date, payment link, or add a note. Returns the client and the new MRR.',
-    { id: { type: 'string', description: 'Client id, or the exact business name' }, status: { type: 'string', enum: K.CLIENT_ST }, price: { type: 'number' }, trial_ends: { type: 'string', description: 'YYYY-MM-DD' }, payment_link: { type: 'string', description: 'https:// link' }, add_note: { type: 'string' } }, ['id'],
+    { id: { type: 'string', description: 'Client id, or the exact business name' }, status: { type: 'string', enum: K.CLIENT_ST }, price: { type: 'number' }, trial_ends: { type: 'string', description: WHEN }, payment_link: { type: 'string', description: 'https:// link' }, add_note: { type: 'string' } }, ['id'],
     i => {
       const c = findClient(i.id), patch = {}, bits = [];
       if (i.status && K.CLIENT_ST.includes(i.status)) { patch.status = i.status; bits.push(i.status === 'Active' ? 'now paying' : `status ${i.status}`); }
       if (num(i.price) != null && num(i.price) >= 0) { patch.price = num(i.price); bits.push(`${money(patch.price)}/mo`); }
       if (isDate(i.trial_ends)) { patch.trialEnds = i.trial_ends; bits.push(`trial ends ${fmtDate(i.trial_ends)}`); }
+      else if (withAds(i.trial_ends)) { patch.trialEnds = ''; bits.push('free trial starts when their ads go on'); }
       if (i.payment_link) { const u = K.safeUrl(i.payment_link); if (!u) throw new Error('The payment link must start with https://'); patch.stripe = u; bits.push('payment link saved'); }
       if (i.add_note) { patch.notes = [c.notes, `${fmtDate(Date.now())}: ${str(i.add_note, 800)}`].filter(Boolean).join('\n'); bits.push('note added'); }
       if (!bits.length) throw new Error('Nothing to change.');
@@ -393,19 +399,19 @@ function toolsFor(m) {
     });
 
   add('add_client', `Add a client. New clients start on a free trial of ${num(S.settings.trialDays) || 7} days unless you say status Active. Pass from_lead_id when the client came from a lead, so the lead is marked Sold.`,
-    { name: { type: 'string' }, contact: { type: 'string' }, phone: { type: 'string' }, email: { type: 'string' }, town: { type: 'string' }, trade: { type: 'string' }, price: { type: 'number' }, status: { type: 'string', enum: ['Trial', 'Active'] }, trial_ends: { type: 'string', description: 'YYYY-MM-DD' }, from_lead_id: { type: 'string' } }, ['name'],
+    { name: { type: 'string' }, contact: { type: 'string' }, phone: { type: 'string' }, email: { type: 'string' }, town: { type: 'string' }, trade: { type: 'string' }, price: { type: 'number' }, status: { type: 'string', enum: ['Trial', 'Active'] }, trial_ends: { type: 'string', description: WHEN }, from_lead_id: { type: 'string' } }, ['name'],
     async i => {
       const lead = i.from_lead_id ? findLead(i.from_lead_id) : null;
       const name = str(i.name, 120) || lead?.name; if (!name) throw new Error('A business name is needed.');
       const id = lead ? 'c' + K.hash(lead.id) : 'c' + K.rid();
       if (S.clients[id]) return { ok: false, duplicate: true, client: clientOut(S.clients[id]) };
       const status = i.status === 'Active' ? 'Active' : 'Trial';
-      const doc = { name, contact: str(i.contact, 80) || lead?.askFor || '', phone: str(i.phone, 30) || lead?.phone || '', email: K.emailOk(i.email) ? str(i.email, 120) : (lead?.email || ''), town: str(i.town, 60) || lead?.town || '', trade: str(i.trade, 60) || lead?.trade || '', price: num(i.price) ?? price(), status, start: today(), trialEnds: status === 'Trial' ? (isDate(i.trial_ends) ? i.trial_ends : K.addDays(num(S.settings.trialDays) || 7)) : '', leadId: lead?.id || '', checks: {}, notes: '' };
+      const doc = { name, contact: str(i.contact, 80) || lead?.askFor || '', phone: str(i.phone, 30) || lead?.phone || '', email: K.emailOk(i.email) ? str(i.email, 120) : (lead?.email || ''), town: str(i.town, 60) || lead?.town || '', trade: str(i.trade, 60) || lead?.trade || '', price: num(i.price) ?? price(), status, start: today(), trialEnds: status === 'Trial' ? (isDate(i.trial_ends) ? i.trial_ends : withAds(i.trial_ends) ? '' : K.addDays(num(S.settings.trialDays) || 7)) : '', leadId: lead?.id || '', checks: {}, notes: '' };
       const undo = [{ col: 'clients', id, created: true }];
       if (lead) undo.push(leadUndo(lead, ['status', 'clientId', 'seq', 'log']));
       K.setClient(id, doc, true);
       if (lead) K.logLead(lead.id, 'Became a client', { status: 'Sold', clientId: id, seq: lead.seq ? { ...lead.seq, stopped: true } : null });
-      did(m, `Added ${name} as a client (${status === 'Trial' ? `free trial until ${fmtDate(doc.trialEnds)}` : `${money(doc.price)}/mo`})`, undo, { kind: 'client', id });
+      did(m, `Added ${name} as a client (${status === 'Trial' ? doc.trialEnds ? `free trial until ${fmtDate(doc.trialEnds)}` : 'free trial starts when their ads go on' : `${money(doc.price)}/mo`})`, undo, { kind: 'client', id });
       return { ok: true, client: clientOut(S.clients[id]), mrr: mrr() };
     });
 

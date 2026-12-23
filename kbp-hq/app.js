@@ -1417,7 +1417,7 @@ function vClients() {
     const tone = { Active: 'ok', Trial: 'warn', Paused: '', Cancelled: 'bad' }[c.status] || '';
     return `<button class="card bcard" data-act="openClient" data-id="${esc(c.id)}" style="gap:10px;padding:18px">
       <span class="spread"><b style="font-size:18px">${esc(c.name)}</b><span class="pill ${tone}">${esc(c.status)}</span></span>
-      <span class="mute small">${esc([c.trade, c.town].filter(Boolean).join(' · '))} · ${money(num(c.price))}/mo${c.trialEnds && c.status === 'Trial' ? ' · trial ends ' + esc(fmtDate(c.trialEnds)) : ''}</span>
+      <span class="mute small">${esc([c.trade, c.town].filter(Boolean).join(' · '))} · ${money(num(c.price))}/mo${c.trialEnds && c.status === 'Trial' ? ' · trial ends ' + esc(fmtDate(c.trialEnds)) : K.ads?.waits(c) ? ' · trial starts when their ads go on' : ''}</span>
       <span class="meter" style="height:12px" role="img" aria-label="${done} of ${dl.length} done this month"><i style="width:${dl.length ? (done / dl.length * 100).toFixed(1) : 0}%"></i></span>
       <span class="small">${done}/${dl.length} done this month${op ? ` · <b style="color:var(--bad)">${plural(op, 'open request')}</b>` : ''}</span>${K.ads?.line(c) ? `<span class="small">${esc(K.ads.line(c))}</span>` : ''}</button>`;
   }).join('')}</div>`}

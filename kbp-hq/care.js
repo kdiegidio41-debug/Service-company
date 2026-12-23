@@ -198,6 +198,7 @@ function news() {
   for (const g of A.arrived()) if (!(g.named && reads(g.c) !== false) && V.once(g.key)) by.set(g.c.id, [...(by.get(g.c.id) || []), g]);
   if (by.size < 4) for (const a of by.values()) out.push(byCount(a, sir));
   else out.push({ lines: [`${sir}, the ads brought people in for ${by.size} clients.`, ...[...by.values()].map(a => `- ${a[0].c.name}: ${came(a)}`)] });
+  for (const c of A.clients()) if (c.status === 'Trial' && c.trialEnds && c.start && c.start === c.ads?.since && gap(c.start, today()) < 3 && V.once(`free:${c.id}:${c.start}`)) out.push({ lines: [`${sir}, ${c.name}'s ads ${c.start > today() ? `start ${bigDay(c.start)}, and so does their free trial. It ends` : 'are on, so their free trial has started. It ends'} ${bigDay(c.trialEnds)}.`, ...(K.safeUrl(c.stripe) ? [] : ['Have a payment link ready before then.'])] });
   for (const c of A.clients()) { const r = due(c); if (r && !r.old && V.once(`rep:${c.id}:${r.key}`)) reps.push([c, r]); }
   if (reps.length < 3) for (const [c, r] of reps) out.push(ready(c, r, sir));
   else out.push({ lines: [`${sir}, ${reps.length} client reports are ready. Read them over and send them.`, ...reps.map(([c, r]) => `- ${c.name}: ${r.got ? `${people(r.got)} reached out` : 'nobody reached out, so call them too'}, ${A.cash(r.s.spend, c.ads.cur)} spent`)], cards: reps.flatMap(([c, r]) => ready(c, r, sir).cards) });

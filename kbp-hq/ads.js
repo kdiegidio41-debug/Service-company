@@ -84,11 +84,27 @@ function outcome(r) {
    at: when the campaigns were read. nat: when the numbers were. days: one line per day, back to "first".
    got: the last times something new came in, which is what Jarvis announces. */
 const EMPTY = { at: 0, by: '', camps: [], res: null, ready: null, wait: null, since: '', week: '', cur: 'USD', nat: 0, first: '', days: [], got: [] };
-const save = (id, patch) => { const c = S.clients[id]; return c ? K.setClient(id, { ads: { ...EMPTY, ...(c.ads || {}), ...patch } }) : null; };
+const save = (id, patch, more) => { const c = S.clients[id]; return c ? K.setClient(id, { ...more, ads: { ...EMPTY, ...(c.ads || {}), ...patch } }) : null; };
 const on = s => /^(enabled|active)$/i.test(s || '');
 const live = k => k.on && !k.over;
 const liveOf = c => (c.ads?.camps || []).filter(live);
 const perDay = c => K.sum(liveOf(c), k => num(k.day) || 0);
+
+/* ---------- a free trial that waits for the ads ----------
+   A trial with no end date hasn't started. The day the client's ads go on, KBP HQ fills in both dates. */
+const waits = c => c?.status === 'Trial' && !c.trialEnds && !liveOf(c).length;
+const freeFrom = day => { const end = new Date(day + 'T12:00:00'); end.setDate(end.getDate() + (num(S.settings.trialDays) || 7)); return { start: day, trialEnds: K.ymd(end) }; };
+/* the day these campaigns went on: the first day with money spent since the last look, a start date still ahead, or today */
+function wentOn(c, camps, nums) {
+  const from = [String(c.start || ''), c.ads?.at ? K.ymd(new Date(c.ads.at)) : ''].sort().pop(), set = camps.filter(live).map(k => String(k.start || '').slice(0, 10)).sort()[0];
+  return daysOf({ ads: nums }).find(x => x.spend > 0 && x.d >= from)?.d || (/^\d{4}-\d\d-\d\d$/.test(set) && set > today() ? set : today());
+}
+const bigDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+/* for the person who turned them on or checked. Everybody else hears it from Jarvis */
+function started(id) {
+  const c = S.clients[id]; K.jv.once(`free:${id}:${c.start}`);
+  return c.start > today() ? `Their free trial runs from ${bigDay(c.start)} to ${bigDay(c.trialEnds)}.` : `Their free trial started ${c.start === today() ? 'today' : bigDay(c.start)} and ends ${bigDay(c.trialEnds)}.`;
+}
 
 function shapeCamp(x) {
   const p = x.platform_details || {};
@@ -182,8 +198,9 @@ async function readNow(ids, quiet) {
     const a = { ...EMPTY, ...(c.ads || {}) }, { n, m } = news(c), x = s.value, st = x.said, u = ui(c.id); let wait = a.wait || null;
     for (const k of x.camps) k.r = m ? n.by[k.id] || null : (a.camps || []).find(y => y.id === k.id)?.r || null;
     if (wait && st && !/pend|wait|request|open/i.test(st)) { wait = null; u.ok = /expired|unknown|reject|declin|cancel|denied/i.test(st) ? 'That approval ran out or was turned down, so nothing changed. Make the change again if you still want it.' : 'That approval went through.'; }
-    const began = !a.since && a.at && !(a.camps || []).some(live) && x.camps.some(live);
-    await save(c.id, { cur: x.cur || a.cur, ...(m || {}), at: Date.now(), by: S.me || '', camps: x.camps, ready: x.ready || a.ready, wait, since: began ? today() : a.since });
+    const began = !(a.camps || []).some(live) && x.camps.some(live), day = began && waits(c) ? wentOn(c, x.camps, m) : '';
+    await save(c.id, { cur: x.cur || a.cur, ...(m || {}), at: Date.now(), by: S.me || '', camps: x.camps, ready: x.ready || a.ready, wait, since: day || (began && a.at && !a.since ? today() : a.since) }, day ? freeFrom(day) : {});
+    if (day && !quiet) u.ok = [u.ok, 'Their ads are on.', started(c.id)].filter(Boolean).join(' ');
     back[c.id] = { ads: S.clients[c.id].ads, why: why || (nums && !n ? 'they didn\'t come back for this account. Try again in a few minutes.' : n && !m ? 'Facebook sent back nothing this time, so these are the numbers from the last look.' : '') };
   }
   for (const { id } of also) { const c = S.clients[id], { n, m } = c ? news(c) : {}; if (m) await save(id, { ...m, camps: (c.ads.camps || []).map(k => ({ ...k, r: n.by[k.id] || null })) }); }
@@ -320,9 +337,9 @@ async function apply(p) {
     return { state: 'approval', url: o.url, text: 'Supermetrics wants your OK before it happens. Open the approval, say yes, then check again here.' };
   }
   if (o.state !== 'done') return { state: o.state === 'part' ? 'unsure' : 'refused', text: o.why[0] || 'Facebook turned that down. Open Ads Manager to see why.' };
-  const a = S.clients[c.id]?.ads || EMPTY, first = p.kind === 'on' && !a.since && !(a.camps || []).some(live);
-  await save(c.id, { camps: (a.camps || []).map(x => x.id !== k.id ? x : { ...x, ...(p.kind === 'budget' ? { day: p.day } : { on: p.kind === 'on' }) }), ...(first ? { since: today() } : {}) });
-  return { state: 'done', text: did[p.kind] };
+  const a = S.clients[c.id]?.ads || EMPTY, first = p.kind === 'on' && !(a.camps || []).some(live), day = first && waits(S.clients[c.id]) ? wentOn(S.clients[c.id], [{ ...k, on: true }], null) : '';
+  await save(c.id, { camps: (a.camps || []).map(x => x.id !== k.id ? x : { ...x, ...(p.kind === 'budget' ? { day: p.day } : { on: p.kind === 'on' }) }), ...(day || (first && !a.since) ? { since: day || today() } : {}) }, day ? freeFrom(day) : {});
+  return { state: 'done', text: day ? `${did[p.kind]} ${started(c.id)}` : did[p.kind] };
 }
 async function change(id, kind, campId, day) {
   const u = ui(id), p = planChange(id, kind, campId, day);
@@ -554,6 +571,7 @@ function panel(c) {
   if (u.ok) parts.push(`<p class="note adok" role="status">${esc(u.ok)}</p>`);
   if (u.err) parts.push(`<p class="note bad" role="alert">${esc(u.err)}</p>`);
   if (week) parts.push(`<div class="note"><b>Their ads went on ${a.since === today() ? 'today' : esc(fmtDate(a.since))}.</b><p style="margin:4px 0 10px">Their free trial started ${c.start ? esc(fmtDate(c.start)) : 'before that'}, when nothing was running. Restart it so they get the full ${num(S.settings.trialDays) || 7} days of ads?</p><div class="row">${btn('adWeek', id, 'Restart their free trial', 'dark')}${btn('adWeekNo', id, 'Leave it', 'ghost')}</div></div>`);
+  if (waits(c)) parts.push(`<p class="note">Their free trial starts the day their ads go on. ${c.ad ? 'KBP HQ fills in the dates then.' : 'KBP HQ can only see that once their ad account is linked. If the ads are already on, type the end date below.'}</p>`);
   parts.push(steps(c));
   if (u.pick) parts.push(picker(c, u));
   else if (!c.ad || !c.page) parts.push(`<div class="grid" style="gap:12px">${c.ad || c.page ? '' : '<p style="margin:0">Link their Facebook Page and ad account. Then you and Jarvis can make their ads, turn them on and off, and see what they bring in, all from here.</p>'}<div class="row">${btn('adLook', id, u.busy === 'look' ? spin('Looking…') : c.ad ? 'Find their Page' : c.page ? 'Find their ad account' : 'Find their Page and ad account', 'go', busy)}</div></div>`);
@@ -579,7 +597,7 @@ Object.assign(K.acts, {
   adOn: d => change(d.id, 'on', d.v), adPause: d => change(d.id, 'pause', d.v),
   adBud: d => { const u = ui(d.id), k = (S.clients[d.id]?.ads?.camps || []).find(x => x.id === d.v); u.bud = u.bud?.id === d.v ? null : { id: d.v, v: k?.day || 20 }; draw(); $('#drawer [data-adf="bud"]')?.select?.(); },
   adBudOk: d => { const b = ui(d.id).bud; return b && change(d.id, 'budget', b.id, b.v); },
-  adWeek: d => { const n = num(S.settings.trialDays) || 7, since = S.clients[d.id].ads.since, end = new Date(since + 'T12:00:00'); end.setDate(end.getDate() + n); K.setClient(d.id, { start: since, trialEnds: K.ymd(end) }); toast(`Their free trial now ends ${fmtDate(K.ymd(end))}.`); draw(); },
+  adWeek: d => { K.setClient(d.id, freeFrom(S.clients[d.id].ads.since)); started(d.id); toast(`Their free trial now ends ${fmtDate(S.clients[d.id].trialEnds)}.`); draw(); },
   adWeekNo: async d => { await save(d.id, { week: 'no' }); draw(); },
   adNew: d => { ui(d.id).form = blank(S.clients[d.id]); ui(d.id).ok = ''; draw(); $('#adform')?.scrollIntoView({ block: 'start' }); if (S.clients[d.id].town) findTown(d.id); },
   adClose: async d => { const u = ui(d.id), f = u.form; if ((f?.photo || f?.push) && !(await ask('Close this ad?', 'What you wrote here is lost.', 'Close it', 'Keep writing'))) return; u.form = null; draw(); },
@@ -658,7 +676,7 @@ function reportNums(id) {
   return { spend: Math.round(r.spend), leads: r.leads, calls: r.calls, note: `${late ? `These only go back to ${fmtDate(a.res.from)}, so add anything earlier from Ads Manager.` : `These run from ${fmtDate(first)} to ${fmtWhen(a.nat || a.at)}.`} Ask the owner how many jobs they booked.` };
 }
 K.ads = {
-  alerts, brief, line, reportNums, check, auto, arrived, openBuilder, plan: planChange, apply,
+  alerts, brief, line, reportNums, check, auto, arrived, openBuilder, plan: planChange, apply, waits,
   clients: mine, live: liveOf, perDay, cash, span, days: daysOf, draw, dig,
   /* a client's ads once form leads came in by name, so the partners who can't open the sheet hear about them too */
   named: (c, n) => { const a = { ...EMPTY, ...(c.ads || {}) }; return { ...a, got: arrive(a, { leads: n, calls: 0, forms: n, since: 0, named: true }) }; },
