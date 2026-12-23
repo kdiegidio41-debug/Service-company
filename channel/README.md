@@ -52,6 +52,7 @@ Kokoro, an open model under the Apache 2.0 license, which allows commercial use.
 Since Dec 23, 2026 the voice is **Michael's sound with Fenrir's delivery** (`am_michael/am_fenrir`), set once at the top of
 `tools/voice.py`. The owner picked Michael but found the read flat, and sent a clip from another channel with the rhythm they want.
 We measured that clip's delivery and matched it. We did not copy its narrator's voice, which belongs to someone else.
+**The owner heard three samples and chose this one on Dec 23, 2026, so it's settled:** don't change it unless they ask.
 
 | Measured in the finished files | The clip | Skyscraper before | The ten new ones, average |
 | --- | --- | --- | --- |
