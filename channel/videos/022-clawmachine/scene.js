@@ -36,7 +36,7 @@ export function build(ctx) {
   K.box(4.6, 0.2, 3.5, '#3b2a7d', 0, -0.1, -1.65, M);
   for (const s of [-1, 1]) for (const z of [0.02, -3.25]) K.box(0.24, 7.2, 0.24, hot, s * 2.28, 3.5, z, M);
   K.box(4.8, 0.3, 3.6, hot, 0, 7.05, -1.65, M); K.box(4.8, 1.5, 0.5, '#2b1d5c', 0, 7.9, -0.05, M); K.box(5.0, 0.16, 0.6, '#ffd84d', 0, 8.7, -0.05, M);
-  K.plate(4.5, 1.3, 0, 7.9, 0.22, M, (g, w, h) => { g.fillStyle = '#ffd84d'; g.fillRect(0, 0, w, h); g.fillStyle = '#d6204e'; g.font = `700 ${h * 0.62}px Fredoka`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('WIN A DUCK!', w / 2, h / 2 + 8); });
+  K.plate(4.5, 1.3, 0, 7.9, 0.22, M, (g, w, h) => { g.fillStyle = '#ffd84d'; g.fillRect(0, 0, w, h); g.fillStyle = '#d6204e'; g.font = `700 ${h * 0.52}px Fredoka`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('WIN A DUCK!', w / 2, h / 2 + 8); });
   K.box(4.8, 4.5, 3.7, hot, 0, -2.45, -1.7, M); K.box(4.82, 0.14, 3.72, '#ffd84d', 0, -0.28, -1.7, M); K.box(4.84, 0.5, 3.74, '#2b1d5c', 0, -4.5, -1.7, M);
   K.rbox(4.3, 0.4, 1.2, 0.1, '#2b1d5c', 0, -1.55, 0.6, M);
   const stick = K.group(0.7, -1.35, 0.7, M); K.cyl(0.07, 0.07, 0.6, chrome, 0, 0.3, 0, stick); K.ball(0.24, '#ff2d2d', 0, 0.7, 0, stick); K.cyl(0.24, 0.26, 0.16, '#3ee07a', 1.55, -1.28, 0.75, M);

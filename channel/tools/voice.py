@@ -108,6 +108,8 @@ def main(vid):
         {"video": vid, "voice": voice, "speed": speed, "gap": gap, "duration": duration,
          "lines": timeline_lines, "words": words}, indent=1))
     print(f"  voice: {voice}, speed {speed}, pauses {gap}s, {len(words)} words, {duration:.1f}s total")
+    import align
+    align.main(vid)          # lock the word times to the real pauses in the audio
 
 
 if __name__ == "__main__":
