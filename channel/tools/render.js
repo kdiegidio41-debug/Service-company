@@ -89,7 +89,7 @@ async function checkTags(port, opt) {
     for (const { t, tags } of steps) for (const g of tags) {
       seen.add(g.text);
       const area = (g.r - g.l) * (g.b - g.t), inside = hit(g, { l: 0, r: 1, t: 0, b: 1 });
-      if (inside < area * 0.02) add(t, g, 'is off screen', 1); else if (inside < area * 0.985) add(t, g, 'is cut off', 1 - inside / area);
+      if (inside < area * 0.985) add(t, g, 'is cut off', 1 - inside / area);  // 100% = fully off screen
       const cap = hit(g, { l: 0.36, r: 0.64, t: 0.45, b: 0.5 }) / area; if (cap > 0.12) add(t, g, 'covers the caption', cap);
       const head = t < hookUntil - 0.2 ? hit(g, { l: 0.08, r: 0.92, t: 0.13, b: 0.32 }) / area : 0; if (head > 0.12) add(t, g, 'is behind the headline', head);
       if (g.t > 0.84 && inside > area * 0.5) add(t, g, 'is low, under TikTok\'s text', 1);

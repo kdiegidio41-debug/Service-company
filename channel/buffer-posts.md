@@ -11,7 +11,7 @@ version: re-render it (`bash channel/make.sh <id>`), host it, and swap the asset
 | Video | Date | TikTok post | Instagram post | Voice |
 | --- | --- | --- | --- | --- |
 | 001-pool | 2026-12-22 (sent) | 6b29ab76365ff22725460720 | 6b29abafcc5be11480f6d8b0 | bm_george (d9cfb30f) |
-| 018-skyscraper | 2026-12-23 | 6b29ace9a5fa4d02e3a8b8bb | 6b29ad3f14f5e292b14e6c18 | am_michael + headline (e6b0b901) |
+| 018-skyscraper | 2026-12-23 | 6b29ace9a5fa4d02e3a8b8bb | 6b29ad3f14f5e292b14e6c18 | am_michael + headline (977b56ec) |
 | 019-xmaslights | 2026-12-24 | 6b29acf50c4260396de0195a | 6b29ad43d0a54c3fadb3d518 | new format, am_michael (228e7d97) |
 | 022-clawmachine | 2026-12-25 | 6b29acf7a5fa4d02e3a8bbbb | 6b29ad4514f5e292b14e7137 | new format, am_michael (d169e40c) |
 | 020-elevator | 2026-12-26 | 6b29acf80c4260396de01b3c | 6b29ad4914f5e292b14e71be | new format, am_michael (d029afd0) |

@@ -317,7 +317,7 @@ export function build(ctx) {
     let text = '', pos = null, h = 1.4;
     if (tl.on('slow') && !tl.on('forms')) { text = 'too slow!'; pos = [0, ch + 1.7, ZC + 1.6]; h = 1.6; }
     else if (tl.on('crane') && !tl.on('climb')) { text = 'too short!'; pos = [1.8, 14.4, -1]; h = 1.5; }
-    else if (liftOn) { text = '~1 minute'; pos = [-3.5, 5.0, 1.0]; h = 2.0; }
+    else if (liftOn && t > tl.start('elevator') + 0.75) { text = '~1 minute'; pos = [-3.5, 5.0, 1.0]; h = 2.0; }
     label.set(text);
     if (pos) { label.sprite.position.set(...pos); label.sprite.scale.set(h * 3.2, h, 1); }
 
