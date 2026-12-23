@@ -25,7 +25,8 @@ That runs these steps; each can also run on its own:
    lists, in about 3 seconds, every label that is cut off, too low, or covering the caption, the headline or another label.
    `--flicker 1` finds surfaces that flicker through each other, which stills don't show (about 20 seconds).
    `--resume 1` keeps frames already rendered if the machine restarted.
-3. `bash tools/mux.sh <id>` encodes `out/<id>/final.mp4` (1080×1920, loudness −14 LUFS) and `out/<id>/cover.jpg`.
+3. `bash tools/mux.sh <id>` runs `tools/master.py` for the final sound (−15.5 LUFS), then encodes `out/<id>/final.mp4` (1080×1920) and
+   `out/<id>/cover.jpg`. `mux.sh <id> --sound` replaces only the sound of a finished file, in seconds.
 
 `out/`, `.cache/` and `node_modules/` are not committed. `bash setup.sh` reinstalls them on a fresh
 machine (the narration voice downloads from GitHub).
@@ -52,16 +53,21 @@ Since Dec 23, 2026 the voice is **Michael's sound with Fenrir's delivery** (`am_
 `tools/voice.py`. The owner picked Michael but found the read flat, and sent a clip from another channel with the rhythm they want.
 We measured that clip's delivery and matched it. We did not copy its narrator's voice, which belongs to someone else.
 
-| Measured | The clip | Ours before | Ours now |
+| Measured in the finished files | The clip | Skyscraper before | The ten new ones, average |
 | --- | --- | --- | --- |
-| Pitch range, in semitones | 14.5 | 9.8 | 14.6 |
-| Words a minute | 236 | 197 | 229 |
-| Typical pause, longest pauses | 0.17 s, 0.26 s | 0.27 s, 0.46 s | 0.18 s, 0.25 s |
-| Share of the time that is silence | 8% | 14% | 6% |
+| Pitch range, in semitones | 14.5 | 9.8 | 14.3 (14.0 to 14.7) |
+| Loud against soft syllables | 15 dB | 9 dB, see below | 13 dB (12 to 14) |
+| Words a minute | 236 | 197 | 233 (216 to 250) |
+| Typical pause, longest pauses | 0.17 s, 0.26 s | 0.27 s, 0.46 s | 0.18 s, 0.29 s |
+| Share of the time that is silence | 8% | 14% | 9% |
 
-(Ours: the skyscraper video.) Half of the clip's rhythm is its writing: one running chain of "but" and "so" instead of separate
-statements. The skill has the rule. `voice.py` does the rest: it varies the pace and the pauses line by line, then sets the overall
-speed so every video runs at 5 syllables a second.
+Three things make the rhythm:
+
+1. **The writing.** Half of the clip's rhythm is one running chain of "but" and "so" instead of separate statements. The skill has the rule.
+2. **The read.** `voice.py` varies the pace and the pauses line by line, then sets the overall speed so every video runs at about 5
+   syllables a second.
+3. **The sound.** Never put a compressor or `loudnorm` on the voice: ours squeezed loud and soft syllables from 12 dB apart to 9, which
+   sounds flat. (That 9 is the new voice through the old step.) `tools/master.py` spreads them a little instead, and says FLAT under 12.
 
 - **Another voice for one video:** `"voice"` in its script, either one name (`am_liam`) or sound/delivery (`am_michael/am_liam`).
 - **A word that comes out wrong:** add it to `SAY` in `tools/voice.py`, spelled in sounds.

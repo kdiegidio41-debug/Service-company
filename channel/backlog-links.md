@@ -80,7 +80,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 013-chimney: How a fireplace pulls smoke out
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/c9747a5d-860f-434b-90d9-38b95440a86c.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/54c9994b-4697-47c8-ad75-92ba0727e7bb.mp4
 - Caption: `Why fireplace smoke goes up, not into your house 🔥 How a fireplace and chimney work: draft, smoke shelf, flue liner and damper. Wood fire or gas? #howitsbuilt #fireplace #chimney #howitworks #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `Why fireplace smoke goes up, not into your house 🔥 How a fireplace and chimney work: draft, smoke shelf, flue liner and damper. Wood fire or gas? #howitsbuilt #fireplace #chimney #howitworks #diy`
@@ -111,54 +111,54 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 018-skyscraper: How a skyscraper is built
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/15c1e0bf-bf48-4e5c-b863-0b3e9fd55b77.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/113c324e-128c-4d31-a442-3ca44dae37c6.mp4
 - Caption: `Why skyscrapers don't tip over 🏙️ How a skyscraper is built, from the piles to the damper. What should we build next? #howitsbuilt #skyscraper #construction #engineering #learnontiktok`
 - Instagram caption: `Why skyscrapers don't tip over 🏙️ How a skyscraper is built, from the piles to the damper. What should we build next? #howitsbuilt #skyscraper #construction #engineering #architecture`
 
 ## 019-xmaslights: Why one dead bulb kills a string of Christmas lights
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/c051ffc4-3d74-4c1c-8853-75f8bd7b0e09.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/4548be00-c768-46f0-8138-b2279e698b9b.mp4
 - Caption: `Why one dead bulb kills the whole string of Christmas lights 🎄 How mini lights work: series wiring, the filament and a hidden backup wire called a shunt. Do you fix yours or just buy new ones? #howitsbuilt #christmaslights #christmas #howitworks #learnontiktok`
 - Instagram caption: `Why one dead bulb kills the whole string of Christmas lights 🎄 How mini lights work: series wiring, the filament and a hidden backup wire called a shunt. Do you fix yours or just buy new ones? #howitsbuilt #christmaslights #christmas #howitworks #diy`
 
 ## 020-elevator: What happens if an elevator cable snaps
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/75a7b1c0-b496-4a4c-ac26-aeb3adce445c.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/cefdfe4b-9745-4cac-9f06-c4eccfb81a6e.mp4
 - Caption: `What happens if an elevator cable snaps? 🛗 How elevator safety works: steel cables, the counterweight, the governor, wedge brakes and buffers. Stairs or elevator after this? #howitsbuilt #elevator #engineering #howitworks #learnontiktok`
 - Instagram caption: `What happens if an elevator cable snaps? 🛗 How elevator safety works: steel cables, the counterweight, the governor, wedge brakes and buffers. Stairs or elevator after this? #howitsbuilt #elevator #engineering #howitworks #didyouknow`
 
 ## 021-firesprinklers: How fire sprinklers really work
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/b900d007-1b46-4c39-88e6-d1ad46e658fb.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/81d1c96b-4dd9-42d3-a2c1-fdad127f4fae.mp4
 - Caption: `Movies lied to you about fire sprinklers 🔥 How a fire sprinkler really works: the glass bulb, the heat trigger, and why they don't all go off at once. Which movie got you? #howitsbuilt #firesprinkler #firesafety #howitworks #learnontiktok`
 - Instagram caption: `Movies lied to you about fire sprinklers 🔥 How a fire sprinkler really works: the glass bulb, the heat trigger, and why they don't all go off at once. Which movie got you? #howitsbuilt #firesprinkler #firesafety #howitworks #didyouknow`
 
 ## 022-clawmachine: Why you never win the claw machine
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/752a667e-b73f-4b52-9cb6-98c2c784cc61.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/e9a43909-ae5b-4c2f-8e4d-6fec17e9719d.mp4
 - Caption: `Why you never win the claw machine 🎰 How claw machines work: the coil that closes the claw, the power setting, and the machine that came set to one strong grab every 18 plays. What's the best thing you ever won? #howitsbuilt #clawmachine #arcade #howitworks #learnontiktok`
 - Instagram caption: `Why you never win the claw machine 🎰 How claw machines work: the coil that closes the claw, the power setting, and the machine that came set to one strong grab every 18 plays. What's the best thing you ever won? #howitsbuilt #clawmachine #arcade #howitworks #didyouknow`
 
 ## 023-fireworks: What's inside a firework
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/84025808-f9a7-4520-80bb-a2f0e5ffbe3c.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/6da0c22a-d039-4d85-9dae-65b927b23e2e.mp4
 - Caption: `What's inside a firework 🎆 How a firework works: the lift charge, the fuse, the burst charge and the stars, plus the metals that make the colors. What's your favorite color? #howitsbuilt #fireworks #newyearseve #howitworks #learnontiktok`
 - Instagram caption: `What's inside a firework 🎆 How a firework works: the lift charge, the fuse, the burst charge and the stars, plus the metals that make the colors. What's your favorite color? #howitsbuilt #fireworks #newyearseve #howitworks #science`
 
 ## 024-balldrop: How the New Year's Eve ball drops
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/88c524fc-a9b9-4c28-9bb6-8b2894affd11.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/57ec43fa-67ed-4f22-a0a5-89f934ee51d7.mp4
 - Caption: `How the New Year's Eve ball really drops 🎉 Inside the Times Square ball drop: the winch, the pole, 5,280 crystals and a 60 second countdown. Would you stand in Times Square all night for it? #howitsbuilt #newyearseve #timessquare #balldrop #learnontiktok`
 - Instagram caption: `How the New Year's Eve ball really drops 🎉 Inside the Times Square ball drop: the winch, the pole, 5,280 crystals and a 60 second countdown. Would you stand in Times Square all night for it? #howitsbuilt #newyearseve #timessquare #balldrop #nyc`
 
 ## 025-bridge: How a bridge is built in a river
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/6d70663d-b8d5-4923-9e4c-986dc65fbb64.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/751cee96-e727-48c6-9fed-beb3daf28e26.mp4
 - Caption: `How do you build a bridge in the middle of a river? 🌉 Inside a cofferdam: sheet piles, braces, a concrete seal, pumps and the bridge pier. Would you go down there? #howitsbuilt #bridge #construction #engineering #learnontiktok`
 - Instagram caption: `How do you build a bridge in the middle of a river? 🌉 Inside a cofferdam: sheet piles, braces, a concrete seal, pumps and the bridge pier. Would you go down there? #howitsbuilt #bridge #construction #engineering #civilengineering`
 
 ## 026-gaspump: How a gas pump knows your tank is full
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/b404c704-50d0-46b5-a76f-58766ea4a7e9.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/e1f5fdec-4bb1-48fc-b421-6aba5c1cc5a0.mp4
 - Caption: `How a gas pump knows when your tank is full ⛽ Inside the nozzle: the tiny hole, the air tube, the diaphragm and the click. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #learnontiktok`
 - Instagram caption: `How a gas pump knows when your tank is full ⛽ Inside the nozzle: the tiny hole, the air tube, the diaphragm and the click. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #didyouknow`

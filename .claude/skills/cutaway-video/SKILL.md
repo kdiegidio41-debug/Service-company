@@ -96,7 +96,8 @@ Fix anything on this list before the full render:
 - Empty seconds: a line with no picture, or a picture that doesn't change for more than 4 s.
 - Something showing before it exists, or left over from the last beat.
 
-Then `node channel/tools/render.js <id> --workers 3` and `bash channel/tools/mux.sh <id>` (about 2 minutes), in the background. Check the
+Then `node channel/tools/render.js <id> --workers 3` and `bash channel/tools/mux.sh <id>` (about 2 minutes), in the background. `mux.sh`
+prints how far apart loud and soft syllables are: under 12 dB it says FLAT. Never add a compressor to the voice; it causes exactly that. Check the
 result: a 16-tile sheet, the true first frame (`ffmpeg -ss 0 -i final.mp4 -frames:v 1`), and `ffprobe` for 1080×1920, 30 fps and an audio track.
 `--resume 1` keeps frames that are already done. To fix a few seconds, delete only those files in `out/<id>/frames` (number = seconds × 30),
 render with `--resume 1` and run `mux.sh` again. Never edit a scene while it's rendering: the render keeps the old version.
