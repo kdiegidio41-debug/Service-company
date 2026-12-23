@@ -149,7 +149,8 @@ async function bringBack(file) {
       else if (g.x && !was.x) await save('Email bounced', { bounced: true });
       else if (g.r && (!was.r || was.k !== g.k)) {
         if (!was.r) fresh++;
-        await save(g.k === 'booked' ? 'Booked by email: set the day and time' : 'Replied by email', { repliedAt: l?.repliedAt || Date.now(), replyKind: g.k, ...(open ? { status: g.k === 'booked' ? 'Booking call' : g.k === 'not_interested' ? 'Not interested' : 'Replied' } : {}) });
+        const day = l?.nextAt && LIB.ahead(l) ? {} : { next: g.k === 'booked' ? today() : '', nextAt: '' }; // on top now, whatever day an earlier call had set
+        await save(g.k === 'booked' ? 'Booked by email: set the day and time' : 'Replied by email', { repliedAt: l?.repliedAt || Date.now(), replyKind: g.k, ...(open ? { status: g.k === 'booked' ? 'Booking call' : g.k === 'not_interested' ? 'Not interested' : 'Replied', ...day } : {}) });
       }
     }
     await K.saveDoc('batches', id, { got: now, gotAt: Date.now() });
@@ -254,22 +255,23 @@ const sayTime = (l, x) => { const d = new Date(x.day + 'T12:00:00').toLocaleDate
 /* for the AI that drafts replies: real gaps in the calendar, in the owner's own time */
 const offer = l => { const a = openTimes(2); return a.length ? `these two times for a 15-minute call, which are open${K.g?.on() ? ' on our calendar' : ''}: ${a.map(x => sayTime(l, x)).join(', or ')}. They are already in the business's own time zone, so write them as they are` : ''; };
 function bookNote(l) { const b = R.book[l.id]; return b?.day && b?.time ? [theirs(l, b.time) && `That's ${theirs(l, b.time)} for them.`, K.g?.clash(b.day, b.time)].filter(Boolean).join(' ') : ''; }
-/* how: what got them here, 'email' or 'group'. Several of these can be on one screen, so the ids carry the lead */
+/* how: what got them here, 'email', 'group' or 'call'. Several of these can be on one screen, so the ids carry the lead */
 function bookBox(l, how = 'email') {
   if (!l) return '';
   if (l.status === 'Booking call' && l.next >= today() && l.nextAt) return `<p class="note" style="margin-top:14px"><b>Meeting booked:</b> ${esc(K.out.spoken(l.next, l.nextAt))}. <a href="#audit" data-act="auditFor" data-id="${esc(l.id)}">Make their two ads</a></p>`;
-  const b = R.book[l.id] = R.book[l.id] || (x => ({ day: x?.day || '', time: x?.t || '' }))(openTimes(1)[0]);
+  const old = R.book[l.id], b = R.book[l.id] = old && !(old.day && old.day < today()) ? old : (x => ({ day: x?.day || '', time: x?.t || '' }))(openTimes(1)[0]);
   const id = esc(l.id), f = (k, label, type, more = '') => `<label>${label}<input type="${type}" id="rcb_${k}_${id}" data-rcb="${k}" data-id="${id}" value="${esc(b[k] || '')}" ${more}></label>`;
   return `<div class="card flat rcbook"><b>They said yes to a time? Book it.</b><div class="obwhen">${f('day', 'Day', 'date', `min="${today()}"`)}${f('time', 'Your time', 'time')}${LIB.phoneKey(l.phone).length < 10 ? f('phone', 'Their number', 'tel', 'autocomplete="off"') : ''}</div>
     <p class="small mute" id="rcb_note_${id}" aria-live="polite">${esc(bookNote(l))}</p><button class="go" data-act="rcBook" data-id="${id}" data-how="${how}">Book it and add it to my calendar</button></div>`;
 }
 async function book(id, how) {
-  const l = S.leads[id], b = R.book[id], fb = how === 'group'; if (!l) return;
+  const l = S.leads[id], b = R.book[id], mail = how !== 'group' && how !== 'call'; if (!l) return;
   if (!b?.day || !b?.time) { toast('Pick a day and a time first.', true); return; }
+  if (b.day < today()) { toast('That day has passed. Pick a new one.', true); return; }
   const typed = String(b.phone || '').trim(), phone = LIB.phoneKey(l.phone).length < 10 && typed ? typed : l.phone || '';
   if (typed && LIB.phoneKey(phone).length < 10) { toast('That phone number is missing digits.', true); return; }
   const at = `${fmtDate(b.day)} at ${K.jv.clock12(b.time)}`;
-  K.logLead(id, `${fb ? 'Booked on Facebook' : 'Booked by email'}: meeting ${at}`, { status: 'Booking call', next: b.day, nextAt: b.time, owner: l.owner || S.me, ...(phone !== (l.phone || '') ? { phone } : {}), ...(fb ? {} : { repliedAt: l.repliedAt || Date.now(), replyKind: 'interested' }), seq: l.seq ? { ...l.seq, stopped: true } : null });
+  K.logLead(id, how === 'call' ? `Meeting set for ${at}` : `${mail ? 'Booked by email' : 'Booked on Facebook'}: meeting ${at}`, { status: 'Booking call', next: b.day, nextAt: b.time, owner: l.owner || S.me, ...(phone !== (l.phone || '') ? { phone } : {}), ...(mail ? { repliedAt: l.repliedAt || Date.now(), replyKind: 'interested' } : {}), seq: l.seq ? { ...l.seq, stopped: true } : null });
   K.saveDoc('tasks', 't' + K.rid(), { text: `Meeting with ${l.name}${phone ? ', ' + phone : ''}`, due: b.day, time: b.time, who: S.me, done: false, by: S.me }, true);
   delete R.book[id]; K.refresh();
   try { await K.calendarEvent({ title: `KBP meeting: ${l.name}`, date: b.day, time: b.time, minutes: 30, notes: [l.askFor && `Ask for ${l.askFor}`, phone, l.email, l.maps, l.fbg?.url].filter(Boolean).join('\n'), reminders: [60, 10] }); toast(`Booked for ${at}, and it's on your calendar.`); }
@@ -459,7 +461,7 @@ K.change.push(el => {
 document.addEventListener('input', e => {
   const d = e.target.dataset || {};
   if (d.rce) R.edit[d.id] = { ...(R.edit[d.id] || {}), [d.rce]: e.target.value };
-  if (d.rcb) { R.book[d.id] = { ...(R.book[d.id] || {}), [d.rcb]: e.target.value }; const n = document.getElementById('rcb_note_' + d.id), l = S.leads[d.id]; if (n && l) n.textContent = bookNote(l); }
+  if (d.rcb) { R.book[d.id] = { ...(R.book[d.id] || {}), [d.rcb]: e.target.value }; const n = e.target.closest('.rcbook')?.querySelector('[id^="rcb_note_"]'), l = S.leads[d.id]; if (n && l) n.textContent = bookNote(l); }
 });
 K.hotMods.outreach = { save: () => ({ cut: R.cut, edit: R.edit, show: R.show, book: R.book, pick: R.pick }), load: d => { for (const k of ['cut', 'edit', 'show', 'book', 'pick']) if (d[k] != null) R[k] = d[k]; } };
 

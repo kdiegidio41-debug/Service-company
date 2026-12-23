@@ -20,13 +20,13 @@ const hour12 = h => `${h % 12 || 12} ${h % 24 < 12 ? 'AM' : 'PM'}`;
 const list3 = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
 
 /* ---------- who can be called ---------- */
-const CALLABLE = new Set(['Not called', 'No answer', 'Call back', 'Replied', 'Emailed', 'Messaged']);
-const warm = l => l.status === 'Replied' || l.status === 'Call back';
+const CALLABLE = new Set(['Not called', 'No answer', 'Call back', 'Replied', 'Booking call', 'Emailed', 'Messaged']);
+const warm = l => LIB.isWarm(l) && CALLABLE.has(l.status);
 function callable(l, day, hm) {
   const st = l.status || 'Not called';
   if (!CALLABLE.has(st) || l.alive === 'closed' || K.digits(l.phone).length < 10) return false;
   if (!O.team && me() && l.owner && l.owner !== me()) return false;
-  if ((st === 'Emailed' || st === 'Messaged') && !l.next) return false; // give what we wrote a chance first
+  if (/^(Emailed|Messaged|Booking call)$/.test(st) && !l.next) return false; // give what we wrote a chance first
   if (l.next && (l.next > day || (l.next === day && hm && l.nextAt && l.nextAt > hm))) return false;
   return true;
 }
@@ -35,8 +35,8 @@ const hm = d => K.pad(d.getHours()) + ':' + K.pad(d.getMinutes());
 const lastCall = l => (l.log || []).find(x => LIB.outcome(x.text)); // the history also holds things that weren't calls
 
 /* they picked a time and it's here: call even if their listed hours say closed, 8 AM to 9 PM their time */
-const isDue = (l, day, t) => l.status === 'Call back' && l.next === day && !!l.nextAt && l.nextAt <= t;
-/* The queue: people who asked for a call back or replied come first, then owners from Facebook, spotted
+const isDue = (l, day, t) => /^(Call back|Booking call)$/.test(l.status) && l.next === day && !!l.nextAt && l.nextAt <= t;
+/* The queue: people we're already talking with come first, on the day they're due, then owners from Facebook, spotted
    lately or messaged and quiet, then leads the research run looked into this week, because knowing
    something about them gets more yeses. Then whoever closes soonest, best fit for ads first. Then the
    ones listed as open 24 hours, who'll still be there later, then the ones where it's already past
@@ -131,6 +131,8 @@ function bookLink(l) {
     return u.href;
   } catch { return ''; } // no address yet
 }
+/* the next two weekdays with room for a meeting, without holidays */
+const twoDays = () => { const d = (K.reach?.openTimes(3) || []).map(x => new Date(x.day + 'T12:00:00')).filter(x => x.getDay() !== 6).slice(0, 2).map(x => x.toLocaleDateString('en-US', { weekday: 'long' })); return d.length > 1 ? `Is ${d[0]} good, or is ${d[1]} better?` : 'What day works for you?'; };
 function say(l) {
   const n = K.firstName(l), name = n === 'there' ? '' : n, st = S.settings;
   const who = me() || 'your name', price = money(num(st.price) || 300), free = num(st.trialDays) || 7, back = st.phone || 'this number';
@@ -139,13 +141,18 @@ function say(l) {
   const ads = l.adSt === 'none' ? 'I looked in Facebook\'s ad library and you\'ve got nothing running right now. Did you turn your ads off, or never try it?'
     : l.adSt === 'running' ? 'I saw you\'re running ads on Facebook. Are they bringing you calls, or mostly likes?'
     : 'Quick one: are you running any ads on Facebook or Instagram right now?';
-  const fb = l.fbg?.sent && l.repliedAt ? '' : K.groups?.opener(l); // an answer by email is the newer thing
+  const fb = /^(Call back|Booking call)$/.test(l.status) || (l.fbg?.sent && l.repliedAt) ? '' : K.groups?.opener(l); // an answer by email, or a talk, is the newer thing
+  // somebody who already knows us never gets the cold opener
+  const again = fb || !warm(l) ? '' : l.status === 'Replied' ? '. Thanks for getting back to me about Facebook ads. Is now a good time?'
+    : l.status === 'Call back' ? '. I said I\'d call you back about Facebook ads. Is now a good time?'
+    : isDue(l, today(), hm(new Date())) ? '. We set up a call for now about your Facebook ads. Is this still a good time?'
+    : ` again, about Facebook ads for ${l.name}. I'd like to show you the two I'd run for you. It takes 15 minutes. ${twoDays()}`;
   return {
-    opener: fb ? `${hi} ${fb}` : l.adSt ? `${hi} ${ads}` : l.prep?.opener || (l.script?.kind === 'ads' && l.script.opener) || `${hi} ${ads}`,
+    opener: again ? `Hi${name ? ' ' + name : ''}, it's ${who} with ${st.agency}${again}` : fb ? `${hi} ${fb}` : l.adSt ? `${hi} ${ads}` : l.prep?.opener || (l.script?.kind === 'ads' && l.script.opener) || `${hi} ${ads}`,
     pitch: `We run Facebook and Instagram ads for local businesses. We make the ads, show them only to people ${l.town ? `around ${l.town}` : 'close enough to hire you'}, and the calls come straight to you. It's ${price} a month, and our work is free for the first ${free} days. The ad budget is separate and stays on your own card, so you control it.`,
     close: 'Can I show you two ads I\'d run for you? It takes 15 minutes. Is tomorrow at 4 good, or is the day after better?',
     text: bookLink(l) && `Hi${name ? ' ' + name : ''}, it's ${who} from ${st.agency}. Here's what I mentioned: ${bookLink(l)} Pick a time that works and I'll show you two ads made for ${l.name}.`,
-    voicemail: `Hi${name ? ' ' + name : ''}, it's ${who} with ${st.agency}. I've got two Facebook ads in mind for ${l.name} and I'd like to show you them. Call me back at ${back}. Again, ${who}, ${back}. Thanks.`
+    voicemail: `Hi${name ? ' ' + name : ''}, it's ${who} with ${st.agency}${again ? ` again. I'm calling about Facebook ads for ${l.name}.` : `. I've got two Facebook ads in mind for ${l.name} and I'd like to show you them.`} Call me back at ${back}. Again, ${who}, ${back}. Thanks.`
   };
 }
 
@@ -173,8 +180,7 @@ function log(id, kind) {
   let text, done;
   if (kind === 'none' || kind === 'vm') {
     text = kind === 'vm' ? 'Left voicemail' : 'No answer';
-    p.status = warm(l) ? l.status : 'No answer';
-    p.next = LIB.retry(l, kind === 'vm');
+    Object.assign(p, LIB.missed(l, kind === 'vm'));
     done = `${text}. ${n >= REST ? `That's ${n} tries, so they rest until ${fmtDate(p.next)}.` : `Back on your list ${fmtDate(p.next)}.`}`;
   } else if (kind === 'back' || kind === 'booked') {
     if (!date) { toast('Pick a day first.', true); return; }
@@ -263,6 +269,13 @@ function whenForm(c) {
     <p class="small obclash" id="obclash" aria-live="polite">${esc(K.g?.clash(O.f.date, O.f.time) || '')}</p>
     <div class="row"><button class="go" data-act="obSave" data-k="${O.form}">${b ? 'Save the meeting' : 'Save the call back'}</button><button class="ghost" data-act="obForm" data-k="">Cancel</button></div></div>`;
 }
+/* why somebody we're already talking with is on the card. After a missed call the day is our retry, not one they picked */
+function warmLine(l, missedCalls, fb) {
+  if (l.status === 'Replied') return fb || `${l.repliedAt ? 'They replied to your email' : 'They got back to you'}${missedCalls ? ', and you haven\'t reached them yet' : '. Call while it\'s fresh'}.`;
+  if (l.status === 'Call back') return missedCalls ? 'They asked for a call back, and you haven\'t reached them yet.' : `They asked for a call back${l.next ? ` ${spoken(l.next, l.nextAt)}` : ''}.`;
+  return !l.nextAt ? 'They\'re open to a meeting, but no time is set. Get one on this call.'
+    : l.next === today() ? `Your call with them is set for ${spoken(l.next, l.nextAt)}.` : `Your call was set for ${spoken(l.next, l.nextAt)}, and nothing is saved about how it went.`;
+}
 function card(q) {
   const play = inPlay(q);
   // hold the same card while someone is on the phone, even if that lead just closed or the order changed
@@ -273,11 +286,12 @@ function card(q) {
   if (!x) return shut(q);
   const { l, c, n } = x, w = say(l), prev = n ? lastCall(l) : null;
   const fb = l.repliedAt ? '' : K.groups?.why(l), why = [l.town && l.state ? `${l.town}, ${l.state}` : l.town || l.state, l.trade, l.reviews != null ? plural(num(l.reviews), 'review') : '', l.rating != null ? `${l.rating}★` : ''].filter(Boolean).join(' · ');
+  const told = x.warm ? esc(String(l.notes || '').trim().split('\n').filter(Boolean).slice(-3).join('\n').slice(-400)).replace(/\n/g, '<br>') : '';
   const hours = !c.known ? 'I don\'t know their time zone, so check before you dial.' : c.guess ? 'No hours listed. I\'m assuming 8 to 5.' : c.any ? 'Listed as open 24 hours. Fine to call until 8 PM their time.' : c.min >= 1080 ? `It's ${LIB.fmtMin(c.min)} there, so you may reach them at home. Keep it short.` : '';
   return `<section class="obcard" aria-label="Call this one now">
     <div class="spread"><span class="obzone">${esc(zname(c.z))} · ${esc(LIB.fmtMin(c.min))} there</span><span class="obleft${c.left < 30 && !x.due ? ' soon' : ''}">${x.due ? 'They picked this time' : c.open ? esc(cap1(LIB.closes(c))) : 'Closed now'}</span></div>
     <div><h2>${esc(l.name)}</h2><p class="obsub">${esc(why)}</p></div>
-    ${x.warm ? `<p class="obwarm">${l.status === 'Replied' ? esc(fb || 'They replied to your email. Call while it\'s fresh.') : `They asked for a call back${l.next ? ` ${esc(spoken(l.next, l.nextAt))}` : ''}.`}</p>` : fb ? `<p class="obwarm">${esc(fb)}</p>` : ''}
+    ${x.warm ? `<p class="obwarm">${esc(warmLine(l, n, fb))}</p>${told ? `<p class="obtold"><b>Your notes</b><br>${told}</p>` : ''}` : fb ? `<p class="obwarm">${esc(fb)}</p>` : ''}
     <p class="obask">${l.askFor ? `Ask for <b>${esc(l.askFor)}</b>` : 'Ask for the owner'}${prev ? ` · tried ${plural(n, 'time')}, last ${esc(fmtWhen(prev.at))}` : ''}</p>
     <a class="obcall" data-dial="${esc(l.id)}" href="tel:+1${esc(K.digits(l.phone).slice(-10))}">Call ${esc(l.phone)}</a>
     <div class="row obtools"><button class="sm" data-act="obCopy" data-v="${esc(l.phone)}">Copy number</button><a class="btn sm" href="${esc(K.adLib(l.name))}" target="_blank" rel="noopener">See their ads</a><button class="sm" data-act="openLead" data-id="${esc(l.id)}">Full details</button><button class="sm" data-act="obSkip" data-id="${esc(l.id)}">Skip for now</button></div>
@@ -407,7 +421,7 @@ document.addEventListener('input', e => {
 setInterval(() => { if (S.view === 'outbound') K.refresh(); }, 60e3); // the clock moves even when nothing else does
 K.setup.push(() => `<div class="card"><h3>Outbound</h3><label>Never call these<textarea id="sf_skip" data-sf="skip" rows="3" placeholder="PA: window, pressure wash">${esc(S.settings.skip || '')}</textarea></label>
   <p class="small mute">One rule per line: a state, a colon, then words in the business name or trade. Leave the state off to block it everywhere, or the words off to block the whole state.${S.skipN ? ` Hiding ${plural(S.skipN, 'lead')} right now.` : ''}</p>
-  <p class="small mute">Cold calls only come up between 8 AM and 8 PM where the business is, never on a Sunday or a major holiday. After ${REST} tries with no answer, a lead rests for a month.</p></div>`);
+  <p class="small mute">Cold calls only come up between 8 AM and 8 PM where the business is, never on a Sunday or a major holiday. After ${REST} tries with no answer, a lead rests for a month. Somebody you're already talking with never drops back in with the cold leads: they come back in two days, or in a week after ${REST} tries.</p></div>`);
 K.hotMods.outbound = { save: () => ({ zone: O.zone, part: O.part, cur: O.cur, skip: O.skip, form: O.form, f: O.f, note: O.note, dialed: O.dialed, last: O.last }), load: d => { for (const k of ['zone', 'part', 'cur', 'skip', 'form', 'f', 'note', 'dialed', 'last']) if (d[k] != null) O[k] = d[k]; } };
 
 /* ---------- for Jarvis and the dashboard ---------- */

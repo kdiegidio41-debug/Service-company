@@ -58,7 +58,9 @@ function callsOn(day, who) {
   for (const l of Object.values(S.leadDocs)) for (const x of l.log || []) if (isCall(x) && (!who || x.by === who) && K.ymd(new Date(x.at)) === day) n++;
   return n;
 }
-const replied = () => K.leads().filter(l => l.status === 'Replied');
+/* who wrote back and waits on us. After a missed call they rest until the day they come back, but an answer on Facebook still needs one there */
+const onFb = l => !!K.groups?.onUs().some(x => x.id === l.id);
+const replied = () => K.leads().filter(l => l.status === 'Replied' && (!l.next || l.next <= today() || onFb(l)));
 const dueLeads = () => K.leads().filter(l => l.next && l.next <= today() && !['won', 'lost'].includes(K.groupOf(l.status).key) && (!me() || !l.owner || l.owner === me()));
 const myTasks = () => Object.values(S.tasks).filter(t => !t.done && (!t.who || !me() || t.who === me())).sort((a, b) => `${a.due} ${a.time || '99'}`.localeCompare(`${b.due} ${b.time || '99'}`));
 /* calls coming up with nothing to show yet. Everybody who books is promised two ads */
@@ -122,8 +124,8 @@ function nextMove() {
   if (e === 'never' || e === 'blind') return `Top priority: ${t.c.name}. The free trial is over and there are no results to show for it. ${e === 'never' ? 'Get the ads on and move the end date.' : 'Get into their ad account today.'}`;
   if (e === 'quiet') return `Top priority: call ${t.c.name}. The free trial is over and nobody reached out from the ads, so talk before you ask for money.`;
   if (t) return `Top priority: get ${t.c.name}'s card on file today. ${e === 'ready' ? 'Their results are written up, so send those first.' : e === 'check' ? 'Check their ads first, so you can show what they did.' : 'Nothing else matters as much.'}`;
-  const r = replied();
-  if (r.length) return `Answer ${r[0].name} first. A warm reply goes cold in a day.`;
+  const r = replied()[0];
+  if (r) return LIB.tries(r) && !onFb(r) ? `Call ${r.name} again first. They wrote back to you, and you haven't reached them yet.` : `Answer ${r.name} first. A warm reply goes cold in a day.`;
   const u = unready()[0];
   if (u && K.callTime(u) - Date.now() < 30 * 36e5) return `Make two ads for ${u.name} before your call ${callWhen(u)}. That's what they booked for.`;
   const h = K.groups?.hot() || [], fbLeft = K.groups?.left() || 0;
@@ -277,7 +279,7 @@ const GROUP = { to_call: 'call', emailed: 'emailed', talking: 'talking', trial: 
 const str = (v, n = 300) => String(v ?? '').trim().slice(0, n);
 const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ''));
 const person = v => { const s = str(v, 20).toLowerCase(); if (!s || s === 'me') return me(); if (s === 'team' || s === 'unassigned') return ''; return K.PEOPLE.find(p => p.toLowerCase() === s) || me(); };
-function leadOut(l) { return { ...(l.booked ? { booked_on_our_page: K.fmtWhen(l.booked.at), came_from: l.booked.from || 'unknown' } : {}), id: l.id, name: l.name, town: l.town || '', trade: l.trade || '', phone: l.phone || '', email: l.email || '', status: l.status || 'Not called', owner: l.owner || '', next_follow_up: l.next || '', score: K.score(l), reviews: l.reviews ?? null, rating: l.rating ?? null, facebook_ads: K.adWords(l), their_time: K.when(l).there, open_now: K.when(l).text }; }
+function leadOut(l) { return { ...(l.booked ? { booked_on_our_page: K.fmtWhen(l.booked.at), came_from: l.booked.from || 'unknown' } : {}), id: l.id, name: l.name, town: l.town || '', trade: l.trade || '', phone: l.phone || '', email: l.email || '', status: l.status || 'Not called', owner: l.owner || '', next_follow_up: l.next || '', ...(l.next && l.nextAt ? { agreed_time: l.nextAt } : {}), score: K.score(l), reviews: l.reviews ?? null, rating: l.rating ?? null, facebook_ads: K.adWords(l), their_time: K.when(l).there, open_now: K.when(l).text }; }
 function findIn(list, v, what) {
   const s = str(v, 160); if (!s) throw new Error(`Say which ${what}.`);
   const byId = list.find(x => x.id === s); if (byId) return byId;
@@ -336,35 +338,42 @@ function toolsFor(m) {
     { id: { type: 'string', description: 'Lead id, or the exact business name' } }, ['id'],
     i => { const l = findLead(i.id); return { ...leadOut(l), state: l.state || '', website: l.website || '', ask_for: l.askFor || '', why_call: [l.why, ...K.reasons(l)].filter(Boolean).join('. '), notes: String(l.notes || '').slice(-800), in_email_campaign: !!(l.seq && !l.seq.stopped), is_client: !!l.clientId, history: (l.log || []).slice(0, 8).map(x => `${K.fmtWhen(x.at)} ${x.by || ''}: ${x.text}`) }; });
 
-  add('log_call', 'Log a phone call with a lead: sets the status from the outcome and the next follow-up date (no_answer defaults to 2 days out, or a month after 4 tries; call_back to tomorrow). With a time, a call back or meeting also gets a reminder. Counts toward today\'s calls. Returns the updated lead.',
+  add('log_call', 'Log a phone call with a lead: sets the status from the outcome and the next follow-up date (no_answer defaults to 2 days out, or a month after 4 tries; call_back to tomorrow). Somebody the team is already talking with keeps their status and any booked call after no_answer, and rests a week after 4 tries. booked_meeting needs next_follow_up and time, so ask for them first. With a time, a call back or meeting also gets a reminder. Counts toward today\'s calls. Returns the updated lead.',
     { id: { type: 'string', description: 'Lead id, or the exact business name' }, outcome: { type: 'string', enum: Object.keys(ST) }, note: { type: 'string', description: 'What they said, short' }, next_follow_up: { type: 'string', description: 'YYYY-MM-DD' }, time: { type: 'string', description: 'HH:MM, 24-hour, in the user\'s time: when to call back or meet' } }, ['id', 'outcome'],
     i => {
       const l = findLead(i.id), o = ST[str(i.outcome, 20)]; if (!o) throw new Error('Unknown outcome.');
-      const patch = {};
-      if (o[1]) patch.status = o[1];
-      if (isDate(i.next_follow_up)) patch.next = i.next_follow_up; else patch.next = i.outcome === 'no_answer' ? LIB.retry(l) : o[2] != null ? LIB.workday(o[2]) : o[1] ? '' : l.next || '';
-      const time = patch.next && isTime(i.time) && /^(call_back|booked_meeting)$/.test(i.outcome) ? i.time : '';
-      patch.nextAt = time;
+      const day = isDate(i.next_follow_up) ? i.next_follow_up : '', miss = i.outcome === 'no_answer', talked = i.outcome === 'talked', booked = i.outcome === 'booked_meeting';
+      const stays = !!l.nextAt && LIB.isWarm(l) && LIB.ahead(l) && (miss || talked || (booked && !day)); // a call on the calendar only moves when they pick a new time
+      const status = LIB.isClient(l) && /^(call_back|booked_meeting)$/.test(i.outcome) ? l.status : o[1]; // a client stays a client
+      const patch = miss ? LIB.missed(l) : { ...(status ? { status } : {}), next: o[2] != null ? LIB.workday(o[2]) : booked || (talked && LIB.isWarm(l) && !LIB.isClient(l) && !LIB.ahead(l)) ? LIB.workday(1) : o[1] ? '' : l.next || '', nextAt: '' };
+      if (stays) Object.assign(patch, { next: l.next, nextAt: l.nextAt }); else if (day) Object.assign(patch, { next: day, nextAt: '' });
+      const time = !stays && isTime(i.time) && (day ? /^(call_back|booked_meeting)$/.test(i.outcome) : i.outcome === 'call_back') ? i.time : '';
+      if (time) patch.nextAt = time;
+      const last = l.log?.[0], same = booked && !!day && !l.nextAt && /^Called: Booked a meeting/.test(last?.text || '') && (last.by || '') === me() && Date.now() - last.at < 9e5; // only now with the day and time, so it's still one call
       if (!l.owner && me()) patch.owner = me();
       const note = str(i.note, 500);
       if (note) patch.notes = [l.notes, `${fmtDate(Date.now())}: ${note}`].filter(Boolean).join('\n');
       const undo = leadUndo(l, [...Object.keys(patch), 'log']);
-      K.logLead(l.id, `Called: ${o[0]}${note ? ' — ' + note : ''}`, patch);
+      K.logLead(l.id, same && !note ? last.text : `Called: ${o[0]}${note ? ' — ' + note : ''}`, patch, same);
       const steps = [undo];
       if (time) { // so the reminder speaks up when it's time, same as on the Outbound tab
         const tid = 't' + K.rid(); steps.push({ col: 'tasks', id: tid, created: true });
         K.saveDoc('tasks', tid, { text: `${i.outcome === 'call_back' ? 'Call back' : 'Meeting with'} ${l.name}${l.phone ? ', ' + l.phone : ''}`, due: patch.next, time, who: me(), done: false, by: me() }, true);
       }
-      did(m, `Logged a call with ${l.name}: ${o[0].toLowerCase()}${patch.next ? `, ${i.outcome === 'booked_meeting' ? 'on' : 'follow up'} ${fmtDate(patch.next)}${time ? ` at ${clock12(time)}` : ''}` : ''}`, steps, { kind: 'lead', id: l.id });
-      return { ok: true, lead: leadOut(S.leads[l.id]), calls_today: callsOn(today(), me()) };
+      did(m, `Logged a call with ${l.name}: ${o[0].toLowerCase()}${stays ? `. Your call ${K.out.spoken(l.next, l.nextAt)} stays` : patch.next ? `, ${booked && time ? 'on' : 'follow up'} ${fmtDate(patch.next)}${time ? ` at ${clock12(time)}` : ''}` : ''}`, steps, { kind: 'lead', id: l.id });
+      const hint = stays ? 'They still have a call booked, so that day and time stayed. Log booked_meeting with a new day and time to move it.' : booked && !time ? `No meeting is saved yet, because the ${day ? 'time is' : 'day and time are'} missing. Ask for ${day ? 'it' : 'both'}, then log booked_meeting again with the day and the time. It stays one call.` : miss && LIB.isWarm(l) ? `They keep the status "${l.status}", because the team is already talking with them.` : '';
+      return { ok: true, lead: leadOut(S.leads[l.id]), calls_today: callsOn(today(), me()), ...(hint ? { hint } : {}) };
     });
 
   add('update_lead', 'Change a lead: status, owner, next follow-up date, or add a note. Use log_call instead when the user made a call. Status "Messaged" means the user wrote to them on Facebook; it comes back in two workdays.',
     { id: { type: 'string', description: 'Lead id, or the exact business name' }, status: { type: 'string', enum: K.STATUSES }, owner: { type: 'string', description: 'Kris, Brody, Joey, me, or unassigned' }, next_follow_up: { type: 'string', description: 'YYYY-MM-DD, or "none" to clear' }, add_note: { type: 'string' }, email: { type: 'string' }, phone: { type: 'string' } }, ['id'],
     i => {
       const l = findLead(i.id), patch = {}, bits = [];
+      if (i.status === 'No answer' && LIB.isWarm(l)) throw new Error(`${l.name} is on "${l.status}", and a missed call doesn't change that. Use log_call with no_answer.`);
       if (i.status && K.STATUSES.includes(i.status)) { patch.status = i.status; bits.push(`status ${i.status}`); }
       if (patch.status === 'Messaged' && K.groups) Object.assign(patch, { fbg: K.groups.mark(l), next: LIB.workday(2), nextAt: '' });
+      else if (patch.status === 'Booking call' && !LIB.ahead(l)) Object.assign(patch, { next: LIB.workday(1), nextAt: '' }); // no day yet, so they come back until there is one
+      else if (patch.status === 'Replied' && LIB.onRetry(l)) Object.assign(patch, { next: '', nextAt: '' }); // they got back to us, so they're on top now
       if (i.owner != null && i.owner !== '') { patch.owner = person(i.owner); bits.push(`owner ${patch.owner || 'nobody'}`); }
       if (i.next_follow_up === 'none') { patch.next = patch.nextAt = ''; bits.push('no follow-up'); } else if (isDate(i.next_follow_up)) { patch.next = i.next_follow_up; patch.nextAt = ''; bits.push(`follow up ${fmtDate(i.next_follow_up)}`); }
       if (i.add_note) { patch.notes = [l.notes, `${fmtDate(Date.now())}: ${str(i.add_note, 800)}`].filter(Boolean).join('\n'); bits.push('note added'); }

@@ -235,32 +235,42 @@ function unwork(id) {
   mergeLeads(); refresh();
   return (wq['leads/' + id] || Promise.resolve()).then(() => del('leads/' + id));
 }
+/* The newest line in a lead's history also keeps what the lead was before it (`was`), so a wrong tap
+   can be taken back in full, also after a reload or on another phone. */
 function logLead(id, text, extra = {}, redo = false) {
   const l = S.leads[id]; if (!l) return;
-  const old = l.log || [];
-  const log = [{ at: redo ? old[0].at : Date.now(), by: S.me || '', text }, ...old.slice(redo ? 1 : 0)].slice(0, 60);
-  return saveLead(id, { log, ...extra });
+  const old = l.log || [], x = redo ? old[0] : { at: Date.now(), was: { status: l.status || 'Not called', next: l.next || '', nextAt: l.nextAt || '' } };
+  return saveLead(id, { log: [{ ...x, by: S.me || '', text }, ...old.slice(redo ? 1 : 0).map(({ was, ...e }) => e)].slice(0, 60), ...extra });
 }
 /* A different answer within five minutes fixes the last one instead of adding to it, so one phone
-   call never counts as two. An entry with a note stays. */
+   call never counts as two. An entry with a note stays. Writing to them, or hearing back, is a second
+   thing and not a fix, whichever came first. */
 function isRedo(l, text) {
-  const x = l.log?.[0];
-  return !!x && x.text !== text && /^(Called|Status): /.test(x.text) && !x.text.includes(' — ') && (x.by || '') === (S.me || '') && Date.now() - x.at < 3e5;
+  const x = l.log?.[0]; if (!x || x.text === text || !/^(Called|Status): /.test(x.text) || x.text.includes(' — ') || (x.by || '') !== (S.me || '') || Date.now() - x.at > 3e5) return false;
+  return LIB.outcome(x.text) ? !!LIB.outcome(text) || text === 'Status: Not called' : /^Status: /.test(text);
 }
-/* The status menu brings people back on the same day the call buttons do. A day somebody picked stays. */
+/* the day a call result or a status brings them back by itself */
+const autoDay = (text, l) => ({ none: LIB.retry(l), back: LIB.workday(1), booked: LIB.workday(1) })[LIB.outcome(text)] || (text === 'Status: Messaged' ? LIB.workday(2) : '');
+/* the lead from before the answer that is being fixed, so the fix doesn't build on the mistake. A day picked since then stays */
+function beforeFix(l) {
+  const x = l.log[0], p = x.was, was = { ...l, log: l.log.slice(1) };
+  was.status = p ? p.status : LIB.outcome(x.text) === 'none' ? l.status : 'Not called';
+  if (!l.next || l.next === autoDay(x.text, was)) Object.assign(was, { next: p?.next || '', nextAt: p?.nextAt || '' });
+  return was;
+}
+const stays = (l, miss = true) => `${miss ? 'Missed call saved' : 'Saved'}. ${l.nextAt ? `Your call with them ${K.out.spoken(l.next, l.nextAt)} stays` : `They stay on “${l.status}”${l.next ? ` and come back ${K.out.spoken(l.next, '')}` : ''}`}.`;
+/* The status menu brings people back on the same day the call buttons do. A day somebody picked stays.
+   "No answer" on somebody we're already talking with is a missed call, not a new status. */
 function setStatus(id, st) {
   const l = S.leads[id]; if (!l) return;
-  const msg = st === 'Messaged', text = `Status: ${st}`, redo = isRedo(l, text) && !(msg && LIB.outcome(l.log[0].text)), was = redo ? { ...l, log: l.log.slice(1) } : l; // a message after a call is a second thing, not a fix
-  const auto = s => s === 'No answer' ? LIB.retry(was) : s === 'Call back' ? LIB.workday(1) : s === 'Messaged' ? LIB.workday(2) : '';
-  const picked = l.next && !(redo && l.next === auto(l.status)) ? l.next : '';
-  const next = auto(st) ? (picked > today() ? picked : auto(st)) : st === 'Booking call' ? picked
-    : /^(Not called|Not interested|Wrong number)$/.test(st) ? '' : l.next || '';
-  const extra = { status: st };
-  if (next !== (l.next || '')) { extra.next = next; extra.nextAt = ''; }
+  const msg = st === 'Messaged', text = `Status: ${st}`, redo = isRedo(l, text), was = redo ? beforeFix(l) : l;
+  const miss = st === 'No answer' && LIB.isWarm(was) && LIB.missed(was), auto = autoDay(text, was), kept = LIB.ahead(was) && !LIB.onRetry(was);
+  const next = miss ? miss.next : auto ? (kept ? was.next : auto) : /^(Not called|Not interested|Wrong number)$/.test(st) || (st === 'Replied' && LIB.onRetry(was)) ? '' : was.next || ''; // they got back to us, so they're on top now
+  const extra = { status: miss ? miss.status : st, next, nextAt: next && next === was.next ? (miss || was).nextAt || '' : '' };
   if (!l.owner && S.me && (msg || LIB.outcome(text))) extra.owner = S.me;
   if (K.groups) { if (msg) extra.fbg = K.groups.mark(was); else if (redo && l.log[0].text === 'Status: Messaged') extra.fbg = K.groups.unmark(l); }
-  if (auto(st)) toast(`Back on your list ${fmtDate(next)}.`);
-  return logLead(id, text, extra, redo);
+  if (miss) toast(stays(extra)); else if (st === 'Booking call') { if (!(kept && extra.nextAt)) toast('Now save the day and time on their page.'); } else if (auto) toast(`Back on your list ${fmtDate(next)}.`);
+  return logLead(id, miss ? 'Called: No answer' : text, extra, redo);
 }
 function saveSettings(patch) {
   S.settings = { ...S.settings, ...patch };
@@ -933,7 +943,8 @@ function dLead(id) {
     ${field('next', 'Next follow-up', 'date')}
   </div>
   <h3>Log a call</h3>
-  <div class="row" style="margin:8px 0 16px">${[['No answer', 'No answer', 2], ['Call back', 'Call back', 1], ['Booked a meeting', 'Booking call', null], ['Not interested', 'Not interested', null], ['Wrong number', 'Wrong number', null]].map(([t, st, d]) => `<button class="sm" data-act="quickLog" data-id="${esc(id)}" data-st="${esc(st)}" data-d="${d ?? ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  <div class="row" style="margin:8px 0 16px">${[['No answer', 'No answer'], ['Call back', 'Call back'], ['Booked a meeting', 'Booking call'], ['Not interested', 'Not interested'], ['Wrong number', 'Wrong number']].map(([t, st]) => `<button class="sm" data-act="quickLog" data-id="${esc(id)}" data-st="${esc(st)}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  ${l.status === 'Booking call' && !(l.nextAt && l.next >= today()) ? K.reach?.bookBox(l, 'call') || '' : ''}
   <label>Notes<textarea data-lf="notes" data-id="${esc(id)}" placeholder="What they said, who to ask for, best time to call…">${esc(l.notes || '')}</textarea></label>
   <details style="margin-top:14px"><summary>Contact details</summary><div class="kv" style="margin-top:10px">
     ${field('name', 'Business name')}${field('askFor', 'Ask for')}${field('phone', 'Phone', 'tel')}${field('email', 'Email', 'email')}${field('website', 'Website', 'url')}${field('fb', 'Facebook page', 'url')}${field('town', 'Town')}${field('state', 'State')}${field('trade', 'Trade')}${field('reviews', 'Reviews', 'number', 'min="0"')}${field('rating', 'Rating', 'number', 'min="0" max="5" step="0.1"')}
@@ -1291,7 +1302,8 @@ async function readReplies(quiet) {
       if (t.who?.kind !== 'lead') continue;
       const l = S.leads[t.who.id];
       if (l && t.theirs && SAYS_STOP.test(t.snippet || '')) { if (!suppressed(t.from)) { await addSuppress(t.from, 'Replied stop'); stopped++; } continue; }
-      if (l && (l.status === 'Emailed' || (l.seq && !l.seq.stopped && !STOP.has(l.status)))) { await logLead(l.id, 'Replied by email', { status: 'Replied', repliedAt: t0(t) || Date.now(), seq: l.seq ? { ...l.seq, stopped: true } : null }); moved++; }
+      const called = l && t.theirs && /^(Not called|No answer)$/.test(l.status) && t0(t) > (num(l.repliedAt) || 0) && (l.log || []).some(x => /^(Sent|Drafted) an email/.test(x.text)); // we wrote, then called and nobody picked up
+      if (l && (l.status === 'Emailed' || called || (l.seq && !l.seq.stopped && !STOP.has(l.status)))) { await logLead(l.id, 'Replied by email', { status: 'Replied', repliedAt: t0(t) || Date.now(), seq: l.seq ? { ...l.seq, stopped: true } : null, ...(l.nextAt && LIB.ahead(l) ? {} : { next: '', nextAt: '' }) }); moved++; }
     }
     if (stopped && !quiet) toast(`${plural(stopped, 'lead')} asked to stop, so ${stopped === 1 ? 'it\'s' : 'they\'re'} on the do-not-email list.`);
     if (moved && !quiet) toast(`${plural(moved, 'lead')} replied — moved to “Replied” and their follow-ups stopped.`);
@@ -1350,7 +1362,8 @@ async function replyOut(asDraft) {
 async function applyStatus() {
   const I = S.inbox, who = I.threads.find(x => x.id === I.open)?.who, st = I.tri?.suggested_status;
   if (who?.kind !== 'lead' || !STATUSES.includes(st)) return;
-  await logLead(who.id, `Status set to ${st} from an email reply`, { status: st });
+  const l = S.leads[who.id], up = st === 'Booking call' ? !LIB.ahead(l) : st === 'Replied' && LIB.onRetry(l); // on top now, not on the day an earlier call had set
+  await logLead(who.id, `Status set to ${st} from an email reply`, { status: st, ...(up ? { next: st === 'Replied' ? '' : today(), nextAt: '' } : {}) });
   toast(`Lead set to ${st}.`);
 }
 async function addSuppress(email, reason) {
@@ -1501,10 +1514,13 @@ const ACT = {
     setTimeout(() => { const n = $('#drawer details'); if (n) n.open = true; }, 0);
   },
   quickLog: d => {
-    const l = S.leads[d.id] || {}, text = `Called: ${d.t}`, redo = isRedo(l, text), was = redo ? { ...l, log: l.log.slice(1) } : l;
-    const extra = { status: d.st, nextAt: '', next: d.d === '' ? '' : d.st === 'No answer' ? LIB.retry(was) : LIB.workday(+d.d) };
+    const l = S.leads[d.id]; if (!l) return;
+    const text = `Called: ${d.t}`, redo = isRedo(l, text), was = redo ? beforeFix(l) : l, miss = d.st === 'No answer';
+    const client = LIB.isClient(was) && /^(Call back|Booking call)$/.test(d.st), set = d.st === 'Booking call' && was.nextAt && LIB.ahead(was); // already on the calendar, so they only said yes again
+    const extra = miss ? LIB.missed(was) : { status: client ? was.status : d.st, next: set ? was.next : autoDay(text, was), nextAt: set ? was.nextAt : '' };
     if (!l.owner && S.me) extra.owner = S.me;
     logLead(d.id, text, extra, redo);
+    if (client || (miss && LIB.isWarm(extra))) toast(stays(extra, miss));
   },
   adMark: d => { const l = S.leads[d.id]; if (l) saveLead(d.id, { adSt: (l.adSt || '') === d.v ? '' : d.v }); },
   aiScript: d => aiScript(d.id), aiObj: d => aiObj(d.id), makeClient: d => makeClient(d.id),
@@ -1540,12 +1556,13 @@ $('#drawerwrap').addEventListener('click', e => { if (e.target.id === 'drawerwra
 // preventDefault on an Escape that closes something, so it doesn't also stop a reading aloud
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#modalwrap').hidden) { e.preventDefault(); closeModal(false); } else if (S.open) { e.preventDefault(); closeDrawer(); } } });
 
+const showStatus = el => { el.value = S.leads[el.dataset.id]?.status || 'Not called'; }; // a missed call can leave the status as it was
 const CH = {
   fstatus: el => { S.f.status = el.value; S.f.page = 0; renderLeadRows(); },
   fowner: el => { S.f.owner = el.value; S.f.page = 0; renderLeadRows(); },
   ftrade: el => { S.f.trade = el.value; S.f.page = 0; renderLeadRows(); },
   fsort: el => { S.f.sort = el.value; S.f.page = 0; renderLeadRows(); },
-  rowStatus: el => setStatus(el.dataset.id, el.value),
+  rowStatus: el => { setStatus(el.dataset.id, el.value); showStatus(el); },
   rowOwner: el => saveLead(el.dataset.id, { owner: el.value }),
   findSel: el => { S.find.sel[el.dataset.i] = el.checked; const b = $('[data-act=addFound]'); if (b) b.textContent = `Add ${Object.values(S.find.sel).filter(Boolean).length} to leads`; },
   impSheet: el => { S.imp.sheets[+el.dataset.i].on = el.checked; },
@@ -1565,7 +1582,7 @@ document.addEventListener('change', e => {
     if (k === 'reviews' || k === 'rating') v = num(v);
     if (k === 'website' || k === 'fb') v = safeUrl(v) || (v ? 'https://' + v.replace(/^\w+:\/\//, '') : '');
     if (k === 'email') v = v.trim();
-    if (k === 'status') { setStatus(id, v); return; }
+    if (k === 'status') { setStatus(id, v); showStatus(el); return; }
     saveLead(id, k === 'next' ? { next: v, nextAt: '' } : { [k]: v }); return; // a new day drops the old call-back time
   }
   if (el.dataset.cl) {

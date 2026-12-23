@@ -147,11 +147,12 @@ function holiday(ymd) {
 }
 /* '' when cold calls are fine that day, else the reason they aren't */
 const noCalls = ymd => holiday(ymd) || (new Date(ymd + 'T12:00:00').getDay() === 0 ? 'Sunday' : '');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 /* n days from now, moved to the next weekday that isn't a holiday */
 function workday(n, from = new Date()) {
   const d = new Date(from); d.setDate(d.getDate() + n);
   for (let i = 0; i < 10; i++) {
-    const s = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const s = ymd(d);
     if (d.getDay() % 6 && !holiday(s)) return s;
     d.setDate(d.getDate() + 1);
   }
@@ -159,14 +160,32 @@ function workday(n, from = new Date()) {
 
 /* ---------- what a history entry says about a call ---------- */
 const OUTCOMES = [['none', /^(No answer|Left voicemail|Left a voicemail)/i], ['booked', /^Book(ed|ing call)/i], ['back', /^Call back/i], ['no', /^Not interested/i], ['wrong', /^Wrong number/i], ['talked', /^Talked/i]];
-/* tries in a row nobody picked up. After REST of them a lead rests for a month */
+/* people we're already talking with. A call nobody answers never puts one of them back with the cold leads */
+const WARM = ['Replied', 'Call back', 'Booking call', 'Free trial', 'Sold'];
+const isWarm = l => WARM.includes(l?.status);
+const isClient = l => /^(Free trial|Sold)$/.test(l?.status || '');
+/* tries in a row nobody picked up, since we last heard from them. After REST of them a cold lead rests for a month and a warm one for a week */
 const REST = 4;
+const HEARD = /^(Replied|Answered on Facebook|Booked|Moved their booked call|Meeting set|Status: Replied|Status set to (Replied|Booking call)|[^:]{1,24}: status (Replied|Call back|Booking call))/;
 function tries(l) {
   let n = 0;
-  for (const x of l.log || []) { const o = outcome(x.text); if (o === 'none') n++; else if (o) break; }
+  for (const x of l.log || []) { const o = outcome(x.text); if (o === 'none') n++; else if (o || HEARD.test(x.text)) break; }
   return n;
 }
-const retry = (l, voicemail) => workday(tries(l) + 1 >= REST ? 30 : voicemail ? 3 : 2);
+const retry = (l, voicemail) => workday(tries(l) + 1 >= REST ? (isWarm(l) ? 7 : 30) : voicemail ? 3 : 2);
+/* true when a missed call set the day they come back, and nobody has picked another since */
+function onRetry(l) {
+  const x = (l.log || []).find(e => outcome(e.text));
+  return !!x && !!l.next && !l.nextAt && outcome(x.text) === 'none' && [2, 3, 7, 30].some(n => workday(n, new Date(x.at)) === l.next);
+}
+/* the day they come back, or the time we agreed on, is still to come */
+const ahead = (l, at = new Date()) => { const d = ymd(at); return !!l?.next && (l.next > d || (l.next === d && !!l.nextAt && l.nextAt > `${pad(at.getHours())}:${pad(at.getMinutes())}`)); };
+/* what a call nobody answered does to a lead. A warm one stays what it is, and so does a day or a meeting still to come */
+function missed(l, voicemail) {
+  if (!isWarm(l)) return { status: 'No answer', next: retry(l, voicemail), nextAt: '' };
+  const keep = ahead(l) || l.status === 'Sold'; // a paying client is followed up on their own page
+  return { status: l.status, next: keep ? l.next || '' : retry(l, voicemail), nextAt: keep ? l.nextAt || '' : '' };
+}
 /* '' when it wasn't a call. "Called: …" comes from the call buttons, "Status: …" from someone changing the status by hand */
 function outcome(text) {
   const m = /^(Called|Status): (.+)$/s.exec(String(text || '')); if (!m) return '';
@@ -275,7 +294,7 @@ const tabDay = (name, now = new Date()) => {
 };
 
 root.KBP_LIB = {
-  PEOPLE, STATUSES, ZONES, ZONE, num, digits, hash, phoneKey, leadKey, leadId, stateOf, areaZone, zoneOf, zoneClock, gap, fmtMin, fmtSpan, mins, hhmm, windowOf, callState, closes, outcome, answered, REST, tries, retry,
+  PEOPLE, STATUSES, ZONES, ZONE, num, digits, hash, phoneKey, leadKey, leadId, stateOf, areaZone, zoneOf, zoneClock, gap, fmtMin, fmtSpan, mins, hhmm, windowOf, callState, closes, outcome, answered, REST, tries, retry, isWarm, isClient, onRetry, ahead, missed,
   holiday, noCalls, workday, parseSkip, skipped, askName, cellVal, rowsToLeads, slim, pack, unpack, tabDay, STATE_NAME
 };
 })(typeof window === 'undefined' ? globalThis : window);
