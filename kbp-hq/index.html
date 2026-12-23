@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KBP HQ</title>
-<meta name="claude:search" content="KBP HQ is an agency command center led by Jarvis, a chat and voice AI assistant that briefs the team, logs calls, tracks free trials, sets reminders and writes emails for approval. Outbound deals out the leads that are open for business right now across US time zones. Each client links to their Meta ads, which can be made, turned on and paused here. New leads from those ads are announced by name, and each client gets a weekly report. Also a dashboard with MRR and ARR, a lead finder and pipeline, mass email outreach with approvals and results, client requests, ad plans and scripts.">
+<meta name="claude:search" content="KBP HQ is an agency command center led by Jarvis, a chat and voice AI assistant that briefs the team, logs calls, tracks free trials, sets reminders and writes emails for approval. Outbound deals out the leads that are open for business right now across US time zones. Each client links to their Meta ads, which can be made, turned on and paused here. New leads from those ads are announced by name, and each client gets a weekly report. Also a dashboard with MRR and ARR, a lead finder and pipeline, outreach by email and in Facebook groups with follow-ups and results, client requests, ad plans and scripts.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","menu-bar","shortcuts"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -132,7 +132,8 @@ tr.click:hover td{background:var(--panel2)}
 .log{display:grid;gap:6px;font-size:14px}
 .log div{background:var(--panel);border-radius:8px;padding:8px 10px}
 .pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;background:var(--panel);border-radius:10px;padding:12px 14px;border:1px solid var(--line)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--nav);color:#fff;padding:12px 18px;border-radius:12px;z-index:60;max-width:calc(100% - 32px);font-weight:600;box-shadow:0 8px 30px rgb(0 0 0 / .3)}
+#toasts{position:fixed;left:16px;right:16px;bottom:20px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{background:var(--nav);color:#fff;padding:12px 18px;border-radius:12px;max-width:100%;font-weight:600;box-shadow:0 8px 30px rgb(0 0 0 / .3)}
 .toast.bad{background:#9b0d36}
 .spin{display:inline-block;width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -421,6 +422,7 @@ button[data-act=gOn]{min-height:44px}
 .adfile:focus-within{outline:3px solid var(--pink);outline-offset:2px}
 .adtwo>.grid{align-content:start}
 .adst{gap:8px 12px}
+#drawer .adst{margin-bottom:14px}
 .adst .tabs button{padding:6px 12px;font-size:14px}
 .admock{overflow:hidden;border-radius:12px;border:1px solid #cfd9dd;background:#fff;color:#0d1b22;color-scheme:light;font-size:15px}
 .adtop{display:flex;gap:10px;align-items:center;padding:12px 14px 0}
@@ -472,6 +474,34 @@ button[data-act=gOn]{min-height:44px}
 .rcmail input,.rcmail textarea,.rcform input,.rcform textarea{font-weight:400;color:var(--ink)}
 .rctest,.rcbook{display:grid;gap:8px;align-content:start}
 .rcbook{margin-top:14px}
+.rctabs{margin-top:14px}
+.rctabs .btn{gap:8px;min-height:44px;padding:8px 16px;font-size:15px}
+.rctabs [aria-current]{background:light-dark(#06222e,#dcf0f7);color:light-dark(#fff,#06222e);border-color:light-dark(#06222e,#dcf0f7)}
+.rcn{min-width:22px;padding:1px 7px;border-radius:99px;background:var(--pinksoft);color:var(--pinkdeep);font-size:13px;text-align:center}
+/* ---------- Facebook groups: who to write to, who answered, where to look ---------- */
+.rcmail .btn,.rccols .adfile,.rccols .spread .sm,.rcrow .btn,.fgchips .btn,.fgidea .btn,.fgidea button,.fgbox .btn,.fgbtns .btn,.fgset button{min-height:44px}
+.fgstep{margin:16px 0 10px}
+.fgchips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+.fgwhere{margin-top:12px}
+.fgbox{display:grid;gap:8px}
+.fgbox textarea,.fgbox input{color:var(--ink);font-weight:400}
+.fgbox .row,.fgbtns{gap:8px}
+.fgbtns{margin-top:10px}
+.rccols h2+.rcmail,.rccols p+.rcmail,.rccols h2+.rcrow,.rccols h2+.fgwait,.rccols .spread+.rcrow,.rccols .note+.fgwait{margin-top:12px}
+.fgsaid{margin:0;padding:12px 14px;border-radius:10px;background:var(--panel2);overflow-wrap:anywhere}
+.fgsaid span{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
+.fgcall{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;background:var(--oksoft)}
+.fgcall p{flex:1 1 240px}
+.fgwait{padding:0 0 12px;border-top:1px solid var(--line)}
+.fgwait .rcrow{border-top:0}
+.fgwait .rcbook{margin-top:12px}
+.fgback{min-height:44px;font-size:14px;font-weight:500;color:var(--mute);text-decoration:underline}
+.fgset{display:grid;gap:10px;max-width:320px;padding:10px 0 4px}
+.fgset button{justify-self:start}
+.fgidea{margin-top:14px}
+.fgidea button{flex:none}
+.fgidea>div{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0}
+.fgname{justify-content:flex-start;text-align:left;background:none;border-color:transparent;padding-left:0!important;color:var(--info);text-decoration:underline;font-weight:500}
 /* ---------- Calendar ---------- */
 .calhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
 .calhead>*{margin:0}.calhead .sm{min-height:44px}
@@ -537,6 +567,8 @@ h3+.fday{margin-top:0}
 .chart .col:hover path{opacity:.8}
 details.plain{background:none;padding:10px 0 0}
 details.plain summary{font-size:14px;color:var(--mute)}
+.rccols details.plain{padding-top:0}
+.rccols details.plain summary{padding:10px 0;line-height:24px}
 .tip{position:fixed;z-index:70;pointer-events:none;display:grid;max-width:240px;padding:7px 11px;border-radius:9px;background:#06222e;color:#fff;border:1px solid #28566b;font-size:13px;line-height:1.35}
 .tip[hidden]{display:none}
 .tip b{font-size:15px}.tip span{color:#cfe6ee}
@@ -555,7 +587,7 @@ details.plain summary{font-size:14px;color:var(--mute)}
       <a href="#outbound">Outbound</a>
       <a href="#leads">Leads</a>
       <a href="#find">Find leads</a>
-      <a href="#email">Mass outreach</a>
+      <a href="#groups">Mass outreach</a>
       <a href="#inbox">Replies</a>
       <a href="#audit">Ad plan</a>
       <a href="#clients">Clients</a>
@@ -580,6 +612,7 @@ details.plain summary{font-size:14px;color:var(--mute)}
 <script src="care.js"></script>
 <script src="outbound.js"></script>
 <script src="outreach.js"></script>
+<script src="groups.js"></script>
 <script src="dashboard.js"></script>
 <script src="app.js"></script>
 </body>

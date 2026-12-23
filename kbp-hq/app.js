@@ -2,8 +2,8 @@
    Runs as a Claude artifact: data lives in the artifact's shared db, AI comes from
    the `sample` capability, email from the viewer's Gmail connector.
    leadlib.js holds the lead, time zone and calling-hours logic. ads.js (Meta ads per client),
-   jarvis.js, outbound.js, outreach.js (the mass outreach screen) and dashboard.js add their screens
-   through the K object below. */
+   jarvis.js, outbound.js, outreach.js and groups.js (mass outreach: email and Facebook groups) and
+   dashboard.js add their screens through the K object below. */
 {
 'use strict';
 
@@ -13,7 +13,7 @@ const { PEOPLE, STATUSES, num, digits, hash, leadId, rowsToLeads } = LIB;
 const BOOK = { slug: '8d61c065-c789-4f41-9e32-b52a1f33ec9d', title: 'KBP Agency — leads' }; // the first leads workbook; later ones are listed in meta/books
 const GROUPS = [
   { key: 'call', label: 'To call', st: ['Not called', 'No answer', 'Call back'] },
-  { key: 'emailed', label: 'Emailed', st: ['Emailed'] },
+  { key: 'emailed', label: 'Written to', st: ['Emailed', 'Messaged'] },
   { key: 'talking', label: 'Talking', st: ['Replied', 'Booking call'] },
   { key: 'trial', label: 'Free trial', st: ['Free trial'] },
   { key: 'won', label: 'Won', st: ['Sold'] },
@@ -39,8 +39,8 @@ const DEF = {
   skip: '' // never-call rules, one per line, like "PA: window, pressure wash"
 };
 const NUMS = ['price', 'goal', 'dailyCap', 'trialDays', 'callsPerMeeting', 'meetingsPerClient'];
-const VIEWS = ['jarvis', 'today', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'email', 'inbox', 'clients', 'setup'];
-const COLS = ['leads', 'clients', 'tickets', 'campaigns', 'sends', 'suppress', 'tasks', 'events', 'people', 'stock', 'prep', 'batches'];
+const VIEWS = ['jarvis', 'today', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'email', 'groups', 'inbox', 'clients', 'setup'];
+const COLS = ['leads', 'clients', 'tickets', 'campaigns', 'sends', 'suppress', 'tasks', 'events', 'people', 'stock', 'prep', 'batches', 'fbgroups'];
 const NEWEST = { stock: 14, prep: 30 }; // batches kept on screen, newest first; a lead someone worked never drops out
 const PAGE = 50;
 
@@ -68,7 +68,7 @@ const emailOk = e => /^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(String(e || ''
 
 /* ---------- state ---------- */
 const S = {
-  leads: {}, clients: {}, tickets: {}, campaigns: {}, sends: {}, suppress: {}, tasks: {}, events: {}, people: {}, batches: {}, memory: [],
+  leads: {}, clients: {}, tickets: {}, campaigns: {}, sends: {}, suppress: {}, tasks: {}, events: {}, people: {}, batches: {}, fbgroups: {}, memory: [],
   rev: 0, leadDocs: {}, stock: {}, prep: {}, books: [], auto: [], skipN: 0, // S.leads is built from these by mergeLeads
   settings: { ...DEF }, loaded: {}, dbErr: '', noDb: false, slow: false,
   me: lsGet('kbp.me') || '',
@@ -82,7 +82,7 @@ const S = {
   inbox: { threads: [], busy: false, err: '', open: null, thread: null, tri: null, triBusy: false, reply: '', checked: 0 },
   ai: {}
 };
-const cap = { db: null, mcp: null, sample: null, dl: null, web: false, tried: false };
+const cap = { db: null, mcp: null, sample: null, dl: null, web: false, img: null, tried: false }; // img: how many pictures AI takes at once, and which kinds
 
 /* ---------- toasts & dialogs ---------- */
 function toast(msg, bad) {
@@ -113,7 +113,7 @@ async function boot() {
   }).catch(() => { S.noDb = true; refresh(); });
   use('sample').then(async s => {
     cap.sample = s;
-    if (s) { try { cap.web = !!(await s.limits())?.webSearch; } catch { cap.web = false; } }
+    if (s) { try { const L = await s.limits(); cap.web = !!L?.webSearch; cap.img = num(L?.images?.maxCount) ? L.images : null; } catch { cap.web = false; } }
     cap.tried = true; refresh();
   }).catch(() => { cap.tried = true; refresh(); });
   use('mcp').then(m => { cap.mcp = m; catchUp(); refresh(); }).catch(() => {});
@@ -250,14 +250,15 @@ function isRedo(l, text) {
 /* The status menu brings people back on the same day the call buttons do. A day somebody picked stays. */
 function setStatus(id, st) {
   const l = S.leads[id]; if (!l) return;
-  const text = `Status: ${st}`, redo = isRedo(l, text), was = redo ? { ...l, log: l.log.slice(1) } : l;
-  const auto = s => s === 'No answer' ? LIB.retry(was) : s === 'Call back' ? LIB.workday(1) : '';
+  const msg = st === 'Messaged', text = `Status: ${st}`, redo = isRedo(l, text) && !(msg && LIB.outcome(l.log[0].text)), was = redo ? { ...l, log: l.log.slice(1) } : l; // a message after a call is a second thing, not a fix
+  const auto = s => s === 'No answer' ? LIB.retry(was) : s === 'Call back' ? LIB.workday(1) : s === 'Messaged' ? LIB.workday(2) : '';
   const picked = l.next && !(redo && l.next === auto(l.status)) ? l.next : '';
   const next = auto(st) ? (picked > today() ? picked : auto(st)) : st === 'Booking call' ? picked
     : /^(Not called|Not interested|Wrong number)$/.test(st) ? '' : l.next || '';
   const extra = { status: st };
   if (next !== (l.next || '')) { extra.next = next; extra.nextAt = ''; }
-  if (!l.owner && S.me && LIB.outcome(text)) extra.owner = S.me;
+  if (!l.owner && S.me && (msg || LIB.outcome(text))) extra.owner = S.me;
+  if (K.groups) { if (msg) extra.fbg = K.groups.mark(was); else if (redo && l.log[0].text === 'Status: Messaged') extra.fbg = K.groups.unmark(l); }
   if (auto(st)) toast(`Back on your list ${fmtDate(next)}.`);
   return logLead(id, text, extra, redo);
 }
@@ -301,11 +302,15 @@ function aiErr(e) {
   const c = e?.code;
   if (c === 'not_granted') return 'AI isn\'t allowed for this page. Open KBP HQ in Claude and allow it.';
   if (c === 'rate_limited') return 'AI is busy. Wait a minute, then try again.';
+  if (c === 'image_rejected') return 'One of those pictures couldn\'t be read. Take a new screenshot and try again.';
+  if (c === 'images_unavailable') return 'AI can\'t read pictures in this view. Paste the words instead.';
+  if (c === 'invalid_json') return 'The answer came back cut short. Try again with a bit less at a time.';
   return e?.message || String(c || e);
 }
-async function askJSON(prompt, web) {
+/* the same words within five minutes get the same answer back, so a "write it again" button passes { cache: false } */
+async function askJSON(prompt, web, more = {}) {
   if (!cap.sample) throw new Error('AI isn\'t available here. Open KBP HQ inside Claude.');
-  try { return await cap.sample.json(prompt, web ? { webSearch: true } : {}); } catch (e) { throw new Error(aiErr(e)); }
+  try { return await cap.sample.json(prompt, { ...(web ? { webSearch: true } : {}), ...more }); } catch (e) { throw new Error(aiErr(e)); }
 }
 async function askText(prompt) {
   if (!cap.sample) throw new Error('AI isn\'t available here. Open KBP HQ inside Claude.');
@@ -416,7 +421,13 @@ function refresh() {
   const wait = Math.max(0, 220 - (Date.now() - last));
   rq = setTimeout(() => requestAnimationFrame(flush), wait);
 }
+/* A click only counts if the button that was pressed is still there when the finger or mouse lets go. Typing a
+   note and pressing "No answer" saves the note at the press, so the redraw waits for the release. */
+let held = 0;
+document.addEventListener('pointerdown', () => { held = Date.now(); }, true);
+for (const e of ['pointerup', 'pointercancel']) document.addEventListener(e, () => setTimeout(() => { held = 0; }), true);
 function flush() {
+  if (held && Date.now() - held < 4000) { rq = setTimeout(flush, 60); return; } // a release outside the window is never heard, so not forever
   rq = 0; last = Date.now();
   if (fieldFocused($('#main'))) pendMain = true; else { pendMain = false; renderMain(); }
   if (S.open) { if (fieldFocused($('#drawer'))) pendDrawer = true; else { pendDrawer = false; renderDrawer(); } }
@@ -425,7 +436,7 @@ function flush() {
 document.addEventListener('focusout', () => setTimeout(() => { if ((pendMain || pendDrawer)) refresh(); }, 350));
 
 function renderNav() {
-  const cur = S.view === 'today' ? 'jarvis' : S.view;
+  const cur = S.view === 'today' ? 'jarvis' : S.view === 'email' ? 'groups' : S.view; // two screens, one link
   for (const a of $$('#nav a')) {
     const v = a.getAttribute('href').slice(1);
     if (v === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -904,6 +915,7 @@ function dLead(id) {
     <div><h2>${esc(l.name)}</h2><p class="mute" style="margin:4px 0 0">${esc([[l.town, l.state].filter(Boolean).join(', '), l.trade, l.source && 'from ' + l.source].filter(Boolean).join(' · '))}</p></div></div>
     <button class="ghost" data-act="closeDrawer" aria-label="Close">Close</button></div>
   ${callTime(l) && l.next >= today() && K.out ? `<div class="card flat spread" style="margin-bottom:14px"><div><b>Booked call: ${esc(K.out.spoken(l.next, l.nextAt))}</b>${l.booked ? `<br><span class="small mute">They picked it on your page${l.booked.from ? `. Came from ${esc(l.booked.from)}` : ''}</span>` : ''}</div>${planOf(l) ? '' : `<a class="pill pink" style="font-size:15px;padding:8px 14px;text-decoration:none" href="#audit" data-act="auditFor" data-id="${esc(id)}">Make their two ads</a>`}</div>` : ''}
+  ${K.leadTop.map(f => { try { return f(l); } catch (e) { console.error(e); return ''; } }).join('')}
   <div class="row" style="margin-bottom:14px">
     ${l.phone ? `<a class="pill pink" style="font-size:16px;padding:8px 14px;text-decoration:none" href="tel:${esc(digits(l.phone))}">Call ${esc(l.phone)}</a>` : ''}
     <a class="pill" href="${esc(adLib(l.name))}" target="_blank" rel="noopener">See their ads</a>
@@ -990,7 +1002,7 @@ function vAudit() {
   <div class="spread" style="margin-bottom:16px"><div><h1>Ad plan</h1><p class="mute" style="max-width:66ch">Bring this to a meeting. AI looks up the business and writes two ads you'd run for them, who would see them, what to spend and what happens in the first week. Download it and print it, or show it on your phone.</p></div></div>
   <div class="card" style="margin-bottom:20px"><div class="grid g3" style="gap:10px;align-items:end">
     <label>Pick a lead<input id="a_lead" list="leadnames" placeholder="Start typing a business…" value="${esc(l ? `${l.name} — ${l.town || ''}` : '')}"></label>
-    <label>Or business name<input id="a_name" value="${esc(l ? '' : A.name)}" placeholder="Deluca Painting"></label>
+    <label>Or business name<input id="a_name" value="${esc(l ? '' : A.name)}" placeholder="Miller Painting"></label>
     <label>Town<input id="a_town" value="${esc(l ? '' : A.town)}" placeholder="Warminster, PA"></label>
   </div>
   <datalist id="leadnames">${leads().slice(0, 1200).map(x => `<option value="${esc(`${x.name} — ${x.town || ''}`)}">`).join('')}</datalist>
@@ -1365,7 +1377,7 @@ function vClients() {
     const tone = { Active: 'ok', Trial: 'warn', Paused: '', Cancelled: 'bad' }[c.status] || '';
     return `<button class="card bcard" data-act="openClient" data-id="${esc(c.id)}" style="gap:10px;padding:18px">
       <span class="spread"><b style="font-size:18px">${esc(c.name)}</b><span class="pill ${tone}">${esc(c.status)}</span></span>
-      <span class="mute small">${esc([c.trade, c.town].filter(Boolean).join(' · '))} · ${money(num(c.price))}/mo${c.trialEnds && c.status === 'Trial' ? ' · trial ends ' + esc(fmtDate(c.trialEnds)) : K.ads?.waits(c) ? ' · trial starts when their ads go on' : ''}</span>
+      <span class="mute small">${esc([c.trade, c.town].filter(Boolean).join(' · '))} · ${money(num(c.price))}/mo${c.trialEnds && c.status === 'Trial' ? ' · trial ends ' + esc(fmtDate(c.trialEnds)) : K.ads?.waits(c) ? ` · trial starts when their ads go on${K.ads.day(c) ? `, planned for ${esc(K.ads.day(c))}` : ''}` : ''}</span>
       <span class="meter" style="height:12px" role="img" aria-label="${done} of ${dl.length} done this month"><i style="width:${dl.length ? (done / dl.length * 100).toFixed(1) : 0}%"></i></span>
       <span class="small">${done}/${dl.length} done this month${op ? ` · <b style="color:var(--bad)">${plural(op, 'open request')}</b>` : ''}</span>${K.ads?.line(c) ? `<span class="small">${esc(K.ads.line(c))}</span>` : ''}</button>`;
   }).join('')}</div>`}
@@ -1383,7 +1395,7 @@ function dClient(id) {
   ${K.clientTop.map(f => { try { return f(c); } catch (e) { console.error(e); return ''; } }).join('')}
   <div class="kv">
     <label>Status<select data-cl="status" data-id="${esc(id)}">${CLIENT_ST.map(s => `<option ${s === c.status ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
-    ${f('price', 'Price per month ($)', 'number', 'min="0"')}${f('start', 'Started', 'date')}${f('trialEnds', 'Trial ends', 'date')}
+    ${f('price', 'Price per month ($)', 'number', 'min="0"')}${f('start', 'Started', 'date')}${f('trialEnds', 'Trial ends', 'date')}${K.ads?.waits(c) ? f('goLive', 'Ads planned for', 'date') : ''}
     ${f('name', 'Business name')}${f('trade', 'Trade')}${f('town', 'Town')}${f('contact', 'Contact name')}${f('phone', 'Phone', 'tel')}${f('email', 'Email', 'email')}${f('stripe', 'Stripe payment link', 'url')}
   </div>
   <label style="margin-top:10px">Notes<textarea data-cl="notes" data-id="${esc(id)}" placeholder="Which jobs they want more of, what they care about, what to avoid…">${esc(c.notes || '')}</textarea></label>
@@ -1570,7 +1582,7 @@ document.addEventListener('input', e => {
   if (el.dataset.in === 'q') { S.f.q = el.value; S.f.page = 0; renderLeadRows(); }
 });
 
-/* ---------- modules: what ads.js, jarvis.js, outbound.js, outreach.js and dashboard.js may use and hook into ---------- */
+/* ---------- modules: what ads.js, jarvis.js, outbound.js, outreach.js, groups.js and dashboard.js may use and hook into ---------- */
 const K = {
   S, LIB, cap, $, $$, esc, num, money, pad, ymd, today, monthKey, plural, fmtDate, fmtWhen, addDays, hash, rid, sum, lsGet, lsSet, emailOk, safeUrl,
   PEOPLE, STATUSES, GROUPS, CLIENT_ST, VIEWS,
@@ -1587,6 +1599,7 @@ const K = {
   after: [],     // view name, after the main area renders
   setup: [],     // () => extra Setup cards
   clientTop: [], // client => a panel at the top of that client's details
+  leadTop: [],   // lead => the same, at the top of that lead's details
   hotMods: {}    // name -> { save, load } across hot reloads
 };
 

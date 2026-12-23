@@ -91,15 +91,19 @@ const liveOf = c => (c.ads?.camps || []).filter(live);
 const perDay = c => K.sum(liveOf(c), k => num(k.day) || 0);
 
 /* ---------- a free trial that waits for the ads ----------
-   A trial with no end date hasn't started. The day the client's ads go on, KBP HQ fills in both dates. */
+   A trial with no end date hasn't started. The day the client's ads go on, KBP HQ fills in both dates.
+   `goLive` is only the day you plan to turn them on. It keeps the reminders quiet until it gets close. */
 const waits = c => c?.status === 'Trial' && !c.trialEnds && !liveOf(c).length;
+const planned = c => waits(c) && /^\d{4}-\d\d-\d\d$/.test(c.goLive || '') ? c.goLive : '';
+const later = c => planned(c) > K.addDays(5);
 const freeFrom = day => { const end = new Date(day + 'T12:00:00'); end.setDate(end.getDate() + (num(S.settings.trialDays) || 7)); return { start: day, trialEnds: K.ymd(end) }; };
 /* the day these campaigns went on: the first day with money spent since the last look, a start date still ahead, or today */
 function wentOn(c, camps, nums) {
   const from = [String(c.start || ''), c.ads?.at ? K.ymd(new Date(c.ads.at)) : ''].sort().pop(), set = camps.filter(live).map(k => String(k.start || '').slice(0, 10)).sort()[0];
   return daysOf({ ads: nums }).find(x => x.spend > 0 && x.d >= from)?.d || (/^\d{4}-\d\d-\d\d$/.test(set) && set > today() ? set : today());
 }
-const bigDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+const bigDay = (d, weekday = 'long') => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday, month: 'short', day: 'numeric' });
+const goDay = c => planned(c) && bigDay(planned(c), 'short');
 /* for the person who turned them on or checked. Everybody else hears it from Jarvis */
 function started(id) {
   const c = S.clients[id]; K.jv.once(`free:${id}:${c.start}`);
@@ -571,7 +575,7 @@ function panel(c) {
   if (u.ok) parts.push(`<p class="note adok" role="status">${esc(u.ok)}</p>`);
   if (u.err) parts.push(`<p class="note bad" role="alert">${esc(u.err)}</p>`);
   if (week) parts.push(`<div class="note"><b>Their ads went on ${a.since === today() ? 'today' : esc(fmtDate(a.since))}.</b><p style="margin:4px 0 10px">Their free trial started ${c.start ? esc(fmtDate(c.start)) : 'before that'}, when nothing was running. Restart it so they get the full ${num(S.settings.trialDays) || 7} days of ads?</p><div class="row">${btn('adWeek', id, 'Restart their free trial', 'dark')}${btn('adWeekNo', id, 'Leave it', 'ghost')}</div></div>`);
-  if (waits(c)) parts.push(`<p class="note">Their free trial starts the day their ads go on. ${c.ad ? 'KBP HQ fills in the dates then.' : 'KBP HQ can only see that once their ad account is linked. If the ads are already on, type the end date below.'}</p>`);
+  if (waits(c)) parts.push(`<p class="note">Their free trial starts the day their ads go on${planned(c) ? `, planned for ${bigDay(planned(c))}` : ''}. ${c.ad ? 'KBP HQ fills in the dates then.' : 'KBP HQ can only see that once their ad account is linked. If the ads are already on, type the end date below.'}</p>`);
   parts.push(steps(c));
   if (u.pick) parts.push(picker(c, u));
   else if (!c.ad || !c.page) parts.push(`<div class="grid" style="gap:12px">${c.ad || c.page ? '' : '<p style="margin:0">Link their Facebook Page and ad account. Then you and Jarvis can make their ads, turn them on and off, and see what they bring in, all from here.</p>'}<div class="row">${btn('adLook', id, u.busy === 'look' ? spin('Looking…') : c.ad ? 'Find their Page' : c.page ? 'Find their ad account' : 'Find their Page and ad account', 'go', busy)}</div></div>`);
@@ -659,7 +663,8 @@ function alerts() {
     const say = !c.ad ? ['bad', 'no ad account linked yet, so their ads can\'t be seen or run from here.'] : a.wait ? ['bad', 'an ad change is waiting for your OK.'] : !a.at ? ['warn', 'their ads are linked but nobody has checked them.']
       : a.ready?.card === false ? ['bad', 'no card on their ad account, so ads won\'t show.'] : !camps.length ? ['bad', 'no ad made yet.'] : !camps.some(live) ? ['bad', 'their ads are all off.']
       : Date.now() - a.at > 3 * 864e5 ? ['warn', `nobody has checked their ads since ${fmtDate(a.at)}.`] : null;
-    if (say) list3.push({ tone: say[0], text: `${c.name}: ${say[1]}`, act: 'openClient', id: c.id, v: '', label: 'Open' });
+    const d = planned(c), plan = !d ? '' : d < today() ? ` The ads were planned for ${goDay(c)}.` : d === today() ? ' The ads are planned for today.' : ` The ads are planned for ${goDay(c)}.`;
+    if (say) list3.push({ tone: later(c) ? 'warn' : say[0], text: `${c.name}: ${say[1]}${plan}`, act: 'openClient', id: c.id, v: '', label: 'Open' });
   }
   return list3;
 }
@@ -676,7 +681,7 @@ function reportNums(id) {
   return { spend: Math.round(r.spend), leads: r.leads, calls: r.calls, note: `${late ? `These only go back to ${fmtDate(a.res.from)}, so add anything earlier from Ads Manager.` : `These run from ${fmtDate(first)} to ${fmtWhen(a.nat || a.at)}.`} Ask the owner how many jobs they booked.` };
 }
 K.ads = {
-  alerts, brief, line, reportNums, check, auto, arrived, openBuilder, plan: planChange, apply, waits,
+  alerts, brief, line, reportNums, check, auto, arrived, openBuilder, plan: planChange, apply, waits, day: goDay, later,
   clients: mine, live: liveOf, perDay, cash, span, days: daysOf, draw, dig,
   /* a client's ads once form leads came in by name, so the partners who can't open the sheet hear about them too */
   named: (c, n) => { const a = { ...EMPTY, ...(c.ads || {}) }; return { ...a, got: arrive(a, { leads: n, calls: 0, forms: n, since: 0, named: true }) }; },

@@ -1,6 +1,7 @@
 /* Mass outreach, the #email tab. Emails the booking agents wrote wait here for an OK, two versions of
    the first email run against each other, big sends go out through a sending tool such as Instantly,
    and one table shows what every kind of outreach turned into: answers, meetings, clients, dollars.
+   The other half of the screen, Facebook groups, is groups.js; it books and counts with the code here.
    A module for app.js, which holds the sending itself. Nothing goes out without a click. There is no
    cold texting here on purpose: a marketing text needs the owner's consent first (TCPA). */
 (window.KBP_MODULES = window.KBP_MODULES || []).push(function outreach(K) {
@@ -160,17 +161,21 @@ async function bringBack(file) {
    Everything counts businesses, not emails or calls: three follow-ups to one owner are one business. */
 const MAILED = /^(Booked by email|Status set to Booking call from an email reply)/;
 const WON = ['Free trial', 'Sold'];
-/* the meeting a lead booked, and what got it: an email or a call */
+const found = l => (l.fbg && !l.fbg.no ? num(l.fbg.at) || 0 : 0); // when somebody spotted them on Facebook
+/* the meeting a lead booked, and what got it: an email, a call, or a post in a Facebook group. If they were
+   spotted there first, Facebook gets it even when the yes came on the phone (`call` marks those) */
 function booking(l) {
   let b = null;
   if (num(l.booked?.made)) b = { at: num(l.booked.made), by: l.owner || '', how: /mail|instantly/i.test(l.booked.from || '') ? 'email' : /\bcall\b/i.test(l.booked.from || '') ? 'call' : '' };
   for (const x of l.log || []) { // newest first
     if (b && num(x.at) <= b.at) break;
+    if (/^Booked on Facebook/.test(x.text)) { b = { at: num(x.at), by: x.by || '', how: 'group' }; break; }
     if (MAILED.test(x.text)) { b = { at: num(x.at), by: x.by || '', how: 'email' }; break; }
     if (LIB.outcome(x.text) === 'booked') { b = { at: num(x.at), by: x.by || '', how: /^Called/.test(x.text) ? 'call' : '' }; break; }
   }
   if (!b && ['Booking call', ...WON].includes(l.status)) b = { at: num(l.updatedAt) || 0, by: l.owner || '', how: '' };
   if (b && !b.how) b.how = num(l.repliedAt) ? 'email' : 'call';
+  if (b?.how === 'call' && found(l) && b.at >= found(l)) Object.assign(b, { how: 'group', call: true });
   return b;
 }
 function records() {
@@ -185,9 +190,11 @@ function records() {
   }
   for (const l of Object.values(S.leadDocs)) {
     if (l.gone) continue;
-    const calls = (l.log || []).filter(x => LIB.outcome(x.text)), b = booking(l), mine = b?.how === 'call'; if (!calls.length && !mine) continue;
-    const got = mine || calls.some(x => LIB.answered(LIB.outcome(x.text)));
-    out.push({ id: l.id, l, ch: 'call', v: '', camp: '', by: mine ? b.by : calls[calls.length - 1]?.by || '', got, hot: mine || calls.some(x => LIB.outcome(x.text) === 'back'), booked: mine, ...(mine ? won(l) : { signed: false, mrr: 0 }) });
+    const f = found(l), dialed = (l.log || []).filter(x => LIB.outcome(x.text)), calls = dialed.filter(x => !f || x.at < f), b = booking(l), mine = b?.how === 'call', from = b?.how === 'group';
+    const row = (ch, a, m, more) => { const talked = a.some(x => LIB.answered(LIB.outcome(x.text))), back = a.some(x => LIB.outcome(x.text) === 'back'); out.push({ id: l.id, l, ch, v: '', camp: '', by: m ? b.by : more.by || a[a.length - 1]?.by || '', got: m || talked || !!more.got, hot: m || back || !!more.hot, booked: m, ...(m ? won(l) : { signed: false, mrr: 0 }) }); };
+    if (calls.length || mine) row('call', calls, mine, {});
+    const after = dialed.filter(x => f && x.at >= f), g = l.fbg; // messaged or called because of what they posted
+    if (f && (g.sent || after.length || from)) row('group', after, from, { by: g.sent?.by, got: (g.talk || []).some(x => !x.by), hot: /^(interested|question)$/.test(g.mood || '') });
   }
   return out;
 }
@@ -201,7 +208,7 @@ function merged(a) {
 }
 function groups(a, cut) {
   const many = camps().length > 1, m = {}, put = (k, x) => (m[k] = m[k] || []).push(x);
-  if (cut === 'msg') for (const x of a) put(x.ch === 'call' ? 'Cold calls' : `${many && x.camp && S.campaigns[x.camp] && x.v !== 'Agent' ? S.campaigns[x.camp].name + ', ' : ''}${VER[x.v] || x.v}`, x);
+  if (cut === 'msg') for (const x of a) put(x.ch === 'call' ? 'Cold calls' : x.ch === 'group' ? (x.l.fbg.kind === 'own' ? 'Facebook, posted their work' : 'Facebook, asked for help') : `${many && x.camp && S.campaigns[x.camp] && x.v !== 'Agent' ? S.campaigns[x.camp].name + ', ' : ''}${VER[x.v] || x.v}`, x);
   else for (const x of merged(a)) put((cut === 'trade' ? x.l.trade : cut === 'state' ? x.l.state : x.by) || 'Not set', x);
   return Object.entries(m).map(([k, v]) => ({ k, ...add(v) })).sort((x, y) => y.booked - x.booked || y.got / y.n - x.got / x.n || y.n - x.n);
 }
@@ -215,7 +222,7 @@ const pct = (a, n) => n ? `${(a / n * 100).toFixed(a && a / n < 0.1 ? 1 : 0)}%` 
 /* what the numbers say to do next, in one or two sentences */
 function verdict(mail, all) {
   const t = add(mail), one = t.got ? Math.round(t.n / t.got) : 0;
-  if (!t.n) return 'No cold email has gone out yet, so these are your calls.';
+  if (!t.n) return `No cold email has gone out yet, so ${all.some(x => x.ch === 'group') ? 'this is calls and Facebook' : 'these are your calls'}.`;
   if (t.n >= 50 && t.bad / t.n > 0.02) return `${pct(t.bad, t.n)} of your emails bounced. Over 2% gets you marked as spam, so stop and clean the list first.`;
   const v = groups(all.filter(x => x.ch === 'email' && /^[AB]$/.test(x.v) && x.camp === camp()?.id), 'msg'), win = better(v[0], v[1]);
   const ab = win ? ` ${win.k} gets more replies (${pct(win.got, win.n)}). Send that one to everybody.` : win === false ? ' Versions A and B are too close to call.' : '';
@@ -223,6 +230,12 @@ function verdict(mail, all) {
   if (!t.got) return `${biz(t.n)} emailed and no replies${t.n >= 2 * TYP ? '. Stop sending. Fix who you email or what it says first.' : ' yet.'}${ab}`;
   if (t.n < TYP) return `One reply per ${biz(one)} so far. That's a small number to go on, so keep sending.${ab}`;
   return `One reply per ${biz(one)}. ${one <= TOP ? 'That\'s as good as the best tenth of senders. Send more.' : one <= TYP ? `Better than typical (${TYP}). The best get one per ${TOP}.` : `Typical is one per ${TYP}, so fix the list or the message before you send more.`}${ab}`;
+}
+/* the same for Facebook. Nobody publishes a number for this that could be checked, so there's nothing to compare with */
+function verdictFb(t) {
+  if (t.n < 50) return `${t.n ? `${plural(t.n, 'owner')} reached on Facebook so far.` : 'Nobody written to on Facebook yet.'} Give it 50 before you judge it.`;
+  if (!t.got) return `${t.n} owners and no answers. Change what you say, or look in other groups.`;
+  return `One answer per ${plural(Math.round(t.n / t.got), 'owner')} on Facebook. ${t.booked ? `One meeting per ${Math.round(t.n / t.booked)}.` : 'No meeting yet, so offer two times in your first answer.'}`;
 }
 
 /* ---------- times to offer, and booking one ---------- */
@@ -241,21 +254,25 @@ const sayTime = (l, x) => { const d = new Date(x.day + 'T12:00:00').toLocaleDate
 /* for the AI that drafts replies: real gaps in the calendar, in the owner's own time */
 const offer = l => { const a = openTimes(2); return a.length ? `these two times for a 15-minute call, which are open${K.g?.on() ? ' on our calendar' : ''}: ${a.map(x => sayTime(l, x)).join(', or ')}. They are already in the business's own time zone, so write them as they are` : ''; };
 function bookNote(l) { const b = R.book[l.id]; return b?.day && b?.time ? [theirs(l, b.time) && `That's ${theirs(l, b.time)} for them.`, K.g?.clash(b.day, b.time)].filter(Boolean).join(' ') : ''; }
-function bookBox(l) {
+/* how: what got them here, 'email' or 'group'. Several of these can be on one screen, so the ids carry the lead */
+function bookBox(l, how = 'email') {
   if (!l) return '';
   if (l.status === 'Booking call' && l.next >= today() && l.nextAt) return `<p class="note" style="margin-top:14px"><b>Meeting booked:</b> ${esc(K.out.spoken(l.next, l.nextAt))}. <a href="#audit" data-act="auditFor" data-id="${esc(l.id)}">Make their two ads</a></p>`;
   const b = R.book[l.id] = R.book[l.id] || (x => ({ day: x?.day || '', time: x?.t || '' }))(openTimes(1)[0]);
-  return `<div class="card flat rcbook"><b>They said yes to a time? Book it.</b><div class="obwhen"><label>Day<input type="date" id="rcb_day" data-rcb="day" data-id="${esc(l.id)}" min="${today()}" value="${esc(b.day)}"></label><label>Your time<input type="time" id="rcb_time" data-rcb="time" data-id="${esc(l.id)}" value="${esc(b.time)}"></label></div>
-    <p class="small mute" id="rcb_note" aria-live="polite">${esc(bookNote(l))}</p><button class="go" data-act="rcBook" data-id="${esc(l.id)}">Book it and add it to my calendar</button></div>`;
+  const id = esc(l.id), f = (k, label, type, more = '') => `<label>${label}<input type="${type}" id="rcb_${k}_${id}" data-rcb="${k}" data-id="${id}" value="${esc(b[k] || '')}" ${more}></label>`;
+  return `<div class="card flat rcbook"><b>They said yes to a time? Book it.</b><div class="obwhen">${f('day', 'Day', 'date', `min="${today()}"`)}${f('time', 'Your time', 'time')}${LIB.phoneKey(l.phone).length < 10 ? f('phone', 'Their number', 'tel', 'autocomplete="off"') : ''}</div>
+    <p class="small mute" id="rcb_note_${id}" aria-live="polite">${esc(bookNote(l))}</p><button class="go" data-act="rcBook" data-id="${id}" data-how="${how}">Book it and add it to my calendar</button></div>`;
 }
-async function book(id) {
-  const l = S.leads[id], b = R.book[id]; if (!l) return;
+async function book(id, how) {
+  const l = S.leads[id], b = R.book[id], fb = how === 'group'; if (!l) return;
   if (!b?.day || !b?.time) { toast('Pick a day and a time first.', true); return; }
+  const typed = String(b.phone || '').trim(), phone = LIB.phoneKey(l.phone).length < 10 && typed ? typed : l.phone || '';
+  if (typed && LIB.phoneKey(phone).length < 10) { toast('That phone number is missing digits.', true); return; }
   const at = `${fmtDate(b.day)} at ${K.jv.clock12(b.time)}`;
-  K.logLead(id, `Booked by email: meeting ${at}`, { status: 'Booking call', next: b.day, nextAt: b.time, owner: l.owner || S.me, repliedAt: l.repliedAt || Date.now(), replyKind: 'interested', seq: l.seq ? { ...l.seq, stopped: true } : null });
-  K.saveDoc('tasks', 't' + K.rid(), { text: `Meeting with ${l.name}${l.phone ? ', ' + l.phone : ''}`, due: b.day, time: b.time, who: S.me, done: false, by: S.me }, true);
+  K.logLead(id, `${fb ? 'Booked on Facebook' : 'Booked by email'}: meeting ${at}`, { status: 'Booking call', next: b.day, nextAt: b.time, owner: l.owner || S.me, ...(phone !== (l.phone || '') ? { phone } : {}), ...(fb ? {} : { repliedAt: l.repliedAt || Date.now(), replyKind: 'interested' }), seq: l.seq ? { ...l.seq, stopped: true } : null });
+  K.saveDoc('tasks', 't' + K.rid(), { text: `Meeting with ${l.name}${phone ? ', ' + phone : ''}`, due: b.day, time: b.time, who: S.me, done: false, by: S.me }, true);
   delete R.book[id]; K.refresh();
-  try { await K.calendarEvent({ title: `KBP meeting: ${l.name}`, date: b.day, time: b.time, minutes: 30, notes: [l.askFor && `Ask for ${l.askFor}`, l.phone, l.email, l.maps].filter(Boolean).join('\n'), reminders: [60, 10] }); toast(`Booked for ${at}, and it's on your calendar.`); }
+  try { await K.calendarEvent({ title: `KBP meeting: ${l.name}`, date: b.day, time: b.time, minutes: 30, notes: [l.askFor && `Ask for ${l.askFor}`, phone, l.email, l.maps, l.fbg?.url].filter(Boolean).join('\n'), reminders: [60, 10] }); toast(`Booked for ${at}, and it's on your calendar.`); }
   catch (e) { toast(`Booked in KBP HQ, but not on your calendar: ${e.message}`, true); }
 }
 
@@ -304,12 +321,17 @@ Return JSON: {"subject":"","body":""}`);
 
 /* ---------- screen ---------- */
 const spin = t => `<span class="spin"></span> ${t}`;
-function band(all) {
-  const mail = all.filter(x => x.ch === 'email'), m = add(mail), c = add(all.filter(x => x.ch === 'call')), booked = m.booked + c.booked;
+/* one screen in two halves: Facebook groups (groups.js) and email */
+function tabs(cur) {
+  const n = { groups: K.groups?.onUs().length || 0, email: waiting().length };
+  return `<div class="tabs rctabs" role="navigation" aria-label="Kinds of outreach">${[['groups', 'Facebook groups'], ['email', 'Email']].map(([v, t]) => `<a class="btn sm" href="#${v}" ${v === cur ? 'aria-current="page"' : ''}>${t}${n[v] ? ` <span class="rcn">${n[v]}<span class="sr"> waiting for you</span></span>` : ''}</a>`).join('')}</div>`;
+}
+function band(cur = 'email', all = records()) {
+  const mail = all.filter(x => x.ch === 'email'), m = add(mail), c = add(all.filter(x => x.ch === 'call')), g = add(all.filter(x => x.ch === 'group')), booked = m.booked + c.booked + g.booked;
   const row = (name, t, ans) => `<tr><th scope="row">${name}</th><td>${t.n.toLocaleString('en-US')}</td><td>${t.got}${t.n && t.got ? `<small>${pct(t.got, t.n)}</small>` : ''}</td><td>${t.booked}</td><td>${t.signed}${t.mrr ? `<small>${esc(money(t.mrr))} a month</small>` : ''}</td></tr>`;
   return `<section class="rcband" aria-label="What your outreach turned into">
-    <div><p class="tlab">Meetings booked from outreach</p><p class="rcbig">${booked}</p><p class="rcsay">${esc(verdict(mail, all))}</p></div>
-    <table class="rctab"><thead><tr><th scope="col"><span class="sr">Kind</span></th><th scope="col">Reached</th><th scope="col">Answered</th><th scope="col">Meetings</th><th scope="col">Clients</th></tr></thead><tbody>${row('Cold email', m)}${row('Cold calls', c)}</tbody></table></section>`;
+    <div><p class="tlab">Meetings booked from outreach</p><p class="rcbig">${booked}</p><p class="rcsay">${esc(cur === 'groups' ? verdictFb(g) : verdict(mail, all))}</p></div>
+    <table class="rctab"><thead><tr><th scope="col"><span class="sr">Kind</span></th><th scope="col">Reached</th><th scope="col">Answered</th><th scope="col">Meetings</th><th scope="col">Clients</th></tr></thead><tbody>${row('Cold email', m)}${row('Cold calls', c)}${row('Facebook', g)}</tbody></table></section>`;
 }
 function ready() {
   const st = S.settings, all = K.leads(), have = all.filter(l => emailOk(l.email)).length, todo = [];
@@ -376,7 +398,7 @@ function working(all) {
   return `<section class="card rco4"><div class="spread"><h2>What's working</h2><div class="tabs" role="group" aria-label="Compare by">${CUTS.map(([k, l]) => `<button class="sm" aria-pressed="${R.cut === k}" data-act="rcCut" data-k="${k}">${l}</button>`).join('')}</div></div>
     <div class="scroll"><table class="obrates rcrates"><thead><tr><th scope="col"><span class="sr">${esc(CUTS.find(x => x[0] === R.cut)[1])}</span></th><th scope="col">Reached</th><th scope="col">Answered</th><th scope="col">Interested</th><th scope="col">Meetings</th><th scope="col">Clients</th><th scope="col">A month</th></tr></thead>
     <tbody>${g.slice(0, 12).map(x => `<tr><th scope="row">${esc(x.k)}</th><td>${x.n}</td><td>${x.got}${x.n >= 20 && x.got ? ` <small>${pct(x.got, x.n)}</small>` : ''}</td><td>${x.hot}</td><td><b>${x.booked}</b></td><td>${x.signed}</td><td>${x.mrr ? esc(money(x.mrr)) : ''}</td></tr>`).join('')}</tbody></table></div>
-    <p class="small mute" style="margin-bottom:0">Counts businesses, not emails or calls. A meeting goes to whatever got it, the email or the call. ${notes.join(' ')}</p></section>`;
+    <p class="small mute" style="margin-bottom:0">Counts businesses, not emails or calls. A meeting goes to whatever got it: the email, the call or Facebook. ${notes.join(' ')}</p></section>`;
 }
 function agents() {
   const d = Object.values(S.prep).filter(x => x.run && typeof x.run === 'object').sort((a, b) => (num(b.at) || 0) - (num(a.at) || 0))[0], r = d?.run, n = k => num(r?.[k]) || 0;
@@ -409,8 +431,8 @@ const RULES = `<details class="sec"><summary>The rules this follows, and why tex
 K.views.email = () => {
   if (K.cap.db && !(S.loaded.leads && S.loaded.stock && S.loaded.campaigns)) return '<h1>Mass outreach</h1><div class="empty" style="margin-top:16px"><h3><span class="spin"></span> Loading your outreach…</h3></div>';
   const c = camp(), all = records();
-  return `<h1>Mass outreach</h1><p class="mute rcsub">Calls and emails that turn into meetings. No email goes out until you press send.</p>
-    ${band(all)}${ready()}<div class="rccols"><div>${approvals()}${agents()}${working(all)}</div><div>${queue(c)}${picker(c)}${volume(c)}</div></div>${messages(c)}${recent()}${RULES}`;
+  return `<h1>Mass outreach</h1>${tabs('email')}<p class="mute rcsub">Calls and emails that turn into meetings. No email goes out until you press send.</p>
+    ${band('email', all)}${ready()}<div class="rccols"><div>${approvals()}${agents()}${working(all)}</div><div>${queue(c)}${picker(c)}${volume(c)}</div></div>${messages(c)}${recent()}${RULES}`;
 };
 
 /* ---------- buttons and fields ---------- */
@@ -425,7 +447,7 @@ Object.assign(K.acts, {
   rcCopyB: () => { const c = camp(); if (c) K.saveDoc('campaigns', c.id, { b: { subject: c.steps[0].subject, body: c.steps[0].body } }); },
   rcDropB: async () => { const c = camp(); if (c && await K.ask('Stop testing version B?', 'New businesses get version A again. Results so far stay.', 'Stop')) K.saveDoc('campaigns', c.id, { b: null }); },
   rcUndo: async d => { if (!(await K.ask('Take this hand-off back?', 'Only do this if you never uploaded the file. These businesses can be emailed from here again.', 'Take it back'))) return; delete S.batches[d.id]; K.del('batches/' + d.id); K.refresh(); },
-  rcBook: d => book(d.id)
+  rcBook: d => book(d.id, d.how)
 });
 K.change.push(el => {
   const d = el.dataset || {};
@@ -437,15 +459,16 @@ K.change.push(el => {
 document.addEventListener('input', e => {
   const d = e.target.dataset || {};
   if (d.rce) R.edit[d.id] = { ...(R.edit[d.id] || {}), [d.rce]: e.target.value };
-  if (d.rcb) { R.book[d.id] = { ...(R.book[d.id] || {}), [d.rcb]: e.target.value }; const n = $('#rcb_note'), l = S.leads[d.id]; if (n && l) n.textContent = bookNote(l); }
+  if (d.rcb) { R.book[d.id] = { ...(R.book[d.id] || {}), [d.rcb]: e.target.value }; const n = document.getElementById('rcb_note_' + d.id), l = S.leads[d.id]; if (n && l) n.textContent = bookNote(l); }
 });
 K.hotMods.outreach = { save: () => ({ cut: R.cut, edit: R.edit, show: R.show, book: R.book, pick: R.pick }), load: d => { for (const k of ['cut', 'edit', 'show', 'book', 'pick']) if (d[k] != null) R[k] = d[k]; } };
 
 /* ---------- for app.js, Jarvis and the dashboard ---------- */
-const bookedByMail = since => Object.values(S.leadDocs).filter(l => !l.gone).map(l => ({ l, b: booking(l) })).filter(x => x.b?.how === 'email' && !num(x.l.booked?.made) && x.b.at >= since);
+/* meetings an email or Facebook got. Ones logged as a call, or booked on the page, are counted there already */
+const bookedOn = (how, since) => Object.values(S.leadDocs).filter(l => !l.gone).map(l => ({ l, b: booking(l) })).filter(x => x.b?.how === how && !x.b.call && !num(x.l.booked?.made) && x.b.at >= since);
 function numbers() {
   const all = records(), mail = all.filter(x => x.ch === 'email'), show = x => ({ name: x.k, businesses: x.n, answered: x.got, interested: x.hot, meetings: x.booked, clients: x.signed, dollars_a_month: x.mrr });
   return { verdict: verdict(mail, all), by_message: groups(all, 'msg').map(show), by_trade: groups(all, 'trade').slice(0, 8).map(show), by_person: groups(all, 'who').map(show), waiting_for_ok: waiting().length, ready_to_send: K.sum(camps(), c => K.dueList(c).length), leads_with_an_email: K.leads().filter(l => emailOk(l.email)).length, sending_blocked_by: [!S.settings.address && 'no mailing address in Setup', wrong() && `Claude is connected to ${conn()} instead of ${want()}`].filter(Boolean) };
 }
-K.reach = { numbers, records, booking, handed, wrongBox, wrong, conn, want, versions, offer, openTimes, bookBox, readResults, better, bookedByMail, waiting };
+K.reach = { numbers, records, booking, handed, wrongBox, wrong, conn, want, versions, offer, openTimes, sayTime, bookBox, tabs, band, readResults, better, bookedOn, waiting };
 });

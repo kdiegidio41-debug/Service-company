@@ -5,7 +5,7 @@
 'use strict';
 
 const PEOPLE = ['Kris', 'Brody', 'Joey'];
-const STATUSES = ['Not called', 'No answer', 'Call back', 'Emailed', 'Replied', 'Booking call', 'Free trial', 'Sold', 'Not interested', 'Wrong number'];
+const STATUSES = ['Not called', 'No answer', 'Call back', 'Emailed', 'Messaged', 'Replied', 'Booking call', 'Free trial', 'Sold', 'Not interested', 'Wrong number'];
 
 const num = v => { if (v == null || v === '') return null; const n = typeof v === 'number' ? v : parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return Number.isFinite(n) ? n : null; };
 const digits = s => String(s || '').replace(/\D/g, '');
