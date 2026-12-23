@@ -3,7 +3,7 @@
 Short vertical videos that cut open everyday things and show how they work. Since Dec 22, 2026 each one is a
 **30–48 second 3D cutaway** that opens on a question, pays it off with a surprise, and loops back to the start. (Videos
 001–018 are the older 60–75 second "you just built a ___" format.) The mascot is a rubber duck in a hard hat. Videos post to
-**TikTok and Instagram Reels**, one a day, through Buffer.
+**TikTok and Instagram Reels**, two a day, through Buffer.
 
 This folder lives in the EverGlow website repo, but Netlify never publishes it: `netlify.toml`
 copies only the site's own pages into `dist/`.
@@ -47,6 +47,46 @@ machine (the narration voice downloads from GitHub).
 Kokoro (`am_michael` at speed 1.2 since Dec 22, 2026, the owner's pick; before that `bm_george`, and the first posts used
 `af_heart`), an open model under the Apache 2.0 license, which allows commercial use. It runs locally, so narration costs
 nothing. To try another voice, set `"voice"` in a script.
+
+## When and how often to post
+
+Two a day on each account. Researched Dec 23, 2026, from search results (the studies' own pages are blocked from the build machine).
+
+| Slot | TikTok | Instagram |
+| --- | --- | --- |
+| 1 | 4:00 PM ET | 6:00 PM ET |
+| 2 | 7:00 PM ET | 9:00 PM ET |
+
+**Why two a day**
+
+- TikTok: in [Buffer's study of 11.4 million posts](https://buffer.com/resources/how-often-should-you-post-on-tiktok/), accounts posting 11 or more
+  times a week got 34% more views per post than at one a week. The typical post didn't improve (489 views, then 459); the best 10% did
+  (3,722 views, then 14,401). More posts buy more chances at a hit, not better posts.
+- Instagram: in [Buffer's study of 2 million posts](https://buffer.com/resources/how-often-to-post-on-instagram/), 10 or more a week went with about 24% more
+  reach per post than 1 or 2 a week, and a follower growth rate of 0.66% instead of 0.12%.
+- Why not three: [Neil Patel's team](https://neilpatel.com/blog/content-length-posting-frequency-social-media/) says that more than two Instagram posts a day
+  hurts the reach of the earlier ones (no method published), and a third good video a day isn't realistic.
+
+**Why these hours**
+
+- TikTok: [Virlo](https://virlo.ai/data/best-time-to-post-on-tiktok) compared 1.29 million US videos from Sep 15 to Nov 10, 2026 with the typical video of the same day:
+
+  | 8 AM | 12 PM | 1 PM | 2 PM | 3 PM | 4 PM | 5 PM | 6 PM | 7 PM | 8 PM | 9 PM | 10 PM | 11 PM |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | −15% | −3% | −2% | +6% | +8% | **+14%** | +12% | +9% | **+4%** | +2% | −3% | −6% | −6% |
+
+  7 PM is the second slot because it's still above average, three hours after the first, and inside the evening window that
+  [Buffer](https://buffer.com/resources/best-time-to-post-on-tiktok/) (6 to 11 PM) and [Metricool](https://metricool.com/best-time-post-tiktok/) (late afternoon and evening) found.
+- Instagram: in [Buffer's study of 9.6 million posts](https://buffer.com/resources/when-is-the-best-time-to-post-on-instagram/), Reels do best from 6 to 11 PM.
+- The studies disagree: Buffer's 7.1 million TikTok posts put noon to 5 PM among the weaker hours. Virlo gets the deciding vote on slot 1 because it counts views
+  (not likes and comments), on US videos, from this fall. All of these show what goes together, not what causes what.
+
+**How much it matters:** the best hour is worth about 15%. What the apps say they rank on matters more. TikTok says
+[finishing a video is a strong signal, and that follower count and past hits aren't direct factors](https://newsroom.tiktok.com/en-us/how-tiktok-recommends-videos-for-you).
+Instagram's head names [watch time, likes and sends](https://www.socialmediatoday.com/news/instagram-shares-algorithm-insights-for-2025/738034/).
+
+**Our own test:** on Jan 6, 2027, compare slot 1 with slot 2 on each account by median views. If one is at least 25% behind, move it to the next best hour.
+Smaller gaps are noise.
 
 ## Posting
 

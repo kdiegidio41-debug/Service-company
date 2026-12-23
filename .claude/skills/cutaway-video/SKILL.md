@@ -97,15 +97,16 @@ render with `--resume 1` and run `mux.sh` again. Never edit a scene while it's r
 1. **Host (free):** Higgsfield `media_upload` (`files[]`, up to 20), then `bash channel/tools/upload.sh out/<id>/final.mp4 '<upload_url>'`
    (expect HTTP 200), then `media_confirm` (type `video`). Hosted files are the permanent copies; `out/` disappears with the machine.
 2. **Buffer:** `upload_asset` with the hosted URL, then `create_post` (or `edit_post` to swap a queued post) on both channels. IDs, the
-   exact settings and the current queue are in `channel/buffer-posts.md`. One a day at 1:40 PM America/New_York, up to 10 queued per
-   channel on the free plan. Always keep the AI label on.
+   exact settings and the current queue are in `channel/buffer-posts.md`. Two a day, America/New_York: slot 1 is
+   TikTok 4:00 PM and Instagram 6:00 PM, slot 2 is TikTok 7:00 PM and Instagram 9:00 PM. The same video goes in the same slot on both, with
+   the broader topic in slot 1. Up to 10 queued per channel on the free plan. Always keep the AI label on.
 3. **Log:** `channel/log.md`, `channel/buffer-posts.md`, `channel/backlog-links.md`, tick `channel/topics.md`, commit and push.
 4. **Learn:** 48 hours after each post, note views and average watch time in `log.md`. After ten posts, re-order `topics.md`
    toward what held viewers longest, and tell the owner the one thing to change.
 
 ## Hard rules
 
-- The owner gave standing permission (Dec 21, 2026) to post one video a day through Buffer without asking. Anything beyond that
+- The owner gave standing permission (Dec 21, 2026) to post through Buffer without asking, two videos a day since Dec 23, 2026. Anything beyond that
   (a faster pace, another platform, a paid tool) needs a yes first.
 - Never touch a post that has already gone out, and never change account settings.
 - Free tools only. Never spend paid credits.
