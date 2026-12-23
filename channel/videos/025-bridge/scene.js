@@ -25,7 +25,7 @@ export function build(ctx) {
   K.rect(160, WL, backMat, 0, WL / 2, -13);
   const surfMat = lib.std({ color: '#4fabe8', roughness: 0.35, side: THREE.DoubleSide }), surf = (x0, x1, z0, z1) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z0 - z1), surfMat); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, WL, (z0 + z1) / 2); m.receiveShadow = true; scene.add(m); return m; };
   surf(-260, -BX, 0, -170); surf(BX, 260, 0, -170); surf(-BX, BX, BZ, -170);
-  const plug = surf(-BX, BX, 0, BZ), inFace = K.rect(2 * BX, 1, inMat, 0, 0, 0.03, scene, 'bottom'); inFace.renderOrder = 2;
+  const plug = surf(-BX, BX, 0, BZ), inFace = K.rect(2 * BX, 1, inMat, 0, 0, 0.045, scene, 'bottom'); inFace.renderOrder = 2;
   const glints = instanced(ctx, new THREE.BoxGeometry(1, 0.02, 0.07), basic({ color: '#dff3ff', transparent: true, opacity: 0.75 }), 90), gR = rng(17), gP = Array.from({ length: 90 }, () => [(gR() - 0.5) * 60, -0.4 - gR() ** 1.6 * 46, 0.4 + gR() * 1.1, gR() * 6]);
   const foam = [-1, 1].map(s => K.box(60, 0.07, 0.08, basic({ color: '#e8f7ff' }), s * (BX + 30), WL + 0.01, 0.03, scene, false)), foamIn = K.box(2 * BX, 0.07, 0.08, basic({ color: '#e8f7ff' }), 0, WL, 0.04, scene, false);
   // fish, all outside the box
@@ -37,7 +37,7 @@ export function build(ctx) {
   const nB = 10, wB = 2 * BX / nB; for (let i = 0; i < nB; i++) { const m = K.box(wB + 0.02, 7.8, 0.12, rust[i % 2], 0, 0, 0, scene); sheets.push({ m, x: -BX + wB * (i + 0.5), z: BZ + (i % 2 ? 0.16 : 0) }); }
   for (const s of [-1, 1]) { const g = K.group(); K.box(0.16, 7.8, -BZ, rust[1], 0, 0, 0, g); for (let k = 0; k < 5; k++) K.box(0.26, 7.8, 0.36, rust[0], 0, 0, -1.7 + k * 0.82, g); K.box(0.2, 7.8, 0.05, '#d9925f', 0, 0, -BZ / 2 + 0.03, g); sheets.push({ m: g, x: s * BX, z: BZ / 2, side: s }); }
   const order = [10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11], SY = -1.8 + 3.9;       // sheets run from y -1.8 to 6.0
-  const ghostF = K.box(2 * BX, 7.6, 0.06, lib.std({ color: '#e08a55', transparent: true, opacity: 0.35, depthWrite: false }), 0, SY, 0.05, scene, false); ghostF.renderOrder = 5;
+  const ghostF = K.box(2 * BX, 7.6, 0.06, lib.std({ color: '#e08a55', transparent: true, opacity: 0.35, depthWrite: false }), 0, SY, 0.062, scene, false); ghostF.renderOrder = 5;
   const hammer = K.group(); K.rbox(0.95, 0.62, 0.7, 0.08, '#ffc62e', 0, 0.36, 0, hammer); K.box(0.5, 0.2, 0.4, '#39415a', 0, 0.0, 0, hammer); const hRope = K.rod(0.035, '#20242c'), knock = [0, 1].map(i => K.burst({ n: 22, color: '#ffe27a', size: 0.06, speed: 4, life: 0.4, seed: 30 + i }));
   // the crane barge beside the box
   const barge = K.group(); K.box(6.4, 1.0, 3.6, '#39415a', 0, 0, 0, barge); K.box(6.5, 0.16, 3.7, '#ffc62e', 0, 0.52, 0, barge); K.rbox(1.7, 1.5, 1.7, 0.12, '#ffc62e', 0.6, 1.5, 0, barge); K.box(0.9, 0.7, 0.05, '#9fdcff', 0.4, 1.7, 0.87, barge); K.box(1.0, 0.9, 1.3, '#39415a', 1.8, 1.2, 0, barge);

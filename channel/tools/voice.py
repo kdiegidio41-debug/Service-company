@@ -118,7 +118,7 @@ def main(vid):
     if "speed" not in spec:                       # short words make a script race and long ones make it drag, so even it out
         speech, count = sum(len(c) / sr for c in clips), sum(syllables(w) for ln in lines for w in ln["text"].split())
         rate = count / (speech + sum(pauses(gap)))
-        if abs(rate / SYLLABLES - 1) > 0.045:
+        if abs(rate / SYLLABLES - 1) > 0.04:
             speed = round(speed * speech / (count / SYLLABLES - sum(pauses(gap))), 3)
             print(f"  {rate:.2f} syllables a second at the first read; reading again at speed {speed}")
             clips, sr = synth(speed)

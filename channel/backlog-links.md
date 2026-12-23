@@ -80,7 +80,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 013-chimney: How a fireplace pulls smoke out
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/be2611f1-4a99-403d-81f0-f38d5efec296.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/c9747a5d-860f-434b-90d9-38b95440a86c.mp4
 - Caption: `Why fireplace smoke goes up, not into your house 🔥 How a fireplace and chimney work: draft, smoke shelf, flue liner and damper. Wood fire or gas? #howitsbuilt #fireplace #chimney #howitworks #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `Why fireplace smoke goes up, not into your house 🔥 How a fireplace and chimney work: draft, smoke shelf, flue liner and damper. Wood fire or gas? #howitsbuilt #fireplace #chimney #howitworks #diy`
@@ -111,19 +111,19 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 018-skyscraper: How a skyscraper is built
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/977b56ec-3df4-4e53-8ab0-b69f0cd1ac32.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/15c1e0bf-bf48-4e5c-b863-0b3e9fd55b77.mp4
 - Caption: `Why skyscrapers don't tip over 🏙️ How a skyscraper is built, from the piles to the damper. What should we build next? #howitsbuilt #skyscraper #construction #engineering #learnontiktok`
 - Instagram caption: `Why skyscrapers don't tip over 🏙️ How a skyscraper is built, from the piles to the damper. What should we build next? #howitsbuilt #skyscraper #construction #engineering #architecture`
 
 ## 019-xmaslights: Why one dead bulb kills a string of Christmas lights
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/228e7d97-e1ee-4c78-8935-b7f1191e9a88.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/c051ffc4-3d74-4c1c-8853-75f8bd7b0e09.mp4
 - Caption: `Why one dead bulb kills the whole string of Christmas lights 🎄 How mini lights work: series wiring, the filament and a hidden backup wire called a shunt. Do you fix yours or just buy new ones? #howitsbuilt #christmaslights #christmas #howitworks #learnontiktok`
 - Instagram caption: `Why one dead bulb kills the whole string of Christmas lights 🎄 How mini lights work: series wiring, the filament and a hidden backup wire called a shunt. Do you fix yours or just buy new ones? #howitsbuilt #christmaslights #christmas #howitworks #diy`
 
 ## 020-elevator: What happens if an elevator cable snaps
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/d029afd0-3d76-4bdc-a92d-0e5821de31c3.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/75a7b1c0-b496-4a4c-ac26-aeb3adce445c.mp4
 - Caption: `What happens if an elevator cable snaps? 🛗 How elevator safety works: steel cables, the counterweight, the governor, wedge brakes and buffers. Stairs or elevator after this? #howitsbuilt #elevator #engineering #howitworks #learnontiktok`
 - Instagram caption: `What happens if an elevator cable snaps? 🛗 How elevator safety works: steel cables, the counterweight, the governor, wedge brakes and buffers. Stairs or elevator after this? #howitsbuilt #elevator #engineering #howitworks #didyouknow`
 
@@ -135,7 +135,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 022-clawmachine: Why you never win the claw machine
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/d169e40c-0be2-492a-948e-aad2395ed0b6.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/752a667e-b73f-4b52-9cb6-98c2c784cc61.mp4
 - Caption: `Why you never win the claw machine 🎰 How claw machines work: the coil that closes the claw, the power setting, and the machine that came set to one strong grab every 18 plays. What's the best thing you ever won? #howitsbuilt #clawmachine #arcade #howitworks #learnontiktok`
 - Instagram caption: `Why you never win the claw machine 🎰 How claw machines work: the coil that closes the claw, the power setting, and the machine that came set to one strong grab every 18 plays. What's the best thing you ever won? #howitsbuilt #clawmachine #arcade #howitworks #didyouknow`
 

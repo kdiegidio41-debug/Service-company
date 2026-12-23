@@ -13,17 +13,17 @@ the reasons are in `README.md` under "When and how often to post".
 
 **Owner's standing permission (Dec 21, 2026):** post every day without asking. The daily run queues, swaps and fixes posts on its own and only reports back.
 
-Since Dec 22 every video gets the `am_michael` voice and the cold-open headline. A row marked `bm_george` or `am_puck` is an old
-version: re-render it (`bash channel/make.sh <id>`), host it, and swap the asset and the caption (`caption` / `captionIG` from its script.json).
+Since Dec 23, 2026 every video gets the new voice (set in `tools/voice.py`) and the cold-open headline. A row that doesn't say "new voice" is an
+old version: re-render it (`bash channel/make.sh <id>`), host it, and swap the asset and the caption (`caption` / `captionIG` from its script.json).
 
 | Video | Date | Slot | TikTok post | Instagram post | Voice |
 | --- | --- | --- | --- | --- | --- |
 | 001-pool | 2026-12-22 (sent) | 1:40 PM, before slots | 6b29ab76365ff22725460720 | 6b29abafcc5be11480f6d8b0 | bm_george (d9cfb30f) |
-| 018-skyscraper | 2026-12-23 | 1 | 6b29ace9a5fa4d02e3a8b8bb | 6b29ad3f14f5e292b14e6c18 | am_michael + headline (977b56ec) |
-| 019-xmaslights | 2026-12-23 | 2 | 6b29acf50c4260396de0195a | 6b29ad43d0a54c3fadb3d518 | new format, am_michael (228e7d97) |
-| 022-clawmachine | 2026-12-24 | 1 | 6b29acf7a5fa4d02e3a8bbbb | 6b29ad4514f5e292b14e7137 | new format, am_michael (d169e40c) |
-| 013-chimney | 2026-12-24 | 2 | 6b2ac45b203a5e256673c04e | 6b2ac45c411dac8c342e99b8 | am_michael + headline (be2611f1) |
-| 020-elevator | 2026-12-25 | 1 | 6b29acf80c4260396de01b3c | 6b29ad4914f5e292b14e71be | new format, am_michael (d029afd0) |
+| 018-skyscraper | 2026-12-23 | 1 | 6b29ace9a5fa4d02e3a8b8bb | 6b29ad3f14f5e292b14e6c18 | new voice (15c1e0bf) |
+| 019-xmaslights | 2026-12-23 | 2 | 6b29acf50c4260396de0195a | 6b29ad43d0a54c3fadb3d518 | new voice (c051ffc4) |
+| 022-clawmachine | 2026-12-24 | 1 | 6b29acf7a5fa4d02e3a8bbbb | 6b29ad4514f5e292b14e7137 | new voice (752a667e) |
+| 013-chimney | 2026-12-24 | 2 | 6b2ac45b203a5e256673c04e | 6b2ac45c411dac8c342e99b8 | new voice (c9747a5d) |
+| 020-elevator | 2026-12-25 | 1 | 6b29acf80c4260396de01b3c | 6b29ad4914f5e292b14e71be | new voice (75a7b1c0) |
 | 021-firesprinklers | 2026-12-25 | 2 | 6b29acfccc5be11480f779da | 6b29ad4ba5fa4d02e3a8cd29 | new format, am_michael (f7b4a56e) |
 | 026-gaspump | 2026-12-26 | 1 | 6b29ad00cc5be11480f77a09 | 6b29ad4e14f5e292b14e773a | new format, am_michael (5f583d61) |
 | 025-bridge | 2026-12-26 | 2 | 6b29acfe14f5e292b14e5097 | 6b29ad4da5fa4d02e3a8ce57 | new format, am_michael (6d70663d) |
