@@ -1,7 +1,7 @@
 # The KBP page and Jarvis's phone calls
 
 - `public/` is the page: somebody clicks the ad, sees your open times and books a call.
-- `google-script/Code.gs` runs inside your own Google account. It reads your calendar for open times, puts bookings on it, and rings your phone.
+- `google-script/Code.gs` runs inside your own Google account. It reads your calendar for open times, puts bookings on it, and rings your phone, also when a client's ad brings in a lead.
 
 The page works as a preview until step 1 is done. The phone calls need step 3.
 
@@ -12,7 +12,7 @@ The page works as a preview until step 1 is done. The phone calls need step 3.
 3. Delete what is in the box, paste in everything from `google-script/Code.gs`, and save.
 4. Look at the settings at the top: your hours, `neverRing` and `alwaysRing`. Put your partners' emails in `neverRing` so their mail doesn't ring you, and your clients' emails in `alwaysRing` so theirs always does.
 5. Next to **Run**, pick `setup`, then press **Run**.
-6. Google asks for permission and warns that it hasn't checked this app. That is normal for a script you add yourself. Choose **Advanced**, then **Go to KBP booking**, then **Allow**.
+6. Google asks for permission and warns that it hasn't checked this app. That is normal for a script you add yourself. Choose **Advanced**, then **Go to KBP booking**, then **Allow**. It asks for your calendar and email, and for Drive and Sheets so it can read your clients' lead sheets (step 4).
 7. The log at the bottom should say `Booking is ready` and name your first open time.
 8. Press **Deploy**, **New deployment**. Next to "Select type" press the gear and choose **Web app**. Set **Execute as** to **Me** and **Who has access** to **Anyone**. Press **Deploy**.
 9. Copy the web app link. It ends in `/exec`. Send it to Claude, who puts it in the page.
@@ -51,6 +51,23 @@ Never paste the token into a chat, an email or the code. Script Properties is th
 
 Until this is done, alerts pop up from your calendar instead.
 
+## 4. Hear about every lead your clients' ads bring in
+
+This is for ads with a form. Ads that say "Call now" ring the owner directly, so they need nothing.
+
+1. In KBP HQ open the client and follow the steps under **Form leads by name**. Facebook then adds everybody who fills in the form to a Google Sheet.
+2. The sheet's name has to start with `KBP leads:`, like `KBP leads: Smith Roofing`, and the Google account this script runs in has to be able to open it. The script finds it by that name. There is nothing to paste.
+3. Send a test lead with Facebook's [testing tool](https://developers.facebook.com/tools/lead-ads-testing). Within about 5 minutes your phone should say it came through.
+4. Worth doing: let the owner get each lead by email at the same moment, so nobody waits until you're free. At the top of the script, put them in `owners`, with the name exactly as in the sheet:
+
+   ```js
+   owners: { 'Smith Roofing': 'owner@example.com' }
+   ```
+
+   Tell the owner first, so the emails don't come as a surprise. Save the script and it works from the next check.
+
+Did you add the script before this step existed? Copy your settings from the top, paste the new version over the old one, put the settings back, run `setup` again and press **Allow**.
+
 ## Where bookings show up
 
 - On your Google Calendar right away, as `KBP call: name, business`, with their phone, email, trade and which ad they came from.
@@ -64,6 +81,7 @@ Until this is done, alerts pop up from your calendar instead.
 | A booked call is coming up | about 10 minutes before |
 | A lead or client emails you back | within about 5 minutes, with the dollar amount if they wrote one |
 | Stripe emails you about money | within about 5 minutes |
+| Somebody fills in the form on a client's ad | within about 5 minutes, with their name and number |
 | Anything on your calendar that starts with `Jarvis`, like `Jarvis: call Smith Roofing` | at that time |
 
 An email rings when it comes from somebody who booked on the page, or when KBP is mentioned anywhere in the conversation, like in your signature. To make a client ring every time, put their address in `alwaysRing` at the top of your copy of the script.

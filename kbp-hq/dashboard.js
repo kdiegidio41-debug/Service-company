@@ -27,6 +27,7 @@ function numbers() {
 K.dash = { numbers };
 
 /* ---------- what changed lately ---------- */
+const came = g => [g.leads ? plural(g.leads, 'new lead') : '', g.calls ? plural(g.calls, 'call') : ''].filter(Boolean).join(' and ');
 function updates(max = 14) {
   const out = [], from = Date.now() - 14 * DAY, add = (at, text, id, kind) => { if (num(at) >= from) out.push({ at: num(at), text, id, kind }); };
   const days = {};
@@ -38,7 +39,11 @@ function updates(max = 14) {
   for (const l of Object.values(S.leadDocs)) if (l.booked && !l.gone) add(l.booked.made, `${l.askFor ? `${l.askFor} from ` : ''}${l.name} booked a call on your page`, l.id, 'lead');
   for (const d of Object.values(days)) { const t = OB.tally(d.a); add(d.at, `${d.by || 'Someone'} made ${plural(t.calls, 'call')}${t.answered ? `, ${t.answered} answered` : ''}`); }
   for (const e of mrrEvents()) { const d = num(e.delta); add(e.at, d > 0 ? `${e.name}: +${money(d)} a month. MRR is ${money(num(e.mrr))}` : `${e.name}: −${money(-d)} a month. MRR is ${money(num(e.mrr))}`, S.clients[e.clientId] ? e.clientId : '', 'client'); }
-  for (const c of clients()) if (c.trialEnds) add(c.createdAt, `${c.name} started a free trial, ending ${fmtDate(c.trialEnds)}`, c.id, 'client');
+  for (const c of clients()) {
+    if (c.trialEnds) add(c.createdAt, `${c.name} started a free trial, ending ${fmtDate(c.trialEnds)}`, c.id, 'client');
+    for (const g of c.ads?.got || []) add(g.at, `${c.name}'s ads: ${came(g)}`, c.id, 'client');
+    for (const r of K.care?.sent(c) || []) add(r.at, `${r.by || 'Someone'} sent ${c.name} their ${r.kind === 'trial' ? 'trial results' : 'weekly report'}`, c.id, 'client');
+  }
   for (const t of Object.values(S.tickets)) { const n = S.clients[t.clientId]?.name || 'A client'; if (/^Email: /.test(t.title || '')) continue; add(t.createdAt, `${n} asked for: ${t.title}`, t.clientId, 'client'); if (t.status === 'Done') add(t.updatedAt, `Done for ${n}: ${t.title}`, t.clientId, 'client'); }
   for (const p of Object.values(S.stock)) add(p.at, `${plural((p.leads || []).length, 'new lead')} came in (${p.label})`);
   for (const p of Object.values(S.prep)) if ((p.leads || []).length) add(p.at, `${plural((p.leads || []).length, 'lead')} researched and ready to call`);
@@ -120,9 +125,9 @@ const names = a => a.length > 2 ? `${esc(a[0])}, ${esc(a[1])} and ${a.length - 2
 function adsCard() {
   const A = K.ads, a = A?.clients() || []; if (!a.length) return '';
   const row = c => {
-    const r = c.ads?.res?.d7, got = r ? r.leads + r.calls : 0, cur = c.ads?.cur;
+    const r = c.ads?.res?.d7, got = r ? r.leads + r.calls : 0, cur = c.ads?.cur, now = (c.ads?.got || []).filter(g => K.ymd(new Date(g.at)) === today()).reduce((a, g) => ({ leads: a.leads + g.leads, calls: a.calls + g.calls }), { leads: 0, calls: 0 });
     const note = r?.spend ? `${A.cash(r.spend, cur)} spent in 7 days, ${plural(r.leads, 'lead')}, ${plural(r.calls, 'call')}` : c.ads?.at ? 'Nothing spent in the last 7 days' : '';
-    return `<div class="dbrow"><div><button class="linkbtn" data-act="openClient" data-id="${esc(c.id)}">${esc(c.name)}</button><p class="small mute">${esc(A.line(c).replace(/^Ads: ./, t => t.slice(5).toUpperCase()))}</p>${note ? `<p class="small mute">${esc(note)}</p>` : ''}</div>${got ? `<div class="dbeach"><b>${esc(A.cash(r.spend / got, cur))}</b><span class="small mute">a lead or call</span></div>` : ''}</div>`;
+    return `<div class="dbrow"><div><button class="linkbtn" data-act="openClient" data-id="${esc(c.id)}">${esc(c.name)}</button><p class="small mute">${esc(A.line(c).replace(/^Ads: ./, t => t.slice(5).toUpperCase()))}</p>${note ? `<p class="small mute">${esc(note)}</p>` : ''}${came(now) ? `<p class="small"><b>Today: ${esc(came(now))}</b></p>` : ''}</div>${got ? `<div class="dbeach"><b>${esc(A.cash(r.spend / got, cur))}</b><span class="small mute">a lead or call</span></div>` : ''}</div>`;
   };
   return `<section class="card dbo9"><div class="spread"><h3 style="margin:0">Client ads</h3>${a.some(c => c.ad) ? `<button class="sm" data-act="adAll" ${Object.values(S.adsui || {}).some(u => u.busy) ? 'disabled' : ''}>Check them all</button>` : ''}</div>${a.map(row).join('')}</section>`;
 }

@@ -3,7 +3,8 @@
    and makes, turns on, pauses and budgets ads. Everything goes through the viewer's own Supermetrics
    connector, which holds their Facebook login, so no client password ever comes near this page.
    A new ad is always made paused, and nothing that can spend money happens without a yes first.
-   A module for app.js (window.KBP_MODULES, see jarvis.js). jarvis.js and dashboard.js use K.ads. */
+   While KBP HQ is open it also looks at the numbers by itself a few times a day, and notes what's new.
+   A module for app.js (window.KBP_MODULES, see jarvis.js). jarvis.js, care.js and dashboard.js use K.ads. */
 (window.KBP_MODULES = window.KBP_MODULES || []).push(function ads(K) {
 'use strict';
 const { S, LIB, $, esc, num, money, today, plural, fmtDate, fmtWhen, safeUrl, toast, ask } = K;
@@ -21,8 +22,8 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 function draw() {
   if (S.open?.kind !== 'client') return;
   const box = $('#drawer'), a = document.activeElement, inside = a && box.contains(a), field = inside && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
-  if (field && !a.dataset.adf) { K.refresh(); return; } // it waits until they leave the field
-  const sel = !inside ? '' : a.dataset.adf ? `[data-adf="${a.dataset.adf}"]` : a.dataset.act ? `[data-act="${a.dataset.act}"]${a.dataset.v ? `[data-v="${CSS.escape(a.dataset.v)}"]` : ''}` : '';
+  if (field && !a.dataset.adf && !a.dataset.care) { K.refresh(); return; } // it waits until they leave the field
+  const k = inside && ['adf', 'care', 'act'].find(x => a.dataset[x]), sel = k ? `[data-${k}="${a.dataset[k]}"]${a.dataset.v ? `[data-v="${CSS.escape(a.dataset.v)}"]` : ''}` : '';
   let at = null; try { at = field ? [a.selectionStart, a.selectionEnd] : null; } catch { /* number fields have no cursor */ }
   const top = box.scrollTop;
   K.renderDrawer();
@@ -44,9 +45,22 @@ const plain = x => clip(typeof x === 'string' ? x : x?.message || x?.detail || x
 const texts = a => (Array.isArray(a) ? a : a ? [a] : []).map(plain).filter(Boolean);
 async function sm(name, input) {
   let r; // a change that only needs an OK can come back dressed as an error, so look for the approval first
-  try { r = await K.tool(SM, name, input); } catch (e) { if (dig(e.result, 'approval_ref')) return e.result; throw e; }
-  if ((r?.success === false || r?.error) && !dig(r, 'approval_ref')) { const e = new Error(plain(r.error) || plain(r) || 'Supermetrics turned that down.'); e.code = 'refused'; throw e; }
+  try { r = await K.tool(SM, name, input); } catch (e) { if (dig(e.result, 'approval_ref')) return e.result; throw usedUp(e, e.result); }
+  if ((r?.success === false || r?.error) && !dig(r, 'approval_ref')) { const e = new Error(plain(r.error) || plain(r) || 'Supermetrics turned that down.'); e.code = 'refused'; throw usedUp(e, r); }
   return r;
+}
+/* Without a paid plan Supermetrics answers only a few number questions a day. After that it says when it will
+   again. This keeps count per device, so the looks it takes by itself never use up the ones people press for. */
+const LOOKS = 'kbp.adlooks', utc = () => new Date().toISOString().slice(0, 10); // their day starts at midnight UTC
+const looks = () => { let x; try { x = JSON.parse(K.lsGet(LOOKS) || '{}') || {}; } catch { x = {}; } return { free: true, wait: 0, ...x, n: x.day === utc() ? num(x.n) || 0 : 0 }; };
+const noteLooks = p => K.lsSet(LOOKS, JSON.stringify({ ...looks(), day: utc(), ...p }));
+function usedUp(e, raw) {
+  const t = `${e.message} ${raw ? JSON.stringify(raw) : ''}`;
+  if (!/free daily|TRIAL_EXPIRED|LICENSE_NOT_FOUND/i.test(t)) return e;
+  const m = /resets? in (?:about )?(\d+) (minute|hour)/i.exec(t), at = Date.now() + ((m ? m[1] * (/^h/i.test(m[2]) ? 60 : 1) : 360) + 5) * 60e3;
+  noteLooks({ free: true, wait: at });
+  const x = new Error(`Supermetrics only answers this a few times a day without a paid plan, and today's are used up. It can look again after ${new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}${K.ymd(new Date(at)) === today() ? '' : ' tomorrow'}.`);
+  x.code = 'limit'; return x;
 }
 const get = (acct, type, params, max) => sm('campaign_and_resource_get', { ds_id: DS, account_id: acct, resource_type: type, ...(params ? { params } : {}), ...(max ? { max_rows: max } : {}) });
 const list = r => { const a = r?.data?.data?.results ?? r?.data?.results; return Array.isArray(a) ? a : []; };
@@ -66,8 +80,10 @@ function outcome(r) {
 
 /* ---------- what is saved on the client ----------
    page and ad are {id, name}. ads holds the last look at the account. Every key is written each
-   time, so an old value never lingers under a new one. */
-const EMPTY = { at: 0, by: '', camps: [], res: null, ready: null, wait: null, since: '', week: '', cur: 'USD' };
+   time, so an old value never lingers under a new one.
+   at: when the campaigns were read. nat: when the numbers were. days: one line per day, back to "first".
+   got: the last times something new came in, which is what Jarvis announces. */
+const EMPTY = { at: 0, by: '', camps: [], res: null, ready: null, wait: null, since: '', week: '', cur: 'USD', nat: 0, first: '', days: [], got: [] };
 const save = (id, patch) => { const c = S.clients[id]; return c ? K.setClient(id, { ads: { ...EMPTY, ...(c.ads || {}), ...patch } }) : null; };
 const on = s => /^(enabled|active)$/i.test(s || '');
 const live = k => k.on && !k.over;
@@ -84,49 +100,122 @@ function shapeReady(r) {
   return { card: !has('FA_PAYMENT_METHOD_MISSING'), stop: hard ? plain(hard) : '', asks: !!wr, url: safeUrl(wr?.remediation_url) };
 }
 
-/* spend, leads and calls by day, from Facebook */
+/* ---------- the numbers ----------
+   Spend, leads and calls by day. One question covers every linked client, because the free answers are few
+   and only go back two weeks. So each answer is added to the days already saved on the client, and everything
+   else (last 7 days, this month, the weekly report) is worked out from those days. */
 const FIELDS = ['Date', 'adcampaign_id', 'adcampaign_name', 'currency', 'cost', 'impressions', 'action_link_click', 'onsite_conversion.lead_grouped', 'offsite_conversions_fb_pixel_lead', 'click_to_call_call_confirm'];
-async function results(acct) {
-  let r = await sm('data_query', { ds_id: DS, ds_accounts: acct, fields: FIELDS.join(','), date_range_type: 'last_30_days_inc', max_rows: 1000 });
+const WHOSE = 'profileID', DAY = 864e5;
+const NONE = { spend: 0, leads: 0, calls: 0, clicks: 0, views: 0, forms: 0 }, KEYS = Object.keys(NONE); // forms: the leads that came through Facebook's own form
+const plus = (a, b) => Object.fromEntries(KEYS.map(k => [k, a[k] + b[k]])), total = a => a.reduce(plus, NONE);
+const acctNo = x => String(x ?? '').replace(/\D/g, '');
+const pack = x => [x.d, ...KEYS.map(k => Math.round(x[k] * 100) / 100)].join('|');
+const daysOf = c => (c?.ads?.days || []).map(t => { const [d, ...v] = String(t).split('|'); return { d, ...Object.fromEntries(KEYS.map((k, i) => [k, num(v[i]) || 0])) }; });
+/* what a client's ads did between two days, both counted. "on" is how many of those days they ran */
+const span = (c, from, to) => { const a = daysOf(c).filter(x => x.d >= from && x.d <= to); return { ...total(a), on: a.filter(x => x.spend > 0).length }; };
+
+async function numbers(accts) {
+  const many = accts.length > 1, want = many ? [WHOSE, ...FIELDS] : FIELDS;
+  let r = await sm('data_query', { ds_id: DS, ds_accounts: many ? accts : accts[0], fields: want.join(','), date_range_type: 'last_30_days_inc', max_rows: many ? 5000 : 1000 }), notes = (r?.notes || []).join(' ');
   for (let i = 0; i < 12 && r?.data?.schedule_id && !/^completed$/i.test(r.data.status || 'completed'); i++) {
     if (/fail|error/i.test(r.data.status)) throw new Error('Facebook\'s numbers didn\'t come back. Try again in a few minutes.');
     await pause(3000);
-    r = await sm('get_async_query_results', { schedule_id: r.data.schedule_id });
+    r = await sm('get_async_query_results', { schedule_id: r.data.schedule_id }); notes += ' ' + (r?.notes || []).join(' ');
   }
+  noteLooks({ n: looks().n + 1, free: /free daily|free quer/i.test(notes), wait: 0 });
   let rows = r?.data?.data; if (typeof rows === 'string') { try { rows = JSON.parse(rows); } catch { rows = []; } }
-  const ids = r?.data?.requested_field_ids || FIELDS, at = k => ids.indexOf(k), n = (x, k) => num(x[at(k)]) || 0;
-  rows = (Array.isArray(rows) ? rows : []).filter(x => Array.isArray(x) && /^\d{4}-\d\d-\d\d/.test(String(x[at('Date')]))); // the first row is headings
-  const add = list2 => list2.reduce((t, x) => ({ spend: t.spend + n(x, 'cost'), leads: t.leads + n(x, 'onsite_conversion.lead_grouped') + n(x, 'offsite_conversions_fb_pixel_lead'), calls: t.calls + n(x, 'click_to_call_call_confirm'), clicks: t.clicks + n(x, 'action_link_click'), views: t.views + n(x, 'impressions') }), { spend: 0, leads: 0, calls: 0, clicks: 0, views: 0 });
-  const since = d => rows.filter(x => String(x[at('Date')]).slice(0, 10) >= d), d14 = since(K.addDays(-13)), by = {};
-  for (const x of d14) (by[String(x[at('adcampaign_id')])] = by[String(x[at('adcampaign_id')])] || []).push(x);
-  const from = (r?.notes || []).map(t => /results start from (\d{4}-\d\d-\d\d)/i.exec(t)?.[1]).find(Boolean) || '';
-  return { res: { d7: add(since(K.addDays(-6))), d14: add(d14), mon: add(since(today().slice(0, 8) + '01')), from }, by: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, add(v)])), cur: rows.map(x => x[at('currency')]).find(Boolean) || '' };
-}
-
-/* read everything again: what's running, whether it can run, what it brought in, and any OK we're waiting on */
-async function check(id) {
-  const c = S.clients[id], acct = c?.ad?.id, u = ui(id);
-  if (!acct) return { err: 'No ad account is linked to this client yet.' };
-  if (u.busy) return { err: 'Already working on it. Give it a minute.' };
-  u.busy = 'check'; u.err = ''; draw();
-  const ref = c.ads?.wait?.ref;
-  const [camps, ready, res, ok] = await Promise.allSettled([get(acct, 'campaigns', null, 50), get(acct, 'write_readiness'), results(acct), ref ? get(acct, 'approval_status', { approval_ref: ref }) : null]);
-  u.busy = '';
-  if (camps.status === 'rejected') { u.err = camps.reason?.message || 'That didn\'t load.'; draw(); return { err: u.err }; }
-  const was = S.clients[id]?.ads || EMPTY, r = res.status === 'fulfilled' ? res.value : null, raw = list(camps.value).filter(x => !/removed|deleted|archived/i.test(x.status || ''));
-  const now = raw.map(shapeCamp).sort((a, b) => live(b) - live(a) || String(b.start).localeCompare(String(a.start))).slice(0, 12);
-  for (const k of now) k.r = r ? r.by[k.id] || null : (was.camps || []).find(x => x.id === k.id)?.r || null;
-  let wait = was.wait || null;
-  if (wait && ok.status === 'fulfilled' && ok.value) {
-    const st = String(dig(ok.value, 'status') || '');
-    if (!/pend|wait|request|open/i.test(st)) { wait = null; u.ok = /expired|unknown|reject|declin|cancel|denied/i.test(st) ? 'That approval ran out or was turned down, so nothing changed. Make the change again if you still want it.' : 'That approval went through.'; }
+  const ids = r?.data?.requested_field_ids || want, at = k => ids.indexOf(k), n = (x, k) => num(x[at(k)]) || 0;
+  if (many && at(WHOSE) < 0) throw new Error('Facebook\'s numbers came back without saying whose they are.');
+  const from = /results start from (\d{4}-\d\d-\d\d)/i.exec(notes)?.[1] || K.addDays(-29), recent = K.addDays(-13), out = new Map(accts.map(a => [acctNo(a), { days: {}, by: {}, cur: '' }]));
+  for (const x of Array.isArray(rows) ? rows : []) {
+    const d = Array.isArray(x) ? String(x[at('Date')]).slice(0, 10) : '', o = out.get(acctNo(many ? x?.[at(WHOSE)] : accts[0]));
+    if (!o || !/^\d{4}-\d\d-\d\d$/.test(d)) continue; // the first row is headings
+    const forms = n(x, 'onsite_conversion.lead_grouped'), v = { forms, spend: n(x, 'cost'), leads: forms + n(x, 'offsite_conversions_fb_pixel_lead'), calls: n(x, 'click_to_call_call_confirm'), clicks: n(x, 'action_link_click'), views: n(x, 'impressions') }, k = String(x[at('adcampaign_id')]);
+    o.days[d] = plus(o.days[d] || NONE, v); if (d >= recent) o.by[k] = plus(o.by[k] || NONE, v);
+    o.cur = o.cur || x[at('currency')] || '';
   }
-  if (res.status === 'rejected') u.err = `The campaigns loaded, but not the numbers: ${res.reason?.message || 'try again in a minute.'}`;
-  const began = !was.since && was.at && !(was.camps || []).some(live) && now.some(live);
-  await save(id, { at: Date.now(), by: S.me || '', camps: now, res: r ? r.res : was.res || null, ready: ready.status === 'fulfilled' ? shapeReady(ready.value) : was.ready || null, wait, since: began ? today() : was.since || '', cur: r?.cur || raw.map(x => x.account_currency).find(Boolean) || was.cur || 'USD' });
-  draw();
-  return { ads: S.clients[id].ads };
+  return { from, out };
 }
+/* one question for everybody. If that fails, one locked account may be spoiling it, so the ones that matter are asked one by one */
+async function askFor(all, own) {
+  try { return await numbers(all); } catch (e) {
+    if (e.code === 'limit' || all.length < 2) throw e;
+    const got = { from: '', out: new Map() }; let why = e;
+    for (const a of own) { try { const r = await numbers([a]); got.from = r.from; got.out.set(acctNo(a), r.out.get(acctNo(a))); } catch (x) { why = x; if (x.code === 'limit') break; } }
+    if (!got.out.size) throw why; return got;
+  }
+}
+/* adds an answer to a client's saved days and works out what's new since the last one. Nothing to save means nothing back */
+function merged(c, got, from) {
+  const a = { ...EMPTY, ...(c.ads || {}) }, old = daysOf(c), had = Object.fromEntries(old.map(x => [x.d, x])), now = Object.entries(got.days).map(([d, x]) => ({ d, ...x }));
+  if (!now.length && old.some(x => x.d >= from && x.spend > 0)) return null; // an empty answer about days with ads on is a hiccup, not a zero
+  const first = a.nat && a.first && from <= K.ymd(new Date(a.nat)) ? (a.first < from ? a.first : from) : from; // a gap between two looks starts the history over
+  const extra = k => a.nat ? K.sum(now.filter(x => x.d >= a.first), x => Math.max(0, x[k] - (had[x.d]?.[k] || 0))) : 0; // the first look is only the starting point
+  const days = [...old.filter(x => x.d < from), ...now].sort((x, y) => x.d < y.d ? -1 : 1).slice(-100), since = d => total(days.filter(x => x.d >= d));
+  const forms = extra('forms'), named = c.sheet?.id && Date.now() - (c.sheet.at || 0) < 2 * DAY; // form leads already came in by name, from the client's Google Sheet
+  return { nat: Date.now(), first, days: days.map(pack), cur: got.cur || a.cur, res: { d7: since(K.addDays(-6)), d14: since(K.addDays(-13)), mon: since(today().slice(0, 8) + '01'), from: first }, got: arrive(a, { leads: named ? Math.max(0, extra('leads') - forms) : extra('leads'), calls: extra('calls'), forms: named ? 0 : forms, since: a.nat || 0 }) };
+}
+const arrive = (a, x) => x.leads + x.calls > 0 ? [{ at: Date.now(), by: S.me || '', ...x }, ...(a.got || [])].slice(0, 12) : a.got || [];
+
+/* what's running, whether it can run, and any OK we're waiting on. These don't use up the free answers */
+async function lookAt(c) {
+  const acct = c.ad.id, ref = c.ads?.wait?.ref;
+  const [camps, ready, ok] = await Promise.allSettled([get(acct, 'campaigns', null, 50), get(acct, 'write_readiness'), ref ? get(acct, 'approval_status', { approval_ref: ref }) : null]);
+  if (camps.status === 'rejected') throw camps.reason || new Error('That didn\'t load.');
+  const raw = list(camps.value).filter(x => !/removed|deleted|archived/i.test(x.status || ''));
+  return { cur: raw.map(x => x.account_currency).find(Boolean), camps: raw.map(shapeCamp).sort((a, b) => live(b) - live(a) || String(b.start).localeCompare(String(a.start))).slice(0, 12), ready: ready.status === 'fulfilled' ? shapeReady(ready.value) : null, said: ok.status === 'fulfilled' && ok.value ? String(dig(ok.value, 'status') || '') : '' };
+}
+const running = c => liveOf(c).length > 0 || daysOf(c).some(x => x.spend > 0 && x.d >= K.addDays(-8));
+/* reads these clients again, and the numbers for everybody. Gives back {id: {ads} or {err}} */
+async function readNow(ids, quiet) {
+  const back = {}, asked = ids.map(id => S.clients[id]).filter(c => c?.ad), seen = await Promise.allSettled(asked.map(lookAt)), good = asked.filter((c, i) => seen[i].status === 'fulfilled');
+  const also = mine().filter(c => c.ad && !ids.includes(c.id) && Date.now() - (c.ads?.at || 0) < 7 * DAY), accts = a => [...new Set(a.map(c => c.ad.id))];
+  let nums = null, why = '';
+  const lit = good.some(c => running(c) || seen[asked.indexOf(c)].value.camps.some(live) || !c.ads?.nat), fresh = good.every(c => Date.now() - (S.clients[c.id]?.ads?.nat || 0) < 60e3);
+  if (good.length && !fresh && (lit || !quiet)) {
+    try { nums = await askFor(accts([...good, ...also]), accts(good)); } catch (e) { why = e.message || 'try again in a minute.'; }
+  }
+  const news = c => { const n = nums?.out.get(acctNo(c.ad?.id)); return { n, m: n ? merged(c, n, nums.from) : null }; };
+  for (const [i, was] of asked.entries()) {
+    const c = S.clients[was.id], s = seen[i]; if (!c) continue;
+    if (s.status === 'rejected') { back[c.id] = { err: s.reason?.message || 'That didn\'t load.' }; continue; }
+    const a = { ...EMPTY, ...(c.ads || {}) }, { n, m } = news(c), x = s.value, st = x.said, u = ui(c.id); let wait = a.wait || null;
+    for (const k of x.camps) k.r = m ? n.by[k.id] || null : (a.camps || []).find(y => y.id === k.id)?.r || null;
+    if (wait && st && !/pend|wait|request|open/i.test(st)) { wait = null; u.ok = /expired|unknown|reject|declin|cancel|denied/i.test(st) ? 'That approval ran out or was turned down, so nothing changed. Make the change again if you still want it.' : 'That approval went through.'; }
+    const began = !a.since && a.at && !(a.camps || []).some(live) && x.camps.some(live);
+    await save(c.id, { cur: x.cur || a.cur, ...(m || {}), at: Date.now(), by: S.me || '', camps: x.camps, ready: x.ready || a.ready, wait, since: began ? today() : a.since });
+    back[c.id] = { ads: S.clients[c.id].ads, why: why || (nums && !n ? 'they didn\'t come back for this account. Try again in a few minutes.' : n && !m ? 'Facebook sent back nothing this time, so these are the numbers from the last look.' : '') };
+  }
+  for (const { id } of also) { const c = S.clients[id], { n, m } = c ? news(c) : {}; if (m) await save(id, { ...m, camps: (c.ads.camps || []).map(k => ({ ...k, r: n.by[k.id] || null })) }); }
+  if (good.length && S.me && !K.jv.prof().ads) K.jv.saveProf({ ads: true }); // from now on it can look by itself for this person
+  return back;
+}
+/* one look at a time, so two of them never spend two of the day's answers */
+let turn = Promise.resolve();
+const read = (ids, quiet) => { const p = turn.then(() => readNow(ids, quiet)); turn = p.catch(() => {}); return p; };
+
+/* somebody pressed Check now, or asked Jarvis */
+async function check(...ids) {
+  const id = ids[0], one = S.clients[id];
+  if (!one?.ad?.id) return { err: 'No ad account is linked to this client yet.' };
+  const go = ids.filter(x => !ui(x).busy); if (!go.includes(id)) return { err: 'Already working on it. Give it a minute.' };
+  for (const x of go) { ui(x).busy = 'check'; ui(x).err = ''; } draw();
+  let r = {}; try { r = await read(go); } catch (e) { console.error(e); for (const x of go) r[x] = { err: e?.message || 'That didn\'t load.' }; }
+  for (const x of go) { const u = ui(x), y = r[x] || { err: 'That didn\'t load.' }; u.busy = ''; if (y.err) u.err = y.err; else if (y.why) u.err = `The campaigns loaded, but not the numbers: ${y.why}`; }
+  draw();
+  return r[id]?.err ? { err: r[id].err } : { ads: S.clients[id]?.ads, why: r[id]?.why || '', all: r };
+}
+/* by itself while KBP HQ is open, for someone who has used this before: every four hours and three times a day at most on the free answers, every hour on a paid plan */
+let tried = 0;
+async function auto() {
+  const a = mine().filter(c => c.ad), L = looks();
+  if (!a.length || !K.cap.mcp || !K.jv.prof().ads || Date.now() - tried < 30 * 60e3 || Date.now() < L.wait || (L.free && L.n >= 3)) return;
+  if (Object.values(U).some(u => u.busy || u.form || u.bud) || Date.now() - Math.max(...a.map(c => c.ads?.at || 0)) < (L.free ? 4 : 1) * 36e5) return;
+  tried = Date.now();
+  try { await read(a.map(c => c.id), true); } catch (e) { console.warn(e); }
+}
+/* what came in over the last day, for Jarvis to say once */
+const arrived = () => mine().flatMap(c => (c.ads?.got || []).filter(g => Date.now() - g.at < DAY).map(g => ({ ...g, c, key: `got:${c.id}:${g.at}` })));
 
 /* ---------- linking a client ---------- */
 /* words half the businesses in town have in their name, so sharing one says nothing about who it is */
@@ -414,7 +503,7 @@ function tiles(c, u) {
   const got = r.leads + r.calls, t = [['Spent', cash(r.spend, a.cur)], ['Leads', r.leads.toLocaleString('en-US')], ['Calls', r.calls.toLocaleString('en-US')], ['Each one cost', got ? cash(r.spend / got, a.cur) : r.spend ? 'None yet' : '–']];
   return `<div><div class="spread" style="margin-bottom:8px"><div class="tabs" role="group" aria-label="How far back">${[7, 14].map(n => `<button class="sm" data-act="adDays" data-id="${esc(c.id)}" data-v="${n}" aria-pressed="${u.days === n}">Last ${n} days</button>`).join('')}</div></div>
     <div class="adnums">${t.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
-    <p class="small mute">Calls are Facebook's own estimate, so ask the owner how many real ones came in.${r.spend && !got ? ' Give a new ad about a week before you judge it.' : ''}${a.res.from && a.res.from > K.addDays(-13) ? ` Numbers go back to ${esc(fmtDate(a.res.from))}.` : ''}</p></div>`;
+    <p class="small mute">Calls are Facebook's own estimate, so ask the owner how many real ones came in.${r.spend && !got ? ' Give a new ad about a week before you judge it.' : ''}${a.res.from && a.res.from > K.addDays(-13) ? ` Numbers go back to ${esc(fmtDate(a.res.from))}.` : ''}${a.nat && Math.abs(a.at - a.nat) > 20 * 60e3 ? ` These are from ${esc(fmtWhen(a.nat))}.` : ''}</p></div>`;
 }
 function campRow(c, k, u) {
   const cur = c.ads.cur, busy = u.busy ? 'disabled' : '', r = k.r, id = c.id, v = `data-v="${esc(k.id)}" ${busy}`;
@@ -455,7 +544,7 @@ function builder(c, u) {
     </div></div>
     ${f.bad.length ? `<div class="note bad" role="alert"><b>Fix this first</b><ul style="margin:6px 0 0;padding-left:20px">${f.bad.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
     <div class="row">${btn('adMake', c.id, u.busy === 'dry' ? spin('Checking it with Facebook…') : u.busy === 'make' ? spin('Making it…') : 'Check it, then make it switched off', 'go', busy)}</div>
-    <p class="small mute" style="margin:0">Get the owner's OK on the words and the photo. Ads for jobs, loans, politics, or homes for sale or rent have their own rules at Facebook, so build those in Ads Manager.${f.goal === 'form' ? ' The Page owner also has to accept Facebook\'s <a href="https://www.facebook.com/ads/leadgen/tos" target="_blank" rel="noopener">lead ad terms</a> once.' : ' Calls can come at any hour, so tell them to check for missed calls each morning.'}</p>
+    <p class="small mute" style="margin:0">Get the owner's OK on the words and the photo. Ads for jobs, loans, politics, or homes for sale or rent have their own rules at Facebook, so build those in Ads Manager.${f.goal === 'form' ? ' The Page owner also has to accept Facebook\'s <a href="https://www.facebook.com/ads/leadgen/tos" target="_blank" rel="noopener">lead ad terms</a> once. Facebook is not good at telling owners when a form comes in, so set up “Form leads by name” for them first. With “Call them” their phone just rings.' : ' Calls can come at any hour, so tell them to check for missed calls each morning.'}</p>
   </section>`;
 }
 function panel(c) {
@@ -496,7 +585,12 @@ Object.assign(K.acts, {
   adClose: async d => { const u = ui(d.id), f = u.form; if ((f?.photo || f?.push) && !(await ask('Close this ad?', 'What you wrote here is lost.', 'Close it', 'Keep writing'))) return; u.form = null; draw(); },
   adGoal: d => { const f = ui(d.id).form; if (!f) return; f.goal = d.v; f.bad = []; draw(); if (d.v === 'form') loadForms(d.id); },
   adWrite: d => write(d.id), adTown: d => findTown(d.id), adMake: d => make(d.id),
-  adAll: async () => { for (const c of Object.values(S.clients)) if (RUNS.has(c.status) && c.ad) { const r = await check(c.id); if (r.err) { toast(`${c.name}: ${r.err}`, true); if (!r.ads) break; } } K.refresh(); }
+  adAll: async () => { // one question for all of them
+    const a = mine().filter(c => c.ad); if (!a.length) return;
+    const r = await check(...a.map(c => c.id)), bad = a.find(c => r.all?.[c.id]?.err);
+    if (r.err && !r.all) toast(`${a[0].name}: ${r.err}`, true); else if (bad) toast(`${bad.name}: ${r.all[bad.id].err}`, true); else if (r.why) toast(r.why, true);
+    K.refresh();
+  }
 });
 const NUMF = new Set(['miles', 'min', 'max', 'day']);
 function typed(el) {
@@ -554,18 +648,20 @@ function alerts() {
 /* what Jarvis knows about a client's ads */
 function brief(c) {
   const a = c.ads || EMPTY, n = r => r ? { spent: Math.round(r.spend * 100) / 100, leads: r.leads, calls_estimate: r.calls } : null;
-  return { facebook_page: c.page?.name || 'not linked', ad_account: c.ad?.name || 'not linked', last_checked: a.at ? fmtWhen(a.at) : 'never', card_on_ad_account: a.ready ? a.ready.card : 'unknown', waiting_for_your_ok: a.wait?.what || null, last_7_days: n(a.res?.d7), last_14_days: n(a.res?.d14),
+  return { numbers_from: a.nat ? fmtWhen(a.nat) : 'never', facebook_page: c.page?.name || 'not linked', ad_account: c.ad?.name || 'not linked', last_checked: a.at ? fmtWhen(a.at) : 'never', card_on_ad_account: a.ready ? a.ready.card : 'unknown', waiting_for_your_ok: a.wait?.what || null, last_7_days: n(a.res?.d7), last_14_days: n(a.res?.d14),
     campaigns: (a.camps || []).slice(0, 6).map(k => ({ name: k.name, state: k.over ? 'ended' : k.on ? 'on' : 'off', dollars_a_day: k.day, last_14_days: n(k.r) })) };
 }
 /* this month so far, for the report email */
 function reportNums(id) {
   const c = S.clients[id], a = c?.ads, r = a?.res?.mon; if (!r) return {};
   const first = today().slice(0, 8) + '01', late = a.res.from && a.res.from > first;
-  return { spend: Math.round(r.spend), leads: r.leads, calls: r.calls, note: `${late ? `These only go back to ${fmtDate(a.res.from)}, so add anything earlier from Ads Manager.` : `These run from ${fmtDate(first)} to ${fmtWhen(a.at)}.`} Ask the owner how many jobs they booked.` };
+  return { spend: Math.round(r.spend), leads: r.leads, calls: r.calls, note: `${late ? `These only go back to ${fmtDate(a.res.from)}, so add anything earlier from Ads Manager.` : `These run from ${fmtDate(first)} to ${fmtWhen(a.nat || a.at)}.`} Ask the owner how many jobs they booked.` };
 }
 K.ads = {
-  alerts, brief, line, reportNums, check, openBuilder, plan: planChange, apply,
-  clients: mine, live: liveOf, perDay, cash,
+  alerts, brief, line, reportNums, check, auto, arrived, openBuilder, plan: planChange, apply,
+  clients: mine, live: liveOf, perDay, cash, span, days: daysOf, draw, dig,
+  /* a client's ads once form leads came in by name, so the partners who can't open the sheet hear about them too */
+  named: (c, n) => { const a = { ...EMPTY, ...(c.ads || {}) }; return { ...a, got: arrive(a, { leads: n, calls: 0, forms: n, since: 0, named: true }) }; },
   /* a campaign by the words someone used for it; the only one if there's just one */
   find: (c, t) => { const a = c?.ads?.camps || [], q = String(t || '').trim().toLowerCase(); return a.find(k => k.name.toLowerCase() === q) || (q && a.find(k => k.name.toLowerCase().includes(q))) || (a.length === 1 ? a[0] : null); }
 };

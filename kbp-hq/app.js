@@ -884,7 +884,7 @@ const OBJ = () => {
     ['I’m already too busy.', 'Good problem to have. Are they the jobs you want? We can run ads for just the bigger ones, and turn them off any week you’re full.'],
     ['I already have someone for marketing.', 'Fair. Do they tell you every month what you spent and how many calls came from it? If yes, keep them. If not, let me show you two ads and you can compare.'],
     ['Can you guarantee me leads?', 'No, and I’d be careful with anyone who does. What I can promise is you’ll see every dollar spent and every lead that came in, and you can stop whenever you want.'],
-    ['How old are you guys?', 'We’re students, yes. That’s why we’re affordable and quick to answer. Give us a month; if you don’t like what you see, cancel.'],
+    ['How old are you guys?', 'We’re young, yes. That’s why we’re affordable and quick to answer. Give us a month; if you don’t like what you see, cancel.'],
     ['Just send me an email.', 'Happy to. What’s the best address? I’ll send two ads I’d run for you, so there’s something real to look at. When’s a good time to call after you’ve seen them?'],
     ['I’m busy right now.', 'No problem. Is later today or tomorrow morning better? It takes five minutes.']
   ];
@@ -1143,7 +1143,7 @@ function vEmail() {
     <ul><li><b>Small batches:</b> ${cap_} a day per person. Gmail flags new accounts that send hundreds of near-identical emails, and once you land in spam, every email after that does too.</li>
     <li><b>Every email names something real about their business</b> (the AI opener). Generic blasts get 0–1% replies; specific ones get several times that.</li>
     <li><b>CAN-SPAM:</b> a true subject line, your real postal address, and a working way to say stop are in every email. Fines run over $50,000 per email. Anyone who says stop goes on the do-not-email list for good.</li>
-    <li><b>Send from a KBP Gmail account,</b> never a school account, and ideally not the address you use for client billing.</li>
+    <li><b>Send from a KBP Gmail account,</b> never one somebody else manages, and ideally not the address you use for client billing.</li>
     <li><b>“Drafts” mode</b> puts each email in Gmail Drafts so you can read it and hit send yourself. Switch to “Send” on the Setup tab once you trust the output.</li></ul></details>
   ${blocked ? `<div class="note warn" style="margin-bottom:16px">${esc(blocked)}</div>` : ''}
   ${!camps.length ? `<div class="empty"><h3>No campaigns yet</h3><p>Start one with a tested 3-email sequence you can edit.</p><button class="go" data-act="newCamp">New campaign</button></div>` : `
@@ -1504,7 +1504,7 @@ function vSetup() {
       ${f('address', 'Mailing address (required by law in every cold email)', 'text', 'placeholder="PO Box 123, Newtown, PA 18940"', 'A PO box or a virtual mailbox works, so you don\'t put a home address in hundreds of emails.')}
       ${f('dailyCap', 'Most emails per person per day', 'number', 'min="1" max="60"', '25 is safe for a newer Gmail account. Raise it slowly, a few a week.')}
       <label>Mode<select data-sf="mode"><option value="draft" ${s.mode !== 'send' ? 'selected' : ''}>Put them in Gmail Drafts (you press send)</option><option value="send" ${s.mode === 'send' ? 'selected' : ''}>Send right away</option></select></label>
-      <p class="small mute">Emails go out from whichever Gmail is connected to Claude for the person clicking. Connect a KBP Gmail, never a school account.</p>
+      <p class="small mute">Emails go out from whichever Gmail is connected to Claude for the person clicking. Connect a KBP Gmail, never an account somebody else manages.</p>
     </div></div>
     <div class="card"><h3>Monthly client checklist</h3><label>One item per line<textarea data-sf="deliverables" rows="7">${esc(s.deliverables)}</textarea></label></div>
     <div class="card"><h3>Your data</h3><p class="mute small">${plural(leads().length, 'lead')} · ${plural(Object.keys(S.clients).length, 'client')} · ${plural(Object.keys(S.sends).length, 'email')} logged. Everyone you share KBP HQ with sees the same data.</p>

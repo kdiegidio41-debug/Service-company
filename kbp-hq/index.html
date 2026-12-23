@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KBP HQ</title>
-<meta name="claude:search" content="KBP HQ is an agency command center led by Jarvis, a chat and voice AI assistant that briefs the team, logs calls, adds clients, tracks free trials, sets reminders and writes emails for approval. An Outbound screen works out which leads across US time zones are open for business right now, deals them out one at a time with an opener, and logs each call in one tap. A Dashboard shows MRR, ARR, clients this week, money on the way, calls per person and the latest updates. Each client links to their Facebook Page and ad account, so Meta ads can be made, turned on, paused and budgeted from here, with spend, leads and calls. Also a lead finder, a lead pipeline, cold email through Gmail, a reply inbox, one-page ad plans for meetings and a client desk. Dark ink bands, ice-blue workspace, hot-pink accents. Similar to a small CRM with a power dialer and an AI chief of staff.">
+<meta name="claude:search" content="KBP HQ is an agency command center led by Jarvis, a chat and voice AI assistant that briefs the team, logs calls, tracks free trials, sets reminders and writes emails for approval. Outbound deals out the leads that are open for business right now across US time zones. Each client links to their Meta ads, which can be made, turned on and paused here. New leads from those ads are announced by name, and each client gets a weekly report. Also a dashboard with MRR and ARR, a lead finder and pipeline, cold email, client requests, ad plans and scripts.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","menu-bar","shortcuts"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -371,6 +371,15 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .obauto:first-of-type{border-top:0;padding-top:0}
 .obauto>span{font-size:14px;text-align:right}
 .obauto p{grid-column:1/-1;margin:0;font-size:14px}
+/* ---------- looking after clients: leads by name and reports, on a client's page and in the chat ---------- */
+.caresteps{display:grid;gap:14px;margin:0;padding-left:22px}
+.caresteps li::marker{font-weight:700;color:var(--pinkdeep)}
+.carename{padding:2px 8px;border-radius:7px;background:var(--panel2);font-weight:600}
+.careq{overflow-wrap:anywhere}
+.adpanel textarea.carebody{min-height:300px}
+.careold{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:8px 14px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}
+.careold:first-child{border-top:0}
+.jctext{white-space:pre-line;overflow-wrap:anywhere;padding:10px 12px;border-radius:10px;background:rgb(255 255 255 / .07);font-size:15px}
 /* ---------- Meta ads: the client panel, the new-ad form and what an ad looks like ---------- */
 .adpanel{display:grid;gap:16px;margin-bottom:22px;padding:clamp(14px,2.2vw,20px);border-radius:16px;background:var(--panel);border:1.5px solid var(--line)}
 .adpanel .sm,.adform .sm,.adst button{min-height:44px}
@@ -531,6 +540,7 @@ details.plain summary{font-size:14px;color:var(--mute)}
 <script src="jarvis.js"></script>
 <script src="google.js"></script>
 <script src="ads.js"></script>
+<script src="care.js"></script>
 <script src="outbound.js"></script>
 <script src="dashboard.js"></script>
 <script src="app.js"></script>

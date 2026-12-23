@@ -1,13 +1,16 @@
 /*
   KBP Agency: booking and phone alerts.
-  This runs inside your own Google account. It does two jobs:
+  This runs inside your own Google account. It does three jobs:
 
   1. Shows the KBP page your open times and puts every booked call on your Google Calendar.
   2. Rings your phone when something needs you: a new booking, a booked call about to start, a lead or client
      who wrote back, money from Stripe, or anything on your calendar that starts with "Jarvis".
+  3. Rings when somebody fills in the form on a client's Facebook ad. Facebook adds them to a Google Sheet, and
+     this reads every sheet whose name starts with "KBP leads:". It never changes a sheet or any other file.
 
   It reads your inbox to spot replies. It never deletes, moves or answers your mail. The only emails it sends
-  are the booking emails written further down. The setup steps are in README.md, one folder up.
+  are the booking emails written further down, and new leads to the owners you list under "owners".
+  The setup steps are in README.md, one folder up.
 */
 
 const SETTINGS = {
@@ -36,7 +39,11 @@ const SETTINGS = {
   hello: 'Sir, it\'s Jarvis.',
   voice: 'Polly.Brian-Neural',
   neverRing: [],             // emails that should never ring you, like your partners: ['one@example.com', 'two@example.com']
-  alwaysRing: []             // emails that should always ring you
+  alwaysRing: [],            // emails that should always ring you
+
+  // Owners who get each new lead by email within minutes, even while your phone stays quiet. The name has to match
+  // the sheet: a sheet called "KBP leads: Smith Roofing" goes with 'Smith Roofing': 'owner@example.com'
+  owners: {}
 };
 
 /* ---------- the three things you can run from the menu ---------- */
@@ -72,6 +79,7 @@ function tick() {
     step_('calendar', () => { events = read_(); cache_().put('times', JSON.stringify(openTimes_(events)), 600); });
     step_('booked calls', () => watchCalendar_(events));
     step_('email', watchMail_);
+    step_('client leads', watchLeads_);
     step_('alerts', deliver_);
     step_('tidy up', tidy_);
   } finally { lock.releaseLock(); }
@@ -311,15 +319,77 @@ function watchMail_() {
   P.setProperty('MAIL_SINCE', String(now - 3 * MIN)); // a little overlap. Nothing is told twice
 }
 
+/* People who filled in the form on a client's ad. Facebook names the columns itself, and every question on the form
+   is a column too, so headings are matched loosely. KBP HQ reads the same sheets the same way, in care.js */
+const HEADS = {
+  id: /^(lead )?id$/,
+  at: /^(created( time| at| date)?|time( created| submitted)?|submitted( at| on)?|date( created| submitted)?|timestamp)$/,
+  name: /^(your )?(full )?name$|^first (and )?last name$|^nombre( completo)?$/,
+  first: /^first( name)?$/,
+  last: /^last( name)?$|^surname$|^apellidos?$/,
+  phone: /^(your )?(work |mobile |cell |home )?(phone|telephone|mobile|cell|telefono)( number| no| numero)?$/,
+  email: /^(your )?(work )?(e ?mail|correo electronico)( address)?$/
+};
+const NOT_ASKED = /^(ad|ad ?set|campaign|form|page|leadgen|partner|platform|vehicle)( (id|name))?$|^is organic$|^inbox( url)?$|^(lead )?status$/;
+function head_(t) { return clean_(t, 200).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+function bare_(v) { return clean_(v, 300).replace(/^[a-z]{1,2}:(?=\+?\d)/i, ''); } // Facebook writes p:+16105550142, so a sheet leaves the number alone
+/* the rows of one sheet, oldest first */
+function leads_(rows) {
+  let at = {}, top = -1, best = 1, names = [];
+  rows.slice(0, 5).forEach((r, i) => {
+    const h = r.map(head_), found = {};
+    Object.keys(HEADS).forEach(k => { const n = h.findIndex(t => HEADS[k].test(t)); if (n >= 0) found[k] = n; });
+    if (Object.keys(found).length > best) { best = Object.keys(found).length; at = found; top = i; names = h; }
+  });
+  if (top < 0) return [];
+  const used = Object.keys(at).map(k => at[k]);
+  return rows.slice(top + 1).map(r => {
+    const get = k => at[k] === undefined ? '' : bare_(r[at[k]]), asked = r.map(bare_).map((v, i) => names[i] && v && used.indexOf(i) < 0 && !NOT_ASKED.test(names[i]) ? { q: clean_(rows[top][i], 120).replace(/_+/g, ' '), a: / /.test(v) ? v : v.replace(/_+/g, ' ') } : null).filter(Boolean);
+    const when = get('at').replace(/(\d:\d\d(?::\d\d)?(?:\.\d+)?) ?([+-]\d\d)(\d\d)$/, '$1$2:$3'), t = Date.parse(when);
+    const digits = (get('phone') || (asked.filter(x => /^\+?[\d ().-]{10,20}$/.test(x.a))[0] || {}).a || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+    const name = get('name') || get('first'), last = get('last');
+    const x = { name: clean_(name.toLowerCase().indexOf(last.toLowerCase()) >= 0 ? name : name + ' ' + last, 48), phone: digits.length === 10 ? phone_(digits) : digits, email: get('email'), asked: asked, at: t || 0, sure: t > 0 && /\d:\d\d.*(Z|[+-]\d\d:?\d\d)$/.test(when) };
+    x.test = r.some(v => /<\s*test lead/i.test(v)) || /^test@(fb|meta|facebook)\.com$/i.test(x.email);
+    x.key = get('id') || when + x.name + digits + x.email;
+    return x;
+  }).filter(x => x.name || x.phone || x.email || x.asked.length);
+}
+function watchLeads_() {
+  const P = props_(), now = Date.now(), S = SETTINGS, files = DriveApp.searchFiles('title contains "KBP leads" and mimeType = "application/vnd.google-apps.spreadsheet" and trashed = false');
+  for (let i = 0; i < 40 && files.hasNext(); i++) {
+    const f = files.next(), client = clean_((/^\s*KBP leads\s*:(.+)$/i.exec(f.getName()) || [])[1], 60), key = 'L_' + f.getId(), changed = f.getLastUpdated().getTime();
+    let was;
+    try { was = JSON.parse(P.getProperty(key)); } catch (err) { was = null; }
+    /* a sheet nothing happened to stays closed. Google can be slow to say that one changed, so it gets another look for a while, and once an hour */
+    if (!client || (was && was.changed >= changed && now - changed > 20 * MIN && now - was.read < HOUR)) continue;
+    step_('leads for ' + client, () => {
+      const all = leads_(SpreadsheetApp.openById(f.getId()).getSheets()[0].getDataRange().getDisplayValues()), first = was ? was.first : now;
+      const to = Object.keys(S.owners || {}).filter(k => k.trim().toLowerCase() === client.toLowerCase()).map(k => String(S.owners[k]).trim())[0];
+      P.setProperty(key, JSON.stringify({ changed: changed, read: now, count: all.length, first: first }));
+      all.forEach((x, n) => {
+        if (x.sure ? x.at < Math.max(first - 30 * MIN, now - 2 * DAY) : !was || n < was.count) return; // it was there before this started watching, or it's old news
+        const id = 'l' + f.getId().slice(0, 10) + x.key, who = [x.name || 'No name', x.phone || x.email].filter(Boolean).join(', ');
+        if (x.test) { tell_(id, 'The test lead for ' + client + ' came through. Real ones will ring you.'); return; }
+        const isNew = tell_(id, 'New lead for ' + client + (x.sure ? ' at ' + format_(x.at, 'h:mm a') : '') + ': ' + who + '. ' + (x.asked.length ? x.asked.map(a => a.a).join(', ').slice(0, 90) + '. ' : '') + (to ? 'The owner gets it by email too.' : 'Get it to the owner now.'));
+        if (!isNew || !to) return;
+        try {
+          mail_(to, 'New lead from your ad' + (x.name ? ': ' + x.name : ''), ['You have a new lead from your Facebook ad.', ''].concat([x.name, x.phone, x.email].filter(Boolean), x.asked.slice(0, 10).map(a => a.q + ': ' + a.a), ['', 'Can you call them now, while it\'s fresh?']));
+        } catch (err) { tell_('x' + id, 'I could not email ' + client + ' their new lead, so text it to them.'); throw err; }
+      });
+    });
+  }
+}
+
 /* ---------- ringing you ---------- */
 
 let told = 0; // keeps alerts from the same moment in order
-/* saves an alert once. "asked" means it has its own time, so it doesn't wait for the ringing hours */
+/* saves an alert once, and says whether it was new. "asked" means it has its own time, so it doesn't wait for the ringing hours */
 function tell_(key, text, more) {
   const P = props_(), id = 'S_' + key.replace(/\W/g, '').slice(-140), o = more || {};
   if (P.getProperty(id)) return;
   P.setProperty(id, String(Date.now()));
   P.setProperty('Q_' + Date.now() + '_' + (1000 + told++) + Math.random().toString(36).slice(2, 7), JSON.stringify({ text: speak_(text), asked: !!o.asked, until: o.until || Date.now() + 2 * DAY }));
+  return true;
 }
 function speak_(t) { return String(t).replace(/https?:\/\/\S+/g, 'a link').replace(/[^\x20-\x7e\u00a1-\u024f\u2018-\u201d\u2013\u2014]/g, ' ').replace(/\s+/g, ' ').replace(/([.!?])\s*\.(?=\s|$)/g, '$1').trim().slice(0, 320); }
 function ringing_() {
