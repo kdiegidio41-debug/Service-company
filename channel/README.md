@@ -20,8 +20,9 @@ That runs these steps; each can also run on its own:
    `out/<id>/timeline.json`, which records when every line and word is spoken. It finishes by running `tools/align.py`, which locks
    the words to the real pauses in the audio, so captions and animation land on the voice.
 2. `node tools/render.js <id> --workers 3` renders every frame of `videos/<id>/scene.js` in headless Chromium (about 2 minutes
-   for a new video). `--times 1,5,20` renders just those moments into `out/<id>/stills` for checking. `--resume 1` keeps
-   frames already rendered if the machine restarted.
+   for a new video). `--times 1,5,20` renders just those moments into `out/<id>/stills` for checking. `--tags 1` draws nothing and
+   lists, in about 3 seconds, every label that is cut off, too low, or covering the caption, the headline or another label.
+   `--resume 1` keeps frames already rendered if the machine restarted.
 3. `bash tools/mux.sh <id>` encodes `out/<id>/final.mp4` (1080×1920, loudness −14 LUFS) and `out/<id>/cover.jpg`.
 
 `out/`, `.cache/` and `node_modules/` are not committed. `bash setup.sh` reinstalls them on a fresh

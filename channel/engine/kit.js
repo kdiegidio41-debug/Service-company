@@ -81,11 +81,12 @@ export function makeKit(ctx) {
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
       s.renderOrder = 12; parent.add(s); s.visible = false;
+      s.userData.tag = { text, w: (W - 8) / W, h: (H - 40) / H, full: h };  // for tools/render.js --tags
       // show(k) pops it in at a position; k is 0..1
       s.show = (k, x, y, z = 0, scale = 1) => {
         s.visible = k > 0.01; if (!s.visible) return;
         const e = k >= 1 ? 1 : 1 + 2.70158 * (k - 1) ** 3 + 1.70158 * (k - 1) ** 2;
-        s.position.set(x, y, z); s.scale.set(Math.max(1e-3, h * scale * W / H * e), Math.max(1e-3, h * scale * e), 1);
+        s.userData.tag.on = k; s.position.set(x, y, z); s.scale.set(Math.max(1e-3, h * scale * W / H * e), Math.max(1e-3, h * scale * e), 1);
       };
       return s;
     },

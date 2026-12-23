@@ -65,6 +65,8 @@ try {
     hookEl.style.opacity = hook ? String(1 - clamp((t - (hookUntil - 0.35)) / 0.35)) : '0';
     flashEl.style.opacity = cold ? String(t >= cold ? 0.7 * (1 - clamp((t - cold) / 0.2)) : 0) : '0';
   };
+  window.tagsAt = t => ctx.tagsAt(t, update);
+  window.hookUntil = hookUntil; window.coldOpen = cold;
   window.renderAt(0);
   window.ready = true;
 } catch (e) {

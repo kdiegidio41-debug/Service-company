@@ -125,7 +125,7 @@ export function build(ctx) {
   const lever = K.group(-3.9, -2.6, 0.6, B); K.box(7.8, 0.26, 0.3, '#8c98a6', 3.9, 0, 0, lever);
   const link = [-1, 1].map(s => K.box(0.18, 0.9, 0.2, '#8c98a6', s * 0.95, -2.3, 0.5, B)); const ropeB = K.rod(0.1, govMat, B);
   const bSpark = Array.from({ length: 6 }, (_, i) => K.burst({ n: 30, color: i % 2 ? '#ffd45a' : '#fff3c0', size: 0.075, speed: 7, life: 0.6, up: 0.9, seed: 80 + i, parent: B }));
-  const heat = [-1, 1].map(s => K.glow('#ff8a2a', 3.4, s * 0.36, 0.2, 1.0, B)), tagWedge = K.tag('wedges', { h: 0.95, color: '#ffe14d', parent: B }), tagRail = K.tag('rail', { h: 0.75, parent: B });
+  const heat = [-1, 1].map(s => K.glow('#ff8a2a', 3.4, s * 0.36, 0.2, 1.0, B)), tagWedge = K.tag('wedges', { h: 0.95, color: '#ffe14d', parent: B });
 
   // =============== E: 1945 ===============
   const E = K.group();
@@ -234,8 +234,8 @@ export function build(ctx) {
       for (let i = 0; i < 18; i++) { const right = i % 2 === 0, y = ((i * 1.5 + (right ? -shift : shift)) % 13.5 + 13.5) % 13.5 - 12.6; if (y > 0.9) knots.hide(i); else knots.set(i, right ? ropeR : -ropeR, y, 0, 1); } knots.done();
       const grab = smooth(tGrab - 0.06, tGrab + 0.02, t); jaw.position.x = lerp(0.75, ropeR - 0.6, grab);
       gSpark.forEach((b, i) => b.at(t - tGrab - i * 0.09, ropeR, -3.0 + i * 0.3, 0.6)); ctx.shake = t > tGrab && t < tGrab + 0.25 ? 0.09 : 0;
-      tagGov.show(K.fade(W('gov', 'governor') - 0.1, W('gov', 'governor') + 0.15, W('gov', 'too') - 0.3, W('gov', 'too') - 0.1, t), 0, -5.3, 1.2);
-      tagFast.show(smooth(W('gov', 'too') - 0.05, W('gov', 'too') + 0.15, t), 0, -5.3, 1.2);
+      tagGov.show(K.fade(W('gov', 'governor') - 0.1, W('gov', 'governor') + 0.15, W('gov', 'too') - 0.3, W('gov', 'too') - 0.1, t), 0, -2.1, 1.2);
+      tagFast.show(smooth(W('gov', 'too') - 0.05, W('gov', 'too') + 0.15, t), 0, -2.1, 1.2);
     }
 
     if (B.visible) {
@@ -247,7 +247,7 @@ export function build(ctx) {
       lever.rotation.z = 0; lever.position.y = -2.75 - 0.9 * (1 - pull); link.forEach(m => { m.position.y = -2.4 - 0.9 * (1 - pull); }); ropeB.between([-3.4, lever.position.y, 0.6], [-3.4, 14, 0.6]);
       const on = pull > 0.95 && t < tStop; bSpark.forEach((b, i) => { const c = (t * 1.9 + i / 6) % 1; b.at(on ? c * 0.6 : 0, (i % 2 ? 1 : -1) * 0.34, -1.2 + (i % 3) * 1.1, 0.9); });
       heat.forEach(h => h.k(0.8 * hot * (0.85 + 0.15 * Math.sin(t * 40)))); ctx.shake = on ? 0.05 : 0;
-      tagWedge.show(smooth(W('wedge', 'wedges') - 0.1, W('wedge', 'wedges') + 0.15, t), 0.6, -4.3, 1.4); tagRail.show(smooth(W('wedge', 'rails') - 0.1, W('wedge', 'rails') + 0.15, t), 0, 4.6, 1.4);
+      tagWedge.show(smooth(W('wedge', 'wedges') - 0.1, W('wedge', 'wedges') + 0.15, t), 0.6, -2.6, 1.4);
     }
 
     if (E.visible) {

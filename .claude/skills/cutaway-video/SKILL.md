@@ -73,12 +73,15 @@ Put the subject between 50% and 80%.
 ## 4. Check, then render
 
 ```bash
+node channel/tools/render.js <id> --tags 1                               # 3 seconds: labels a viewer couldn't read
 node channel/tools/render.js <id> --times 0.02,1.2,3.1,… --workers 1     # stills take seconds
 ```
 
-Tile them and look at every one. Fix anything on this list before the full render:
+The first one must come back "all readable": it finds labels that are cut off, too low, or covering the caption, the headline or
+each other, including halfway through a camera move, which stills miss. Then tile the stills and look at every one.
+Fix anything on this list before the full render:
 
-- A tag that is cropped, covers a face or sits on the caption. Tags are wider than they look; keep them near the middle.
+- A label that covers a face or the part it names. Labels are wider than they look; keep them near the middle.
 - Black edges or gaps at the sides (make backdrops wide, set `scene.background`, use `fog: false` for far scenery).
 - Pale things on a pale background, thin things that vanish on a phone, dark rooms (add a lamp or `ctx.setNight(0.3)`).
 - Empty seconds: a line with no picture, or a picture that doesn't change for more than 4 s.
@@ -86,7 +89,8 @@ Tile them and look at every one. Fix anything on this list before the full rende
 
 Then `node channel/tools/render.js <id> --workers 3` and `bash channel/tools/mux.sh <id>` (about 2 minutes), in the background. Check the
 result: a 16-tile sheet, the true first frame (`ffmpeg -ss 0 -i final.mp4 -frames:v 1`), and `ffprobe` for 1080×1920, 30 fps and an audio track.
-`--resume 1` keeps frames that are already done.
+`--resume 1` keeps frames that are already done. To fix a few seconds, delete only those files in `out/<id>/frames` (number = seconds × 30),
+render with `--resume 1` and run `mux.sh` again. Never edit a scene while it's rendering: the render keeps the old version.
 
 ## 5. Host, queue and log
 

@@ -2,6 +2,8 @@
 // Renders a video's frames in headless Chromium.
 //   node tools/render.js <id>                    every frame -> out/<id>/frames
 //   node tools/render.js <id> --times 1,5.5,20   just those moments -> out/<id>/stills (for checking)
+//   node tools/render.js <id> --tags 1           no pictures: lists labels that are cut off, or cover the caption, the headline or each other
+//                                                (add --times 3,9.5 to print where each label sits at those moments)
 // Options: --w 720 --h 1280 --fps 30 --workers 3 --resume 1 (keep frames already rendered; only use if the scene hasn't changed)
 const { chromium } = require('playwright');
 const http = require('http');
@@ -26,7 +28,7 @@ function serve() {
 
 function parseArgs() {
   const a = process.argv.slice(2);
-  const opt = { id: a[0], w: 720, h: 1280, fps: 30, workers: 3, times: null, resume: 0 };
+  const opt = { id: a[0], w: 720, h: 1280, fps: 30, workers: 3, times: null, resume: 0, tags: 0 };
   for (let i = 1; i < a.length; i += 2) {
     const k = a[i].replace(/^--/, ''), v = a[i + 1];
     if (k === 'times') opt.times = v.split(',').map(Number); else opt[k] = Number(v);
@@ -60,8 +62,48 @@ async function worker(port, opt, frames, dir, k) {
   }
 }
 
+// Walks through the whole video without drawing it and lists every label that a viewer couldn't read.
+async function checkTags(port, opt) {
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  try {
+    const page = await browser.newPage({ viewport: { width: opt.w, height: opt.h }, deviceScaleFactor: 1 });
+    page.on('pageerror', e => console.error('[page error]', e.message));
+    await page.goto(`http://127.0.0.1:${port}/engine/stage.html?video=${opt.id}&w=${opt.w}&h=${opt.h}`);
+    await page.waitForFunction('window.ready === true || !!window.failed', null, { timeout: 180000 });
+    const failed = await page.evaluate('window.failed'); if (failed) throw new Error(failed);
+    if (opt.times) {  // just say where each label is at those moments
+      for (const t of opt.times) for (const g of await page.evaluate(t => window.tagsAt(t), t)) console.log(`    ${t.toFixed(1)}s  "${g.text}"  across ${Math.round(g.l * 100)}-${Math.round(g.r * 100)}%  down ${Math.round(g.t * 100)}-${Math.round(g.b * 100)}%`);
+      return;
+    }
+    const { steps, hookUntil } = await page.evaluate(() => {
+      const steps = []; for (let i = 0; i / 10 < window.duration; i++) steps.push({ t: i / 10, tags: window.tagsAt(i / 10) });
+      return { steps, hookUntil: window.hookUntil };
+    });
+    const found = new Map(), hit = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+    const add = (t, tag, issue, amount) => {
+      const key = `${tag.text}|${issue}`, list = found.get(key) || [], last = list[list.length - 1];
+      if (last && t - last.to < 0.25) { last.to = t; last.amount = Math.max(last.amount, amount); } else list.push({ from: t, to: t, amount });
+      found.set(key, list);
+    };
+    let seen = new Set();
+    for (const { t, tags } of steps) for (const g of tags) {
+      seen.add(g.text);
+      const area = (g.r - g.l) * (g.b - g.t), inside = hit(g, { l: 0, r: 1, t: 0, b: 1 });
+      if (inside < area * 0.02) add(t, g, 'is off screen', 1); else if (inside < area * 0.985) add(t, g, 'is cut off', 1 - inside / area);
+      const cap = hit(g, { l: 0.36, r: 0.64, t: 0.45, b: 0.5 }) / area; if (cap > 0.12) add(t, g, 'covers the caption', cap);
+      const head = t < hookUntil - 0.2 ? hit(g, { l: 0.08, r: 0.92, t: 0.13, b: 0.32 }) / area : 0; if (head > 0.12) add(t, g, 'is behind the headline', head);
+      if (g.t > 0.84 && inside > area * 0.5) add(t, g, 'is low, under TikTok\'s text', 1);
+      for (const o of tags) if (o !== g && o.text < g.text) { const k = hit(g, o) / Math.min(area, (o.r - o.l) * (o.b - o.t)); if (k > 0.12) add(t, g, `overlaps "${o.text}"`, k); }
+    }
+    const rows = [...found].flatMap(([key, list]) => { const [text, issue] = key.split('|'); return list.filter(x => x.to - x.from >= 0.15).map(x => ({ text, issue, ...x })); }).sort((a, b) => a.from - b.from);
+    console.log(`  ${opt.id}: ${seen.size} labels, ${rows.length ? rows.length + ' to look at' : 'all readable'}`);
+    for (const r of rows) console.log(`    ${r.from.toFixed(1)}-${r.to.toFixed(1)}s  "${r.text}" ${r.issue} (${Math.round(r.amount * 100)}%)`);
+  } finally { await browser.close(); }
+}
+
 (async () => {
   const opt = parseArgs();
+  if (opt.tags) { const srv = await serve(); try { await checkTags(srv.address().port, opt); } finally { srv.close(); } return; }
   const out = path.join(ROOT, 'out', opt.id);
   const timeline = JSON.parse(fs.readFileSync(path.join(out, 'timeline.json'), 'utf8'));
   let frames, dir;

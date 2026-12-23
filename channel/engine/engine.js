@@ -445,6 +445,7 @@ export function makeLabel(ctx, { height = 0.8, color = '#ffffff', bg = 'rgba(18,
       }
       tex.needsUpdate = true;
       sprite.visible = !!text;
+      if (text) sprite.userData.tag = { text, w: Math.min(W - 8, g.measureText(text).width + 80) / W, h: (H - 44) / H, on: 1 };
     },
   };
 }
@@ -572,6 +573,21 @@ export function createStage({ canvas, width, height, timeline, captionEl }) {
     shotFn(vt);
     captions(t);
     renderer.render(scene, camera);
+  };
+  // Where every label sits at time t, as fractions of the picture (0..1 from the top left). Nothing is drawn, so it's quick;
+  // tools/render.js --tags uses it to find labels that are cut off or covered.
+  ctx.tagsAt = (t, update) => {
+    tl.t = t; update(t); shotFn(t); scene.updateMatrixWorld(true); camera.updateMatrixWorld(true);
+    const out = [], v = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), th = Math.tan(camera.fov * Math.PI / 360);
+    scene.traverseVisible(o => {
+      const g = o.isSprite && o.userData.tag;
+      if (!g || !(g.on > 0.9) || o.material.opacity < 0.3) return;
+      o.matrixWorld.decompose(v, q, sc); v.applyMatrix4(camera.matrixWorldInverse);
+      const d = -v.z; if (d <= 0) return;
+      const hx = sc.x * g.w / 2, hy = sc.y * g.h / 2, X = 2 * d * th * camera.aspect, Y = 2 * d * th;
+      out.push({ text: g.text, l: 0.5 + (v.x - hx) / X, r: 0.5 + (v.x + hx) / X, t: 0.5 - (v.y + hy) / Y, b: 0.5 - (v.y - hy) / Y });
+    });
+    return out;
   };
   return ctx;
 }

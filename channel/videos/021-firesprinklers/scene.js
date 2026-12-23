@@ -117,7 +117,7 @@ export function build(ctx) {
       const fk = heat * (open ? 1 - 0.95 * smooth(0.3, 1.5, q) : 1); bigFire.at(t, fk); bigFire.group.scale.x = 0.2 + 0.8 * fk;
       const al = beat === 'smoke' && t < tSmk; station.visible = al; stGlow.k(al ? 0.85 * Math.max(0, Math.sin(t * 13)) : 0); hnd.position.y = 0.05 - 0.4 * smooth(W('smoke', 'alarm') - 0.05, W('smoke', 'alarm') + 0.1, t); xAlarm.visible = al && t > W('smoke', 'cant'); const sk = beat === 'smoke' ? K.fade(tSmk, tSmk + 0.15, tHeat - 0.05, tHeat + 0.25, t) : 0; hSmoke.at(t + 3, 0, -4.6, 0.6, { on: sk, rise: 7.4, spread: 1.5, size: 1.0, life: 2.0 }); xSmoke.visible = beat === 'smoke' && t > W('smoke', 'cant', 1) && t < tHeat;
       temp.set(heat > 0.3 && (!open || q < 0.8) ? `${T}°F` : ''); temp.sprite.position.set(beat === 'pop' ? 1.3 : 1.7, beat === 'pop' ? -1.35 : -1.0, 1.2); const hs = beat === 'pop' ? 0.86 : 1.1; temp.sprite.scale.set(3.2 * hs, hs, 1); ctx.shake = open && q < 0.3 ? 0.1 : 0;
-      tagWater.show(beat === 'bulb' ? smooth(W('bulb', 'water') - 0.3, W('bulb', 'water') - 0.05, t) : 0, 1.7, 3.5, 0.6); tagBulb.show(beat === 'bulb' ? smooth(W('bulb', 'glass') - 0.1, W('bulb', 'glass') + 0.15, t) : 0, 0, -2.85, 1.0); tagYears.show(dirty ? smooth(W('black', 'years') - 0.35, W('black', 'years') - 0.1, t) : 0, 0, 3.5, 0.8);
+      tagWater.show(beat === 'bulb' ? smooth(W('bulb', 'water') - 0.3, W('bulb', 'water') - 0.05, t) : 0, 1.7, 3.5, 0.6); tagBulb.show(beat === 'bulb' ? smooth(W('bulb', 'glass') - 0.1, W('bulb', 'glass') + 0.15, t) : 0, 0, -1.7, 1.0); tagYears.show(dirty ? smooth(W('black', 'years') - 0.35, W('black', 'years') - 0.1, t) : 0, 0, 3.5, 0.8);
     }
   };
 }
