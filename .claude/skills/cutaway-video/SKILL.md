@@ -113,6 +113,13 @@ render with `--resume 1` and run `mux.sh` again. Never edit a scene while it's r
 3. **Log:** `channel/log.md`, `channel/buffer-posts.md`, `channel/backlog-links.md`, tick `channel/topics.md`, commit and push.
 4. **Learn:** 48 hours after each post, note views and average watch time in `log.md`. After ten posts, re-order `topics.md`
    toward what held viewers longest, and tell the owner the one thing to change.
+   - Change one thing at a time, and judge it on about six videos, never on one.
+   - People leave in the first seconds: change the opening shot and the headline. They leave halfway: shorten the script and cut the slow
+     part. They stay but few people see it: pick broader topics. Many shares or saves: make more like it.
+   - Buffer only has the average watch time, not the second people leave. The night before a comparison, ask the owner for a screenshot
+     of TikTok's retention graph for the best and the worst video.
+   - Stay about three days ahead, no more: every change means redoing what's already built. Once two or three videos clearly beat the rest, make
+     a batch of that kind.
 
 ## Hard rules
 
