@@ -337,7 +337,7 @@ function autopilot() {
   };
   const mail = K.leads().filter(l => K.emailOk(l.email) && !l.seq && !K.suppressed(l.email) && K.groupOf(l.status || 'Not called').key === 'call').length;
   const rows = S.auto.map(a => `<div class="obauto"><b>${esc(a.name)}</b><span class="mute">${esc(a.when)}</span><p>${esc(a.what)}${last[a.k] ? ` <span class="mute">${esc(last[a.k])}</span>` : ''}</p></div>`);
-  rows.push(`<div class="obauto"><b>Cold email</b><span class="mute">${mail ? `${mail} ready` : 'when you say go'}</span><p>${mail ? `${plural(mail, 'lead')} to call ${mail === 1 ? 'has' : 'have'} an email address. <a href="#email">Put them in a campaign</a>.` : 'Leads with an email address collect here for a campaign.'}${S.settings.address ? '' : ' Emails stay blocked until your <a href="#setup">mailing address</a> is in Setup. That\'s the law, and a PO box works.'}</p></div>`);
+  rows.push(`<div class="obauto"><b>Mass outreach</b><span class="mute">${mail ? `${mail} ready` : 'when you say go'}</span><p>${mail ? `${plural(mail, 'lead')} to call ${mail === 1 ? 'has' : 'have'} an email address. <a href="#email">Pick who gets one</a>.` : 'Leads with an email address collect here for a campaign.'}${S.settings.address ? '' : ' Emails stay blocked until your <a href="#setup">mailing address</a> is in Setup. That\'s the law, and a PO box works.'}</p></div>`);
   return `<section class="card obself"><h3>Working without you</h3>${rows.join('')}<p class="small mute" style="margin-bottom:0">The calls themselves are yours. Robocalls and AI voice calls to prospects are illegal without their OK, and a real person closes better.</p></section>`;
 }
 function working() {

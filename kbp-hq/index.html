@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KBP HQ</title>
-<meta name="claude:search" content="KBP HQ is an agency command center led by Jarvis, a chat and voice AI assistant that briefs the team, logs calls, tracks free trials, sets reminders and writes emails for approval. Outbound deals out the leads that are open for business right now across US time zones. Each client links to their Meta ads, which can be made, turned on and paused here. New leads from those ads are announced by name, and each client gets a weekly report. Also a dashboard with MRR and ARR, a lead finder and pipeline, cold email, client requests, ad plans and scripts.">
+<meta name="claude:search" content="KBP HQ is an agency command center led by Jarvis, a chat and voice AI assistant that briefs the team, logs calls, tracks free trials, sets reminders and writes emails for approval. Outbound deals out the leads that are open for business right now across US time zones. Each client links to their Meta ads, which can be made, turned on and paused here. New leads from those ads are announced by name, and each client gets a weekly report. Also a dashboard with MRR and ARR, a lead finder and pipeline, mass email outreach with approvals and results, client requests, ad plans and scripts.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","menu-bar","shortcuts"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -435,6 +435,43 @@ button[data-act=gOn]{min-height:44px}
 .adfoot b{line-height:1.25;overflow-wrap:anywhere}
 .adfoot .adbtn{flex:none;padding:8px 12px;border-radius:8px;background:#dbe7ec;font-size:14px;font-weight:600}
 @media print{.admock{break-inside:avoid}}
+/* ---------- Mass outreach: what it turned into, emails waiting for an OK, and big sends ---------- */
+.rcsub{margin:8px 0 18px;font-size:17px}
+.rcband{color-scheme:dark;color:var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px clamp(20px,4vw,48px);align-items:center;padding:clamp(18px,3vw,30px);border-radius:18px;border:1px solid #1a4a5c;background:radial-gradient(760px 340px at 0% 0%,rgb(255 46 126 / .24),transparent 62%),#06222e}
+.rcbig{margin:4px 0 6px;font-family:var(--head);font-weight:700;font-size:clamp(60px,9vw,104px);line-height:.95;color:#fff;font-variant-numeric:tabular-nums}
+.rcsay{margin:0;font-size:17px;color:#cfe6ee;max-width:46ch}
+.rctab{background:none;border-radius:0;font-variant-numeric:tabular-nums}
+.rctab th,.rctab td{padding:12px 8px;border-color:rgb(255 255 255 / .16);background:none;text-align:right}
+.rctab thead th{color:#9dbfcb}
+.rctab tbody th{padding-left:0;text-align:left;font-size:16px;color:#fff;white-space:normal}
+.rctab td{font-family:var(--head);font-weight:700;font-size:clamp(20px,2.6vw,28px);line-height:1.1;color:#fff}
+.rctab td small{display:block;margin-top:2px;font:500 13px Inter,ui-sans-serif,system-ui,sans-serif;color:#9dbfcb}
+.rctab tbody tr:last-child>*{border-bottom:0}
+@media(max-width:820px){.rcband{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.rctab th,.rctab td{padding:10px 4px}.rctab thead th{font-size:12px}.rctab tbody th{font-size:14px}}
+.rcready{margin-top:16px}
+.rcready h2,.rccols h2{font-size:21px}
+.rcrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.rcrow p{margin:2px 0 0}
+.rcrow .sm,.rcmail button,.rccols .tabs .sm{min-height:44px}
+.rcready h2+.rcrow{margin-top:10px}
+.rccols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.rccols>div{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(max-width:900px){.rccols{grid-template-columns:minmax(0,1fr)}.rccols>div{display:contents}.rco1{order:1}.rco2{order:2}.rco3{order:3}.rco4{order:4}.rco5{order:5}.rco6{order:6}}
+.rcmail{display:grid;gap:10px;padding:16px 0;border-top:1px solid var(--line)}
+.rcmail p{margin:0;overflow-wrap:anywhere}
+.rcmail .linkbtn{min-height:0;font-size:17px}
+.rcnum{display:flex;align-items:baseline;gap:10px;margin:10px 0 12px;font-family:var(--head);font-weight:700;font-size:44px;line-height:1}
+.rcnum span{font:500 16px Inter,ui-sans-serif,system-ui,sans-serif;color:var(--mute)}
+.rcpick{display:grid;grid-template-columns:1.4fr 1.2fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:480px){.rcpick{grid-template-columns:repeat(2,minmax(0,1fr))}.rcpick label:first-child{grid-column:1/-1}}
+.rcsteps{display:grid;gap:8px;margin:10px 0 0;padding-left:20px;font-size:15px}
+.rcrates{margin-top:8px}
+.rcrates small{color:var(--mute);font-size:12px}
+.rcmsg{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.rcmail input,.rcmail textarea,.rcform input,.rcform textarea{font-weight:400;color:var(--ink)}
+.rctest,.rcbook{display:grid;gap:8px;align-content:start}
+.rcbook{margin-top:14px}
 /* ---------- Calendar ---------- */
 .calhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
 .calhead>*{margin:0}.calhead .sm{min-height:44px}
@@ -518,7 +555,7 @@ details.plain summary{font-size:14px;color:var(--mute)}
       <a href="#outbound">Outbound</a>
       <a href="#leads">Leads</a>
       <a href="#find">Find leads</a>
-      <a href="#email">Cold email</a>
+      <a href="#email">Mass outreach</a>
       <a href="#inbox">Replies</a>
       <a href="#audit">Ad plan</a>
       <a href="#clients">Clients</a>
@@ -542,6 +579,7 @@ details.plain summary{font-size:14px;color:var(--mute)}
 <script src="ads.js"></script>
 <script src="care.js"></script>
 <script src="outbound.js"></script>
+<script src="outreach.js"></script>
 <script src="dashboard.js"></script>
 <script src="app.js"></script>
 </body>

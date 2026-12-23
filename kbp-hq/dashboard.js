@@ -15,8 +15,9 @@ function numbers() {
   const mine = OB.calls().filter(x => x.at >= wk), paid = new Set(mrrEvents().filter(e => e.at >= wk && num(e.delta) > 0 && e.status === 'Active').map(e => e.clientId));
   const page = Object.values(S.leadDocs).filter(l => !l.gone && l.booked && num(l.booked.made) >= wk), from = {};
   for (const l of page) { const k = l.booked.from || 'no source given'; from[k] = (from[k] || 0) + 1; }
+  const mailed = K.reach?.bookedByMail(wk) || [], sent = Object.values(S.sends).filter(x => x.mode === 'send' && num(x.at) >= wk).length;
   return {
-    page, from: Object.entries(from).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n})`),
+    mailed, sent, page, from: Object.entries(from).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n})`),
     mrr: m, arr: m * 12, goal: V.goal(), gain: V.weekGain(), need: V.plan().need,
     paying: cs.filter(c => c.status === 'Active'), trials: V.trials(), fresh,
     week: OB.tally(mine), started: cs.filter(c => startedAt(c) >= wk).length, paid: paid.size,
@@ -36,6 +37,7 @@ function updates(max = 14) {
     const k = K.ymd(new Date(c.at)) + c.by; (days[k] = days[k] || { at: c.at, by: c.by, a: [] }).a.push(c);
     if (c.o === 'booked') add(c.at, `${c.by || 'Someone'} booked a meeting with ${c.l.name}`, c.l.id, 'lead');
   }
+  for (const { l, b } of K.reach?.bookedByMail(from) || []) add(b.at, `${b.by || 'Someone'} booked a meeting with ${l.name} by email`, l.id, 'lead');
   for (const l of Object.values(S.leadDocs)) if (l.booked && !l.gone) add(l.booked.made, `${l.askFor ? `${l.askFor} from ` : ''}${l.name} booked a call on your page`, l.id, 'lead');
   for (const d of Object.values(days)) { const t = OB.tally(d.a); add(d.at, `${d.by || 'Someone'} made ${plural(t.calls, 'call')}${t.answered ? `, ${t.answered} answered` : ''}`); }
   for (const e of mrrEvents()) { const d = num(e.delta); add(e.at, d > 0 ? `${e.name}: +${money(d)} a month. MRR is ${money(num(e.mrr))}` : `${e.name}: −${money(-d)} a month. MRR is ${money(num(e.mrr))}`, S.clients[e.clientId] ? e.clientId : '', 'client'); }
@@ -135,7 +137,7 @@ function vDashboard() {
   if (K.cap.db && !(S.loaded.clients && S.loaded.events && S.loaded.leads)) return '<h1>Dashboard</h1><div class="empty" style="margin-top:16px"><h3><span class="spin"></span> Loading your numbers…</h3></div>';
   const n = numbers(), pct = Math.min(100, n.goal ? n.mrr / n.goal * 100 : 0), next = n.trials[0];
   const coming = K.sum(n.trials, t => num(t.c.price) || 0), ev = mrrEvents(), rate = n.week.calls ? Math.round(n.week.answered / n.week.calls * 100) : 0;
-  const fun = [['Calls made', n.week.calls], ['Answered', n.week.answered], ['Meetings booked', n.week.booked], ...(n.page.length ? [['Booked on your page', n.page.length]] : []), ['Trials started', n.started], ['Started paying', n.paid]], fmax = Math.max(1, ...fun.map(f => f[1]));
+  const fun = [['Calls made', n.week.calls], ['Answered', n.week.answered], ['Meetings booked', n.week.booked], ...(n.sent ? [['Emails sent', n.sent]] : []), ...(n.mailed.length ? [['Booked by email', n.mailed.length]] : []), ...(n.page.length ? [['Booked on your page', n.page.length]] : []), ['Trials started', n.started], ['Started paying', n.paid]], fmax = Math.max(1, ...fun.map(f => f[1]));
   const need = [...V.alerts().filter(a => a.tone !== 'info' || a.act !== 'openClient'), ...V.myTasks().filter(t => t.due <= today()).slice(0, 4).map(t => ({ tone: t.due < today() ? 'bad' : 'info', text: `${t.text}${t.time ? `, ${V.clock12(t.time)}` : ''}${t.due < today() ? ' (overdue)' : ''}`, act: 'jvGo', v: 'jarvis', label: 'Open' }))];
   const up = updates(), pipe = K.GROUPS.map(g => ({ l: g.label, n: K.leads().filter(l => g.st.includes(l.status || 'Not called')).length, hot: g.key === 'won' })), pmax = Math.max(1, ...pipe.map(p => p.n));
   const bars = (rows, max) => `<div class="hbars">${rows.map(r => `<div><span>${esc(r[0])}</span><span class="trk"><i style="width:${(r[1] / max * 100).toFixed(1)}%"${r[1] ? '' : ' hidden'}></i></span><b>${r[1].toLocaleString('en-US')}</b></div>`).join('')}</div>`;

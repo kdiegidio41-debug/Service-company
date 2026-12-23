@@ -2,7 +2,8 @@
    Runs as a Claude artifact: data lives in the artifact's shared db, AI comes from
    the `sample` capability, email from the viewer's Gmail connector.
    leadlib.js holds the lead, time zone and calling-hours logic. ads.js (Meta ads per client),
-   jarvis.js, outbound.js and dashboard.js add their screens through the K object below. */
+   jarvis.js, outbound.js, outreach.js (the mass outreach screen) and dashboard.js add their screens
+   through the K object below. */
 {
 'use strict';
 
@@ -31,6 +32,7 @@ const DEF = {
   agency: 'KBP Agency',
   offer: 'Facebook and Instagram ads for local businesses. We make the ads, run them and report the leads, billed monthly',
   price: 300, goal: 2400, dailyCap: 25, mode: 'draft',
+  fromEmail: '', // cold email waits unless this Gmail is the connected one. The address itself is saved from the Setup tab, since this code is public
   address: '', phone: '', website: '', page: '', bizId: '', // bizId: our Meta business portfolio, so a client can give us access
   deliverables: DELIVERABLES.join('\n'),
   trialDays: 7, callsPerMeeting: 40, meetingsPerClient: 3, jvName: 'Jarvis',
@@ -38,7 +40,7 @@ const DEF = {
 };
 const NUMS = ['price', 'goal', 'dailyCap', 'trialDays', 'callsPerMeeting', 'meetingsPerClient'];
 const VIEWS = ['jarvis', 'today', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'email', 'inbox', 'clients', 'setup'];
-const COLS = ['leads', 'clients', 'tickets', 'campaigns', 'sends', 'suppress', 'tasks', 'events', 'people', 'stock', 'prep'];
+const COLS = ['leads', 'clients', 'tickets', 'campaigns', 'sends', 'suppress', 'tasks', 'events', 'people', 'stock', 'prep', 'batches'];
 const NEWEST = { stock: 14, prep: 30 }; // batches kept on screen, newest first; a lead someone worked never drops out
 const PAGE = 50;
 
@@ -66,7 +68,7 @@ const emailOk = e => /^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(String(e || ''
 
 /* ---------- state ---------- */
 const S = {
-  leads: {}, clients: {}, tickets: {}, campaigns: {}, sends: {}, suppress: {}, tasks: {}, events: {}, people: {}, memory: [],
+  leads: {}, clients: {}, tickets: {}, campaigns: {}, sends: {}, suppress: {}, tasks: {}, events: {}, people: {}, batches: {}, memory: [],
   rev: 0, leadDocs: {}, stock: {}, prep: {}, books: [], auto: [], skipN: 0, // S.leads is built from these by mergeLeads
   settings: { ...DEF }, loaded: {}, dbErr: '', noDb: false, slow: false,
   me: lsGet('kbp.me') || '',
@@ -152,7 +154,8 @@ function subscribe() {
 }
 /* S.leads is every lead: untouched ones from the nightly batches in `stock`, then the worked
    ones, which have their own document in `leads` and win over the batch copy. What the research
-   run found (`prep`) fills in blanks: owner, email, website, what to say and the first line of an email. */
+   run found (`prep`) fills in blanks: owner, email, website, what to say and the first line of an email.
+   The booking agents also leave a whole email there, which waits on the Mass outreach tab for an OK. */
 let packMemo = {};
 function mergeLeads() {
   const skip = String(S.settings.skip || '');
@@ -167,8 +170,9 @@ function mergeLeads() {
   for (const d of Object.values(S.prep).sort((a, b) => (num(a.at) || 0) - (num(b.at) || 0))) for (const p of Array.isArray(d.leads) ? d.leads : []) {
     const id = p?.phone ? leadId(p) : '', l = m[id]; if (!l) continue;
     const s = (v, n) => String(v ?? '').trim().slice(0, n);
+    const mail = s(p.subject, 160) && s(p.body, 3000) ? { subject: s(p.subject, 160), body: s(p.body, 3000), src: safeUrl(p.emailSource), at: num(d.at) || 0 } : l.prep?.mail;
     m[id] = { ...l, askFor: l.askFor || LIB.askName(s(p.owner, 80)), website: l.website || safeUrl(p.website), email: l.email || (emailOk(p.email) ? s(p.email, 120) : ''), alive: l.alive || (['active', 'unclear', 'closed'].includes(p.alive) ? p.alive : ''),
-      opener: l.opener || s(p.line, 300), prep: { at: num(d.at) || 0, facts: s(p.facts, 500), opener: s(p.opener, 500) } };
+      opener: l.opener || s(p.line, 300), prep: { at: num(d.at) || 0, facts: s(p.facts, 500), opener: s(p.opener, 500), ...(mail ? { mail } : {}) } };
   }
   S.leads = m; S.rev++;
 }
@@ -450,7 +454,7 @@ function renderMain(force) {
   // Jarvis patches its chat and numbers in place, so never rebuild it under someone typing
   if (!force && S.view === 'jarvis' && fieldFocused($('#main'))) { pendMain = true; return; }
   pendMain = false;
-  const v = { today: vToday, find: vFind, leads: vLeads, audit: vAudit, email: vEmail, inbox: vInbox, clients: vClients, setup: vSetup, ...K.views }[S.view] || vToday;
+  const v = { today: vToday, find: vFind, leads: vLeads, audit: vAudit, inbox: vInbox, clients: vClients, setup: vSetup, ...K.views }[S.view] || vToday;
   let html;
   try { html = (S.view === 'jarvis' ? '' : banner()) + v(); }
   catch (e) { console.error(e); html = `<div class="note bad"><b>This screen hit an error:</b> ${esc(e?.message || e)}. The other tabs still work.</div>`; }
@@ -629,7 +633,7 @@ Area: ${area}
 Look for owner-run businesses that ads could pay off for: ${min ? `${min} or more public reviews, ` : ''}a rating of 4.3 or better, and jobs where one new customer is worth real money.
 Rules:
 - Use web search. Include only businesses you actually found in search results. Never invent a business, phone number, email, review count or rating.
-- Use null for anything you did not find.${email ? ' Include an email only if it is published on their own website or an official listing.' : ' Set email to null.'}
+- Use null for anything you did not find.${email === 'must' ? ' Include only businesses with an email address published on their own website or an official listing, and give that address. Skip any business where you can\'t find one, even if that means returning fewer.' : email ? ' Include an email only if it is published on their own website or an official listing.' : ' Set email to null.'}
 - "alive": "active" only if you saw evidence of activity in the last 6 months (a recent review, a recent social post, a current website, listed hours). "closed" if a listing says permanently closed. Otherwise "unclear". Put that evidence in "evidence".
 - "facebook": the full address of their Facebook page, only if you found it.
 - Skip national chains and franchises.${known.length ? `\n- Skip these, we already have them (never search for this list): ${known.join('; ')}.` : ''}
@@ -936,8 +940,9 @@ function dLead(id) {
   <section class="sec"><h3>Cold email</h3>
     ${!emailOk(l.email) ? '<p class="mute small">Add an email under Contact details to put this lead in a sequence.</p>'
       : suppressed(l.email) ? '<p class="note bad">This address asked not to be emailed. It stays off every campaign.</p>'
+      : K.reach?.handed(id) ? '<p class="mute small">Handed to your sending tool on the Mass outreach tab.</p>'
       : seq ? `<p>In <b>${esc(seq.name)}</b> · ${l.seq.step >= 0 ? `sent step ${l.seq.step + 1} of ${seq.steps.length} on ${esc(fmtDate(l.seq.lastAt))}` : 'waiting for the first email'}${l.seq.stopped ? ' · <b>stopped</b>' : ''}</p><button class="sm" data-act="stopSeq" data-id="${esc(id)}">${l.seq.stopped ? 'Remove from sequence' : 'Stop emails'}</button>`
-      : camps.length ? `<div class="row"><select id="enrollc" style="width:auto">${camps.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><button class="sm" data-act="enrollOne" data-id="${esc(id)}">Add to campaign</button></div>` : '<p class="mute small">Make a campaign on the Cold email tab first.</p>'}
+      : camps.length ? `<div class="row"><select id="enrollc" style="width:auto">${camps.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><button class="sm" data-act="enrollOne" data-id="${esc(id)}">Add to campaign</button></div>` : '<p class="mute small">Make a campaign on the Mass outreach tab first.</p>'}
   </section>
   <section class="sec"><div class="row"><a class="pill pink" style="font-size:15px;padding:8px 14px;text-decoration:none" href="#audit" data-act="auditFor" data-id="${esc(id)}">Build their ad plan for a meeting</a>
     ${l.clientId && S.clients[l.clientId] ? `<button data-act="openClient" data-id="${esc(l.clientId)}">Open client</button>` : `<button class="go" data-act="makeClient" data-id="${esc(id)}">Make client</button>`}</div></section>
@@ -1106,10 +1111,12 @@ function footer() {
   const st = S.settings;
   return `\n\n--\n${[S.me, st.agency].filter(Boolean).join(' · ')}${st.phone ? '\n' + st.phone : ''}\n${st.address}\nNot interested? Reply "stop" and we won't email you again.`;
 }
+/* the first email is the one written just for them, version B, or version A. Follow-ups are the same for everybody */
 function buildEmail(c, l, step) {
-  const s = c.steps[step], s0 = c.steps[0];
-  const subject = step === 0 ? fillTpl(s0.subject, l) : (s.subject ? fillTpl(s.subject, l) : 'Re: ' + fillTpl(s0.subject, l));
-  return { subject, body: fillTpl(s.body, l) + footer() };
+  const q = l.seq || {}, own = q.first, first = own || (q.v === 'B' && c.b) || c.steps[0], s = c.steps[step];
+  const opening = own ? own.subject : fillTpl(first.subject, l);
+  if (step === 0) return { subject: opening, body: (own ? own.body : fillTpl(first.body, l)) + footer() };
+  return { subject: s.subject ? fillTpl(s.subject, l) : 'Re: ' + opening, body: fillTpl(s.body, l) + footer() };
 }
 function dueList(c) {
   if (!c?.steps?.length) return [];
@@ -1125,60 +1132,6 @@ function dueList(c) {
   return out.sort((a, b) => a.step - b.step || score(b.l) - score(a.l));
 }
 const sentToday = () => Object.values(S.sends).filter(x => x.by === S.me && ymd(new Date(x.at)) === today()).length;
-function vEmail() {
-  const st = S.settings, camps = Object.values(S.campaigns).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-  const M = S.mail; if (!S.campaigns[M.cid]) M.cid = camps[0]?.id || '';
-  const c = S.campaigns[M.cid];
-  const cap_ = num(st.dailyCap) || 25, left = Math.max(0, cap_ - sentToday());
-  const due = c ? dueList(c) : [];
-  const enrolled = c ? leads().filter(l => l.seq?.campaignId === c.id) : [];
-  const needOpener = enrolled.filter(l => !l.opener && !l.seq.stopped).length;
-  const sends = c ? Object.values(S.sends).filter(x => x.campaignId === c.id).sort((a, b) => b.at - a.at).slice(0, 25) : [];
-  const blocked = !st.address ? 'Add your mailing address on the Setup tab first. US law (CAN-SPAM) requires a real postal address in every cold email.' : !S.me ? 'Pick your name at the top right first.' : '';
-  const prev = due[0] ? buildEmail(c, due[0].l, due[0].step) : null;
-  return `
-  <div class="spread" style="margin-bottom:12px"><div><h1>Cold email</h1><p class="mute" style="max-width:70ch">Short, personal emails in small daily batches, with two polite follow-ups. They stop on their own when someone replies, books, or says stop.</p></div>
-    <button class="go" data-act="newCamp">New campaign</button></div>
-  <details style="margin-bottom:18px"><summary>The rules this follows, and why “blasting” gets you blocked</summary>
-    <ul><li><b>Small batches:</b> ${cap_} a day per person. Gmail flags new accounts that send hundreds of near-identical emails, and once you land in spam, every email after that does too.</li>
-    <li><b>Every email names something real about their business</b> (the AI opener). Generic blasts get 0–1% replies; specific ones get several times that.</li>
-    <li><b>CAN-SPAM:</b> a true subject line, your real postal address, and a working way to say stop are in every email. Fines run over $50,000 per email. Anyone who says stop goes on the do-not-email list for good.</li>
-    <li><b>Send from a KBP Gmail account,</b> never one somebody else manages, and ideally not the address you use for client billing.</li>
-    <li><b>“Drafts” mode</b> puts each email in Gmail Drafts so you can read it and hit send yourself. Switch to “Send” on the Setup tab once you trust the output.</li></ul></details>
-  ${blocked ? `<div class="note warn" style="margin-bottom:16px">${esc(blocked)}</div>` : ''}
-  ${!camps.length ? `<div class="empty"><h3>No campaigns yet</h3><p>Start one with a tested 3-email sequence you can edit.</p><button class="go" data-act="newCamp">New campaign</button></div>` : `
-  <div class="tabs" style="margin-bottom:16px">${camps.map(x => `<button aria-pressed="${x.id === M.cid}" data-act="pickCamp" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>
-  <div class="grid g2">
-    <div class="card"><div class="spread"><h3>Send queue</h3><span class="pill ${left ? 'ok' : 'warn'}">${esc(S.me || 'You')}: ${cap_ - left}/${cap_} today</span></div>
-      <p class="big" style="margin:10px 0 4px">${due.length}</p><p class="mute" style="margin:0 0 12px">${plural(due.length, 'email')} ready · ${plural(enrolled.length, 'lead')} in this campaign · mode: <b>${st.mode === 'send' ? 'Send' : 'Gmail drafts'}</b></p>
-      <div class="row"><button class="go" data-act="sendBatch" ${M.busy || blocked || !due.length || !left ? 'disabled' : ''}>${M.busy ? '<span class="spin"></span> Working…' : `${st.mode === 'send' ? 'Send' : 'Draft'} next ${Math.min(left, due.length)}`}</button>
-        ${M.busy ? '<button data-act="stopBatch">Stop</button>' : ''}
-        <button data-act="aiOpeners" ${M.aiBusy || !needOpener || !cap.sample ? 'disabled' : ''}>${M.aiBusy ? '<span class="spin"></span> Writing openers…' : `Write ${needOpener} AI openers`}</button></div>
-      ${M.msg ? `<p class="note" style="margin-top:12px">${esc(M.msg)}</p>` : ''}
-      ${prev ? `<h3 style="margin-top:18px">Next email (to ${esc(due[0].l.name)})</h3><div class="pre" style="margin-top:8px"><b>${esc(prev.subject)}</b>\n\n${esc(prev.body)}</div>` : ''}
-    </div>
-    <div class="card"><h3>Add leads to “${esc(c.name)}”</h3>
-      <div class="grid g2" style="gap:10px;margin-top:8px">
-        <label>Status<select id="e_grp"><option value="call">To call (not reached yet)</option><option value="any">Any open lead</option></select></label>
-        <label>Owner<select id="e_owner"><option value="all">Everyone</option>${PEOPLE.map(p => `<option ${p === S.me ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
-        <label>Trade<select id="e_trade"><option value="">All trades</option>${[...new Set(leads().map(l => l.trade).filter(Boolean))].sort().map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
-        <label>How many<select id="e_n">${[10, 25, 50, 100].map(n => `<option>${n}</option>`).join('')}</select></label>
-      </div>
-      <p class="small mute">Only leads with an email, not on the do-not-email list, and not already in a campaign. Best scores first.</p>
-      <button class="dark" data-act="enrollMany">Add leads</button>
-    </div>
-  </div>
-  <section class="sec"><h2>Emails in this campaign</h2>
-    <p class="mute small">Merge fields: ${['first_name', 'business', 'town', 'trade', 'reviews', 'opener', 'price', 'free_days', 'sender', 'agency'].map(t => `<span class="tag">{{${t}}}</span>`).join(' ')}. The address and stop line are added to every email.</p>
-    <label style="max-width:420px;margin-bottom:12px">Campaign name<input data-cf="name" value="${esc(c.name)}"></label>
-    <div class="grid g3">${c.steps.map((s, i) => `<div class="card"><h3>${i === 0 ? 'Email 1' : `Follow-up ${i}`}</h3>
-      ${i ? `<label>Days after the last email<input type="number" min="1" max="30" data-cs="wait" data-i="${i}" value="${esc(s.wait)}"></label>` : ''}
-      <label style="margin-top:8px">Subject${i ? ' (blank = reply in the same thread)' : ''}<input data-cs="subject" data-i="${i}" value="${esc(s.subject)}"></label>
-      <label style="margin-top:8px">Body<textarea rows="10" data-cs="body" data-i="${i}">${esc(s.body)}</textarea></label></div>`).join('')}</div>
-    <div class="row" style="margin-top:12px"><button class="sm ghost" data-act="delCamp" data-id="${esc(c.id)}" style="color:var(--bad)">Delete campaign</button></div>
-  </section>
-  <section class="sec"><h2>Recent sends</h2>${sends.length ? `<div class="scroll"><table class="stack"><thead><tr><th>When</th><th>To</th><th>Step</th><th>By</th><th>How</th></tr></thead><tbody>${sends.map(x => `<tr><td>${esc(fmtWhen(x.at))}</td><td>${esc(S.leads[x.leadId]?.name || x.to)}</td><td>${x.step + 1}</td><td>${esc(x.by)}</td><td>${x.mode === 'send' ? 'Sent' : 'Drafted'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mute">Nothing sent yet.</p>'}</section>`}`;
-}
 async function newCamp() {
   const id = 'k' + rid();
   await saveDoc('campaigns', id, TPL(), true);
@@ -1191,21 +1144,10 @@ function saveCampField(el) {
   steps[i][el.dataset.cs] = el.dataset.cs === 'wait' ? Math.max(1, num(el.value) || 3) : el.value;
   saveDoc('campaigns', c.id, { steps });
 }
-async function enrollMany() {
-  const c = S.campaigns[S.mail.cid]; if (!c) return;
-  const grp = $('#e_grp').value, owner = $('#e_owner').value, trade = $('#e_trade').value, n = num($('#e_n').value) || 25;
-  const pick = leads().filter(l => emailOk(l.email) && !suppressed(l.email) && !(l.seq && !l.seq.stopped) && !STOP.has(l.status))
-    .filter(l => grp === 'any' || groupOf(l.status || 'Not called').key === 'call')
-    .filter(l => owner === 'all' || l.owner === owner).filter(l => !trade || l.trade === trade)
-    .sort((a, b) => score(b) - score(a)).slice(0, n);
-  if (!pick.length) { toast('No leads match. Leads need an email address first.', true); return; }
-  for (const l of pick) await saveLead(l.id, { seq: { campaignId: c.id, step: -1, enrolledAt: Date.now(), stopped: false } });
-  toast(`Added ${plural(pick.length, 'lead')}.`);
-}
 async function aiOpeners() {
   const c = S.campaigns[S.mail.cid]; if (!c) return;
   const M = S.mail; M.aiBusy = true; renderMain();
-  const todo = leads().filter(l => l.seq?.campaignId === c.id && !l.seq.stopped && !l.opener).slice(0, 60);
+  const todo = leads().filter(l => l.seq?.campaignId === c.id && !l.seq.stopped && l.seq.step < 0 && l.seq.v !== 'Agent' && !l.opener).slice(0, 60);
   try {
     for (let i = 0; i < todo.length; i += 12) {
       const batch = todo.slice(i, i + 12);
@@ -1228,7 +1170,8 @@ async function sendBatch() {
   const list = dueList(c).slice(0, left);
   if (!list.length) return;
   const mode = st.mode === 'send' ? 'send' : 'draft';
-  if (mode === 'send' && !(await ask(`Send ${plural(list.length, 'email')} now?`, `They go out from your connected Gmail, one every 10–20 seconds. Keep this page open until it finishes.`, 'Send them'))) return;
+  const bad = await K.reach?.wrongBox(); if (bad) { M.msg = bad; renderMain(); return; } // never from somebody's personal Gmail
+  if (mode === 'send' && !(await ask(`Send ${plural(list.length, 'email')} now?`, `They go out from ${K.reach?.conn() || 'your connected Gmail'}, one every 10–20 seconds. Keep this page open until it finishes.`, 'Send them'))) return;
   M.busy = true; M.stop = false; M.msg = ''; renderMain();
   let ok = 0;
   for (const { l, step } of list) {
@@ -1246,7 +1189,7 @@ async function sendBatch() {
         r = await tool('Gmail', 'create_draft', { to: [fresh.email.trim()], subject, body });
       }
       const sid = 's' + rid();
-      await saveDoc('sends', sid, { leadId: l.id, campaignId: c.id, step, to: fresh.email.trim(), subject, at: Date.now(), by: S.me, mode, threadId: r?.threadId || '' }, true);
+      await saveDoc('sends', sid, { leadId: l.id, campaignId: c.id, step, v: fresh.seq?.v || 'A', to: fresh.email.trim(), subject, at: Date.now(), by: S.me, mode, threadId: r?.threadId || '' }, true);
       const seq = { ...fresh.seq, step, lastAt: Date.now(), threadId: (step === 0 ? r?.threadId : fresh.seq?.threadId) || fresh.seq?.threadId || '' };
       const patch = { seq };
       if (groupOf(fresh.status || 'Not called').key === 'call') patch.status = 'Emailed';
@@ -1300,9 +1243,10 @@ function threadPane() {
       <label>Reply<textarea id="replytext" rows="9">${esc(I.reply)}</textarea></label>
       <div class="row"><button class="go" data-act="sendReply">Send reply</button><button data-act="draftReply">Save as Gmail draft</button>
       ${who?.kind === 'lead' && tri.suggested_status && STATUSES.includes(tri.suggested_status) ? `<button data-act="applyStatus">Set lead to “${esc(tri.suggested_status)}”</button>` : ''}
-      ${tri.category === 'unsubscribe' ? '<button data-act="unsubThread" style="color:var(--bad)">Add to do-not-email list</button>' : ''}</div></div>` : ''}</div>`;
+      ${tri.category === 'unsubscribe' ? '<button data-act="unsubThread" style="color:var(--bad)">Add to do-not-email list</button>' : ''}</div></div>` : ''}${who?.kind === 'lead' ? K.reach?.bookBox(S.leads[who.id]) || '' : ''}</div>`;
 }
 let mailJob = null;
+const SAYS_STOP = /^\W*(please\s+)?(stop|unsubscribe|remove me|take me off|opt(ing)?[ -]?out|do ?n[o'’]?t (e-?mail|contact|message)|not interested|no,? ?thank(s| you))\b/i;
 async function checkReplies(o) {
   const quiet = o?.quiet === true; // Jarvis's background check: no toast, no spinner, no error banner
   if (mailJob) { const ok = await mailJob; if (ok || quiet) return ok; }
@@ -1329,15 +1273,18 @@ async function readReplies(quiet) {
     }
     const t0 = x => { const n = new Date(x.date).getTime(); return Number.isFinite(n) ? n : 0; };
     I.threads = [...found.values()].sort((a, b) => t0(b) - t0(a));
-    // a reply stops that lead's sequence and moves them to "Replied"
-    let moved = 0;
+    // a reply stops that lead's sequence and moves them to "Replied". "Stop" or "no thanks" puts them on the do-not-email list instead
+    let moved = 0, stopped = 0;
     for (const t of I.threads) {
       if (t.who?.kind !== 'lead') continue;
       const l = S.leads[t.who.id];
-      if (l && (l.status === 'Emailed' || (l.seq && !l.seq.stopped && !STOP.has(l.status)))) { await logLead(l.id, 'Replied by email', { status: 'Replied', seq: l.seq ? { ...l.seq, stopped: true } : null }); moved++; }
+      if (l && t.theirs && SAYS_STOP.test(t.snippet || '')) { if (!suppressed(t.from)) { await addSuppress(t.from, 'Replied stop'); stopped++; } continue; }
+      if (l && (l.status === 'Emailed' || (l.seq && !l.seq.stopped && !STOP.has(l.status)))) { await logLead(l.id, 'Replied by email', { status: 'Replied', repliedAt: t0(t) || Date.now(), seq: l.seq ? { ...l.seq, stopped: true } : null }); moved++; }
     }
+    if (stopped && !quiet) toast(`${plural(stopped, 'lead')} asked to stop, so ${stopped === 1 ? 'it\'s' : 'they\'re'} on the do-not-email list.`);
     if (moved && !quiet) toast(`${plural(moved, 'lead')} replied — moved to “Replied” and their follow-ups stopped.`);
     I.err = ''; I.checked = Date.now();
+    for (const f of K.replies) { try { f(I.threads); } catch (e) { console.error(e); } }
     return true;
   } catch (e) { if (quiet) return false; I.err = e.message; }
   finally { I.busy = false; refresh(); }
@@ -1362,10 +1309,11 @@ Conversation, oldest first:
 ${convo}
 Classify the latest message from them and draft our reply from ${S.me || 'the team'}.
 Categories: interested, question, not_now, not_interested, unsubscribe, out_of_office, client_request, other.
-Reply rules: short, warm, plain text, no hype, answer what they asked. If interested, offer two specific times for a 15-minute call this week. If they say stop or not interested, a one-line polite sign-off and confirm we won't email again. The ad budget is separate and goes on their own card, paid to Meta. Never promise results or a number of leads.
+Reply rules: short, warm, plain text, no hype, answer what they asked. If interested, offer ${(who?.kind === 'lead' && K.reach?.offer(rec)) || 'two specific times for a 15-minute call this week'}. If they say stop or not interested, a one-line polite sign-off and confirm we won't email again. The ad budget is separate and goes on their own card, paid to Meta. Never promise results or a number of leads.
 ${who?.kind === 'lead' ? 'suggested_status must be one of: ' + STATUSES.join(', ') + '.' : 'suggested_status: null.'}
 Return JSON: {"category":"","summary":"one sentence","suggested_status":null,"reply":""}`);
     I.tri = r; I.reply = r?.reply || '';
+    if (who?.kind === 'lead' && rec && r?.category) saveLead(who.id, { replyKind: String(r.category).slice(0, 20), ...(rec.repliedAt ? {} : { repliedAt: Date.now() }) });
   } catch (e) { toast(e.message, true); }
   I.triBusy = false; renderMain();
 }
@@ -1396,7 +1344,7 @@ async function applyStatus() {
 async function addSuppress(email, reason) {
   const e = String(email || '').trim().toLowerCase(); if (!emailOk(e)) return;
   await saveDoc('suppress', 'x' + hash(e), { email: e, reason, at: Date.now(), by: S.me }, true);
-  for (const l of leads()) if ((l.email || '').toLowerCase().trim() === e) await logLead(l.id, 'Asked not to be emailed', { status: 'Not interested', seq: l.seq ? { ...l.seq, stopped: true } : null });
+  for (const l of leads()) if ((l.email || '').toLowerCase().trim() === e) await logLead(l.id, 'Asked not to be emailed', { status: 'Not interested', replyKind: 'unsubscribe', ...(/^Replied/.test(reason) ? { repliedAt: l.repliedAt || Date.now() } : {}), seq: l.seq ? { ...l.seq, stopped: true } : null });
 }
 
 /* ======================================================================
@@ -1502,6 +1450,7 @@ function vSetup() {
     </div></div>
     <div class="card"><h3>Cold email</h3><div class="grid" style="gap:10px">
       ${f('address', 'Mailing address (required by law in every cold email)', 'text', 'placeholder="PO Box 123, Newtown, PA 18940"', 'A PO box or a virtual mailbox works, so you don\'t put a home address in hundreds of emails.')}
+      ${f('fromEmail', 'Send cold email from', 'email', 'placeholder="you@yourdomain.com"', 'Sending stops if a different Gmail is connected, so nothing goes out from a personal account by mistake.')}
       ${f('dailyCap', 'Most emails per person per day', 'number', 'min="1" max="60"', '25 is safe for a newer Gmail account. Raise it slowly, a few a week.')}
       <label>Mode<select data-sf="mode"><option value="draft" ${s.mode !== 'send' ? 'selected' : ''}>Put them in Gmail Drafts (you press send)</option><option value="send" ${s.mode === 'send' ? 'selected' : ''}>Send right away</option></select></label>
       <p class="small mute">Emails go out from whichever Gmail is connected to Claude for the person clicking. Connect a KBP Gmail, never an account somebody else manages.</p>
@@ -1550,10 +1499,10 @@ const ACT = {
   auditFor: d => { S.audit = { ...S.audit, leadId: d.id, data: null, err: '' }; closeDrawer(); location.hash = '#audit'; },
   delLead: async d => { if (await ask('Delete this lead?', 'Its notes and history go too. This can\'t be undone.', 'Delete')) { closeDrawer(); dropLead(d.id); } },
   stopSeq: d => { const l = S.leads[d.id]; if (!l?.seq) return; logLead(d.id, l.seq.stopped ? 'Removed from email sequence' : 'Stopped emails', { seq: l.seq.stopped ? null : { ...l.seq, stopped: true } }); },
-  enrollOne: d => { const cid = $('#enrollc')?.value; if (!cid) return; logLead(d.id, `Added to campaign “${S.campaigns[cid]?.name}”`, { seq: { campaignId: cid, step: -1, enrolledAt: Date.now(), stopped: false } }); },
+  enrollOne: d => { const cid = $('#enrollc')?.value; if (!cid) return; logLead(d.id, `Added to campaign “${S.campaigns[cid]?.name}”`, { seq: { campaignId: cid, step: -1, enrolledAt: Date.now(), stopped: false, v: K.reach?.versions(S.campaigns[cid], 1)[0] || 'A' } }); },
   runAudit, dlAudit,
   copyAudit: async () => { const d = S.audit.data || planOf(S.leads[S.audit.leadId]); if (!d) return; try { await navigator.clipboard.writeText(auditText(d)); toast('Copied.'); } catch { toast('Copy was blocked. Select the text and copy it instead.', true); } },
-  newCamp, pickCamp: d => { S.mail.cid = d.id; renderMain(); }, enrollMany, aiOpeners, sendBatch, stopBatch: () => { S.mail.stop = true; toast('Stopping after this email…'); },
+  newCamp, pickCamp: d => { S.mail.cid = d.id; renderMain(); }, aiOpeners, sendBatch, stopBatch: () => { S.mail.stop = true; toast('Stopping after this email…'); },
   delCamp: async d => { if (!(await ask('Delete this campaign?', 'Leads in it stop getting its emails. The send log stays.', 'Delete'))) return; for (const l of leads()) if (l.seq?.campaignId === d.id) await saveLead(l.id, { seq: null }); delete S.campaigns[d.id]; del('campaigns/' + d.id); S.mail.cid = ''; refresh(); },
   checkReplies, openThread: d => openThread(d.id), triage, sendReply: () => replyOut(false), draftReply: () => replyOut(true), applyStatus,
   unsubThread: async () => { const t = S.inbox.threads.find(x => x.id === S.inbox.open); if (t?.from) { await addSuppress(t.from, 'Replied stop'); toast('Added to the do-not-email list.'); } },
@@ -1621,19 +1570,20 @@ document.addEventListener('input', e => {
   if (el.dataset.in === 'q') { S.f.q = el.value; S.f.page = 0; renderLeadRows(); }
 });
 
-/* ---------- modules: what ads.js, jarvis.js, outbound.js and dashboard.js may use and hook into ---------- */
+/* ---------- modules: what ads.js, jarvis.js, outbound.js, outreach.js and dashboard.js may use and hook into ---------- */
 const K = {
   S, LIB, cap, $, $$, esc, num, money, pad, ymd, today, monthKey, plural, fmtDate, fmtWhen, addDays, hash, rid, sum, lsGet, lsSet, emailOk, safeUrl,
   PEOPLE, STATUSES, GROUPS, CLIENT_ST, VIEWS,
   toast, ask, refresh, banner, todayBody, openDrawer, closeDrawer, renderDrawer,
   put, del, saveDoc, logLead, dropLead, unwork, saveSettings, setClient, removeClient, mrrOf, totalMrr,
   leads, leadId, groupOf, score, scoreClass, reasons, firstName, digits, when, leadItem, stPill, pushback: OBJ, suppressed, delivList, adLib, adWords, adToggle, adMock, planOf, callTime, AD_RULES, footer, contactIndex,
-  tool, askJSON, calendarEvent, findBusinesses, addBusinesses, loadSheets, runImport, checkReplies, sentToday, plain, emailsIn,
+  tool, askJSON, calendarEvent, findBusinesses, addBusinesses, loadSheets, runImport, checkReplies, sentToday, plain, emailsIn, buildEmail, dueList, addSuppress, parseCSV,
   views: {},     // view name -> render function
   acts: ACT,     // data-act click handlers
   change: [],    // el => true when handled
   data: [],      // collection name, after a database update
   mrr: [],       // a monthly-revenue change made in this view
+  replies: [],   // the conversations found, after each check for replies
   after: [],     // view name, after the main area renders
   setup: [],     // () => extra Setup cards
   clientTop: [], // client => a panel at the top of that client's details

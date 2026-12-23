@@ -242,5 +242,5 @@ Object.assign(K.acts, {
 const add = K.calendarEvent;
 K.calendarEvent = async o => { const r = await add(o); if (on()) load(true); return r; };
 K.after.push(() => { if (S.loaded.people && stale()) load(true); });
-K.g = { on, mailOn, load, stale, waiting, news, soon, clash, dayLine, forJarvis, look, findMail, readMail, wrote, hudCard, dashCard, clock };
+K.g = { askGmail, on, mailOn, load, stale, waiting, news, soon, clash, dayLine, forJarvis, look, findMail, readMail, wrote, hudCard, dashCard, clock };
 });
