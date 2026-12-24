@@ -35,7 +35,12 @@ old version: re-render it (`bash channel/make.sh <id>`), host it, and swap the a
 Open slots to fill next, in order: Dec 28 and 29 (both slots), Dec 30 slot 1, Dec 31 slot 2, then Jan 1 onward. The ball drop goes out the
 evening before New Year's Eve so it has a day to spread; the fireworks video says "at midnight", so it stays on Dec 31.
 
-**Promised to the owner:** in the Friday Dec 25 run, ask for screenshots of TikTok's retention graph for the best and the worst new video.
+**Promised to the owner:**
+- Thursday Dec 24 run: report the first numbers for 018-skyscraper and 019-xmaslights on both accounts, next to 001-pool.
+- Friday Dec 25 run: ask for screenshots of TikTok's retention graph for the best and the worst new video.
+
+**When numbers arrive:** Buffer refreshes them once a day, on Dec 23 at 3:38 PM ET for TikTok and 4:45 PM ET for Instagram. A post that went out after
+that shows zeros or nothing until the next day. Those zeros aren't results: check that `metricsUpdatedAt` is later than `sentAt` first.
 
 To swap in a re-rendered file:
 1. Upload it to Higgsfield (media_upload, then `tools/upload.sh`, then media_confirm).
