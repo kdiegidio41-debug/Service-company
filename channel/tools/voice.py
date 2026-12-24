@@ -18,7 +18,9 @@ SYLLABLES = 5.0                  # a second, pauses included (about 235 words a 
 GAP = 0.12                       # the basic pause between lines, in seconds; rhythm() varies it
 MIN_TOTAL = 40.0      # seconds. Growth phase (Dec 22, 2026): faster narration beats the 60 s Creator Rewards
                       # floor, which only pays after 10k followers anyway. Raise to 62.5 once the accounts get there.
-SAY = {"detour": "dˈiːtˌʊɹ"}      # words the voice blurs, spelled out in sounds (it said "deter"); align.py lists suspects after each run
+SAY = {"detour": "dˈiːtˌʊɹ", "fifteen": "fˈɪftˈiːn"}   # words the voice blurs, spelled out in sounds (it said "deter");
+                      # align.py lists suspects after each run. Check a suspect by cutting its line out of voice.wav: the speech
+                      # model sometimes trips over a word in a long read that it hears fine on its own ("fifteen hundred").
 MIN_SPEED = 0.9       # slower than this starts to sound sleepy
 LEAD = 0.25           # silence before the first word
 

@@ -19,19 +19,23 @@ old version: re-render it (`bash channel/make.sh <id>`), host it, and swap the a
 | Video | Date | Slot | TikTok post | Instagram post | Voice |
 | --- | --- | --- | --- | --- | --- |
 | 001-pool | 2026-12-22 (sent) | 1:40 PM, before slots | 6b29ab76365ff22725460720 | 6b29abafcc5be11480f6d8b0 | bm_george (d9cfb30f) |
-| 018-skyscraper | 2026-12-23 | 1 | 6b29ace9a5fa4d02e3a8b8bb | 6b29ad3f14f5e292b14e6c18 | new voice (113c324e) |
-| 019-xmaslights | 2026-12-23 | 2 | 6b29acf50c4260396de0195a | 6b29ad43d0a54c3fadb3d518 | new voice (4548be00) |
+| 018-skyscraper | 2026-12-23 (sent) | 1 | 6b29ace9a5fa4d02e3a8b8bb | 6b29ad3f14f5e292b14e6c18 | new voice (113c324e) |
+| 019-xmaslights | 2026-12-23 (sent) | 2 | 6b29acf50c4260396de0195a | 6b29ad43d0a54c3fadb3d518 | new voice (4548be00) |
 | 022-clawmachine | 2026-12-24 | 1 | 6b29acf7a5fa4d02e3a8bbbb | 6b29ad4514f5e292b14e7137 | new voice (e9a43909) |
 | 013-chimney | 2026-12-24 | 2 | 6b2ac45b203a5e256673c04e | 6b2ac45c411dac8c342e99b8 | new voice (54c9994b) |
 | 020-elevator | 2026-12-25 | 1 | 6b29acf80c4260396de01b3c | 6b29ad4914f5e292b14e71be | new voice (cefdfe4b) |
 | 021-firesprinklers | 2026-12-25 | 2 | 6b29acfccc5be11480f779da | 6b29ad4ba5fa4d02e3a8cd29 | new voice (81d1c96b) |
 | 026-gaspump | 2026-12-26 | 1 | 6b29ad00cc5be11480f77a09 | 6b29ad4e14f5e292b14e773a | new voice (e1f5fdec) |
 | 025-bridge | 2026-12-26 | 2 | 6b29acfe14f5e292b14e5097 | 6b29ad4da5fa4d02e3a8ce57 | new voice (751cee96) |
+| 028-titanic | 2026-12-27 | 1 | 6b2c8c30a67e7d5caa68e0dc | 6b2c8c3019ced2050a8aa368 | new voice (b8fa4e2c) |
+| 027-igloo | 2026-12-27 | 2 | 6b2c8c102880381f192e2a6d | 6b2c8c1103970872cc97c5bb | new voice (8785ef28) |
 | 024-balldrop | 2026-12-30 | 2 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | new voice (57ec43fa) |
 | 023-fireworks | 2026-12-31 | 1 | 6b29ad29cb590a9c24eb2f63 | 6b29ad51d0a54c3fadb3dc71 | new voice (6da0c22a) |
 
-Open slots to fill next, in order: Dec 27, 28 and 29 (both slots), Dec 30 slot 1, Dec 31 slot 2, then Jan 1 onward. The ball drop goes out the
+Open slots to fill next, in order: Dec 28 and 29 (both slots), Dec 30 slot 1, Dec 31 slot 2, then Jan 1 onward. The ball drop goes out the
 evening before New Year's Eve so it has a day to spread; the fireworks video says "at midnight", so it stays on Dec 31.
+
+**Promised to the owner:** in the Friday Dec 25 run, ask for screenshots of TikTok's retention graph for the best and the worst new video.
 
 To swap in a re-rendered file:
 1. Upload it to Higgsfield (media_upload, then `tools/upload.sh`, then media_confirm).

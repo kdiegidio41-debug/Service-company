@@ -32,11 +32,11 @@ Rules for picking a topic:
 - [x] 024-balldrop: "How the New Year's ball *really* drops" (facts checked; post on Dec 31)
 - [x] 025-bridge: "How do you build a bridge *IN* a river?" (facts checked)
 - [x] 026-gaspump: "How the gas pump *knows* you're full" (facts checked)
+- [x] 027-igloo: "How a house of snow keeps you *warm*" (facts checked)
+- [x] 028-titanic: "Why the Titanic *really* sank" (facts checked)
 
 ## Next up: strongest first
 
-- [ ] 027-igloo: "How a house of snow keeps you *warm*" (January; trapped air, raised sleeping shelf, low door, vent hole)
-- [ ] 028-titanic: "Why the Titanic *really* sank" (watertight walls that stopped too low, water spilling over them one by one; keep it respectful)
 - [ ] 029-airplanetoilet: "Where airplane toilets *really* go" (vacuum, pipes, tank in the tail, the truck; the "blue ice" myth)
 - [ ] 030-antcolony: "What's *inside* an ant hill" (shafts, nurseries, food rooms, the queen)
 - [ ] 031-rollercoaster: "What keeps a roller coaster *on the track*" (wheels on top, beside and under the rail, chain dogs, brakes)

@@ -162,3 +162,15 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/e1f5fdec-4bb1-48fc-b421-6aba5c1cc5a0.mp4
 - Caption: `How a gas pump knows when your tank is full ⛽ Inside the nozzle: the tiny hole, the air tube, the diaphragm and the click. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #learnontiktok`
 - Instagram caption: `How a gas pump knows when your tank is full ⛽ Inside the nozzle: the tiny hole, the air tube, the diaphragm and the click. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #didyouknow`
+
+## 027-igloo: How an igloo keeps you warm
+
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/8785ef28-ed7d-4ab9-bcbb-4b944c36b707.mp4
+- Caption: `How does a house made of snow keep you warm? ❄️ How an igloo works: trapped air, a low entrance, a snow bench and a hole in the roof. Would you sleep in one? #howitsbuilt #igloo #winter #science #learnontiktok`
+- Instagram caption: `How does a house made of snow keep you warm? ❄️ How an igloo works: trapped air, a low entrance, a snow bench and a hole in the roof. Would you sleep in one? #howitsbuilt #igloo #winter #science #howitworks`
+
+## 028-titanic: Why the Titanic really sank
+
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/b8fa4e2c-ba8d-4300-b033-7b7c96bf413d.mp4
+- Caption: `How did a hole this small sink the Titanic? 🚢 Why the Titanic really sank: sixteen watertight rooms, five flooded, and walls that stopped too low. Did you know this part? #howitsbuilt #titanic #history #engineering #learnontiktok`
+- Instagram caption: `How did a hole this small sink the Titanic? 🚢 Why the Titanic really sank: sixteen watertight rooms, five flooded, and walls that stopped too low. Did you know this part? #howitsbuilt #titanic #history #engineering #ships`

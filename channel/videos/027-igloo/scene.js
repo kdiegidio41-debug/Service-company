@@ -100,7 +100,7 @@ export function build(ctx) {
   const NF = 190, flk = instanced(ctx, new THREE.BoxGeometry(1, 1, 1), basic({ color: '#ffffff', transparent: true, opacity: 0.92 }), NF), fR = rng(33), fP = Array.from({ length: NF }, () => [fR() * 26, fR() * 14, -16 + fR() * 18, 6 + fR() * 7, 0.022 + 0.02 * fR(), fR() * 6]); A.add(flk.mesh);
   // thermometers
   const thermo = (x, y, c) => { const g = K.group(x, y, 0.35, A); K.rbox(0.42, 1.55, 0.1, 0.18, '#ffffff', 0, 0.55, 0, g); K.rect(0.13, 1.15, '#d5dce8', 0, 0.62, 0.06, g); const q = basic({ color: c, toneMapped: false }), col = K.rect(0.13, 1.15, q, 0, 0.045, 0.065, g, 'bottom'); const b = new THREE.Mesh(new THREE.CircleGeometry(0.15, 24), q); b.position.set(0, 0.0, 0.07); g.add(b); return { g, col, q }; };
-  const tOut = thermo(3.4, 1.75, '#2f8cff'), tIn = thermo(1.0, 0.35, '#ff3f3f'), lOut = makeLabel(ctx, { height: 0.72, color: '#9fdcff' }), lIn = makeLabel(ctx, { height: 0.78, color: '#ffc06a' }), tagW = K.tag('60° warmer', { h: 1.05, color: '#ffe14d', parent: A });
+  const tOut = thermo(-3.45, 1.7, '#2f8cff'), tIn = thermo(1.0, 0.35, '#ff3f3f'), lOut = makeLabel(ctx, { height: 0.72, color: '#9fdcff' }), lIn = makeLabel(ctx, { height: 0.78, color: '#ffc06a' }), tagW = K.tag('60° warmer', { h: 1.05, color: '#ffe14d', parent: A });
   const T = (s, h, color = '#ffe14d') => K.tag(s, { h, color, parent: A }), tagEnt = T('entrance', 0.68), tagBench = T('snow bench', 0.66), tagIce = T('ice', 0.72, '#8fe6ff'), tagSp = T('spiral', 0.78), tagHole = T('hole', 0.72);
 
   // ---------- set B: snow up close, and the puffy coat ----------
@@ -119,8 +119,8 @@ export function build(ctx) {
   ctx.shots([
     { at: 0, offset: 0, ...wide, blend: 0.01, push: 0.16 },
     { at: 'air', pos: [0, 0.7, 14], look: [0, 0.62, 0], fov: 34, blend: 0.01, push: 0.05 },
-    { at: 'temp', pos: [1.3, 4.6, 23.2], look: [0.45, 2.75, 0], fov: 34, blend: 0.01, push: 0.05 },
-    { at: 'door', pos: [1.9, 3.1, 18.8], look: [1.2, 1.75, 0], fov: 34, blend: 0.01, push: 0.05 },
+    { at: 'temp', pos: [0.0, 4.2, 24.4], look: [-0.5, 2.25, 0], fov: 34, blend: 0.01, push: 0.04 },
+    { at: 'door', pos: [1.9, 2.6, 18.8], look: [1.35, 1.2, 0], fov: 34, blend: 0.01, push: 0.05 },
     { at: 'bed', pos: [0.6, 3.7, 19.6], look: [0.35, 2.15, 0], fov: 34, blend: 0.6, push: 0.06 },
     { at: 'melt', pos: [0.1, 3.3, 17.2], look: [-0.05, 2.62, 0], fov: 34, blend: 0.5, push: 0.06 },
     { at: 'strong', pos: [4.4, 5.4, 16.4], look: [0.1, 4.95, 0], fov: 34, blend: 0.01, push: 0.05 },
@@ -202,7 +202,7 @@ export function build(ctx) {
     const e = end ? t - tFrost : -1; ice.scale.setScalar(e > 0 ? 1 + 0.25 * Math.exp(-e * 9) : 1); o.scale.setScalar(1.15); out.tint('#7fd0ff', hook ? 0.45 : 0.45 * smooth(tFrost - 0.1, tFrost, t)); crack.at(e, OX, TOP + 0.7, 0.8); quest.show(end ? smooth(W('end', 'anybody') - 0.05, W('end', 'anybody') + 0.12, t) * (t < tFrost + 0.1 ? 1 : 0) : 0, OX - 0.1, TOP + 1.75, 0.8);
 
     // ---------- numbers and labels ----------
-    const tp = is('temp'); tOut.g.visible = tIn.g.visible = tp; tOut.col.scale.y = 0.16; const v = tp ? lerp(-40, 20, smooth(tHeat, t60 + 0.35, t)) : 0; tIn.col.scale.y = lerp(0.16, 0.8, (v + 40) / 60); tIn.q.color.set('#2f8cff').lerp(new THREE.Color('#ff3f3f'), clamp01((v + 40) / 45)); const deg = x => `${x < 0 ? '−' : ''}${Math.abs(Math.round(x))}°F`; lOut.set(tp ? deg(-40) : ''); lOut.sprite.position.set(3.4, 1.25, 0.9); lIn.set(tp ? deg(v) : ''); lIn.sprite.position.set(1.0, -0.42, 0.9); tagW.show(tp ? smooth(t60, t60 + 0.2, t) : 0, 0.3, -1.72, 0.9);
-    tagEnt.show(is('door') ? smooth(W('door', 'entrance') - 0.05, W('door', 'entrance') + 0.15, t) : 0, 2.95, -1.55, 0.8); tagBench.show(is('bed') ? smooth(W('bed', 'snow') - 0.05, W('bed', 'snow') + 0.15, t) : 0, -1.05, 0.22, 0.8); tagSp.show(sp ? K.fade(W('spiral', 'one') - 0.05, W('spiral', 'one') + 0.15, W('spiral', 'so') - 0.05, W('spiral', 'so') + 0.15, t) : 0, 2.45, 4.6, 5.7); tagHole.show(vn ? smooth(W('vent', 'hole') - 0.05, W('vent', 'hole') + 0.15, t) : 0, 1.35, 3.5, 0.8);
+    const tp = is('temp'); tOut.g.visible = tIn.g.visible = tp; tOut.col.scale.y = 0.16; const v = tp ? lerp(-40, 20, smooth(tHeat, t60 + 0.35, t)) : 0; tIn.col.scale.y = lerp(0.16, 0.8, (v + 40) / 60); tIn.q.color.set('#2f8cff').lerp(new THREE.Color('#ff3f3f'), clamp01((v + 40) / 45)); const deg = x => `${x < 0 ? '−' : ''}${Math.abs(Math.round(x))}°F`; lOut.set(tp ? deg(-40) : ''); lOut.sprite.position.set(-3.4, 1.2, 0.9); lIn.set(tp ? deg(v) : ''); lIn.sprite.position.set(1.0, -0.42, 0.9); tagW.show(tp ? smooth(t60, t60 + 0.2, t) : 0, 0.1, -1.3, 0.9);
+    tagEnt.show(is('door') ? smooth(W('door', 'entrance') - 0.05, W('door', 'entrance') + 0.15, t) : 0, 2.6, -1.52, 0.8); tagBench.show(is('bed') ? smooth(W('bed', 'snow') - 0.05, W('bed', 'snow') + 0.15, t) : 0, -1.05, 0.22, 0.8); tagSp.show(sp ? K.fade(W('spiral', 'one') - 0.05, W('spiral', 'one') + 0.15, W('spiral', 'so') - 0.05, W('spiral', 'so') + 0.15, t) : 0, 2.45, 4.6, 5.7); tagHole.show(vn ? smooth(W('vent', 'hole') - 0.05, W('vent', 'hole') + 0.15, t) : 0, 1.35, 3.5, 0.8);
   };
 }
