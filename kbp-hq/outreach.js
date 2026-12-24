@@ -1,7 +1,7 @@
 /* Mass outreach, the #email tab. Emails the booking agents wrote wait here for an OK, two versions of
    the first email run against each other, big sends go out through a sending tool such as Instantly,
    and one table shows what every kind of outreach turned into: answers, meetings, clients, dollars.
-   The other half of the screen, Facebook groups, is groups.js; it books and counts with the code here.
+   The other half of the screen, Facebook, is groups.js; it books and counts with the code here.
    A module for app.js, which holds the sending itself. Nothing goes out without a click. There is no
    cold texting here on purpose: a marketing text needs the owner's consent first (TCPA). */
 (window.KBP_MODULES = window.KBP_MODULES || []).push(function outreach(K) {
@@ -162,9 +162,11 @@ async function bringBack(file) {
    Everything counts businesses, not emails or calls: three follow-ups to one owner are one business. */
 const MAILED = /^(Booked by email|Status set to Booking call from an email reply)/;
 const WON = ['Free trial', 'Sold'];
-const found = l => (l.fbg && !l.fbg.no ? num(l.fbg.at) || 0 : 0); // when somebody spotted them on Facebook
-/* the meeting a lead booked, and what got it: an email, a call, or a post in a Facebook group. If they were
-   spotted there first, Facebook gets it even when the yes came on the phone (`call` marks those) */
+/* when Facebook got us somebody: the day they were spotted in a group. Out of our own leads it's the day they
+   wrote back, so a message nobody answered doesn't get the credit when a call books them */
+const found = l => (!l.fbg || l.fbg.no ? 0 : l.fbg.kind === 'page' ? num((l.fbg.talk || []).find(x => !x.by)?.at) || 0 : num(l.fbg.at) || 0);
+/* the meeting a lead booked, and what got it: an email, a call, or Facebook. If Facebook got us to them
+   first, it gets the meeting even when the yes came on the phone (`call` marks those) */
 function booking(l) {
   let b = null;
   if (num(l.booked?.made)) b = { at: num(l.booked.made), by: l.owner || '', how: /mail|instantly/i.test(l.booked.from || '') ? 'email' : /\bcall\b/i.test(l.booked.from || '') ? 'call' : '' };
@@ -194,8 +196,8 @@ function records() {
     const f = found(l), dialed = (l.log || []).filter(x => LIB.outcome(x.text)), calls = dialed.filter(x => !f || x.at < f), b = booking(l), mine = b?.how === 'call', from = b?.how === 'group';
     const row = (ch, a, m, more) => { const talked = a.some(x => LIB.answered(LIB.outcome(x.text))), back = a.some(x => LIB.outcome(x.text) === 'back'); out.push({ id: l.id, l, ch, v: '', camp: '', by: m ? b.by : more.by || a[a.length - 1]?.by || '', got: m || talked || !!more.got, hot: m || back || !!more.hot, booked: m, ...(m ? won(l) : { signed: false, mrr: 0 }) }); };
     if (calls.length || mine) row('call', calls, mine, {});
-    const after = dialed.filter(x => f && x.at >= f), g = l.fbg; // messaged or called because of what they posted
-    if (f && (g.sent || after.length || from)) row('group', after, from, { by: g.sent?.by, got: (g.talk || []).some(x => !x.by), hot: /^(interested|question)$/.test(g.mood || '') });
+    const after = dialed.filter(x => f && x.at >= f), g = l.fbg && !l.fbg.no ? l.fbg : null; // messaged there, or called because of it
+    if (g && (g.sent || after.length || from)) row('group', after, from, { by: g.sent?.by, got: (g.talk || []).some(x => !x.by), hot: /^(interested|question)$/.test(g.mood || '') });
   }
   return out;
 }
@@ -209,7 +211,7 @@ function merged(a) {
 }
 function groups(a, cut) {
   const many = camps().length > 1, m = {}, put = (k, x) => (m[k] = m[k] || []).push(x);
-  if (cut === 'msg') for (const x of a) put(x.ch === 'call' ? 'Cold calls' : x.ch === 'group' ? (x.l.fbg.kind === 'own' ? 'Facebook, posted their work' : 'Facebook, asked for help') : `${many && x.camp && S.campaigns[x.camp] && x.v !== 'Agent' ? S.campaigns[x.camp].name + ', ' : ''}${VER[x.v] || x.v}`, x);
+  if (cut === 'msg') for (const x of a) put(x.ch === 'call' ? 'Cold calls' : x.ch === 'group' ? (x.l.fbg.kind === 'own' ? 'Facebook, posted their work' : x.l.fbg.kind === 'page' ? 'Facebook, from your leads' : 'Facebook, asked for help') : `${many && x.camp && S.campaigns[x.camp] && x.v !== 'Agent' ? S.campaigns[x.camp].name + ', ' : ''}${VER[x.v] || x.v}`, x);
   else for (const x of merged(a)) put((cut === 'trade' ? x.l.trade : cut === 'state' ? x.l.state : x.by) || 'Not set', x);
   return Object.entries(m).map(([k, v]) => ({ k, ...add(v) })).sort((x, y) => y.booked - x.booked || y.got / y.n - x.got / x.n || y.n - x.n);
 }
@@ -235,7 +237,7 @@ function verdict(mail, all) {
 /* the same for Facebook. Nobody publishes a number for this that could be checked, so there's nothing to compare with */
 function verdictFb(t) {
   if (t.n < 50) return `${t.n ? `${plural(t.n, 'owner')} reached on Facebook so far.` : 'Nobody written to on Facebook yet.'} Give it 50 before you judge it.`;
-  if (!t.got) return `${t.n} owners and no answers. Change what you say, or look in other groups.`;
+  if (!t.got) return `${t.n} owners and no answers. Change what you say, or who you write to.`;
   return `One answer per ${plural(Math.round(t.n / t.got), 'owner')} on Facebook. ${t.booked ? `One meeting per ${Math.round(t.n / t.booked)}.` : 'No meeting yet, so offer two times in your first answer.'}`;
 }
 
@@ -323,10 +325,10 @@ Return JSON: {"subject":"","body":""}`);
 
 /* ---------- screen ---------- */
 const spin = t => `<span class="spin"></span> ${t}`;
-/* one screen in two halves: Facebook groups (groups.js) and email */
+/* one screen in two halves: Facebook (groups.js) and email */
 function tabs(cur) {
   const n = { groups: K.groups?.onUs().length || 0, email: waiting().length };
-  return `<div class="tabs rctabs" role="navigation" aria-label="Kinds of outreach">${[['groups', 'Facebook groups'], ['email', 'Email']].map(([v, t]) => `<a class="btn sm" href="#${v}" ${v === cur ? 'aria-current="page"' : ''}>${t}${n[v] ? ` <span class="rcn">${n[v]}<span class="sr"> waiting for you</span></span>` : ''}</a>`).join('')}</div>`;
+  return `<div class="tabs rctabs" role="navigation" aria-label="Kinds of outreach">${[['groups', 'Facebook'], ['email', 'Email']].map(([v, t]) => `<a class="btn sm" href="#${v}" ${v === cur ? 'aria-current="page"' : ''}>${t}${n[v] ? ` <span class="rcn">${n[v]}<span class="sr"> waiting for you</span></span>` : ''}</a>`).join('')}</div>`;
 }
 function band(cur = 'email', all = records()) {
   const mail = all.filter(x => x.ch === 'email'), m = add(mail), c = add(all.filter(x => x.ch === 'call')), g = add(all.filter(x => x.ch === 'group')), booked = m.booked + c.booked + g.booked;

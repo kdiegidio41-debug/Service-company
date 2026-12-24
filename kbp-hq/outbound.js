@@ -346,10 +346,11 @@ function upNext(q) {
 }
 /* what the scheduled runs do, from meta/auto, with the last thing each one left here */
 function autopilot() {
-  const newest = o => Object.values(o).sort((a, b) => (num(b.at) || 0) - (num(a.at) || 0))[0], st = newest(S.stock), pr = newest(S.prep);
+  const newest = (o, f = x => x) => Object.values(o).filter(f).sort((a, b) => (num(b.at) || 0) - (num(a.at) || 0))[0], st = newest(S.stock), pr = newest(S.prep, p => p.leads), fb = newest(S.prep, p => p.owners && (!p.for || !me() || p.for === me()));
   const last = {
     stock: st && `Last: ${st.label}, ${plural((st.leads || []).length, 'lead')}, saved ${fmtWhen(st.at)}.${String(st.day) < today() ? ' Nothing for today yet.' : ''}`,
-    prep: pr && `Last: ${plural((pr.leads || []).length, 'lead')}, ${fmtWhen(pr.at)}.`
+    prep: pr && `Last: ${plural(pr.leads.length, 'lead')}, ${fmtWhen(pr.at)}.`,
+    fb: fb && `Last: ${plural(fb.owners.length, 'owner')}, ${fmtWhen(fb.at)}.`
   };
   const mail = K.leads().filter(l => K.emailOk(l.email) && !l.seq && !K.suppressed(l.email) && K.groupOf(l.status || 'Not called').key === 'call').length;
   const rows = S.auto.map(a => `<div class="obauto"><b>${esc(a.name)}</b><span class="mute">${esc(a.when)}</span><p>${esc(a.what)}${last[a.k] ? ` <span class="mute">${esc(last[a.k])}</span>` : ''}</p></div>`);

@@ -2,14 +2,14 @@
    Runs as a Claude artifact: data lives in the artifact's shared db, AI comes from
    the `sample` capability, email from the viewer's Gmail connector.
    leadlib.js holds the lead, time zone and calling-hours logic. ads.js (Meta ads per client),
-   jarvis.js, outbound.js, outreach.js and groups.js (mass outreach: email and Facebook groups) and
+   jarvis.js, outbound.js, outreach.js and groups.js (mass outreach: email and Facebook) and
    dashboard.js add their screens through the K object below. */
 {
 'use strict';
 
 /* ---------- constants ---------- */
 const LIB = window.KBP_LIB;
-const { PEOPLE, STATUSES, num, digits, hash, leadId, rowsToLeads } = LIB;
+const { PEOPLE, STATUSES, num, digits, hash, leadId, rowsToLeads, adTrade, score, firstName } = LIB;
 const BOOK = { slug: '8d61c065-c789-4f41-9e32-b52a1f33ec9d', title: 'KBP Agency — leads' }; // the first leads workbook; later ones are listed in meta/books
 const GROUPS = [
   { key: 'call', label: 'To call', st: ['Not called', 'No answer', 'Call back'] },
@@ -20,9 +20,6 @@ const GROUPS = [
   { key: 'lost', label: 'Lost', st: ['Not interested', 'Wrong number'] }
 ];
 const STOP = new Set(['Replied', 'Booking call', 'Free trial', 'Sold', 'Not interested', 'Wrong number']);
-const HIGH = /roof|hvac|heat|cool|plumb|electric|remodel|kitchen|bath|landscap|lawn|tree|paint|pest|garage|fence|deck|pool|solar|concrete|paving|mason|siding|gutter|window|floor|clean|junk|pressure|power ?wash|handyman|contract|build|auto|detail|chiro|dent|spa|salon|barber|vet|groom|mov/i;
-/* trades where one job is worth enough that a couple of sales can cover our fee and the ad budget */
-const BIG = /roof|hvac|heating|cooling|furnace|plumb|electric|remodel|kitchen|bath|cabinet|landscap|hardscap|\btree|paint|fenc|\bdeck|patio|\bpool|solar|concrete|paving|asphalt|mason|siding|garage|epoxy|floor|foundation|waterproof|restor|insulat|build|construct|contractor|\bmov(er|ing)|junk|pest|extermin|wildlife|ceramic|coating|septic|\bdent(al|ist)/i;
 const TRADES = ['Roofing', 'HVAC', 'Plumbing', 'Remodeling', 'Mobile detailing', 'Auto detailing', 'Ceramic coating', 'Lawn care', 'Landscaping', 'Tree service', 'House cleaning', 'Carpet cleaning', 'Window cleaning', 'Pressure washing', 'Gutter cleaning', 'Junk removal', 'Pest control', 'House painting', 'Garage door repair', 'Handyman', 'Fencing', 'Chimney sweep', 'Pool service', 'Epoxy garage floors', 'Cabinet refinishing', 'Moving company', 'Dog groomer', 'Barber shop', 'Hair salon', 'Chiropractor', 'Auto repair', 'Deck builder', 'Electrician'];
 const CLIENT_ST = ['Trial', 'Active', 'Paused', 'Cancelled'];
 const DELIVERABLES = ['Put 2 new ads live', 'Check the ads every Monday and turn off what isn\'t working', 'Make sure every new lead gets a call or text back within an hour', 'Ask which leads turned into jobs', 'Get new job photos or a short video from them', 'Send the monthly report: spend, leads and cost per lead'];
@@ -41,7 +38,7 @@ const DEF = {
 const NUMS = ['price', 'goal', 'dailyCap', 'trialDays', 'callsPerMeeting', 'meetingsPerClient'];
 const VIEWS = ['jarvis', 'today', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'email', 'groups', 'inbox', 'clients', 'setup'];
 const COLS = ['leads', 'clients', 'tickets', 'campaigns', 'sends', 'suppress', 'tasks', 'events', 'people', 'stock', 'prep', 'batches', 'fbgroups'];
-const NEWEST = { stock: 14, prep: 30 }; // batches kept on screen, newest first; a lead someone worked never drops out
+const NEWEST = { stock: 14, prep: 50 }; // batches kept on screen, newest first; a lead someone worked never drops out
 const PAGE = 50;
 
 /* ---------- small helpers ---------- */
@@ -152,29 +149,13 @@ function subscribe() {
     refresh();
   }, () => {});
 }
-/* S.leads is every lead: untouched ones from the nightly batches in `stock`, then the worked
-   ones, which have their own document in `leads` and win over the batch copy. What the research
-   run found (`prep`) fills in blanks: owner, email, website, what to say and the first line of an email.
-   The booking agents also leave a whole email there, which waits on the Mass outreach tab for an OK. */
+/* S.leads is every lead: the nightly batches in `stock`, the worked ones in `leads`, and what the runs
+   found out about them in `prep`. leadlib.js puts them together, the same way the runs themselves do. */
 let packMemo = {};
 function mergeLeads() {
   const skip = String(S.settings.skip || '');
-  if (packMemo.src !== S.stock || packMemo.skip !== skip) {
-    const rules = LIB.parseSkip(skip), map = {}; let n = 0;
-    for (const p of Object.values(S.stock).sort((a, b) => String(a.day || '').localeCompare(String(b.day || ''))))
-      for (const l of LIB.unpack(p, p.id)) { if (LIB.skipped(l, rules)) n++; else map[l.id] = l; }
-    packMemo = { src: S.stock, skip, map }; S.skipN = n;
-  }
-  const m = { ...packMemo.map };
-  for (const [id, l] of Object.entries(S.leadDocs)) { if (l.gone) delete m[id]; else m[id] = l; }
-  for (const d of Object.values(S.prep).sort((a, b) => (num(a.at) || 0) - (num(b.at) || 0))) for (const p of Array.isArray(d.leads) ? d.leads : []) {
-    const id = p?.phone ? leadId(p) : '', l = m[id]; if (!l) continue;
-    const s = (v, n) => String(v ?? '').trim().slice(0, n);
-    const mail = s(p.subject, 160) && s(p.body, 3000) ? { subject: s(p.subject, 160), body: s(p.body, 3000), src: safeUrl(p.emailSource), at: num(d.at) || 0 } : l.prep?.mail;
-    m[id] = { ...l, askFor: l.askFor || LIB.askName(s(p.owner, 80)), website: l.website || safeUrl(p.website), email: l.email || (emailOk(p.email) ? s(p.email, 120) : ''), alive: l.alive || (['active', 'unclear', 'closed'].includes(p.alive) ? p.alive : ''),
-      opener: l.opener || s(p.line, 300), prep: { at: num(d.at) || 0, facts: s(p.facts, 500), opener: s(p.opener, 500), ...(mail ? { mail } : {}) } };
-  }
-  S.leads = m; S.rev++;
+  if (packMemo.src !== S.stock || packMemo.skip !== skip) { const { map, n } = LIB.fromStock(S.stock, skip); packMemo = { src: S.stock, skip, map }; S.skipN = n; }
+  S.leads = LIB.withWorked(packMemo.map, S.leadDocs, S.prep); S.rev++;
 }
 const hook = c => { for (const f of K.data) { try { f(c); } catch (e) { console.error(e); } } };
 
@@ -211,12 +192,12 @@ function saveDoc(col, id, patch, isNew) {
     const { packed, ...base } = cur || {};
     const full = { ...base, ...patch, ...stamp, createdAt: cur?.createdAt || Date.now() };
     S[col][id] = { ...full, id };
-    if (col === 'leads') { S.leadDocs[id] = S[col][id]; S.rev++; }
+    if (col === 'leads') { S.leadDocs[id] = S[col][id]; S.rev++; } else if (NEWEST[col]) mergeLeads();
     refresh();
     return put(`${col}/${id}`, clean({ ...full, id }), false);
   }
   S[col][id] = { ...cur, ...patch, ...stamp };
-  if (col === 'leads') { S.leadDocs[id] = S[col][id]; S.rev++; }
+  if (col === 'leads') { S.leadDocs[id] = S[col][id]; S.rev++; } else if (NEWEST[col]) mergeLeads();
   refresh();
   return put(`${col}/${id}`, clean({ ...patch, ...stamp, id }), true);
 }
@@ -366,26 +347,6 @@ function calendarEvent({ title, date, time, minutes = 30, notes = '', reminders 
 /* ---------- lead logic ---------- */
 const leads = () => Object.values(S.leads);
 const groupOf = st => GROUPS.find(g => g.st.includes(st)) || GROUPS[0];
-function firstName(l) {
-  const raw = String(l.askFor || l.ownerName || '').trim();
-  const f = raw.split(/[\s(,]/)[0];
-  return /^[A-Za-z][a-z'-]{1,}$/.test(f) ? f : 'there';
-}
-/* how well Meta ads would fit them, 0 to 100: does one job pay for the ads, and will a stranger
-   who sees the ad trust the reviews? Businesses with no reviews are the hard sell here. */
-const adTrade = l => BIG.test(`${l.trade || ''} ${l.name || ''}`);
-function score(l) {
-  if (l.alive === 'closed') return 0;
-  let s = adTrade(l) ? 24 : HIGH.test(l.trade || '') ? 14 : 8;
-  const r = num(l.reviews), g = num(l.rating);
-  s += r == null ? 12 : r < 10 ? 4 : r < 25 ? 12 : r < 40 ? 18 : r < 150 ? 28 : r < 400 ? 22 : 10; // the very big ones have an agency
-  s += g == null ? 7 : g >= 4.7 ? 16 : g >= 4.4 ? 12 : g >= 4 ? 5 : 0;
-  s += l.alive === 'active' ? 12 : l.alive === 'unclear' ? 3 : 7;
-  if (digits(l.phone).length >= 10) s += 6;
-  if (emailOk(l.email)) s += 4;
-  s += l.adSt === 'none' ? 8 : l.adSt === 'running' ? 5 : 3;
-  return Math.min(100, Math.round(s));
-}
 function reasons(l) {
   const out = [], r = num(l.reviews), g = num(l.rating);
   if (l.adSt === 'none') out.push('No Facebook ads running');

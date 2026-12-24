@@ -1,6 +1,7 @@
 /* KBP HQ lead helpers. No page, network or database code in here.
    Reads sheet and CSV rows into leads, works out each lead's time zone and business
-   hours, and says when it is OK to call. app.js and outbound.js share this one copy. */
+   hours, says when it is OK to call, how well ads would fit them, and who to write to on
+   Facebook next. The app and the runs that work while it's closed share this one copy. */
 (root => {
 'use strict';
 
@@ -210,6 +211,12 @@ function skipped(l, rules) {
 const NOT_NAMES = new Set('christmas everything everyone everybody someone somebody anyone nobody mount lego pats they their them these those this that there the our your his her have had has with when what where which from very really highly great good best super amazing awesome excellent fantastic wonderful professional quick fast thanks thank please owner manager scheduling service services team crew company business google yelp facebook house home yard lawn tree pool window windows truck garage car detail pressure power monday tuesday wednesday thursday friday saturday sunday january february march july september october november december thanksgiving halloween easter'.split(' '));
 const askName = ask => { const s = String(ask || '').trim(); return NOT_NAMES.has(s.split(/[\s(,]/)[0].toLowerCase()) ? '' : s; };
 
+/* who to ask for, as they'd be greeted: "Tommy (owner)" is Tommy, and "there" when nobody knows */
+function firstName(l) {
+  const f = String(l.askFor || l.ownerName || '').trim().split(/[\s(,]/)[0];
+  return /^[A-Za-z][a-z'-]{1,}$/.test(f) ? f : 'there';
+}
+
 /* ---------- rows from the leads sheet or a CSV ---------- */
 function cellVal(c) {
   if (c == null) return null;
@@ -286,6 +293,108 @@ function unpack(doc, id) {
   if (!Array.isArray(doc?.leads)) return [];
   return doc.leads.filter(l => l && l.name).map(l => ({ ...l, askFor: askName(l.askFor), id: leadId(l), status: 'Not called', source: String(doc.label || 'Leads'), createdAt: num(doc.at) || 0, packed: id }));
 }
+/* Every lead, put together the same way everywhere. Untouched ones come out of the nightly batches in
+   `stock`. The worked ones have their own document and win over the batch copy. */
+function fromStock(stock, skip) {
+  const rules = parseSkip(skip), map = {}; let n = 0;
+  for (const p of Object.values(stock).sort((a, b) => String(a.day || '').localeCompare(String(b.day || ''))))
+    for (const l of unpack(p, p.id)) { if (skipped(l, rules)) n++; else map[l.id] = l; }
+  return { map, n };
+}
+/* What the research run found (`prep`) fills in blanks: owner, email, website, what to say and the first
+   line of an email. The booking agents also leave a whole email there, which waits for an OK. `owners`
+   were looked up for Facebook: their page and a message for each (`fbp`). `none` have no page we could find. */
+function withWorked(map, worked, prep) {
+  const m = { ...map }, s = (v, n) => String(v ?? '').trim().slice(0, n);
+  for (const [id, l] of Object.entries(worked)) { if (l.gone) delete m[id]; else m[id] = l; }
+  for (const d of Object.values(prep).sort((a, b) => (num(a.at) || 0) - (num(b.at) || 0))) {
+    const at = num(d.at) || 0, each = (list, f) => { for (const p of Array.isArray(list) ? list : []) { const id = p?.phone ? leadId(p) : '', l = m[id]; if (l) m[id] = { ...l, ...f(p, l) }; } };
+    each(d.leads, (p, l) => {
+      const mail = s(p.subject, 160) && s(p.body, 3000) ? { subject: s(p.subject, 160), body: s(p.body, 3000), src: safeUrl(p.emailSource), at } : l.prep?.mail;
+      return { askFor: l.askFor || askName(s(p.owner, 80)), website: l.website || safeUrl(p.website), email: l.email || (emailOk(p.email) ? s(p.email, 120) : ''), alive: l.alive || (['active', 'unclear', 'closed'].includes(p.alive) ? p.alive : ''),
+        opener: l.opener || s(p.line, 300), prep: { at, facts: s(p.facts, 500), opener: s(p.opener, 500), ...(mail ? { mail } : {}) } };
+    });
+    let i = 0;
+    each(d.owners, (p, l) => {
+      const url = fbPage(p.facebook); i++; if (!url || at <= (num(l.fbno) || 0) || at < (num(l.fbp?.at) || 0)) return {};
+      return { fb: fbPage(l.fb) || url, fbp: { url, page: s(p.page, 100), match: p.match === 'phone' ? 'phone' : 'town', about: s(p.about, 160), msg: s(p.message, 900), again: s(p.again, 500), for: s(d.for, 20), at, i } };
+    });
+    each(d.none, (p, l) => ({ ...(at > (num(l.fbno) || 0) ? { fbno: at } : {}), ...(p.closed === true && !l.alive ? { alive: 'closed' } : {}) }));
+  }
+  return m;
+}
+
+/* ---------- how well Meta ads would fit them, 0 to 100 ----------
+   Does one job pay for the ads, and will a stranger who sees the ad trust the reviews?
+   Businesses with no reviews are the hard sell here. */
+const HIGH = /roof|hvac|heat|cool|plumb|electric|remodel|kitchen|bath|landscap|lawn|tree|paint|pest|garage|fence|deck|pool|solar|concrete|paving|mason|siding|gutter|window|floor|clean|junk|pressure|power ?wash|handyman|contract|build|auto|detail|chiro|dent|spa|salon|barber|vet|groom|mov/i;
+/* trades where one job is worth enough that a couple of sales can cover our fee and the ad budget */
+const BIG = /roof|hvac|heating|cooling|furnace|plumb|electric|remodel|kitchen|bath|cabinet|landscap|hardscap|\btree|paint|fenc|\bdeck|patio|\bpool|solar|concrete|paving|asphalt|mason|siding|garage|epoxy|floor|foundation|waterproof|restor|insulat|build|construct|contractor|\bmov(er|ing)|junk|pest|extermin|wildlife|ceramic|coating|septic|\bdent(al|ist)/i;
+const adTrade = l => BIG.test(`${l.trade || ''} ${l.name || ''}`);
+function score(l) {
+  if (l.alive === 'closed') return 0;
+  let s = adTrade(l) ? 24 : HIGH.test(l.trade || '') ? 14 : 8;
+  const r = num(l.reviews), g = num(l.rating);
+  s += r == null ? 12 : r < 10 ? 4 : r < 25 ? 12 : r < 40 ? 18 : r < 150 ? 28 : r < 400 ? 22 : 10; // the very big ones have an agency
+  s += g == null ? 7 : g >= 4.7 ? 16 : g >= 4.4 ? 12 : g >= 4 ? 5 : 0;
+  s += l.alive === 'active' ? 12 : l.alive === 'unclear' ? 3 : 7;
+  if (digits(l.phone).length >= 10) s += 6;
+  if (emailOk(l.email)) s += 4;
+  s += l.adSt === 'none' ? 8 : l.adSt === 'running' ? 5 : 3;
+  return Math.min(100, Math.round(s));
+}
+
+/* ---------- a business's Facebook page ---------- */
+const FB_NOT = new Set('about ads business category dialog directory events friends gaming groups hashtag help home home.php l.php legal login login.php marketplace media messages notes pages people permalink.php photo photo.php photos plugins policies policy privacy profile.php public reel reels search settings share sharer sharer.php stories story.php terms video video.php videos watch'.split(' '));
+/* the page's own address, out of a link to it or to something on it. '' when it isn't a page */
+function fbPage(u) {
+  let x; try { x = new URL(String(u || '').trim().replace(/^http:/i, 'https:')); } catch { return ''; }
+  if (x.protocol !== 'https:' || !/^((www|m|web|mbasic|touch|[a-z]{2}-[a-z]{2})\.)?facebook\.com$/.test(x.hostname)) return '';
+  const at = p => 'https://www.facebook.com/' + p, id = v => /^\d{8,20}$/.test(v || ''), p = x.pathname.split('/').filter(Boolean), ok = v => /^[\w.%-]{1,160}$/.test(v || '');
+  if (p[0] === 'pg') p.shift();
+  const a = (p[0] || '').toLowerCase();
+  if (a === 'profile.php') return id(x.searchParams.get('id')) ? at('profile.php?id=' + x.searchParams.get('id')) : '';
+  if (a === 'people') return id(p[2]) && ok(p[1]) ? at(`people/${p[1]}/${p[2]}`) : '';
+  if (a === 'p') return ok(p[1]) && /-\d{8,20}$/.test(p[1]) ? at('p/' + p[1]) : '';
+  if (a === 'pages') { const n = /(?:^|-)(\d{8,20})$/.exec(p[p.length - 1]); return n ? at(n[1]) : ''; }
+  return !a || FB_NOT.has(a) || !/^[\w.-]{3,120}$/.test(p[0]) ? '' : at(p[0]);
+}
+/* the name Messenger knows them by: the page's short name, or its number when it never picked one */
+function fbChat(u) {
+  const p = fbPage(u); if (!p) return null;
+  const n = /[=/-](\d{8,20})$/.exec(p);
+  return n ? { id: n[1], num: true } : { id: p.slice(p.lastIndexOf('/') + 1), num: false };
+}
+/* Meta's own link to a page's chat, with the words already in the box. A person still presses send */
+const fbLink = (u, text) => { const c = fbChat(u); return c ? `https://m.me/${c.id}${text ? '?text=' + encodeURIComponent(text) : ''}` : ''; };
+
+/* ---------- who to write to on Facebook next ---------- */
+const TRADE_SETS = [
+  ['roof', 'Roofing and siding', /roof|siding/i], ['hvac', 'HVAC, plumbing, electric', /hvac|heating|cooling|air cond|furnace|plumb|electric/i],
+  ['car', 'Detailing and coatings', /detail|ceramic|tint/i], ['clean', 'Cleaning and washing', /clean|wash/i],
+  ['home', 'Remodeling and painting', /remodel|kitchen|bath|cabinet|paint|handyman|floor|epoxy|garage|chimney|concrete|mason|insulat|construct|contractor/i],
+  ['yard', 'Trees, lawns, fences, pools', /tree|lawn|landscap|fenc|pool|snow|light|patio|deck|paving/i],
+  ['haul', 'Junk removal and moving', /junk|haul|\bmov(er|ing)/i], ['pest', 'Pest control', /pest|extermin|wildlife/i], ['other', 'Everything else', /./]
+];
+const tradeSet = l => TRADE_SETS.find(([, , re]) => re.test(l.trade || l.name || '-'))[0];
+/* what somebody set on the Facebook screen: trades (none means all) and a zone "Z:PT" or a state "S:OH" */
+const fbFits = (l, set) => (!set?.trades?.length || set.trades.includes(tradeSet(l))) && (!set?.where || (set.where[0] === 'Z' ? zoneOf(l) : stateOf(l)) === set.where.slice(2));
+const FB_DAY = 864e5, FB_KEEP = 14 * FB_DAY; // a message that waited two weeks gets written again
+/* nobody is talking with them, nobody has written, and we don't know that they have no page */
+const fbFree = (l, who, now) => /^(Not called|No answer)$/.test(l.status || 'Not called') && l.alive !== 'closed' && !l.fbg && !l.seq && !l.clientId && (!l.owner || !who || l.owner === who) && !(num(l.fbno) > now - 90 * FB_DAY);
+const fbReady = (l, who, now = Date.now()) => !!l.fbp?.url && (!l.fbp.for || !who || l.fbp.for === who) && now - num(l.fbp.at) < FB_KEEP && fbFree(l, who, now);
+/* Best fit for ads first, with a head start for the ones who didn't pick up. Whoever was looked up for a
+   call this week and hasn't been called yet stays with the calls. */
+function fbNext(leads, { who = '', set = {}, now = Date.now() } = {}) {
+  const calls = l => !tries(l) && !!l.prep?.opener && now - num(l.prep.at) < 6 * FB_DAY, taken = l => !!l.fbp?.url && now - num(l.fbp.at) < FB_KEEP;
+  return leads.filter(l => (l.town || l.phone) && fbFree(l, who, now) && !taken(l) && !calls(l) && fbFits(l, set)).map(l => ({ l, s: score(l) + (tries(l) ? 10 : 0) }))
+    .sort((a, b) => b.s - a.s || (a.l.id < b.l.id ? -1 : 1)).map(x => x.l);
+}
+/* what may be said about them in a message, and nothing else. `who` signs it */
+function fbFacts(l, who) {
+  const n = firstName(l), c = tries(l) && (l.log || []).find(x => outcome(x.text));
+  return { business: l.name, first_name: n === 'there' ? '' : n, trade: l.trade || '', town: l.town || '', reviews: num(l.reviews) || '', stars: num(l.rating) || '', ...(c ? { called: !c.by || c.by === who ? 'I called and missed you' : `my partner ${c.by} called and missed you` } : {}) };
+}
 const tabDay = (name, now = new Date()) => {
   const m = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b/i.exec(String(name || '')); if (!m) return '';
   const mo = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[1].toLowerCase()) / 3; let y = now.getFullYear();
@@ -295,6 +404,7 @@ const tabDay = (name, now = new Date()) => {
 
 root.KBP_LIB = {
   PEOPLE, STATUSES, ZONES, ZONE, num, digits, hash, phoneKey, leadKey, leadId, stateOf, areaZone, zoneOf, zoneClock, gap, fmtMin, fmtSpan, mins, hhmm, windowOf, callState, closes, outcome, answered, REST, tries, retry, isWarm, isClient, onRetry, ahead, missed,
-  holiday, noCalls, workday, parseSkip, skipped, askName, cellVal, rowsToLeads, slim, pack, unpack, tabDay, STATE_NAME
+  holiday, noCalls, workday, parseSkip, skipped, askName, cellVal, rowsToLeads, slim, pack, unpack, tabDay, STATE_NAME,
+  fromStock, withWorked, adTrade, score, fbPage, fbChat, fbLink, TRADE_SETS, tradeSet, fbFits, fbReady, fbNext, firstName, fbFacts
 };
 })(typeof window === 'undefined' ? globalThis : window);

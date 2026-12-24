@@ -49,7 +49,10 @@ function updates(max = 14) {
   }
   for (const t of Object.values(S.tickets)) { const n = S.clients[t.clientId]?.name || 'A client'; if (/^Email: /.test(t.title || '')) continue; add(t.createdAt, `${n} asked for: ${t.title}`, t.clientId, 'client'); if (t.status === 'Done') add(t.updatedAt, `Done for ${n}: ${t.title}`, t.clientId, 'client'); }
   for (const p of Object.values(S.stock)) add(p.at, `${plural((p.leads || []).length, 'new lead')} came in (${p.label})`);
-  for (const p of Object.values(S.prep)) if ((p.leads || []).length) add(p.at, `${plural((p.leads || []).length, 'lead')} researched and ready to call`);
+  for (const p of Object.values(S.prep)) {
+    if ((p.leads || []).length) add(p.at, `${plural(p.leads.length, 'lead')} researched and ready to call`);
+    if ((p.owners || []).length) add(p.at, `${plural(p.owners.length, 'owner')} lined up on Facebook${p.for ? ` for ${p.for}` : ''}`);
+  }
   const mail = {};
   for (const s of Object.values(S.sends)) { const k = K.ymd(new Date(num(s.at) || 0)) + s.by + s.mode; (mail[k] = mail[k] || { at: s.at, by: s.by, n: 0, d: s.mode === 'draft' }).n++; mail[k].at = Math.max(mail[k].at, s.at); }
   for (const x of Object.values(mail)) add(x.at, `${x.by || 'Someone'} ${x.d ? 'drafted' : 'sent'} ${plural(x.n, 'cold email')}`);
