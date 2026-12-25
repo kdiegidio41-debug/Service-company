@@ -6,8 +6,8 @@ description: Make, check and post the next video for the cutaway explainer chann
 # Cutaway video: the daily run
 
 The kit lives in `channel/` on branch `claude/charming-ride-16utwi` of this repo. Read
-`channel/README.md` first. One run makes at least one finished video and queues it, in five jobs done in
-order: **topic → facts and script → scene → check and render → host, queue and log.** Do them yourself in
+`channel/README.md` first. One run makes at least one finished video and queues it, in six jobs done in
+order: **topic → facts and script → scene → sound effects → check and render → host, queue and log.** Do them yourself in
 this session; don't hand them to subagents, because each job needs the previous job's details.
 
 The goal since Dec 22, 2026 is **10,000 followers on both accounts**, so every choice is about reach: a question
@@ -80,11 +80,50 @@ Framing (9:16). Visible height and width at distance D: fov 34 → 0.61 D and 0.
 The headline covers 12–33% from the top for 3 s, captions sit at 44–50%, TikTok's buttons cover the bottom 20% and the right edge.
 Put the subject between 50% and 80%.
 
-## 4. Check, then render
+## 4. Sound effects (`channel/videos/<id>/sounds.json`)
+
+**No video goes out with only a voice.** Until Dec 25, 2026 ours did: between words there was close to silence, while the owner's reference clip has a
+sound effect under nearly every second. Write this file as soon as the scene's timing is settled; it uses the same word anchors as the scene.
+
+```json
+[
+ {"play": "wind", "at": 0, "until": "tease-0.17", "in": 0},
+ {"play": "snap", "at": "hook:snaps", "db": 8},
+ {"play": "rush", "at": "hook:snaps+0.1", "until": "hook:fell+0.2", "db": 6, "rise": 6, "bend": 5},
+ {"play": "boom", "at": "hook:fell+0.2", "db": 10}
+]
+```
+
+`python3 channel/tools/sounds.py list` shows the 92 sounds in the library; the top of `tools/mix.py` explains every setting. Good examples: `020-elevator`,
+`027-igloo`, `024-balldrop`. What works:
+
+- **50 to 100 cues for 30–35 seconds.**
+- **One or two backgrounds at every moment,** from frame 1 to `"finish"`. They tell people where they are: sea, wind, crowd, rain, a motor humming. Change them
+  exactly on each hard cut (usually 0.17 to 0.2 s before the first word of a line; take it from the scene's code).
+- **Frame 1 is loud.** The first background starts with `"in": 0` and something hits within half a second.
+- **Everything that moves makes its sound at the moment it moves:** a landing thuds, a cut snaps, a label pops, a counter ratchets, a camera swing
+  whooshes, the big X gets `gavel` plus `buzzer`, a duck squeaks. Use the scene's own times, not the word next to it.
+- **Build up to the reveal:** a background that grows (`rise`, `bend`) for a second or two, then the hit.
+- **Close the loop:** end on the sounds the video opens with, `"until": "finish", "out": 0`.
+- Real deaths get wind and sea, never a comic sound. No sirens: people watch in cars.
+- Missing a sound? `sounds.py find "cement mixer"` searches 19,873 recordings nobody has to be paid or credited for, `look` draws them, `add` cuts one in. Only add from
+  that search. Then run `python3 channel/tools/ears.py <name>`: you can't hear it, and one "creak" turned out to sound like a fart.
+
+`python3 channel/tools/mix.py <id>` prints how it came out, and `mux.sh` runs it for you:
+
+- "median 23 dB, loudest quarter 20, loudest tenth 16" is the target, measured in the owner's reference clip. It adjusts the overall level by itself.
+- "SILENT under the voice" must never appear: add a background there.
+- "turned down under: word" means a sound tried to cover that word. A few are fine. If it's more than five, move those sounds off the word or lower them.
+
+After the first render, `python3 channel/tools/cuts.py <id>` lists every moment the picture changes; each one should have a sound. Fix the file, then
+`bash channel/tools/mux.sh <id> --sound` swaps only the sound, in seconds.
+
+## 5. Check, then render
 
 First the stills (the third command below), until every picture is right. Then one command does all the rest in about two minutes, in the background:
-`bash channel/tools/finish.sh <id>`. It runs both checks, renders only if they're clean, encodes, sets the sound, makes the picture sheet
-`out/<id>/sheet.jpg` (look at it) and compares the captions with the voice. Upload only after it says DONE. The steps, one by one:
+`bash channel/tools/finish.sh <id>`. It runs both checks, renders only if they're clean, encodes, mixes the sound, makes the picture sheet
+`out/<id>/sheet.jpg` (look at it), compares the captions with the voice and names what the effects sound like. Upload only after it says DONE, and never
+after a CHECK. A line with "WRONG?" is a question: is that sound what the picture shows? The steps, one by one:
 
 ```bash
 node channel/tools/render.js <id> --tags 1                               # 3 seconds: labels a viewer couldn't read
@@ -110,7 +149,7 @@ says OK when the captions sit within a quarter second of the voice and nearly ev
 `--resume 1` keeps frames that are already done. To fix a few seconds, delete only those files in `out/<id>/frames` (number = seconds × 30),
 render with `--resume 1` and run `mux.sh` again. Never edit a scene while it's rendering: the render keeps the old version.
 
-## 5. Host, queue and log
+## 6. Host, queue and log
 
 1. **Host (free):** Higgsfield `media_upload` (`files[]`, up to 20), then `bash channel/tools/upload.sh out/<id>/final.mp4 '<upload_url>'`
    (expect HTTP 200; a link takes one file, so upload only what's finished), then `media_confirm` (type `video`). Hosted files are the permanent copies; `out/` disappears with the machine.
@@ -121,7 +160,8 @@ render with `--resume 1` and run `mux.sh` again. Never edit a scene while it's r
 3. **Log:** `channel/log.md`, `channel/buffer-posts.md`, `channel/backlog-links.md`, tick `channel/topics.md`, commit and push.
 4. **Learn:** 48 hours after each post, note views and average watch time in `log.md`. After ten posts, re-order `topics.md`
    toward what held viewers longest, make the one change the numbers point to, and tell the owner what you changed.
-   - Change one thing at a time, and judge it on about six videos, never on one.
+   - Change one thing at a time, and judge it on about six videos, never on one. (Voice 3, held-back answers and sound effects all started on Dec 25, 2026, so
+     the numbers can't say which of the three did what.)
    - People leave in the first seconds: change the opening shot and the headline. They leave halfway: shorten the script and cut the slow
      part. They stay but few people see it: pick broader topics. Many shares or saves: make more like it.
    - Buffer only has the average watch time, not the second people leave. Work from the share of the video people watch. If the owner sends a

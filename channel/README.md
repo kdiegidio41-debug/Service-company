@@ -25,8 +25,8 @@ That runs these steps; each can also run on its own:
    lists, in about 3 seconds, every label that is cut off, too low, or covering the caption, the headline or another label.
    `--flicker 1` finds surfaces that flicker through each other, which stills don't show (about 20 seconds).
    `--resume 1` keeps frames already rendered if the machine restarted.
-3. `bash tools/mux.sh <id>` runs `tools/master.py` for the final sound (−15.5 LUFS), then encodes `out/<id>/final.mp4` (1080×1920) and
-   `out/<id>/cover.jpg`. `mux.sh <id> --sound` replaces only the sound of a finished file, in seconds.
+3. `bash tools/mux.sh <id>` runs `tools/master.py` for the voice and `tools/mix.py` for the sound effects under it (−15.5 LUFS together), then encodes
+   `out/<id>/final.mp4` (1080×1920) and `out/<id>/cover.jpg`. `mux.sh <id> --sound` replaces only the sound of a finished file, in seconds.
 4. `python3 tools/heard.py <id>` listens to the finished file and says whether the captions sit on the voice and every word is clear.
 
 **For a new video, use `bash tools/finish.sh <id>` once the voice and the stills are right.** It runs the label and flicker checks first, renders only
@@ -44,7 +44,9 @@ machine (the narration voice, about 11 GB, downloads from Hugging Face).
 | `engine/stage.html` | The page the renderer loads; it pulls in a video's scene |
 | `videos/<id>/script.json` | Headline, captions, settings and the narration, split into beats. `*word*` turns a caption word yellow |
 | `videos/<id>/scene.js` | That video's animation, keyed to the words |
-| `tools/` | Voice, alignment, render, encode and upload steps |
+| `videos/<id>/sounds.json` | That video's sound effects: which sound, when, how loud, keyed to the same words |
+| `sounds/` | The sound library: 92 short recordings, `index.json` (what each one is, who made it) and a search list of 19,873 more |
+| `tools/` | Voice, alignment, render, sound, encode and upload steps |
 | `topics.md` | The ranked list of future videos |
 | `buffer-posts.md` | What's queued in Buffer, when, and how to change it |
 | `log.md` | What was made and posted, and how each post did |
@@ -99,6 +101,30 @@ restart takes about five, because the model has to load.
 
 Samples 1 to 5 read the same three sentences at the same pace. On a whole script (020-elevator) Aiden measured 16.8 and 46.0, against 14.1 and 33.7 for
 voice 1.
+
+## Sound effects
+
+Every video since Dec 25, 2026 has them. Before that ours had only the voice, and that was the biggest measured difference from the owner's reference clip:
+
+| Between the words, how far the sound sits below the voice | Middle | Loudest quarter | Loudest tenth |
+| --- | --- | --- | --- |
+| The clip | 23 dB | 20 dB | 16 dB |
+| Ours, voice only (elevator, ant nest) | 42 and 48 dB, close to silence | | |
+| Ours with effects, all ten | 22 to 25 dB | 18 to 20 dB | 15 to 18 dB |
+
+The clip has effects under nearly every second and no music, so ours has no music either. We matched the level, not its sounds: nothing is taken from it.
+
+- `tools/mix.py` puts each sound where `videos/<id>/sounds.json` says, lowers the effects a little while someone talks, keeps every word at least 7 dB above them,
+  and sets the overall level to match the table.
+- `tools/sounds.py` lists, finds, draws and adds sounds. The recordings come from [Freesound](https://freesound.org) through the FSD50K collection. Only the ones their makers
+  released as CC0 (free for any use, no credit needed) are in the search list; that was checked against the collection's own license file. A few are made in code.
+- `tools/cuts.py` lists every moment the picture changes in a finished video, so no change goes without a sound.
+- `tools/ears.py` asks a sound-recognition model what the effects sound like. Nobody listens to a video before it goes out, so this is the safety net: it caught a door
+  creak that sounded like a fart.
+- Deep thumps disappear on a phone's speaker, so `sounds.py` adds overtones that a phone can play.
+
+**What we don't know:** how much this helps. Effects are normal on these channels, but there's no solid public number for what they do to watch time. Compare the posts from
+Dec 25 on with the ones before, and remember that voice 3 and the held-back answers started the same day.
 
 ## When and how often to post
 

@@ -123,13 +123,13 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 020-elevator: How a woman survived a 75-floor elevator fall
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/1dec7084-d8dd-4ea7-a327-f76344b00dbc.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/38be2689-3c17-413d-a7ae-b8537a339e76.mp4
 - Caption: `In 1945, a woman fell 75 floors in an elevator and lived 🛗 How elevator safety works: steel cables, the governor, wedge brakes, and the thing that saved her when all of it failed. Stairs or elevator after this? #howitsbuilt #elevator #empirestatebuilding #howitworks #learnontiktok`
 - Instagram caption: `In 1945, a woman fell 75 floors in an elevator and lived 🛗 How elevator safety works: steel cables, the governor, wedge brakes, and the thing that saved her when all of it failed. Stairs or elevator after this? #howitsbuilt #elevator #empirestatebuilding #howitworks #didyouknow`
 
 ## 021-firesprinklers: How fire sprinklers really work
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/87e8c9f3-63e9-4775-831d-4aa5a2095cb2.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/277a6ea2-70a6-48df-b773-f35dc96fbd3f.mp4
 - Caption: `Movies lied to you about fire sprinklers 🔥 What really sets one off, how many open at once, and the gross part nobody shows you. Which movie got you? #howitsbuilt #firesprinkler #firesafety #howitworks #learnontiktok`
 - Instagram caption: `Movies lied to you about fire sprinklers 🔥 What really sets one off, how many open at once, and the gross part nobody shows you. Which movie got you? #howitsbuilt #firesprinkler #firesafety #howitworks #didyouknow`
 
@@ -141,48 +141,48 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 023-fireworks: How a firework makes a shape
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/a95a9176-efe0-4751-83f2-5a823c663df8.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/ea225a2f-eb3d-48eb-9eac-bb902652de47.mp4
 - Caption: `How does a firework know what shape to make? 🎆 Inside a firework: the gunpowder under it, the slow fuse, and the trick that puts a heart in the sky. What shape would you make? #howitsbuilt #fireworks #newyearseve #howitworks #learnontiktok`
 - Instagram caption: `How does a firework know what shape to make? 🎆 Inside a firework: the gunpowder under it, the slow fuse, and the trick that puts a heart in the sky. What shape would you make? #howitsbuilt #fireworks #newyearseve #howitworks #science`
 
 ## 024-balldrop: Why we drop a ball on New Year's Eve
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/045cf9d9-b6fc-4222-a054-9e6bfb06b1f7.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/67ce9c62-f75e-4c1b-a61a-c97051be2fe5.mp4
 - Caption: `Why do we drop a ball on New Year's Eve? 🎉 The Times Square ball drop only exists because fireworks got banned. But why a ball? Would you stand there all night to see it? #howitsbuilt #newyearseve #timessquare #balldrop #learnontiktok`
 - Instagram caption: `Why do we drop a ball on New Year's Eve? 🎉 The Times Square ball drop only exists because fireworks got banned. But why a ball? Would you stand there all night to see it? #howitsbuilt #newyearseve #timessquare #balldrop #nyc`
 
 ## 025-bridge: How a bridge is built in the middle of a river
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/6d0cb927-ee7b-4d13-aaf0-1ee5750e2d8e.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/94b4b966-08a9-4961-b23a-364467af958e.mp4
 - Caption: `How do you build a bridge in the middle of a river? 🌉 Inside a cofferdam: steel sheets, braces, pumps, and the concrete that gets poured straight through the water. Would you go down there? #howitsbuilt #bridge #construction #engineering #learnontiktok`
 - Instagram caption: `How do you build a bridge in the middle of a river? 🌉 Inside a cofferdam: steel sheets, braces, pumps, and the concrete that gets poured straight through the water. Would you go down there? #howitsbuilt #bridge #construction #engineering #civilengineering`
 
 ## 026-gaspump: How a gas pump knows your tank is full
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/b4899d11-eca8-4d21-8c68-c0ee79dcca5e.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/63a298a8-9f96-46eb-9279-f7a94d1f83f9.mp4
 - Caption: `How does a gas pump know when your tank is full? ⛽ There's no computer, no sensor and no battery in that handle. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #learnontiktok`
 - Instagram caption: `How does a gas pump know when your tank is full? ⛽ There's no computer, no sensor and no battery in that handle. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #didyouknow`
 
 ## 027-igloo: Why an igloo doesn't melt when you're warm inside
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/4c9b17e6-4de5-4ca2-a4a4-a9818f907a4f.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/85706c21-2535-4928-abfe-b77fd74758d1.mp4
 - Caption: `If it's warm inside an igloo, why doesn't it melt? ❄️ It does, and that's the best part. An Inuit invention with a low door, one little lamp, and a trick in the walls. Would you sleep in one? #howitsbuilt #igloo #winter #science #learnontiktok`
 - Instagram caption: `If it's warm inside an igloo, why doesn't it melt? ❄️ It does, and that's the best part. An Inuit invention with a low door, one little lamp, and a trick in the walls. Would you sleep in one? #howitsbuilt #igloo #winter #science #howitworks`
 
 ## 028-titanic: Why the Titanic really sank
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/3bdb1ef7-daca-485a-8afc-3f6ab3a387a6.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/127c53f5-9ca8-4469-bcae-7f34bd497f7b.mp4
 - Caption: `How did a hole this small sink the Titanic? 🚢 The ship was built to float with four rooms flooded. So what went wrong? #howitsbuilt #titanic #history #engineering #learnontiktok`
 - Instagram caption: `How did a hole this small sink the Titanic? 🚢 The ship was built to float with four rooms flooded. So what went wrong? #howitsbuilt #titanic #history #engineering #ships`
 
 ## 029-airplanetoilet: Can a plane toilet suck you in?
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/5cca35ab-b007-4b52-98bb-e120a4a96a61.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/408c5700-61a4-4a12-919b-bbadd4358488.mp4
 - Caption: `What happens if you flush a plane toilet while you're sitting on it? ✈️ Send this to somebody flying home this weekend. #howitsbuilt #airplane #flying #myth #learnontiktok`
 - Instagram caption: `What happens if you flush a plane toilet while you're sitting on it? ✈️ Send this to somebody flying home this weekend. #howitsbuilt #airplane #flying #myth #travelfacts`
 
 ## 030-antcolony: What's under an ant hole
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/1a25c380-87af-4016-8362-4bb0e2bd2329.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/880871d6-c41e-4a39-987a-9169fbf3e1e0.mp4
 - Caption: `What happens if you pour ten tons of cement down an ant hole? 🐜 Scientists in Brazil really did it, after the ants had left. Guess how deep it goes before you watch. #howitsbuilt #ants #nature #underground #learnontiktok`
 - Instagram caption: `What happens if you pour ten tons of cement down an ant hole? 🐜 Scientists in Brazil really did it, after the ants had left. Guess how deep it goes before you watch. #howitsbuilt #ants #nature #underground #science`
