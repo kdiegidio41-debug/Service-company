@@ -31,7 +31,7 @@ Run `python3 channel/tools/score.py` first. It shows what every post did and wha
 swiped away in the first seconds. The other three got 127 to 144 views, and 54 to 76% swiped away. On TikTok there's no difference yet. Five posts is a lead and not proof, so the other
 slot keeps testing.
 
-- **The home builds are one story: we're building a whole house, one part at a time.** About 2,400 people saw the first five posts and one followed, because nothing told them there was
+- **The home builds are one story: we're building a whole house, one part at a time.** Added up, the first five posts reached about 2,750 people on Instagram and one followed. The likely reason: nothing told them there was
   more. So every home build names the next part in its last line, on the end card and in the caption, and they go out in the order they promise. The order is in `channel/topics.md`.
 - The other video comes from the second list in `channel/topics.md`. Its first frame follows the same rule as a home build's: "Frame 1 is the ad" below.
 

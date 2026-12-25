@@ -7,7 +7,7 @@ Christmas lights did the same as the claw machine (136 and 144 views, 57% and 54
 - Both winners open in daylight on a house part that's already cut open, with a first line that starts "If you...". The other three open dark, or on a wall of toys. Length didn't matter: people watched the
   54-second chimney for 25 seconds and the 35-second claw machine for 5.
 - **Changed:** one home build a day from tonight, in an order where each one promises the next. The basement, the foundation, the pond and the septic tank were rebuilt for it: a new script, something going wrong in
-  the first frame, voice 3, sound effects, and an end card, "Follow for the next part". About 2,400 people had seen the account and one followed, so the end card is a test of giving them a reason.
+  the first frame, voice 3, sound effects, and an end card, "Follow for the next part". Added up, the five posts reached about 2,750 people on Instagram and one followed, so the end card is a test of giving them a reason.
 - **Changed:** the ant nest, the bridge, the ball drop and the fireworks have two-line headlines instead of three. The elevator, the igloo and the gas pump left the queue until their first frame is better.
 - **Found and fixed:** the camera cut 0.2 seconds before the scene changed, so old objects flashed up after a cut (a second house in the foundation, a blinking neighbor's house in the pond). `tools/render.js --pops`
   now looks for that in every video before it renders.
