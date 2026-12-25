@@ -52,7 +52,8 @@ Kokoro, an open model under the Apache 2.0 license, which allows commercial use.
 Since Dec 23, 2026 the voice is **Michael's sound with Fenrir's delivery** (`am_michael/am_fenrir`), set once at the top of
 `tools/voice.py`. The owner picked Michael but found the read flat, and sent a clip from another channel with the rhythm they want.
 We measured that clip's delivery and matched it. We did not copy its narrator's voice, which belongs to someone else.
-**The owner heard three samples and chose this one on Dec 23, 2026, so it's settled:** don't change it unless they ask.
+The owner heard three samples and chose this one on Dec 23, 2026. **On Dec 24 they reopened it** ("it doesn't sound like the rest"), so they have five
+numbered samples to pick from (see "The natural voices" below). Until they name a number, keep this one.
 
 | Measured in the finished files | The clip | Skyscraper before | The ten new ones, average |
 | --- | --- | --- | --- |
@@ -70,9 +71,30 @@ Three things make the rhythm:
 3. **The sound.** Never put a compressor or `loudnorm` on the voice: ours squeezed loud and soft syllables from 12 dB apart to 9, which
    sounds flat. (That 9 is the new voice through the old step.) `tools/master.py` spreads them a little instead, and says FLAT under 12.
 
-- **Another voice for one video:** `"voice"` in its script, either one name (`am_liam`) or sound/delivery (`am_michael/am_liam`).
+- **Another voice for one video:** `"voice"` in its script, either one name (`am_liam`), sound/delivery (`am_michael/am_liam`) or a natural voice
+  (`qwen:aiden`).
 - **A word that comes out wrong:** add it to `SAY` in `tools/voice.py`, spelled in sounds.
 - Earlier voices: `am_michael` alone from Dec 22, `bm_george` before that, `af_heart` for the first posts.
+
+### The natural voices
+
+Qwen3-TTS, an open model under the Apache 2.0 license (commercial use allowed). It also runs locally and costs nothing. Install it once per machine with
+`bash setup.sh natural` (about 11 GB, a few minutes), then set `VOICE = "qwen:aiden"` in `tools/voice.py`, or `"voice"` in one script.
+`tools/natural.py` reads the whole script in one take, checks with the speech-to-text model that every word is there (and reads it again if not),
+cuts it into lines, shortens the breaths and speeds it up to the usual pace. A 30-second script takes about two and a half minutes to record.
+
+| Sample | Setting | Pitch range, semitones | Pitch movement a second |
+| --- | --- | --- | --- |
+| The owner's clip | | 14.5 | 38.4 |
+| 1, the voice in use | `am_michael/am_fenrir` | 13.8 | 32.8 |
+| 2, Ryan | `qwen:ryan` | 17.3 | 43.3 |
+| 3, Aiden | `qwen:aiden` | 14.3 | 38.6 |
+| 4, "Bright" | made from a description | 13.5 | 34.8 |
+| 5, "Deep" | made from a description | 11.5 | 34.0 |
+
+Samples 1 to 5 read the same three sentences at the same pace. Numbers 2 and 3 work today. Numbers 4 and 5 sound a little different on every read, so
+picking one means saving its best clip and having the model copy that; this isn't built yet. On a whole script (020-elevator) Aiden measured 16.8 and
+46.0 against 14.1 and 33.7 for the voice in use.
 
 ## When and how often to post
 

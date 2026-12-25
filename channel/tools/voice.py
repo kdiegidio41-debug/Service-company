@@ -9,7 +9,6 @@ import sys
 
 import numpy as np
 import soundfile as sf
-from kokoro_onnx import Kokoro
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 VOICE = "am_michael/am_fenrir"   # sound/delivery: Michael's sound with Fenrir's livelier pitch and timing (Dec 23, 2026).
@@ -99,9 +98,17 @@ def main(vid):
     min_total = spec.get("minTotal", MIN_TOTAL)   # short, loopable videos set a lower floor in script.json
     clean = lambda s: s.replace("*", "")
 
-    kokoro = Kokoro(str(ROOT / ".cache/kokoro-v1.0.int8.onnx"), str(ROOT / ".cache/voices-v1.0.bin"))
+    natural_voice = voice.startswith("qwen:")            # one of the natural voices: "qwen:aiden" (tools/natural.py)
+    if natural_voice:
+        import natural
+        take, take_sr = natural.read(out, [clean(ln["text"]) for ln in lines], voice.split(":", 1)[1], trim)
+    else:
+        from kokoro_onnx import Kokoro
+        kokoro = Kokoro(str(ROOT / ".cache/kokoro-v1.0.int8.onnx"), str(ROOT / ".cache/voices-v1.0.bin"))
 
     def synth(speed):
+        if natural_voice:                         # already read once; "speed" is how much faster than the take it's played
+            return natural.faster(take, take_sr, speed), take_sr
         clips, sr = [], 24000
         for ln, (pace, _, _) in zip(lines, beats):
             a, sr = kokoro.create(sounds(kokoro, clean(ln["text"]), lang), voice=sound, speed=speed * pace, lang=lang, is_phonemes=True)
@@ -114,14 +121,16 @@ def main(vid):
     def total(clips, sr, gap):
         return LEAD + sum(len(c) / sr for c in clips) + sum(pauses(gap)) + tail
 
-    sound = style(kokoro, voice)
-    speed = spec.get("speed", SPEED)
+    sound = None if natural_voice else style(kokoro, voice)
+    speed = spec.get("speed", 1.0 if natural_voice else SPEED)
     clips, sr = synth(speed)
     if "speed" not in spec:                       # short words make a script race and long ones make it drag, so even it out
         speech, count = sum(len(c) / sr for c in clips), sum(syllables(w) for ln in lines for w in ln["text"].split())
         rate = count / (speech + sum(pauses(gap)))
         if abs(rate / SYLLABLES - 1) > 0.04:
             speed = round(speed * speech / (count / SYLLABLES - sum(pauses(gap))), 3)
+            if natural_voice:
+                speed = min(max(1.0, speed), natural.FASTEST)
             print(f"  {rate:.2f} syllables a second at the first read; reading again at speed {speed}")
             clips, sr = synth(speed)
     if total(clips, sr, gap) < min_total:
