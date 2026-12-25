@@ -1,30 +1,63 @@
 {
-  "title": "How a roof keeps water out",
-  "voice": "am_michael",
-  "speed": 1.2,
-  "gap": 0.15,
-  "tail": 1.4,
-  "cover": 66.0,
-  "caption": "Why roof shingles overlap like fish scales 🏠🌧️ How a roof keeps water out, layer by layer. Ever had a roof leak? #howitsbuilt #roofing #homeowner #howitworks #learnontiktok",
-  "captionIG": "Why roof shingles overlap like fish scales 🏠🌧️ How a roof keeps water out, layer by layer. Ever had a roof leak? #howitsbuilt #roofing #homeowner #howitworks #diy",
-  "hook": "Why shingles overlap like *fish scales*",
-  "lines": [
-    { "beat": "hook",     "text": "If your roof were just flat boards, every rainstorm would drip right onto your bed." },
-    { "beat": "pitch",    "text": "So you tilt the roof, so rain runs off instead of sitting on top." },
-    { "beat": "rot",      "text": "But wood soaks up water and rots." },
-    { "beat": "underlay", "text": "So you cover the boards with *underlayment*, a waterproof sheet that's the roof's backup layer." },
-    { "beat": "sun",      "text": "But the sun cooks it, and wind rips it up." },
-    { "beat": "shingles", "text": "So you nail on *shingles*, starting at the bottom and overlapping each row like fish scales." },
-    { "beat": "runs",     "text": "Water runs down over each one and never gets underneath." },
-    { "beat": "nails",    "text": "And each row hides the nails of the row below." },
-    { "beat": "edge",     "text": "But water curls under the bottom edge and soaks the wood." },
-    { "beat": "drip",     "text": "So a metal *drip edge* makes it fall off cleanly into the gutter." },
-    { "beat": "icedam",   "text": "In winter, melted snow refreezes at the edge into an *ice dam*, and the water behind it backs up under the shingles." },
-    { "beat": "shield",   "text": "So the bottom few feet get a sticky membrane called *ice and water shield*." },
-    { "beat": "chimney",  "text": "And wherever the roof meets a chimney, there's a gap." },
-    { "beat": "flashing", "text": "So you bend metal *flashing* into the corner and tuck it under the shingles." },
-    { "beat": "attic",    "text": "But the attic traps hot, damp air that can rot the roof from the inside." },
-    { "beat": "vent",     "text": "So vents at the bottom edge and a *ridge vent* at the top let fresh air flow through." },
-    { "beat": "end",      "text": "Congratulations, you just built a *roof*." }
-  ]
+ "title": "Why big icicles mean trouble",
+ "tail": 0.9,
+ "coldOpen": 0,
+ "hook": "Why big icicles mean *TROUBLE*",
+ "next": "a skating *rink* in your backyard",
+ "caption": "Big icicles look pretty. They can also mean your roof is about to leak ❄️ And the real fix isn't even on the roof. Does your house grow them? Next: a skating rink in your backyard. #howitsbuilt #roof #winter #homeowner #learnontiktok",
+ "captionIG": "Big icicles look pretty. They can also mean your roof is about to leak ❄️ And the real fix isn't even on the roof. Does your house grow them? Next: a skating rink in your backyard. #howitsbuilt #roof #winter #homeowner #diy",
+ "lines": [
+  {
+   "beat": "hook",
+   "text": "If your house grows big icicles like these, your roof might already be leaking."
+  },
+  {
+   "beat": "tease",
+   "text": "And the weird part is, there's nothing wrong with the roof."
+  },
+  {
+   "beat": "heat",
+   "text": "See, heat sneaks out of your rooms into the attic, and warms the roof from below."
+  },
+  {
+   "beat": "melt",
+   "text": "So the snow up there melts, even when it's freezing outside, and the water runs down."
+  },
+  {
+   "beat": "edge",
+   "text": "But the edge of your roof hangs out past the house, where there's no heat, so there it freezes again."
+  },
+  {
+   "beat": "dam",
+   "text": "And it keeps piling up, until it's a wall. That's an *ice dam*."
+  },
+  {
+   "beat": "pond",
+   "text": "Now the next water hits that wall and just sits there, like a little pond on your roof."
+  },
+  {
+   "beat": "under",
+   "text": "And shingles only work when water runs *down*. When it backs up, it slides right under them, and now it's dripping on your bed."
+  },
+  {
+   "beat": "smash",
+   "text": "So you grab a hammer, right? No, now you've got a dam and broken shingles."
+  },
+  {
+   "beat": "rake",
+   "text": "What helps today is a *roof rake*: you pull the snow down from the ground, so there's nothing left to melt."
+  },
+  {
+   "beat": "fix",
+   "text": "But the real fix is in the attic. Seal the holes around the lights and pipes, pile on insulation, and the heat stays in your rooms."
+  },
+  {
+   "beat": "cold",
+   "text": "Then the whole roof stays cold, the snow just sits there, and the big icicles stop."
+  },
+  {
+   "beat": "end",
+   "text": "So that's your *roof*. Next, how to turn all that cold into a skating *rink*."
+  }
+ ]
 }

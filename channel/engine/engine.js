@@ -496,7 +496,7 @@ export function createStage({ canvas, width, height, timeline, captionEl }) {
   const hemi = new THREE.HemisphereLight('#d8ecff', '#7a6650', 1.1);
   const sun = new THREE.DirectionalLight('#fff0d4', 2.7);
   sun.position.set(10, 18, 14); sun.target.position.set(1, 0, -3);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 3;
+  sun.castShadow = true; sun.shadow.mapSize.setScalar(width < 200 ? 512 : 2048); sun.shadow.radius = 3;      // under 200 wide it's the pop check, which needs speed
   Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 80 });
   sun.shadow.bias = -0.0006;
   const fill = new THREE.DirectionalLight('#ffffff', 0.55);
@@ -507,6 +507,7 @@ export function createStage({ canvas, width, height, timeline, captionEl }) {
   const ctx = {
     THREE, scene, camera, renderer, lib, tl, width, height,
     lights: { hemi, sun, fill },
+    cuts: [],            // the moments of the hard cuts (blend 0.01)
     shake: 0,            // camera shake amplitude; a scene sets it each frame (earthquakes, impacts)
     yard: null,
     buildYard(opts) { ctx.yard = buildYard(ctx, opts); return ctx.yard; },
@@ -515,6 +516,7 @@ export function createStage({ canvas, width, height, timeline, captionEl }) {
       const S = list.map(s => ({ ...s, time: (typeof s.at === 'string' ? tl.start(s.at) : s.at) + (s.offset ?? -0.2), pos: new THREE.Vector3(...s.pos), look: new THREE.Vector3(...s.look) }))
         .sort((a, b) => a.time - b.time);
       // a shot far past the end belongs to the opening picture (script.json: "openAt": 1000), so it has its own clock
+      ctx.cuts = S.slice(1).filter(s => s.blend <= 0.02).map(s => s.time);
       S.forEach((s, i) => { s.until = s.time > tl.duration ? s.time + 3 : Math.min(i + 1 < S.length ? S[i + 1].time : tl.duration, tl.duration); });
       const state = (s, t) => {
         const k = clamp01((t - s.time) / Math.max(0.5, s.until - s.time));
@@ -525,7 +527,7 @@ export function createStage({ canvas, width, height, timeline, captionEl }) {
         while (i + 1 < S.length && S[i + 1].time <= t) i++;
         let { pos, look, fov } = state(S[i], t);
         if (i > 0) {
-          const k = smooth(0, 1, (t - S[i].time) / (S[i].blend ?? 0.8));
+          const k = S[i].blend <= 0.02 ? 1 : smooth(0, 1, (t - S[i].time) / (S[i].blend ?? 0.8));      // a hard cut has no in-between frame
           if (k < 1) {
             const prev = state(S[i - 1], t);
             pos = prev.pos.lerp(pos, k); look = prev.look.lerp(look, k); fov = lerp(prev.fov, fov, k);
@@ -600,12 +602,16 @@ export function createStage({ canvas, width, height, timeline, captionEl }) {
       const a = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, a); px.push(a);
     }
     camera.near = near; camera.updateProjectionMatrix();
-    let n = 0, sx = 0, sy = 0; const hits = [];
+    let n = 0, sx = 0, sy = 0; const hits = [], diff = new Uint8Array(W * H);
     for (let i = 0; i < W * H; i++) {
-      const o = i * 4; if (Math.abs(px[0][o] - px[1][o]) + Math.abs(px[0][o + 1] - px[1][o + 1]) + Math.abs(px[0][o + 2] - px[1][o + 2]) < 40) continue;
+      const o = i * 4; if (Math.abs(px[0][o] - px[1][o]) + Math.abs(px[0][o + 1] - px[1][o + 1]) + Math.abs(px[0][o + 2] - px[1][o + 2]) >= 40) diff[i] = 1;
+    }
+    // a single row or column of changed pixels is an edge lying exactly between two pixels, not a fight
+    for (let i = W; i < W * (H - 1); i++) {
+      if (!diff[i] || !(diff[i - W] || diff[i + W]) || !(diff[i - 1] || diff[i + 1])) continue;
       const x = i % W, y = (i / W) | 0; n++; sx += x; sy += y; hits.push([x, y]);
     }
-    if (n / (W * H) < 0.0004) return null;
+    if (n / (W * H) < 0.0002) return null;      // a real one, the pond's pump touching the water's edge, was 0.0003
     // what is there: the nearest surfaces behind the changed pixels
     const ray = new THREE.Raycaster(), seen = new Map(), shownUp = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
     for (let k = 0; k < 9; k++) {
@@ -616,6 +622,44 @@ export function createStage({ canvas, width, height, timeline, captionEl }) {
       seen.set(name, (seen.get(name) || 0) + 1);
     }
     return { share: n / (W * H), x: sx / n / W, y: 1 - sy / n / H, what: [...seen].sort((a, b) => b[1] - a[1])[0][0] };
+  };
+  // Something that blinks in, vanishes or jumps in the middle of a shot. Plays frames i0 to i1 at a tiny size and finds the moments when
+  // a patch of the picture changes in one frame and then stays as it is; "what" names what was switched on or off in that frame.
+  // Hard cuts are left out. The usual cause: the camera cuts before the line starts, but the scene only changes when it starts, so the
+  // cut needs `offset: 0`. tools/render.js --pops uses it.
+  ctx.popsIn = (i0, i1, fps, update, vt = t => t, cold = 0) => {
+    const gl = renderer.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, B = 3, cw = Math.floor(W / B), ch = Math.floor(H / B);
+    const buf = new Uint8Array(W * H * 4), cuts = [cold, ...ctx.cuts], out = [], v = new THREE.Vector3(), rows = [];
+    let before = null, shown = null;
+    for (let i = i0; i <= i1; i++) {
+      const t = vt(i / fps); tl.t = t; update(t); shotFn(t); renderer.render(scene, camera);
+      gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+      const cell = new Float32Array(cw * ch * 3);
+      for (let y = 0; y < ch * B; y++) for (let x = 0; x < cw * B; x++) {
+        const o = (y * W + x) * 4, c = (((y / B) | 0) * cw + ((x / B) | 0)) * 3; cell[c] += buf[o] / 9; cell[c + 1] += buf[o + 1] / 9; cell[c + 2] += buf[o + 2] / 9;
+      }
+      const now = new Map();
+      scene.traverseVisible(o => {
+        if (!(o.isMesh || o.isSprite) || !o.geometry) return;
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        const r = (o.geometry.boundingSphere?.radius || 0) * o.matrixWorld.getMaxScaleOnAxis(), d = v.setFromMatrixPosition(o.matrixWorld).distanceTo(camera.position);
+        now.set(o, r / Math.max(d, 0.1));
+      });
+      if (before) {
+        const d = new Float32Array(cw * ch); for (let c = 0; c < cw * ch; c++) d[c] = Math.abs(cell[c * 3] - before[c * 3]) + Math.abs(cell[c * 3 + 1] - before[c * 3 + 1]) + Math.abs(cell[c * 3 + 2] - before[c * 3 + 2]);
+        const a = (i - 1) / fps, b = i / fps, turned = [...now].filter(([o]) => !shown.has(o)).map(([o, k]) => ['on', o, k]).concat([...shown].filter(([o]) => !now.has(o)).map(([o, k]) => ['off', o, k]));
+        rows.push({ i, d, cut: cuts.some(c => c > a + 1e-6 && c <= b + 1e-6), what: turned.filter(q => q[2] > 0.02).sort((p, q) => q[2] - p[2]).slice(0, 3)
+          .map(([k, o]) => `${o.isSprite ? `label "${o.userData.tag?.text ?? ''}"` : `${o.geometry.type.replace('Geometry', '')} #${(Array.isArray(o.material) ? o.material[0] : o.material).color?.getHexString() ?? '?'}`} ${k}`).join(', ') });
+      }
+      before = cell; shown = now;
+    }
+    const none = new Float32Array(cw * ch);
+    for (let k = 0; k < rows.length; k++) {
+      const { i, d, cut, what } = rows[k], p = rows[k - 1]?.cut ? none : rows[k - 1]?.d ?? none, n = rows[k + 1]?.cut ? none : rows[k + 1]?.d ?? none;
+      let c = 0, sx = 0, sy = 0; for (let q = 0; q < cw * ch; q++) if (d[q] > 40 && p[q] < 0.3 * d[q] && n[q] < 0.3 * d[q]) { c++; sx += q % cw; sy += (q / cw) | 0; }
+      out.push({ i, cut, share: c / (cw * ch), x: c ? sx / c / cw : 0, y: c ? 1 - sy / c / ch : 0, what });
+    }
+    return out;
   };
   return ctx;
 }

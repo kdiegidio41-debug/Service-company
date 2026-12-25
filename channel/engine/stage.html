@@ -82,6 +82,7 @@ try {
     flashEl.style.opacity = cold ? String(t >= cold ? 0.7 * (1 - clamp((t - cold) / 0.2)) : 0) : '0';
   };
   window.tagsAt = t => ctx.tagsAt(t, update); window.fightsAt = t => ctx.fightsAt(t, update);
+  window.popsIn = (a, b, fps) => ctx.popsIn(a, b, fps, update, t => (t < cold ? cover + t : t), cold);
   window.hookUntil = hookUntil; window.coldOpen = cold; window.nextFrom = Number.isFinite(nextFrom) ? nextFrom : 1e9;
   window.renderAt(0);
   window.ready = true;

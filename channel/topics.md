@@ -24,13 +24,16 @@ again: one was wrong.
 
 - [x] 001-pool, 013-chimney: posted, the two winners
 - [x] 003-basement: "Why isn't your basement *a pool?*" (Dec 25)
-- [ ] 005-foundation: "Why your house doesn't *sink*" (Dec 26)
-- [ ] 007-pond: "How a pond cleans *ITSELF*" (Dec 27)
-- [ ] 002-septic: "Where your *flush* really goes" (Dec 28)
-- [ ] 006-toilet: the siphon, promised by the septic video (Dec 29)
-- [ ] 008-roof: ice dams, "Why your roof leaks from the *bottom* up" or better (Dec 30; it's the season)
-- [ ] 016-icerink: the backyard ice rink, opening in daylight (Dec 31; it's the season)
-- [ ] 011-deck: opens on the deck coming down
+- [x] 005-foundation: "Why your house doesn't *sink*" (Dec 26)
+- [x] 007-pond: "How a pond cleans *ITSELF*" (Dec 27)
+- [x] 002-septic: "Where your *flush* really goes" (Dec 28)
+- [ ] 006-toilet: "What your toilet is *HIDING*" (Dec 29). The script is new and checked; the pictures are planned in `videos/006-toilet/plan.md`
+- [ ] 008-roof: "Why big icicles mean *TROUBLE*", promised by the toilet (Dec 30; it's the season). The script is new and checked; the pictures are planned in `videos/008-roof/plan.md`. **Facts checked:** big icicles are often the sign of an ice dam; heat from the house melts
+  the snow, it freezes again at the cold edge, and the water behind it backs up under the shingles; the lasting fix is in the attic (seal the air leaks, then insulate, then vents), a roof rake helps
+  now from the ground, and hacking at the ice breaks the shingles ([Travelers](https://www.travelers.com/resources/weather/winter-storms/how-to-prevent-and-remove-ice-dams)) ([Minnesota](https://extension.umn.edu/protecting-home-rain-and-ice/dealing-and-preventing-ice-dams), [North Dakota State](https://www.ag.ndsu.edu/news/newsreleases/2023/january/reduce-ice-dam-and-icicle-damage),
+  [PNNL](https://basc.pnnl.gov/information/attic-air-sealing-insulating-and-ventilating-ice-dam-prevention)). It has to promise the ice rink
+- [ ] 016-icerink: "Why ice rinks need *HOT* water" (Dec 31; it's the season). The script is new; the pictures are planned in `videos/016-icerink/plan.md`
+- [ ] 011-deck: promised by the rink as "why *decks* fall off houses"; opens on the deck coming down
 - [ ] 010-retainingwall: opens on the wall falling over
 - [ ] 009-waterheater: the rod that rusts so the tank doesn't
 - [ ] 004-driveway

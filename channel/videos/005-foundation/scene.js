@@ -184,11 +184,11 @@ export function build(ctx) {
     { at: tl.at('rebar', 0.55), offset: 0, pos: [3.0, 0.0, 8.5], look: [3.15, -1.3, -0.5], blend: 0.9 },
     { at: 'forms', pos: [3.0, 0.8, 9.5], look: [3.15, -0.6, -1] },
     { at: 'wick', pos: [2.9, 0.9, 6.0], look: [3.05, 0.0, -0.5] },
-    { at: 'frame', pos: [0.4, 4.2, 20.5], look: [0.1, 1.9, -1.5], blend: 0.01 },
-    { at: 'bolts', offset: -0.1, pos: [2.9, 0.9, 6.0], look: [3.05, 0.15, -0.5], blend: 0.01 },
+    { at: 'frame', offset: 0, pos: [0.4, 4.2, 20.5], look: [0.1, 1.9, -1.5], blend: 0.01 },
+    { at: 'bolts', offset: 0, pos: [2.9, 0.9, 6.0], look: [3.05, 0.15, -0.5], blend: 0.01 },
     { at: tl.at('bolts', 0.6), offset: 0, pos: [0.4, 4.2, 20.5], look: [0.1, 1.9, -1.5], blend: 0.6 },
-    { at: 'termites', pos: [3.2, 0.5, 7], look: [3.25, -0.4, -0.5], blend: 0.01 },
-    { at: 'end', pos: [0.35, 5.8, 22.5], look: [0.2, 4.2, -1], blend: 0.01, push: 0.05 },      // lower in the frame, so the duck stays clear of the end card
+    { at: 'termites', offset: 0, pos: [3.2, 0.5, 7], look: [3.25, -0.4, -0.5], blend: 0.01 },
+    { at: 'end', offset: 0, pos: [0.35, 5.8, 22.5], look: [0.2, 4.2, -1], blend: 0.01, push: 0.05 },      // lower in the frame, so the duck stays clear of the end card
   ]);
 
   // the house goes down in three drops: it's already leaning in frame 1, then "sinks", then "crack"

@@ -1,27 +1,63 @@
 {
-  "title": "How a backyard ice rink is built",
-  "voice": "am_michael",
-  "speed": 1.2,
-  "gap": 0.15,
-  "tail": 1.4,
-  "cover": 62.0,
-  "caption": "Why backyard rinks need a white tarp ⛸️ How a backyard ice rink is built, from the frame to the flood coat. Would you build one? #howitsbuilt #backyardrink #hockey #howitworks #learnontiktok",
-  "captionIG": "Why backyard rinks need a white tarp ⛸️ How a backyard ice rink is built, from the frame to the flood coat. Would you build one? #howitsbuilt #backyardrink #hockey #howitworks #diy",
-  "hook": "Why backyard rinks need a *WHITE* tarp",
-  "lines": [
-    { "beat": "hook",   "text": "If you just sprayed water on your lawn in winter, you'd get lumpy ice with grass poking through." },
-    { "beat": "level",  "text": "So you pick the flattest spot in the yard, because water always finds the low end." },
-    { "beat": "frame",  "text": "Then you build a frame of thick boards around it, held up by metal stakes so the ice can't push it over." },
-    { "beat": "soak",   "text": "But water would just soak into the ground." },
-    { "beat": "liner",  "text": "So you lay a big plastic *liner* inside, and pick a white one, because dark plastic soaks up the sun and melts the ice." },
-    { "beat": "fill",   "text": "Then you fill it with a few inches of water and wait for a stretch of freezing nights." },
-    { "beat": "freeze", "text": "Cold air freezes it from the top down, so the surface turns to ice first." },
-    { "beat": "thin",   "text": "But thin ice cracks the moment you skate on it." },
-    { "beat": "thick",  "text": "So you wait until it's frozen at least three inches thick." },
-    { "beat": "bumpy",  "text": "But the surface comes out bumpy." },
-    { "beat": "flood",  "text": "So you flood thin layers of hot water on top, which melt into the old ice and freeze glassy smooth." },
-    { "beat": "snow",   "text": "And when it snows, you shovel it off right away, because snow is like a blanket that keeps the cold out." },
-    { "beat": "nets",   "text": "Then add a net at each end, and some lights for skating at night." },
-    { "beat": "end",    "text": "Congratulations, you just built an *ice rink*." }
-  ]
+ "title": "How a backyard ice rink is built",
+ "tail": 0.9,
+ "coldOpen": 0,
+ "hook": "Why ice rinks need *HOT* water",
+ "next": "why *decks* fall off houses",
+ "caption": "Why do ice rinks need HOT water? ⛸️ Flood your backyard in January and you don't get a rink, you get a swamp. Would you build one? Next: why decks fall off houses. #howitsbuilt #icerink #hockey #backyard #learnontiktok",
+ "captionIG": "Why do ice rinks need HOT water? ⛸️ Flood your backyard in January and you don't get a rink, you get a swamp. Would you build one? Next: why decks fall off houses. #howitsbuilt #icerink #hockey #backyard #diy",
+ "lines": [
+  {
+   "beat": "hook",
+   "text": "If you flood your backyard in January, you don't get an ice rink. You get a swamp."
+  },
+  {
+   "beat": "tease",
+   "text": "And the people who do it right finish the ice with *hot* water, which sounds insane, so hang on."
+  },
+  {
+   "beat": "liner",
+   "text": "First, your lawn drinks the water, so you need a giant plastic *liner*, like a bathtub."
+  },
+  {
+   "beat": "white",
+   "text": "And get a white one, because a dark one soaks up the sun and melts your ice from below."
+  },
+  {
+   "beat": "slope",
+   "text": "But your yard isn't flat, even if it looks like it, so one end's a puddle and the other end's a pool."
+  },
+  {
+   "beat": "burst",
+   "text": "And all that water pushes on the boards, so if they aren't staked, *pop*, your neighbor gets a lake."
+  },
+  {
+   "beat": "thin",
+   "text": "Then it freezes from the top down, so after one cold night it looks ready. It's not."
+  },
+  {
+   "beat": "crack",
+   "text": "Under that skin it's still water, so you wait until it's frozen three inches thick."
+  },
+  {
+   "beat": "snow",
+   "text": "And if it snows, shovel it right away, because snow's a blanket, and it keeps the cold out."
+  },
+  {
+   "beat": "bumpy",
+   "text": "Now it's solid, but it's full of bumps."
+  },
+  {
+   "beat": "hot",
+   "text": "So here's the *hot* water. Cold water freezes before it can spread out, and traps tiny air bubbles. Hot water runs flat first, then freezes hard and clear, like glass."
+  },
+  {
+   "beat": "machine",
+   "text": "That's what the big machine at a real rink is doing, too."
+  },
+  {
+   "beat": "end",
+   "text": "So that's your *rink*. Next, why *decks* fall off houses."
+  }
+ ]
 }

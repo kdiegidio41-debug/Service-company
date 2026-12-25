@@ -13,9 +13,7 @@ the reasons are in `README.md` under "When and how often to post".
 
 **Owner's standing permission (Dec 21, 2026):** post every day without asking. The daily run queues, swaps and fixes posts on its own and only reports back.
 
-Every video uses voice 3 (set in `tools/voice.py`) and a script that holds the answer back; since Dec 25, 2026 it also has sound effects
-(`videos/<id>/sounds.json`). A row that's still scheduled and doesn't say "voice 3 + sound" is an old version: re-record and re-render it
-(`bash channel/make.sh <id>`), host it, and swap the asset and the caption (`caption` / `captionIG` from its script.json).
+Every video uses voice 3 (set in `tools/voice.py`), a script that holds the answer back, and sound effects (`videos/<id>/sounds.json`). The files below are the current ones.
 
 | Video | Date | Slot | TikTok post | Instagram post | Version (hosted file) |
 | --- | --- | --- | --- | --- | --- |
@@ -24,26 +22,37 @@ Every video uses voice 3 (set in `tools/voice.py`) and a script that holds the a
 | 019-xmaslights | 2026-12-23 (sent) | 2 | 6b29acf50c4260396de0195a | 6b29ad43d0a54c3fadb3d518 | voice 1 (4548be00) |
 | 022-clawmachine | 2026-12-24 (sent) | 1 | 6b29acf7a5fa4d02e3a8bbbb | 6b29ad4514f5e292b14e7137 | voice 1 (e9a43909) |
 | 013-chimney | 2026-12-24 (sent) | 2 | 6b2ac45b203a5e256673c04e | 6b2ac45c411dac8c342e99b8 | voice 1 (54c9994b) |
-| 020-elevator | 2026-12-25 | 1 | 6b29acf80c4260396de01b3c | 6b29ad4914f5e292b14e71be | voice 3 + sound (38be2689) |
-| 021-firesprinklers | 2026-12-25 | 2 | 6b29acfccc5be11480f779da | 6b29ad4ba5fa4d02e3a8cd29 | voice 3 + sound (277a6ea2) |
-| 029-airplanetoilet | 2026-12-26 | 1 | 6b2df2229150bd720a1a3beb | 6b2df2229150bd720a1a3bff | voice 3 + sound (408c5700) |
-| 030-antcolony | 2026-12-26 | 2 | 6b2df2231190b2fe8471a9c5 | 6b2df2246a8dfd2bf7a0c284 | voice 3 + sound (880871d6) |
-| 028-titanic | 2026-12-27 | 1 | 6b2c8c30a67e7d5caa68e0dc | 6b2c8c3019ced2050a8aa368 | voice 3 + sound (127c53f5) |
-| 027-igloo | 2026-12-27 | 2 | 6b2c8c102880381f192e2a6d | 6b2c8c1103970872cc97c5bb | voice 3 + sound (85706c21) |
-| 026-gaspump | 2026-12-28 | 1 | 6b29ad00cc5be11480f77a09 | 6b29ad4e14f5e292b14e773a | voice 3 + sound (63a298a8) |
-| 025-bridge | 2026-12-28 | 2 | 6b29acfe14f5e292b14e5097 | 6b29ad4da5fa4d02e3a8ce57 | voice 3 + sound (94b4b966) |
-| 024-balldrop | 2026-12-30 | 2 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | voice 3 + sound (67ce9c62) |
-| 023-fireworks | 2026-12-31 | 1 | 6b29ad29cb590a9c24eb2f63 | 6b29ad51d0a54c3fadb3dc71 | voice 3 + sound (ea225a2f) |
+| 021-firesprinklers | 2026-12-25 | 1 | 6b29acfccc5be11480f779da | 6b29ad4ba5fa4d02e3a8cd29 | 277a6ea2 |
+| 003-basement (home) | 2026-12-25 | 2 | 6b29acf80c4260396de01b3c | 6b29ad4914f5e292b14e71be | ff70309e |
+| 005-foundation (home) | 2026-12-26 | 1 | 6b2c8c102880381f192e2a6d | 6b2c8c1103970872cc97c5bb | d6e889bb |
+| 029-airplanetoilet | 2026-12-26 | 2 | 6b2df2229150bd720a1a3beb | 6b2df2229150bd720a1a3bff | 408c5700 |
+| 030-antcolony | 2026-12-27 | 1 | 6b2df2231190b2fe8471a9c5 | 6b2df2246a8dfd2bf7a0c284 | f97dcd27 |
+| 007-pond (home) | 2026-12-27 | 2 | 6b29ad00cc5be11480f77a09 | 6b29ad4e14f5e292b14e773a | 55e3bf71 |
+| 002-septic (home) | 2026-12-28 | 1 | created after 4 PM on Dec 25 | created after 6 PM on Dec 25 | 66c48d86 |
+| 025-bridge | 2026-12-28 | 2 | 6b29acfe14f5e292b14e5097 | 6b29ad4da5fa4d02e3a8ce57 | 0fe06aaf |
+| 028-titanic | 2026-12-29 | 1 | 6b2c8c30a67e7d5caa68e0dc | 6b2c8c3019ced2050a8aa368 | 127c53f5 |
+| 024-balldrop | 2026-12-30 | 2 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | 119e1aee |
+| 023-fireworks | 2026-12-31 | 1 | 6b29ad29cb590a9c24eb2f63 | 6b29ad51d0a54c3fadb3dc71 | f14ac01d |
 
-Open slots to fill next, in order: Dec 29 slot 1 (031-basementcity), Dec 29 slot 2 (016-icerink, see below), Dec 30 slot 1, Dec 31 slot 2, then Jan 1 onward. The ball drop goes out the
-evening before New Year's Eve so it has a day to spread; the fireworks video says "at midnight", so it stays on Dec 31.
+## The plan for the coming days
 
-On Dec 24 the plane toilet and the ant nest went ahead of the gas pump and the bridge: they have the strongest openings, and that weekend is
-when people fly home from Christmas.
+One home build and one other video a day; the home build changes slots every day. A home build may only go out after the one that promises it.
 
-**Test on Dec 29:** the backyard ice rink, rebuilt to today's rules (30 to 35 seconds, answer held back, voice 3, sound effects). On Instagram the pool, a backyard build, got
-1,374 views; the next two posts got 134 and 142. On TikTok it did no better than the rest. One post proves nothing, so this is a second backyard build, in rink season. If it gets at
-least twice the median Instagram views of that week's other posts after 48 hours, a backyard build goes out every third day. If not, the pool was a one-off.
+| Date | Slot 1 (4 PM / 6 PM) | Slot 2 (7 PM / 9 PM) | Still to do |
+| --- | --- | --- | --- |
+| Fri Dec 25 | fire sprinklers | **basement** | |
+| Sat Dec 26 | **foundation** | plane toilet | |
+| Sun Dec 27 | ant nest | **pond** | |
+| Mon Dec 28 | **septic** | bridge | the septic's two posts: Buffer holds ten per channel, so each one is created once tonight's first post is out |
+| Tue Dec 29 | Titanic | **toilet** (006) | build it: the script is new and fact-checked, the picture plan is in `videos/006-toilet/plan.md` |
+| Wed Dec 30 | **roof and ice dams** (008) | ball drop | build it: script and `videos/008-roof/plan.md` are ready |
+| Thu Dec 31 | fireworks | **ice rink** (016) | build it: script and `videos/016-icerink/plan.md` are ready |
+| Fri Jan 1 | **deck** (011), promised as "why decks fall off houses" | elevator (020) | deck: script and video. Elevator: a new first frame |
+| Sat Jan 2 on | next home build in `topics.md` | igloo (027), gas pump (026), then the second list | igloo and gas pump: a new first frame each |
+
+The ball drop goes out the evening before New Year's Eve so it has a day to spread; the fireworks video says "at midnight", so it stays on Dec 31. The elevator, the igloo and the gas pump
+are finished (hosted files 38be2689, 85706c21, 63a298a8), but they open dark or without anything going wrong, the way the videos that lost over half of their viewers did. So they wait until
+their first frame is better.
 
 **When numbers arrive:** Buffer refreshes them once a day, around 2:30 to 3:40 PM ET for TikTok and 4:45 to 5 PM ET for Instagram. A post that went out after
 that shows zeros or nothing until the next day. Those zeros aren't results: check that `metricsUpdatedAt` is later than `sentAt` first.

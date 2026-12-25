@@ -1,9 +1,8 @@
 # Cutaway channel: video kit
 
-Short vertical videos that cut open everyday things and show how they work. Since Dec 22, 2026 each one is a
-**30–48 second 3D cutaway** that opens on a question, pays it off with a surprise, and loops back to the start. (Videos
-001–018 are the older 60–75 second "you just built a ___" format.) The mascot is a rubber duck in a hard hat. Videos post to
-**TikTok and Instagram Reels**, two a day, through Buffer.
+Short vertical videos that cut open everyday things and show how they work. Every day has two: a **home build** (50 to 58 seconds, one part of a house we're building, ending with a promise
+of the next part) and **one other 3D cutaway** (30 to 40 seconds, looping back to its start). Both open on something going wrong and hold the answer back. The mascot is a rubber duck in a hard
+hat. Videos post to **TikTok and Instagram Reels** through Buffer. How each one did is in `scoreboard.json`; `python3 tools/score.py` prints it.
 
 This folder lives in the EverGlow website repo, but Netlify never publishes it: `netlify.toml`
 copies only the site's own pages into `dist/`.
@@ -23,14 +22,15 @@ That runs these steps; each can also run on its own:
 2. `node tools/render.js <id> --workers 3` renders every frame of `videos/<id>/scene.js` in headless Chromium (about 2 minutes
    for a new video). `--times 1,5,20` renders just those moments into `out/<id>/stills` for checking. `--tags 1` draws nothing and
    lists, in about 3 seconds, every label that is cut off, too low, or covering the caption, the headline or another label.
-   `--flicker 1` finds surfaces that flicker through each other, which stills don't show (about 20 seconds).
+   `--flicker 1` finds surfaces that flicker through each other, which stills don't show (about 20 seconds). `--pops 1` plays the whole video small and lists
+   everything that appears, vanishes or jumps within one frame (10 to 25 seconds).
    `--resume 1` keeps frames already rendered if the machine restarted.
 3. `bash tools/mux.sh <id>` runs `tools/master.py` for the voice and `tools/mix.py` for the sound effects under it (−15.5 LUFS together), then encodes
    `out/<id>/final.mp4` (1080×1920) and `out/<id>/cover.jpg`. `mux.sh <id> --sound` replaces only the sound of a finished file, in seconds.
 4. `python3 tools/heard.py <id>` listens to the finished file and says whether the captions sit on the voice and every word is clear.
 
-**For a new video, use `bash tools/finish.sh <id>` once the voice and the stills are right.** It runs the label and flicker checks first, renders only
-if both are clean, then does steps 2 to 4 and makes a picture sheet, `out/<id>/sheet.jpg`. About two minutes.
+**For a new video, use `bash tools/finish.sh <id>` once the voice and the stills are right.** It runs the label, flicker and pop checks first, renders only
+if they're clean, then does steps 2 to 4 and makes a picture sheet, `out/<id>/sheet.jpg`, and pairs of every sudden change, `out/<id>/pops.jpg`. Two minutes for a short video, four for a home build.
 
 `out/`, `.cache/` and `node_modules/` are not committed. `bash setup.sh` reinstalls them on a fresh
 machine (the narration voice, about 11 GB, downloads from Hugging Face).

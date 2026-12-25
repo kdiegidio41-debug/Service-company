@@ -5,6 +5,7 @@
 //   node tools/render.js <id> --tags 1           no pictures: lists labels that are cut off, or cover the caption, the headline or each other
 //                                                (add --times 3,9.5 to print where each label sits at those moments)
 //   node tools/render.js <id> --flicker 1        no pictures: finds surfaces that flicker through each other, and names them
+//   node tools/render.js <id> --pops 1           no pictures: finds things that blink in or out, or jump, in the middle of a shot
 // Options: --w 720 --h 1280 --fps 30 --workers 3 --resume 1 (keep frames already rendered; only use if the scene hasn't changed)
 const { chromium } = require('playwright');
 const http = require('http');
@@ -29,7 +30,7 @@ function serve() {
 
 function parseArgs() {
   const a = process.argv.slice(2);
-  const opt = { id: a[0], w: 720, h: 1280, fps: 30, workers: 3, times: null, resume: 0, tags: 0, flicker: 0 };
+  const opt = { id: a[0], w: 720, h: 1280, fps: 30, workers: 3, times: null, resume: 0, tags: 0, flicker: 0, pops: 0 };
   for (let i = 1; i < a.length; i += 2) {
     const k = a[i].replace(/^--/, ''), v = a[i + 1];
     if (k === 'times') opt.times = v.split(',').map(Number); else opt[k] = Number(v);
@@ -122,8 +123,34 @@ async function checkFlicker(port, opt) {
   } finally { await browser.close(); }
 }
 
+// Plays the whole video at a tiny size and lists the moments when part of the picture changes in a single frame without a cut.
+async function checkPops(port, opt) {
+  const P = Math.max(1, opt.workers), parts = await Promise.all(Array.from({ length: P }, async (_, k) => {
+    const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+    try {
+      const page = await browser.newPage({ viewport: { width: 108, height: 192 }, deviceScaleFactor: 1 });
+      page.on('pageerror', e => console.error('[page error]', e.message));
+      await page.goto(`http://127.0.0.1:${port}/engine/stage.html?video=${opt.id}&w=108&h=192`);
+      await page.waitForFunction('window.ready === true || !!window.failed', null, { timeout: 180000 });
+      const failed = await page.evaluate('window.failed'); if (failed) throw new Error(failed);
+      const n = Math.ceil(await page.evaluate('window.duration') * opt.fps), a = Math.floor(k * n / P), b = Math.floor((k + 1) * n / P);
+      const rows = await page.evaluate(([a, b, f]) => window.popsIn(a, b, f), [Math.max(0, a - 4), Math.min(n - 1, b + 4), opt.fps]);
+      return rows.filter(r => r.i > a && r.i <= b);
+    } finally { await browser.close(); }
+  }));
+  const rows = parts.flat().sort((a, b) => a.i - b.i), hits = rows.filter((r, k) => {
+    const near = [k - 2, k - 1, k + 1, k + 2].map(j => rows[j]).filter(q => q && !q.cut).map(q => q.share).sort((a, b) => b - a);
+    r.late = rows.slice(Math.max(0, k - 10), k).some(q => q.cut);
+    r.bad = r.late && (!!r.what || r.share > 0.04);      // something switched on or off right after a cut: the scene changed later than the camera
+    return !r.cut && r.share > (r.late ? 0.012 : 0.025) && r.share > 3 * (near[1] ?? 0);
+  });
+  console.log(`  ${opt.id}: ${rows.filter(r => r.cut).length} cuts, ${hits.length ? hits.length + ' pops to look at' : 'nothing pops'}`);
+  for (const r of hits) console.log(`    ${(r.i / opt.fps).toFixed(2)}s  ${(r.share * 100).toFixed(1)}% of the picture, ${Math.round(r.x * 100)}% across, ${Math.round(r.y * 100)}% down${r.what ? ': ' + r.what : ''}${r.bad ? '  <- RIGHT AFTER A CUT: give that cut offset: 0' : ''}`);
+}
+
 (async () => {
   const opt = parseArgs();
+  if (opt.pops) { const srv = await serve(); try { await checkPops(srv.address().port, opt); } finally { srv.close(); } return; }
   if (opt.flicker) { const srv = await serve(); try { await checkFlicker(srv.address().port, opt); } finally { srv.close(); } return; }
   if (opt.tags) { const srv = await serve(); try { await checkTags(srv.address().port, opt); } finally { srv.close(); } return; }
   const out = path.join(ROOT, 'out', opt.id);

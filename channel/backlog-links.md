@@ -12,15 +12,17 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 002-septic: How a septic tank works
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/75e05a59-979c-4738-b56a-5f7190532410.mp4
-- Caption: `Where it ALL goes when you're not on a sewer 🚽 #howitworks #septic #homeowner #howitsbuilt #learnontiktok`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/66c48d86-ff8e-4f91-a974-a0661325f72a.mp4
+- Caption: `Where your flush goes when you're not on a sewer 🚽 It never leaves your yard. So why doesn't it smell? Is your house on septic or sewer? Next: your toilet's secret. #howitsbuilt #septic #homeowner #howitworks #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `Where your flush goes when you're not on a sewer 🚽 It never leaves your yard. So why doesn't it smell? Is your house on septic or sewer? Next: your toilet's secret. #howitsbuilt #septic #homeowner #howitworks #diy`
 
 ## 003-basement: How a basement stays dry
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/a0c0b224-112c-464a-9bdb-54e8c37a57fc.mp4
-- Caption: `Why your basement isn't a swimming pool 🌧️ #howitworks #basement #homeowner #howitsbuilt #learnontiktok`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/ff70309e-489a-4265-86ba-53cb852c87f7.mp4
+- Caption: `Why your basement isn't a swimming pool 🌧️ Every time it rains, the ground pushes water against it from all sides. So what keeps it out? Has yours ever flooded? Next: why your house doesn't sink. #howitsbuilt #basement #homeowner #howitworks #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `Why your basement isn't a swimming pool 🌧️ Every time it rains, the ground pushes water against it from all sides. So what keeps it out? Has yours ever flooded? Next: why your house doesn't sink. #howitsbuilt #basement #homeowner #howitworks #diy`
 
 ## 004-driveway: How an asphalt driveway is built
 
@@ -30,9 +32,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 005-foundation: How a house foundation is built
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/59f15861-f4d6-4136-b64f-7cb7f7131e35.mp4
-- Caption: `What's actually holding your house up 🏠 #howitsbuilt #foundation #construction #homeowner #howitworks`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/d6e889bb-7db8-48fa-a42c-535e27588ca2.mp4
+- Caption: `Why your house doesn't sink into the dirt 🏠 The ground under it moves every single winter. Did you know about the frost line? Next: a pond that cleans itself. #howitsbuilt #foundation #construction #howitworks #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `Why your house doesn't sink into the dirt 🏠 The ground under it moves every single winter. Did you know about the frost line? Next: a pond that cleans itself. #howitsbuilt #foundation #construction #howitworks #diy`
 
 ## 006-toilet: How a toilet flushes
 
@@ -43,9 +46,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 007-pond: How a backyard pond is built
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/e30ff25b-ef57-4a97-8183-e98e2dc98ebd.mp4
-- Caption: `A pond is a tiny water treatment plant 🐟 #howitsbuilt #pond #koi #backyard #howitworks`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/55e3bf71-9778-492a-8563-514f04e2dc50.mp4
+- Caption: `How a backyard pond cleans itself 🐟 Fill a hole with water and it's a green swamp within weeks. So what keeps this one clear? Would you build one? Next: where your flush really goes. #howitsbuilt #pond #backyard #howitworks #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `How a backyard pond cleans itself 🐟 Fill a hole with water and it's a green swamp within weeks. So what keeps this one clear? Would you build one? Next: where your flush really goes. #howitsbuilt #pond #backyard #howitworks #diy`
 
 ## 008-roof: How a roof keeps water out
 

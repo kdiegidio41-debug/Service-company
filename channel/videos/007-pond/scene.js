@@ -192,7 +192,7 @@ export function build(ctx) {
     { at: 'plants', pos: [0, 4.6, 14], look: [0, -0.4, -2.6] },
     { at: 'heron', pos: [-1.0, 2.0, 12.5], look: [-1.15, 0.1, -1] },
     { at: 'caves', pos: [-0.8, 1.2, 10], look: [-0.85, -0.9, -1] },
-    { at: 'end', pos: [0.4, 4.6, 15.5], look: [0.35, 0.1, -2.2], blend: 0.01, push: 0.08 },
+    { at: 'end', offset: 0, pos: [0.4, 4.6, 15.5], look: [0.35, 0.1, -2.2], blend: 0.01, push: 0.08 },
     { at: 1000, offset: -1, pos: [0.3, 4.4, 14.6], look: [0.25, 0.25, -1.8], blend: 0.01, push: 0.1 },
   ]);
 
@@ -204,7 +204,7 @@ export function build(ctx) {
     swamp.visible = cold && wx < 3.2; swampTop.position.y = -0.2;
     wipe.visible = wipeTop.visible = swamp.visible && wx < 2.8;
     if (wipe.visible) { const y = bottomAt(LN, wx); wipe.scale.y = -0.2 - y; wipe.position.set(wx, (y - 0.2) / 2, 0.05); wipeTop.position.set(wx, -0.19, surf.position.z); }
-    nextDoor.visible = !(cold || t < tl.start('liner') - 0.2 || tl.on('end') || (tl.on('sun') && !tl.on('plants')));
+    nextDoor.visible = false;      // off for the whole video: switching it inside a shot makes a house blink in the background
     // ---- dig, then a soak-away fill
     const dig = lerp(0.02, -1.8, tl.p('hook', 0.02, 0.42));
     digPlane.constant = dig;
@@ -289,7 +289,7 @@ export function build(ctx) {
     // ---- pump and circulation
     const pK = easeOutBounce(tl.lin('pump', 0.0, 0.35));
     pump.visible = tl.on('pump') && pK > 0;
-    pump.position.set(0.85, lerp(0.4, -1.56, pK), -0.25);
+    pump.position.set(0.85, lerp(0.4, -1.56, pK), -0.29);
     const circ = tl.p('pump', 0.35, 0.55);
     flows.forEach((f, i) => {
       if (circ < 0.01 || !hasWater) return flowI.hide(i);

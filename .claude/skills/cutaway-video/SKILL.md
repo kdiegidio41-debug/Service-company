@@ -42,12 +42,12 @@ If the video's folder already has a `sounds.json`, the script is new; skip to st
 **Search the web for every number and claim before writing,** also for the old home scripts: the septic one said the greenest grass is a good sign, and the EPA lists it as a
 sign the system is failing. Soften or cut what two sources don't agree on. A wrong fact in the comments costs more than the video gains. Keep the links for the owner.
 
-Copy `videos/003-basement/script.json` for a home build and `videos/020-elevator/script.json` for the rest, and follow the format:
+Copy `videos/003-basement/script.json` for a home build and `videos/030-antcolony/script.json` for the rest, and follow the format:
 
 - **Home build: 200 to 225 words, 50 to 58 seconds. Anything else: 105 to 150 words, 30 to 40 seconds.** Length hasn't decided anything so far: people watched the 54-second chimney for 25
   seconds and the 35-second claw machine for 5. Leave `voice`, `speed` and `gap` out: the channel's voice is set once, at the top of `tools/voice.py`.
 - **`hook`: the headline on screen for the first 3 seconds, on two lines at most** (about 16 characters fit on a line). One `*word*` turns yellow. It's what a muted viewer decides on: "Why fireplace smoke
-  goes *UP*", "Why isn't your basement *a pool?*". Both three-line headlines did badly.
+  goes *UP*", "Why isn't your basement *a pool?*". Both three-line headlines did badly, and a third line covers the picture. Look at the first still: wide words wrap sooner than you think.
 - **The first line is about the viewer's own life, said in under 3 seconds.** Both winners start with "If you": "If you dig a basement, it fills with water." No intro, no greeting.
 - **Hold the answer back.** The second line must not answer the hook. It rules out the obvious answer or raises the stakes:
   "And what saved her wasn't the brakes", "but there's no computer in there, no sensor, not even a battery". The real answer lands around 60 to
@@ -82,7 +82,10 @@ Start from `videos/003-basement/scene.js` (home build, one cutaway that grows) o
   `burst`, `smoke`, `fire`, `spray`, `dots`, `ducks`, `studio` and `yard`. Read the top of `engine/kit.js` for the full list.
 - **Time everything to words:** `W('beat', 'word')` (add a third argument for the 2nd use). Punctuation is stripped:
   "don't" is `'dont'`. `tl.start(b)`, `tl.end(b)`, `tl.duration` (a number; `tl.dur(b)` is one beat).
-- Make 2–4 sets as `K.group()`s at the origin and switch them with `.visible`. A hard cut is `blend: 0.01`.
+- Make 2–4 sets as `K.group()`s at the origin and switch them with `.visible`. A hard cut is `blend: 0.01` **and `offset: 0`**. Without the offset the camera cuts 0.2 seconds before the
+  scene changes, and the old picture flashes up in the new shot. That put a second house into the foundation video for six frames, and nobody would have known why it looked cheap.
+- **Nothing in the background may switch on or off inside a shot** (a neighbor's house blinked in and out of the pond). If something doesn't belong in one shot, leave it out of the whole
+  video. A layer or a sheet of water that appears fades or grows in.
 - **A new picture every 2–4 seconds.** Every noun and verb in the line should be on screen when it's said.
 - **Frame 1 is the ad, and it decides everything.** What the two winners share, and no loser had: broad daylight, the thing already cut open, big in the picture, and a small duck. Dark
   scenes lost over half of the people in the first seconds, and a wall of toys lost three quarters. On top of that, something has to be going wrong, and moving, in the very first frame:
@@ -137,20 +140,23 @@ After the first render, `python3 channel/tools/cuts.py <id>` lists every moment 
 
 ## 5. Check, then render
 
-First the stills (the third command below), until every picture is right. Then one command does all the rest, in the background:
-`bash channel/tools/finish.sh <id>` (two minutes for a short video, four for a home build). It runs both checks, renders only if they're clean, encodes, mixes the sound, makes the picture sheet
+First the stills (the last command below), until every picture is right. Then one command does all the rest, in the background:
+`bash channel/tools/finish.sh <id>` (two minutes for a short video, four for a home build). It runs three checks, renders only if they're clean, encodes, mixes the sound, makes the picture sheet
 `out/<id>/sheet.jpg` (look at it), compares the captions with the voice and names what the effects sound like. Upload only after it says DONE, and never
-after a CHECK. A line with "WRONG?" is a question: is that sound what the picture shows? The steps, one by one:
+after a CHECK. A line with "WRONG?" is a question: is that sound what the picture shows? "LOOK at pops.jpg" means the same for the picture: it shows every sudden change as a pair, the frame before
+and the frame of the change. An X slamming in or an explosion is fine. An object that comes from nowhere, or a second house, is not: fix it. The steps, one by one:
 
 ```bash
 node channel/tools/render.js <id> --tags 1                               # 3 seconds: labels a viewer couldn't read
 node channel/tools/render.js <id> --flicker 1                            # 20 seconds: surfaces that flicker through each other
+node channel/tools/render.js <id> --pops 1 --workers 2                   # 10 to 25 seconds: things that appear, vanish or jump in one frame
 node channel/tools/render.js <id> --times 0.02,1.2,3.1,… --workers 1     # stills take seconds
 ```
 
 The first must come back "all readable": it finds labels that are cut off, too low, or covering the caption, the headline or each
 other, including halfway through a camera move, which stills miss. The second must say "no flicker"; if not, it names the two surfaces:
-move them apart, hide the covered one, or set `ctx.camera.near = 2` in a scene with only wide shots. Then tile the stills (include the
+move them apart, hide the covered one, or set `ctx.camera.near = 2` in a scene with only wide shots. The third marks what changes RIGHT AFTER A CUT, and that stops the render: give
+the cut `offset: 0`. If the pair in question is a real explosion or a label, run `FORCE=1 bash channel/tools/finish.sh <id>`. Then tile the stills (include the
 last moment of every line, where a fast read cuts animations short) and look at every one.
 Fix anything on this list before the full render:
 

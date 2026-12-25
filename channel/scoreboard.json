@@ -6,7 +6,16 @@
     "022-clawmachine": {"kind": "other", "open": "indoor, neon", "lines": 3, "len": 34.6, "voice": "voice 1", "sound": false, "next": false},
     "013-chimney": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 53.8, "voice": "voice 1", "sound": false, "next": false},
     "021-firesprinklers": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 35.8, "voice": "voice 3", "sound": true, "next": false},
-    "003-basement": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 57.8, "voice": "voice 3", "sound": true, "next": true}
+    "003-basement": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 57.8, "voice": "voice 3", "sound": true, "next": true},
+    "005-foundation": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 54.4, "voice": "voice 3", "sound": true, "next": true},
+    "029-airplanetoilet": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 33.6, "voice": "voice 3", "sound": true, "next": false},
+    "030-antcolony": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 34.3, "voice": "voice 3", "sound": true, "next": false},
+    "007-pond": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 58.4, "voice": "voice 3", "sound": true, "next": true},
+    "002-septic": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 55.8, "voice": "voice 3", "sound": true, "next": true},
+    "025-bridge": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 33.7, "voice": "voice 3", "sound": true, "next": false},
+    "028-titanic": {"kind": "other", "open": "night", "lines": 2, "len": 38.5, "voice": "voice 3", "sound": true, "next": false},
+    "024-balldrop": {"kind": "other", "open": "night", "lines": 2, "len": 35.5, "voice": "voice 3", "sound": true, "next": false},
+    "023-fireworks": {"kind": "other", "open": "night", "lines": 2, "len": 29.2, "voice": "voice 3", "sound": true, "next": false}
   },
   "posts": [
     {"id": "001-pool", "on": "instagram", "posted": "2026-12-22 13:41", "checks": [
