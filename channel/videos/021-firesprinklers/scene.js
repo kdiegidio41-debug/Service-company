@@ -63,9 +63,11 @@ export function build(ctx) {
 
   // =============== timing and camera ===============
   const tPull = W('movie', 'pulls'), tPour = W('movie', 'pours') - 0.12, tReal = W('movie', 'real') - 0.05, tNo = W('movie', 'dont') - 0.05, tHeat = W('smoke', 'only') - 0.05, tSmk = W('smoke', 'smoke') - 0.12, t155 = W('pop', '155') + 0.35, tBreak = W('pop', 'breaks') + 0.05, tOut = W('pop', 'water') - 0.05;
+  const tGross = W('hook', 'and') - 0.08;                 // the hook flashes the black water, the end explains it
   const tInk = W('black', 'first') - 0.1, tPipe = W('black', 'because') - 0.08, wide = { pos: [0.5, 5.0, 15.4], look: [0, 4.25, -1.1], fov: 34 };
   ctx.shots([
     { at: 0, offset: 0, ...wide, blend: 0.01, push: 0.05 },
+    { at: tGross, offset: 0, pos: [-0.8, 4.5, 5.6], look: [-1.1, 4.2, -1.1], fov: 34, blend: 0.01, push: 0.06 },
     { at: 'movie', pos: [0.9, 4.7, 5.4], look: [0.12, 4.2, -1.9], fov: 34, blend: 0.01, push: 0.08 },
     { at: tPour, offset: 0, ...wide, blend: 0.01, push: 0.05 },
     { at: 'bulb', pos: [0.6, 2.4, 17.4], look: [0, 1.1, 0], fov: 34, blend: 0.01, push: 0.12 },
@@ -79,7 +81,8 @@ export function build(ctx) {
     { at: 'end', ...wide, blend: 0.01, push: 0 },
   ]);
 
-  return t => {
+  return now => {
+    const t = now >= tGross && now < tl.start('movie') - 0.2 ? Math.min(tInk + now - tGross, tPipe - 0.05) : now;
     const beat = tl.lines.reduce((b, l) => (t >= l.start - 0.2 ? l.beat : b), 'hook');
     H.visible = ['bulb', 'smoke', 'pop'].includes(beat) || (beat === 'black' && t >= tPipe); B.visible = !H.visible; ctx.shake = 0;
 
@@ -102,7 +105,7 @@ export function build(ctx) {
       if (beat === 'movie' && t < tPour) { x = -0.5; z = -1.75; y += 0.55 * K.hop(tPull - 0.45, tPull + 0.25, t); ry = 0.25; sc = 1.05; } else if (panic) { const a = t * 3.2 + 0.4; x = -0.35 + 0.55 * Math.sin(a); ry = Math.cos(a) > 0 ? 0 : Math.PI; y += 0.22 * Math.abs(Math.sin(t * 13)); } else if (beat === 'one') { x = -0.25; ry = 0; y += 0.12 * Math.abs(Math.sin(t * 8)); } else if (beat === 'most') { x = -0.2; ry = -0.25; y += 0.3 * K.hop(W('most', 'control'), W('most', 'control') + 0.45, t); } else if (beat === 'black') { x = -1.15; z = HZ + 0.02; ry = -1.05; sc = 1.15; rz = 0.05 * Math.sin(t * 22) * dirty; } else { x = -0.6; ry = -1.0; }
       duck.group.position.set(x, y, z); duck.group.rotation.set(0, ry, rz); duck.group.scale.setScalar(sc);
       tagTwo.show(beat === 'most' ? smooth(W('most', 'one') - 0.1, W('most', 'one') + 0.15, t) : 0, 0.72, FH + 1.95, 0.6); tagEw.show(beat === 'black' ? smooth(W('black', 'stinky') - 0.1, W('black', 'stinky') + 0.12, t) : 0, -1.08, FH + 0.1, 0.6);
-      stink.forEach((m, i) => { const k = beat === 'black' ? smooth(W('black', 'and') - 0.05, W('black', 'and') + 0.2, t) : 0; m.visible = k > 0.02; m.position.set(-1.62 + i * 0.46 + (i > 0 ? 0.12 * i : 0), FH + 0.75 + 0.18 * ((t * 1.3 + i * 0.33) % 1), HZ + 0.65); m.scale.set(1, Math.max(0.01, k), 1); });
+      stink.forEach((m, i) => { const k = beat === 'black' ? smooth(W('black', 'and', 1) - 0.05, W('black', 'and', 1) + 0.2, t) : 0; m.visible = k > 0.02; m.position.set(-1.62 + i * 0.46 + (i > 0 ? 0.12 * i : 0), FH + 0.75 + 0.18 * ((t * 1.3 + i * 0.33) % 1), HZ + 0.65); m.scale.set(1, Math.max(0.01, k), 1); });
     }
 
     if (H.visible) {

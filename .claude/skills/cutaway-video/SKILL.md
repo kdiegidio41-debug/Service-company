@@ -33,14 +33,18 @@ Take the first unchecked line in `channel/topics.md` (it's ranked for reach; sea
 **Search the web for every number and claim before writing.** Soften or cut what two sources don't agree on. A wrong
 fact in the comments costs more than the video gains. Keep the links for the owner.
 
-Copy `videos/024-balldrop/script.json` (it has all the settings) and follow the format:
+Copy `videos/020-elevator/script.json` (it has all the settings and the newest script style) and follow the format:
 
-- **110–175 words, 28–45 seconds.** Set `tail` 0.4 and `minTotal` 20. Leave `voice`, `speed` and `gap` out: the channel's voice is set once, at the
+- **105–135 words, 30–35 seconds.** On the first two fast videos (41 s and 66 s) people left after 12 to 21 seconds on average, whatever the length. Set `tail` 0.4 and `minTotal` 20. Leave `voice`, `speed` and `gap` out: the channel's voice is set once, at the
   top of `tools/voice.py`.
 - **`hook`: the headline on screen for the first 3 seconds.** Under about 40 characters, one `*word*` turns yellow. It's
   what a muted viewer decides on: "What if the elevator cable *SNAPS*?", "Movies *lied* about fire sprinklers".
 - **The first line is the question or the claim, said in under 2.5 seconds.** No intro, no greeting.
-- **Then a surprise by second 5** ("It doesn't, it gets lowered down a pole"). Two or three jokes or gags per video; talk like a friend.
+- **Hold the answer back** (since Dec 24, 2026). The second line must not answer the hook. It rules out the obvious answer or raises the stakes:
+  "And what saved her wasn't the brakes", "but there's no computer in there, no sensor, not even a battery". The real answer lands around 60 to
+  75% of the way through, and every step before it has to feel like it's leading there. Test: if someone could swipe away after line two
+  knowing the answer, rewrite it. Examples: `020-elevator`, `022-clawmachine`, `026-gaspump`.
+- **Still show something surprising by second 5**, just not the answer. Two or three jokes or gags per video; talk like a friend.
 - **Write one running chain, not a list of facts.** Every line hands over to the next: "but" (a new problem), "so" (the fix), "because",
   "and". End a line with a comma when the next one carries on. "The claw isn't broken. It's weak. It closes with a coil." makes any voice
   sound flat; "because the claw isn't broken, it's weak, and a lot of the time, that's on purpose" doesn't.

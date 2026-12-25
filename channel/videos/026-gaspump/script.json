@@ -10,7 +10,7 @@
   "captionIG": "How a gas pump knows when your tank is full ⛽ Inside the nozzle: the tiny hole, the air tube, the diaphragm and the click. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #didyouknow",
   "lines": [
     { "beat": "hook",  "text": "Your gas pump knows when your tank is full," },
-    { "beat": "none",  "text": "but there's no computer in the nozzle, it's done with air." },
+    { "beat": "none",  "text": "but there's no computer in there, no sensor, not even a battery.", "pause": 0.3 },
     { "beat": "hole",  "text": "See, near the tip is a tiny *hole*, with a thin tube that runs back into the handle," },
     { "beat": "suck",  "text": "so as gas rushes through, it sucks air in through that hole." },
     { "beat": "cover", "text": "But when your tank fills up, the gas covers the hole, so there's no more air," },

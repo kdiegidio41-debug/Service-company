@@ -1,4 +1,4 @@
-// 022 - Why you never win the claw machine. Sets that swap in and out at the origin:
+// 022 - The claw machine already knows if you'll win. Sets that swap in and out at the origin:
 // M: the machine, C: the claw cut open to show its coil, P: the owner's settings screen and the 18 plays, Q: the money goal.
 import {
   THREE, lerp, clamp01, smooth, rng, makeDuck, makeLabel, instanced,
@@ -68,7 +68,7 @@ export function build(ctx) {
   const makeBoss = parent => { const g = K.group(0, 0, 0, parent), d = K.ducks(1, { hat: 'none', parent: g, body: '#ffd21f' }); d.set(0, 0, 0, 0, 1); d.done(); K.cyl(0.17, 0.17, 0.36, '#17171c', 0.21, 1.06, 0, g, 20); K.cyl(0.3, 0.3, 0.035, '#17171c', 0.21, 0.88, 0, g, 24); K.cyl(0.176, 0.176, 0.08, '#e23b3b', 0.21, 0.94, 0, g, 20); for (const s of [-1, 1]) { const b = K.add(new THREE.ConeGeometry(0.07, 0.14, 10), '#e23b3b', 0.42, 0.5, s * 0.07, g); b.rotation.x = s * -Math.PI / 2; } return g; };
   const boss = makeBoss(M), player = makeDuck(ctx); M.add(player.group); K.cyl(0.8, 0.9, 1.4, '#39415a', -0.1, -4.05, 2.4, M);
   const bills = [0, 1, 2, 3].map(i => { const b = K.box(0.95, 0.5, 0.03, '#5fbf6a', 0, 0, 0, M); K.box(0.4, 0.4, 0.035, '#a9e6ae', 0, 0, 0, b); return b; });
-  const tagWeak = K.tag('weak', { h: 0.8, color: '#ff7a6b', parent: M }), tagPurp = K.tag('on purpose', { h: 1.35, color: '#ffe14d', parent: M }), tagSkill = K.tag('skill', { h: 0.95, parent: M }), xSkill = K.cross(2.6, 0.1, 5.0, 1.2, M), tagTurn = K.tag('your turn!', { h: 0.95, color: '#ffe14d', parent: M });
+  const tagAim = K.tag('your aim', { h: 0.95, parent: M }), xAim = K.cross(2.0, 0.1, 4.05, 1.4, M), tagSkill = K.tag('skill', { h: 0.95, parent: M }), xSkill = K.cross(2.6, 0.1, 5.0, 1.2, M), tagTurn = K.tag('your turn!', { h: 0.95, color: '#ffe14d', parent: M });
 
   // =============== C: the claw cut open ===============
   const C = K.group();
@@ -118,22 +118,25 @@ export function build(ctx) {
   const tagGoal = K.tag("owner's goal", { h: 0.72, color: '#ff9d92', parent: Q }), tagMet = K.tag('goal met!', { h: 0.72, color: '#7dffa0', parent: Q });
 
   // =============== timing and camera ===============
-  const u0 = tl.duration, tSlip = W('hook', 'never') - 0.1, REST = 0.4, HANG = 1.53, GX = 0.5, GY = REST + HANG;
-  const tWeak = W('grip', 'its') + 0.05, tWide = W('grip', 'lot') - 0.05, tMore = W('coil', 'more') - 0.05, tLess = W('coil', 'less') - 0.05, tButter = W('coil', 'butterfingers') + 0.12;
-  const tGrid = W('ratio', 'one', 1) - 0.12, tFalls = W('drop', 'falls') - 0.05, tEnough = W('profit', 'enough') + 0.1, tWin = W('win', 'win') - 0.3, tProud = W('win', 'it') - 0.05;
+  const u0 = tl.duration, tSlip = W('hook', 'already') - 0.1, REST = 0.4, HANG = 1.53, GX = 0.5, GY = REST + HANG;
+  const tAim = W('tease', 'aim') - 0.1, tNum = W('tease', 'its', 1) - 0.08, tMore = W('coil', 'more') - 0.05, tLess = W('coil', 'less') - 0.05, tButter = W('coil', 'butterfingers') + 0.12;
+  const tGrid = W('ratio', 'one', 1) - 0.12, tGrab = W('drop', 'grabs'), tLift = W('drop', 'lifts') - 0.05, tCheer = W('drop', 'youre') - 0.1, tBack = W('drop', 'and') - 0.08, tFalls = W('drop', 'it', 2) - 0.05, tHome = W('end', 'dollar') + 0.1, tEnough = W('profit', 'enough') + 0.1, tWin = W('win', 'win') - 0.3, tProud = W('win', 'it') - 0.05;
   const hookCam = { pos: [0.55, 3.2, 10.9], look: [0.12, 2.95, -1.2], fov: 36 };
   ctx.shots([
     { at: 0, offset: 0, ...hookCam, blend: 0.01, push: 0.05 },
-    { at: 'grip', pos: [1.6, 2.6, 8.6], look: [0.5, 2.1, -1.2], fov: 34, blend: 0.01, push: 0.08 },
-    { at: tWide, offset: 0, pos: [2.2, 1.8, 25], look: [0.35, 1.7, -1.2], fov: 34, blend: 0.01, push: 0.06 },
+    { at: 'tease', pos: [1.7, 0.6, 18.4], look: [0.15, 0.55, 0], fov: 34, blend: 0.01, push: 0.05 },
+    { at: tNum, offset: 0, pos: [0.4, 0.8, 14.8], look: [0, 0.35, 0], fov: 34, blend: 0.01, push: 0.08 },
     { at: 'coil', pos: [1.0, 0.6, 15.6], look: [0.05, -0.35, 0], fov: 34, blend: 0.01, push: 0.08 },
     { at: 'menu', pos: [0.5, 0.4, 15.4], look: [0, 0.05, 0], fov: 34, blend: 0.01, push: 0.06 },
     { at: tGrid, offset: 0, pos: [0, 0.1, 15.6], look: [0, 0.05, 0], fov: 34, blend: 0.01, push: 0.05 },
     { at: 'drop', pos: [0.2, 3.0, 11.4], look: [-0.05, 2.75, -1.2], fov: 36, blend: 0.01, push: 0.05 },
-    { at: 'profit', pos: [0.5, 0.4, 15.4], look: [0, 0.05, 0], fov: 34, blend: 0.01, push: 0.05 },
+    { at: tCheer, offset: 0, pos: [1.0, -0.2, 12.2], look: [-0.05, -0.75, 2.4], fov: 34, blend: 0.01, push: 0.05 },
+    { at: tBack, offset: 0, pos: [-0.2, 3.0, 9.8], look: [-0.5, 2.55, -1.2], fov: 36, blend: 0.01, push: 0.06 },
+    { at: 'profit', offset: -0.02, pos: [0.5, 0.4, 15.4], look: [0, 0.05, 0], fov: 34, blend: 0.01, push: 0.05 },
     { at: 'win', pos: [-0.3, 3.0, 11.0], look: [-0.7, 2.75, -1.2], fov: 36, blend: 0.01, push: 0.05 },
     { at: tProud, offset: 0, pos: [1.6, 1.8, 25], look: [0.35, 1.7, -1.2], fov: 34, blend: 0.01, push: 0.06 },
-    { at: 'end', ...hookCam, blend: 0.01, push: 0 },
+    { at: 'end', pos: [5.2, -1.1, 9.4], look: [0.6, -1.95, 0.7], fov: 34, blend: 0.01, push: 0.05 },
+    { at: tHome, offset: 0, ...hookCam, blend: 0.01, push: 0 },
   ]);
 
   // where a dropped duck is, s seconds after it slips: falls, bounces once, settles
@@ -144,9 +147,10 @@ export function build(ctx) {
   const PLAY = { x: 0, y: 3.4, o: 1, hx: GX, hy: REST, hz: -1.2, rz: 0, ry: FACE };
 
   return t => {
-    const beat = tl.lines.reduce((b, l) => (t >= l.start - 0.2 ? l.beat : b), 'hook');
-    M.visible = ['hook', 'grip', 'drop', 'win', 'end'].includes(beat); C.visible = beat === 'coil'; Q.visible = beat === 'profit';
-    P.visible = beat === 'menu' || beat === 'ratio'; screen.visible = P.visible && t < tGrid; grid.visible = P.visible && t >= tGrid; ctx.shake = 0;
+    const beat = tl.lines.reduce((b, l) => (t >= l.start - (l.beat === 'profit' ? 0.02 : 0.2) ? l.beat : b), 'hook');
+    const steer = beat === 'tease' && t < tNum, cheer = beat === 'drop' && t >= tCheer && t < tBack, pay = beat === 'end' && t < tHome;
+    M.visible = steer || ['hook', 'drop', 'win', 'end'].includes(beat); C.visible = beat === 'coil'; Q.visible = beat === 'profit';
+    P.visible = beat === 'menu' || beat === 'ratio' || (beat === 'tease' && !steer); screen.visible = P.visible && t < tGrid; grid.visible = P.visible && t >= tGrid; ctx.shake = 0;
 
     if (M.visible) {
       const s = { ...PLAY }; let grip = -1, sway = 0, winK = 0;
@@ -160,37 +164,39 @@ export function build(ctx) {
           const d = drop(q, GX, yS - HANG - 0.1, GX + 0.25, REST); s.hx = d.x; s.hy = d.y; s.rz = -d.rz * 0.8 + 0.25 * smooth(0.5, 1, q); poof.at(q - 0.45, d.x, REST + 0.4, -0.6);
         }
         if (u < tSlip) poof.at(-1, 0, 0, 0);
-      } else if (beat === 'grip') {
-        const a = tl.start('grip') - 0.2; s.x = GX; s.y = lerp(3.0, GY, smooth(a, a + 0.75, t)); s.o = lerp(1, 0.12, smooth(a + 0.72, a + 0.98, t));
-        const up = Math.max(0, t - a - 1.02), sag = smooth(tWeak - 0.5, tWeak, t); if (t < tWeak) { s.y += 0.75 * smooth(0, tWeak - a - 0.95, up) ; s.hy = up > 0 ? s.y - HANG - 0.16 * sag : REST; s.o += 0.24 * sag; s.rz = 0.14 * Math.sin(t * 18) * sag; } else {
-          const q = t - tWeak; s.y = GY + 0.75 + 0.1 * smooth(0, 0.4, q); s.o = q < 0.14 ? lerp(0.36, 0.6, q / 0.14) : lerp(0.6, 0, smooth(0.14, 0.4, q)); const d = drop(q, GX, GY + 0.75 - HANG - 0.16, GX - 0.2, REST, 0.3); s.hx = d.x; s.hy = d.y; s.rz = d.rz * 0.8; sway = 0.12 * Math.sin(q * 10) * Math.exp(-q * 1.4);
-        }
-        poof.at(-1, 0, 0, 0);
+      } else if (steer) {
+        s.y = 3.3; s.x = 0.15 + 1.15 * Math.sin((t - tl.start('tease')) * 4.2); sway = 0.07 * Math.cos((t - tl.start('tease')) * 4.2); s.hx = GX; s.y = 2.7; poof.at(-1, 0, 0, 0);
       } else if (beat === 'drop') {
-        const a = tl.start('drop') - 0.2, y = 2.5, x0 = 1.45, x1 = -0.62; grip = t < tFalls ? lerp(1, 0.14, smooth(W('drop', 'grip') - 0.1, tFalls - 0.35, t)) : 0.05;
-        s.y = y; s.x = lerp(x0, x1, smooth(a + 0.1, tFalls - 0.05, t)); const sag = 1 - grip; s.o = 0.1 + 0.22 * sag; s.hx = s.x; s.hy = y - HANG - 0.2 * sag; s.rz = 0.1 * Math.sin(t * 13) * sag * sag; sway = 0.05 * Math.sin(t * 5);
-        if (t >= tFalls) { const q = t - tFalls; s.x = x1 - 0.9 * smooth(0.1, 0.8, q); s.o = q < 0.15 ? 0.32 + 2 * q : lerp(0.62, 0, smooth(0.15, 0.45, q)); const k = clamp01(q / 0.85); s.hx = lerp(x1, 0.35, k); s.hy = q < 0.85 ? lerp(y - HANG - 0.2, REST, k) + 1.0 * 4 * k * (1 - k) * 0.8 : REST; s.rz = -6.28 * smooth(0, 0.85, q); poof.at(q - 0.02, -0.85, 1.05, -0.5); } else poof.at(-1, 0, 0, 0);
+        const a = tl.start('drop') - 0.2, y = 2.5, x0 = 0.95, x1 = -0.62, up = smooth(tLift, tLift + 0.35, t); grip = t < tFalls ? lerp(1, 0.14, smooth(tBack + 0.05, tFalls - 0.2, t)) : 0.05;
+        s.y = lerp(lerp(3.1, GY, smooth(a, tGrab - 0.06, t)), y, up); s.x = lerp(x0, x1, smooth(tLift + 0.3, tFalls - 0.05, t)); const sag = 1 - grip; s.o = t < tGrab + 0.25 ? lerp(1, 0.1, smooth(tGrab - 0.08, tGrab + 0.12, t)) : 0.1 + 0.22 * sag;
+        s.hx = s.x; s.hy = up > 0 ? s.y - HANG - 0.2 * sag : REST; s.rz = 0.1 * Math.sin(t * 13) * sag * sag; sway = 0.05 * Math.sin(t * 5) * up;
+        if (t >= tFalls) { const q = t - tFalls; s.x = x1 - 0.9 * smooth(0.1, 0.8, q); s.o = q < 0.15 ? 0.32 + 2 * q : lerp(0.62, 0, smooth(0.15, 0.45, q)); const k = clamp01(q / 0.6); s.hx = lerp(x1, 0.35, k); s.hy = q < 0.6 ? lerp(y - HANG - 0.2, REST, k) + 1.0 * 4 * k * (1 - k) * 0.8 : REST; s.rz = -6.28 * smooth(0, 0.6, q); poof.at(q - 0.02, -0.85, 1.05, -0.5); } else poof.at(-1, 0, 0, 0);
       } else {
         const a = tl.start('win') - 0.2, y = 2.55; s.y = y; s.x = lerp(0.35, -1.55, smooth(a, tWin - 0.25, t)); s.o = 0.08; s.hx = s.x; s.hy = y - HANG; grip = 1; winK = smooth(tWin, tWin + 0.12, t);
         if (t >= tWin) { const q = t - tWin; s.o = lerp(0.08, 1, smooth(0, 0.12, q)); s.hy = y - HANG - 5.5 * q * q; s.hx = -1.55; if (s.hy < -1.6) s.hy = -50; }
         poof.at(-1, 0, 0, 0);
       }
-      const wide = (beat === 'grip' && t >= tWide) || (beat === 'win' && t >= tProud);
+      const wide = beat === 'win' && t >= tProud;
       claw.g.position.set(s.x, s.y, -1.2); claw.g.rotation.z = sway; claw.set(s.o); trolley.position.x = s.x; cable.between([s.x, 6.3, -1.2], [s.x - sway * 0.4, s.y + 0.42, -1.2]);
       hero.group.visible = s.hy > -10; hero.group.position.set(s.hx, s.hy, s.hz); hero.group.rotation.set(0, s.ry + 0.12 * Math.sin(t * 2), s.rz); hero.group.scale.setScalar(wide && beat === 'win' ? 1.6 : 1.22);
-      stick.rotation.z = beat === 'drop' && t < tFalls ? 0.3 : beat === 'win' && t < tWin ? 0.3 : 0;
+      stick.rotation.z = steer ? -0.45 * Math.cos((t - tl.start('tease')) * 4.2) : beat === 'drop' && t < tFalls ? 0.3 : beat === 'win' && t < tWin ? 0.3 : 0;
       // lights chase around the frame, and all flash on a win
       const sp = winK ? 14 : 5; lampP.forEach((p, i) => { const on = winK ? (Math.floor(t * 9) + Math.floor(i / 2)) % 2 : 0.35 + 0.65 * ((Math.floor(t * sp) + Math.floor(i / 2)) % 3 === 0 ? 1 : 0.1); lampA.set(i, p[0], p[1], 0.18, 0.75 + 0.35 * on); lampG.set(i, p[0], p[1], 0.3, 0.2 + 0.75 * on); }); lampA.done(); lampG.done();
       conf.forEach((b, i) => b.at(winK ? ((t - tWin + 0.12 * i) % 2.0) + 0.01 : -1, [-1.5, 0.9, -0.2, 1.5, -0.9, 0.3][i], 1.8 + (i % 3) * 0.5, 0.6)); winGlow.k(0.35 * winK * (0.7 + 0.3 * Math.sin(t * 16)));
-      meter.visible = beat === 'drop' && t < tFalls + 1.2; if (meter.visible) { meter.position.set(clamp01((s.x + 0.8) / 1.6) * 1.6 - 0.8, 3.95, 0.5); mBar.scale.x = Math.max(0.02, grip); mBar.material.color.set(grip > 0.6 ? '#3ee07a' : grip > 0.3 ? '#ffc53a' : '#ff3b30'); tagGrip.show(1, 0, 0.52, 0.1); }
-      tagWeak.show(beat === 'grip' && !wide ? smooth(tWeak - 0.12, tWeak + 0.1, t) : 0, GX + 0.05, 3.35, 0.8); tagPurp.show(wide && beat === 'grip' ? smooth(W('grip', 'on') - 0.1, W('grip', 'on') + 0.1, t) : 0, 0, -1.25, 4);
+      meter.visible = beat === 'drop' && !cheer && t < tFalls + 1.2; if (meter.visible) { meter.position.set(Math.max(-0.75, Math.min(0.4, s.x)), 3.95, 0.5); mBar.scale.x = Math.max(0.02, grip); mBar.material.color.set(grip > 0.6 ? '#3ee07a' : grip > 0.3 ? '#ffc53a' : '#ff3b30'); tagGrip.show(1, 0, 0.52, 0.1); }
+      tagAim.show(steer ? smooth(tAim - 0.12, tAim + 0.08, t) : 0, 0.1, 4.05, 1.1, 1.0); xAim.visible = steer && t > tAim + 0.12;
       const kS = beat === 'win' ? K.fade(W('win', 'skill') - 0.35, W('win', 'skill') - 0.1, W('win', 'turn') - 0.35, W('win', 'turn') - 0.2, t) : 0; tagSkill.show(kS, 0.1, 5.0, 1.2, 1.7); xSkill.visible = kS > 0.5 && t > W('win', 'skill'); tagTurn.show(beat === 'win' ? smooth(W('win', 'turn') - 0.15, W('win', 'turn') + 0.1, t) : 0, 0.1, 5.0, 1.2, 1.7);
       // wide shot: the player on a stool, the owner on the side with the cash
-      boss.visible = player.group.visible = wide; bills.forEach(b => { b.visible = wide; });
+      boss.visible = wide; player.group.visible = wide || steer || cheer || pay; bills.forEach((b, i) => { b.visible = pay && !i; });
+      if (steer) { player.group.scale.setScalar(2.1); player.group.position.set(-0.1, -3.35, 2.4); player.group.rotation.set(0, 1.75 + 0.12 * Math.sin(t * 4.2), 0.09 * Math.cos((t - tl.start('tease')) * 4.2)); }
+      if (cheer) { const j = Math.abs(Math.sin((t - tCheer) * 8)); player.group.scale.setScalar(2.1); player.group.position.set(-0.1, -3.35 + 0.85 * j, 2.4); player.group.rotation.set(0, -1.75 + 0.35 * Math.sin(t * 8), 0.1 * Math.sin(t * 16)); }
+      if (pay) { // the dollar slides into the slot, watched by the player
+        const k = smooth(W('end', 'put') - 0.55, W('end', 'dollar') + 0.05, t); bills[0].position.set(1.35, -2.95 + 0.05 * Math.sin(t * 9) * (1 - k), lerp(3.0, -0.75, k)); bills[0].rotation.set(0, Math.PI / 2, 0.12 * Math.sin(t * 7) * (1 - k)); bills[0].scale.setScalar(1.5);
+        player.group.scale.setScalar(1.9); player.group.position.set(0.0, -3.35, 1.5); player.group.rotation.set(0, 0.2, 0.05 * Math.sin(t * 6));
+      }
       if (wide) {
         const h = Math.abs(Math.sin(t * 5)); boss.scale.setScalar(2.7); boss.position.set(3.15, -4.75 + 0.25 * h, 1.6); boss.rotation.set(0, -2.1, 0); player.group.scale.setScalar(2.1); player.group.position.set(-0.1, -3.35, 2.4); player.group.rotation.set(0, 2.0, 0.08 * Math.sin(t * 6));
         if (beat === 'win') { const j = Math.abs(Math.sin((t - tProud) * 7)); player.group.position.y += 0.9 * j; player.group.rotation.y = -1.9; hero.group.visible = true; hero.group.position.set(-0.1, player.group.position.y + 2.2, 2.4); hero.group.rotation.set(0, FACE, 0.2 * Math.sin(t * 9)); boss.position.y = -4.75; boss.rotation.set(0, -1.75, 0.06 * Math.sin(t * 20)); }
-        bills.forEach((b, i) => { b.visible = beat !== 'win'; const k = (t * 0.9 + i / 4) % 1; b.position.set(2.7 + 0.5 * Math.sin(i * 2 + t * 2) + 0.4, -1.2 + k * 2.6, 2.0); b.rotation.set(0.4 * Math.sin(t * 4 + i), 0, 0.5 * Math.sin(t * 3 + i * 2)); b.scale.setScalar(Math.min(1, k * 6) * Math.min(1, (1 - k) * 5)); });
       }
     }
 
@@ -205,13 +211,14 @@ export function build(ctx) {
     }
 
     if (screen.visible) {
-      const steps = [[tl.start('menu') - 1, '1 in 3'], [W('menu', 'owner') + 0.1, '1 in 6'], [W('menu', 'picks') + 0.2, '1 in 9'], [W('menu', 'often') + 0.1, '1 in 12'], [W('menu', 'full') + 0.25, '1 in 15'], [W('ratio', 'factory') - 0.1, '1 in 18']];
+      const steps = [[0, '1 in ?'], [tl.start('menu') - 0.2, '1 in 3'], [W('menu', 'owner') + 0.1, '1 in 6'], [W('menu', 'picks') + 0.2, '1 in 9'], [W('menu', 'often') + 0.1, '1 in 12'], [W('menu', 'full') + 0.25, '1 in 15'], [W('ratio', 'eighteen') - 0.05, '1 in 18']];
       let cur = steps[0]; steps.forEach(q => { if (t >= q[0]) cur = q; }); val.set(cur[1]); const pop = Math.exp(-(t - cur[0]) * 7); val.sprite.scale.set(3.2 * 1.25 * (1 + 0.2 * pop), 1.25 * (1 + 0.2 * pop), 1);
-      let hopY = 0, press = 0; steps.slice(1).forEach(q => { hopY += K.hop(q[0] - 0.42, q[0], t) * 0.85; press = Math.max(press, t >= q[0] ? Math.exp(-(t - q[0]) * 9) : 0); });
+      let hopY = 0, press = 0; steps.slice(2).forEach(q => { hopY += K.hop(q[0] - 0.42, q[0], t) * 0.85; press = Math.max(press, t >= q[0] ? Math.exp(-(t - q[0]) * 9) : 0); });
       btn.position.y = -2.95 - 0.16 * press; boss2.position.set(-0.1, -2.78 - 0.16 * press + hopY, 0); boss2.scale.setScalar(1.75); boss2.rotation.set(0, -1.15, 0);
+      if (beat === 'tease') { const k = smooth(W('tease', 'hidden') - 0.15, W('tease', 'settings') - 0.05, t); boss2.position.set(lerp(3.6, -0.1, k), -2.78 + 1.3 * Math.sin(Math.PI * k), 0); boss2.rotation.y = lerp(-2.6, -1.15, k); val.sprite.scale.multiplyScalar(1 + 0.08 * Math.sin(t * 11)); }
     }
     if (grid.visible) {
-      const tG = W('ratio', 'strong') - 0.15, a = W('ratio', 'grab') - 0.05, b = W('ratio', 'plays');
+      const tG = W('ratio', 'strong') - 0.15, a = W('ratio', 'then') - 0.05, b = W('ratio', 'weak') + 0.1;
       tiles.forEach((m, i) => { const on = i === GOLD ? tG : lerp(a, b, (i > GOLD ? i - 1 : i) / 16), k = clamp01((t - on) / 0.22), e = k >= 1 ? 1 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2; m.visible = k > 0; m.scale.setScalar(Math.max(1e-3, e) * (i === GOLD ? 1.12 + 0.05 * Math.sin(t * 9) : 1)); m.position.z = i === GOLD ? 0.2 : 0; m.renderOrder = i === GOLD ? 2 : 1; });
       gGlow.k(0.9 * smooth(tG, tG + 0.2, t));
     }

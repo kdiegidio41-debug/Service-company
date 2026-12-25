@@ -1,22 +1,22 @@
 {
-  "title": "Why you never win the claw machine",
+  "title": "The claw machine already knows if you'll win",
   "tail": 0.4,
   "minTotal": 20,
   "cover": 0.5,
-  "hook": "Why you *never win* the claw machine",
+  "hook": "It *already knows* if you'll win",
   "coldOpen": 0,
   "hookUntil": 3.0,
-  "caption": "Why you never win the claw machine 🎰 How claw machines work: the coil that closes the claw, the power setting, and the machine that came set to one strong grab every 18 plays. What's the best thing you ever won? #howitsbuilt #clawmachine #arcade #howitworks #learnontiktok",
-  "captionIG": "Why you never win the claw machine 🎰 How claw machines work: the coil that closes the claw, the power setting, and the machine that came set to one strong grab every 18 plays. What's the best thing you ever won? #howitsbuilt #clawmachine #arcade #howitworks #didyouknow",
+  "caption": "This claw machine already knows if you'll win 🎰 How claw machines work: the coil that closes the claw, the owner's hidden setting, and the one that came set to a single strong grab every 18 plays. What's the best thing you ever won? #howitsbuilt #clawmachine #arcade #howitworks #learnontiktok",
+  "captionIG": "This claw machine already knows if you'll win 🎰 How claw machines work: the coil that closes the claw, the owner's hidden setting, and the one that came set to a single strong grab every 18 plays. What's the best thing you ever won? #howitsbuilt #clawmachine #arcade #howitworks #didyouknow",
   "lines": [
-    { "beat": "hook",   "text": "This is why you never win the claw machine," },
-    { "beat": "grip",   "text": "because the claw isn't broken, it's weak, and a lot of the time, that's on purpose." },
-    { "beat": "coil",   "text": "See, the claw closes with an electric *coil*, so more power means a stronger grip, and less power means butterfingers." },
-    { "beat": "menu",   "text": "But on many machines, the owner picks how often you get full power," },
-    { "beat": "ratio",  "text": "and one machine came from the factory set to one strong grab in every 18 plays." },
-    { "beat": "drop",   "text": "So the rest of the time, the grip can get weaker on the way over, and your prize falls right at the end." },
-    { "beat": "profit", "text": "And some machines even do the math for the owner, so they only grab hard once they've made enough money." },
-    { "beat": "win",    "text": "So when you finally win, it probably wasn't skill, it was just your turn." },
-    { "beat": "end",    "text": "But the other 17 times?" }
+    {"beat": "hook", "text": "This claw machine already knows if you're going to win."},
+    {"beat": "tease", "text": "And it's not your aim, it's a number, hidden in the settings."},
+    {"beat": "coil", "text": "See, the claw closes with an electric *coil*, so more power means a stronger grip, and less power means butterfingers."},
+    {"beat": "menu", "text": "But on many machines, the owner picks how often you get full power,"},
+    {"beat": "ratio", "text": "and one came from the factory set to *eighteen*, so one strong grab, then seventeen weak ones."},
+    {"beat": "drop", "text": "So it grabs, it lifts, you're already celebrating, and right before the chute, it lets go."},
+    {"beat": "profit", "text": "And some are even sneakier, they only grab hard once they've made enough money."},
+    {"beat": "win", "text": "So when you finally win, it probably wasn't skill, it was just your turn."},
+    {"beat": "end", "text": "But before you even put your dollar in,"}
   ]
 }

@@ -25,7 +25,7 @@ Rules for picking a topic:
   009-waterheater · 010-retainingwall · 011-deck · 012-sprinklers · 013-chimney · 014-ac · 015-sewer · 016-icerink ·
   017-frenchdrain · 018-skyscraper (details in log.md)
 - [x] 019-xmaslights: "Why ONE dead bulb kills the *whole string*" (facts checked)
-- [x] 020-elevator: "What if the elevator cable *SNAPS*?" (facts checked)
+- [x] 020-elevator: "She fell *75 FLOORS* in an elevator" (facts checked; rewritten around the true 1945 story)
 - [x] 021-firesprinklers: "Movies *lied* about fire sprinklers" (facts checked)
 - [x] 022-clawmachine: "Why you *never win* the claw machine" (facts checked)
 - [x] 023-fireworks: "What's *inside* a firework" (facts checked; post by Dec 31)

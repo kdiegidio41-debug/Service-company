@@ -1,23 +1,45 @@
 {
-  "title": "What happens if an elevator cable snaps",
+  "title": "How a woman survived a 75-floor elevator fall",
   "tail": 0.4,
   "minTotal": 20,
   "cover": 0.5,
-  "hook": "What if the elevator cable *SNAPS*?",
+  "hook": "She fell *75 FLOORS* in an elevator",
   "coldOpen": 0,
   "hookUntil": 3.0,
-  "caption": "What happens if an elevator cable snaps? 🛗 How elevator safety works: steel cables, the counterweight, the governor, wedge brakes and buffers. Stairs or elevator after this? #howitsbuilt #elevator #engineering #howitworks #learnontiktok",
-  "captionIG": "What happens if an elevator cable snaps? 🛗 How elevator safety works: steel cables, the counterweight, the governor, wedge brakes and buffers. Stairs or elevator after this? #howitsbuilt #elevator #engineering #howitworks #didyouknow",
+  "caption": "In 1945, a woman fell 75 floors in an elevator and lived 🛗 How elevator safety works: steel cables, the governor, wedge brakes, and the thing that saved her when all of it failed. Stairs or elevator after this? #howitsbuilt #elevator #empirestatebuilding #howitworks #learnontiktok",
+  "captionIG": "In 1945, a woman fell 75 floors in an elevator and lived 🛗 How elevator safety works: steel cables, the governor, wedge brakes, and the thing that saved her when all of it failed. Stairs or elevator after this? #howitsbuilt #elevator #empirestatebuilding #howitworks #didyouknow",
   "lines": [
-    { "beat": "hook",   "text": "What happens if an elevator cable snaps?" },
-    { "beat": "cables", "text": "Honestly, nothing, because an elevator hangs from several steel *cables*, and each one can hold it alone." },
-    { "beat": "weight", "text": "And on the other end is a *counterweight* that's heavier than the empty car," },
-    { "beat": "up",     "text": "so if the brakes ever fail, an empty elevator doesn't fall down, it usually falls up." },
-    { "beat": "drop",   "text": "But say every single cable snaps, and now it's really falling." },
-    { "beat": "gov",    "text": "So a wheel up top, called the *governor*, feels it going too fast and grabs its rope," },
-    { "beat": "wedge",  "text": "and that rope yanks steel *wedges* into the rails, and they bite down until the car stops." },
-    { "beat": "buffer", "text": "And at the bottom there's a giant shock absorber, called a *buffer*, just in case." },
-    { "beat": "story",  "text": "But in 1945, a plane hit the Empire State Building and cut every cable on one elevator, even the safety one, so the woman inside fell 75 floors, and lived." },
-    { "beat": "end",    "text": "So next time you're in one, you'll know exactly" }
+    {
+      "beat": "hook",
+      "text": "In 1945, a woman fell 75 floors in an elevator, and lived."
+    },
+    {
+      "beat": "tease",
+      "text": "And what saved her wasn't the brakes."
+    },
+    {
+      "beat": "cables",
+      "text": "See, an elevator hangs from several steel *cables*, and each one can hold it alone."
+    },
+    {
+      "beat": "gov",
+      "text": "And if they all snap, a wheel up top, called the *governor*, feels it going too fast and grabs its rope,"
+    },
+    {
+      "beat": "wedge",
+      "text": "and that yanks steel *wedges* into the rails, until the car stops."
+    },
+    {
+      "beat": "story",
+      "text": "But that day, a plane hit the Empire State Building, and cut every cable she had, even the safety one."
+    },
+    {
+      "beat": "air",
+      "text": "So she fell, and all the air under the car got squashed in the shaft, like a giant *cushion*."
+    },
+    {
+      "beat": "end",
+      "text": "And more than 80 years later, she still holds the record."
+    }
   ]
 }

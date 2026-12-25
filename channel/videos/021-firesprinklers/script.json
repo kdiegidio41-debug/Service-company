@@ -9,14 +9,14 @@
   "caption": "Movies lied to you about fire sprinklers 🔥 How a fire sprinkler really works: the glass bulb, the heat trigger, and why they don't all go off at once. Which movie got you? #howitsbuilt #firesprinkler #firesafety #howitworks #learnontiktok",
   "captionIG": "Movies lied to you about fire sprinklers 🔥 How a fire sprinkler really works: the glass bulb, the heat trigger, and why they don't all go off at once. Which movie got you? #howitsbuilt #firesprinkler #firesafety #howitworks #didyouknow",
   "lines": [
-    { "beat": "hook",  "text": "Movies lied to you about fire sprinklers." },
+    { "beat": "hook",  "text": "Movies lied to you about fire sprinklers, and the truth is way grosser." },
     { "beat": "movie", "text": "Somebody pulls the alarm and it pours in the whole building, but real ones don't work like that," },
     { "beat": "bulb",  "text": "because most sprinklers have their own little glass *bulb*, and that's what's holding back the water." },
     { "beat": "smoke", "text": "So the alarm can't set it off, and smoke can't either, only heat." },
     { "beat": "pop",   "text": "At about 155 degrees, the liquid inside swells up, so the glass breaks and the water comes out," },
     { "beat": "one",   "text": "but only that one opens, and the rest of them stay shut." },
     { "beat": "most",  "text": "And most of the time, one or two is all it takes to control the fire." },
-    { "beat": "black", "text": "But the gross part is, that first water can come out black and stinky, because it's been sitting in the pipe for years." },
+    { "beat": "black", "text": "And here's the gross part, that first water can come out black and stinky, because it's been sitting in the pipe for years." },
     { "beat": "end",   "text": "So next time it rains inside in a movie, remember," }
   ]
 }

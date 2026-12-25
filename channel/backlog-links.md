@@ -121,15 +121,15 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Caption: `Why one dead bulb kills the whole string of Christmas lights 🎄 How mini lights work: series wiring, the filament and a hidden backup wire called a shunt. Do you fix yours or just buy new ones? #howitsbuilt #christmaslights #christmas #howitworks #learnontiktok`
 - Instagram caption: `Why one dead bulb kills the whole string of Christmas lights 🎄 How mini lights work: series wiring, the filament and a hidden backup wire called a shunt. Do you fix yours or just buy new ones? #howitsbuilt #christmaslights #christmas #howitworks #diy`
 
-## 020-elevator: What happens if an elevator cable snaps
+## 020-elevator: How a woman survived a 75-floor elevator fall
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/cefdfe4b-9745-4cac-9f06-c4eccfb81a6e.mp4
-- Caption: `What happens if an elevator cable snaps? 🛗 How elevator safety works: steel cables, the counterweight, the governor, wedge brakes and buffers. Stairs or elevator after this? #howitsbuilt #elevator #engineering #howitworks #learnontiktok`
-- Instagram caption: `What happens if an elevator cable snaps? 🛗 How elevator safety works: steel cables, the counterweight, the governor, wedge brakes and buffers. Stairs or elevator after this? #howitsbuilt #elevator #engineering #howitworks #didyouknow`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/9b8dddb7-f55b-4d5d-984c-322db9ce342f.mp4
+- Caption: `In 1945, a woman fell 75 floors in an elevator and lived 🛗 How elevator safety works: steel cables, the governor, wedge brakes, and the thing that saved her when all of it failed. Stairs or elevator after this? #howitsbuilt #elevator #empirestatebuilding #howitworks #learnontiktok`
+- Instagram caption: `In 1945, a woman fell 75 floors in an elevator and lived 🛗 How elevator safety works: steel cables, the governor, wedge brakes, and the thing that saved her when all of it failed. Stairs or elevator after this? #howitsbuilt #elevator #empirestatebuilding #howitworks #didyouknow`
 
 ## 021-firesprinklers: How fire sprinklers really work
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/81d1c96b-4dd9-42d3-a2c1-fdad127f4fae.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/b2709e85-cc39-4802-bbb6-e5c721c4e46b.mp4
 - Caption: `Movies lied to you about fire sprinklers 🔥 How a fire sprinkler really works: the glass bulb, the heat trigger, and why they don't all go off at once. Which movie got you? #howitsbuilt #firesprinkler #firesafety #howitworks #learnontiktok`
 - Instagram caption: `Movies lied to you about fire sprinklers 🔥 How a fire sprinkler really works: the glass bulb, the heat trigger, and why they don't all go off at once. Which movie got you? #howitsbuilt #firesprinkler #firesafety #howitworks #didyouknow`
 
@@ -159,7 +159,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 026-gaspump: How a gas pump knows your tank is full
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/e1f5fdec-4bb1-48fc-b421-6aba5c1cc5a0.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/4d45c8a1-ecda-4944-9a66-94290952bd63.mp4
 - Caption: `How a gas pump knows when your tank is full ⛽ Inside the nozzle: the tiny hole, the air tube, the diaphragm and the click. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #learnontiktok`
 - Instagram caption: `How a gas pump knows when your tank is full ⛽ Inside the nozzle: the tiny hole, the air tube, the diaphragm and the click. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #didyouknow`
 
