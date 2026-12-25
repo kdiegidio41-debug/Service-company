@@ -27,9 +27,13 @@ That runs these steps; each can also run on its own:
    `--resume 1` keeps frames already rendered if the machine restarted.
 3. `bash tools/mux.sh <id>` runs `tools/master.py` for the final sound (−15.5 LUFS), then encodes `out/<id>/final.mp4` (1080×1920) and
    `out/<id>/cover.jpg`. `mux.sh <id> --sound` replaces only the sound of a finished file, in seconds.
+4. `python3 tools/heard.py <id>` listens to the finished file and says whether the captions sit on the voice and every word is clear.
+
+**For a new video, use `bash tools/finish.sh <id>` once the voice and the stills are right.** It runs the label and flicker checks first, renders only
+if both are clean, then does steps 2 to 4 and makes a picture sheet, `out/<id>/sheet.jpg`. About two minutes.
 
 `out/`, `.cache/` and `node_modules/` are not committed. `bash setup.sh` reinstalls them on a fresh
-machine (the narration voice downloads from GitHub).
+machine (the narration voice, about 11 GB, downloads from Hugging Face).
 
 ## Folder layout
 

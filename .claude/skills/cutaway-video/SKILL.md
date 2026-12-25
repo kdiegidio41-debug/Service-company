@@ -55,8 +55,8 @@ Copy `videos/020-elevator/script.json` (it has all the settings and the newest s
 - Name a part when it appears, and wrap the name in `*asterisks*` so its caption turns yellow.
 - Plain words a 12-year-old would follow. No "simply", no "basically", no "follow for more".
 - One beat per line. Beat ids are short, lowercase and unique.
-- `caption` (TikTok) and `captionIG`: the headline as a sentence with one emoji, then the searchable part names, then one
-  question people can answer, then `#howitsbuilt`, three topic tags and `#learnontiktok` (TikTok) or a fourth topic tag (Instagram).
+- `caption` (TikTok) and `captionIG`: the headline as a sentence with one emoji, then one line that makes the question bigger and **never
+  answers it** ("It was built to float with four rooms flooded. So what went wrong?"), with words people search for, then one question people can answer, then `#howitsbuilt`, three topic tags and `#learnontiktok` (TikTok) or a fourth topic tag (Instagram).
 
 Then run `python3 channel/tools/voice.py <id>`. It writes the narration and the timeline, then `tools/align.py` pins every
 word to where a speech-to-text model hears it, so captions and pictures land on the voice. It names words that may sound blurred; add a clearer
@@ -82,6 +82,10 @@ Put the subject between 50% and 80%.
 
 ## 4. Check, then render
 
+First the stills (the third command below), until every picture is right. Then one command does all the rest in about two minutes, in the background:
+`bash channel/tools/finish.sh <id>`. It runs both checks, renders only if they're clean, encodes, sets the sound, makes the picture sheet
+`out/<id>/sheet.jpg` (look at it) and compares the captions with the voice. Upload only after it says DONE. The steps, one by one:
+
 ```bash
 node channel/tools/render.js <id> --tags 1                               # 3 seconds: labels a viewer couldn't read
 node channel/tools/render.js <id> --flicker 1                            # 20 seconds: surfaces that flicker through each other
@@ -100,16 +104,16 @@ Fix anything on this list before the full render:
 - Empty seconds: a line with no picture, or a picture that doesn't change for more than 4 s.
 - Something showing before it exists, or left over from the last beat.
 
-Then `node channel/tools/render.js <id> --workers 3` and `bash channel/tools/mux.sh <id>` (about 2 minutes), in the background. `mux.sh`
-prints how far apart loud and soft syllables are: under 12 dB it says FLAT. Never add a compressor to the voice; it causes exactly that. Check the
-result: a 16-tile sheet, the true first frame (`ffmpeg -ss 0 -i final.mp4 -frames:v 1`), and `ffprobe` for 1080×1920, 30 fps and an audio track.
+Then `node channel/tools/render.js <id> --workers 3`, `bash channel/tools/mux.sh <id>` and `python3 channel/tools/heard.py <id>`. `mux.sh`
+prints how far apart loud and soft syllables are: under 12 dB it says FLAT. Never add a compressor to the voice; it causes exactly that. `heard.py`
+says OK when the captions sit within a quarter second of the voice and nearly every word is clear.
 `--resume 1` keeps frames that are already done. To fix a few seconds, delete only those files in `out/<id>/frames` (number = seconds × 30),
 render with `--resume 1` and run `mux.sh` again. Never edit a scene while it's rendering: the render keeps the old version.
 
 ## 5. Host, queue and log
 
 1. **Host (free):** Higgsfield `media_upload` (`files[]`, up to 20), then `bash channel/tools/upload.sh out/<id>/final.mp4 '<upload_url>'`
-   (expect HTTP 200), then `media_confirm` (type `video`). Hosted files are the permanent copies; `out/` disappears with the machine.
+   (expect HTTP 200; a link takes one file, so upload only what's finished), then `media_confirm` (type `video`). Hosted files are the permanent copies; `out/` disappears with the machine.
 2. **Buffer:** `upload_asset` with the hosted URL, then `create_post` (or `edit_post` to swap a queued post) on both channels. IDs, the
    exact settings and the current queue are in `channel/buffer-posts.md`. Two a day, America/New_York: slot 1 is
    TikTok 4:00 PM and Instagram 6:00 PM, slot 2 is TikTok 7:00 PM and Instagram 9:00 PM. The same video goes in the same slot on both, with

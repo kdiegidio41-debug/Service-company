@@ -6,8 +6,8 @@
   "hook": "How the gas pump *knows* you're full",
   "coldOpen": 0,
   "hookUntil": 3.0,
-  "caption": "How a gas pump knows when your tank is full ⛽ Inside the nozzle: the tiny hole, the air tube, the diaphragm and the click. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #learnontiktok",
-  "captionIG": "How a gas pump knows when your tank is full ⛽ Inside the nozzle: the tiny hole, the air tube, the diaphragm and the click. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #didyouknow",
+  "caption": "How does a gas pump know when your tank is full? ⛽ There's no computer, no sensor and no battery in that handle. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #learnontiktok",
+  "captionIG": "How does a gas pump know when your tank is full? ⛽ There's no computer, no sensor and no battery in that handle. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #didyouknow",
   "lines": [
     { "beat": "hook",  "text": "Your gas pump knows when your tank is full," },
     { "beat": "none",  "text": "but there's no computer in there, no sensor, not even a battery.", "pause": 0.3 },
