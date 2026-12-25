@@ -116,22 +116,24 @@ render with `--resume 1` and run `mux.sh` again. Never edit a scene while it's r
    the broader topic in slot 1. Up to 10 queued per channel on the free plan. Always keep the AI label on.
 3. **Log:** `channel/log.md`, `channel/buffer-posts.md`, `channel/backlog-links.md`, tick `channel/topics.md`, commit and push.
 4. **Learn:** 48 hours after each post, note views and average watch time in `log.md`. After ten posts, re-order `topics.md`
-   toward what held viewers longest, and tell the owner the one thing to change.
+   toward what held viewers longest, make the one change the numbers point to, and tell the owner what you changed.
    - Change one thing at a time, and judge it on about six videos, never on one.
    - People leave in the first seconds: change the opening shot and the headline. They leave halfway: shorten the script and cut the slow
      part. They stay but few people see it: pick broader topics. Many shares or saves: make more like it.
-   - Buffer only has the average watch time, not the second people leave. The night before a comparison, ask the owner for a screenshot
-     of TikTok's retention graph for the best and the worst video.
+   - Buffer only has the average watch time, not the second people leave. Work from the share of the video people watch. If the owner sends a
+     screenshot of TikTok's retention graph, use it, but don't ask for one.
    - Stay about three days ahead, no more: every change means redoing what's already built. Once two or three videos clearly beat the rest, make
      a batch of that kind.
 
 ## Hard rules
 
-- The owner gave standing permission (Dec 21, 2026) to post through Buffer without asking, two videos a day since Dec 23, 2026. Anything beyond that
-  (a faster pace, another platform, a paid tool) needs a yes first.
+- **You decide.** On Dec 24, 2026 the owner said: "You're in control of optimizing this. Stop giving me options from now on." Voice, scripts, topics, times,
+  pace and format are yours. Never offer options and never end with a question: decide, do it, and report the result in plain words.
+- The owner gave standing permission (Dec 21, 2026) to post through Buffer without asking. Spending money and opening another platform or account are
+  still outside that.
 - Never touch a post that has already gone out, and never change account settings.
 - Free tools only. Never spend paid credits.
 - Never copy another channel's look, name, catchphrase or mascot, and never clone a real person's voice unless they agreed to it.
 - If a fact can't be verified, the line goes. If a scene can't be made to look right, don't post it: use a backlog video instead.
-- Once the accounts pass 10,000 followers, TikTok's Creator Rewards only pays on videos over one minute. Ask the owner then whether
-  to go back to 61–75 s videos.
+- Once the accounts pass 10,000 followers, TikTok's Creator Rewards only pays on videos over one minute. Test a few 61–75 s videos then, and keep them only
+  if people still watch about as large a share.

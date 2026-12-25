@@ -1,0 +1,53 @@
+{
+  "title": "Can a plane toilet suck you in?",
+  "tail": 0.4,
+  "minTotal": 20,
+  "cover": 0.5,
+  "hook": "Can a plane toilet suck you *IN*?",
+  "coldOpen": 0,
+  "hookUntil": 3.0,
+  "caption": "What happens if you flush a plane toilet while you're sitting on it? ✈️ It flushes with air, so people believed the story. Seat up or seat down? #howitsbuilt #airplane #flying #myth #learnontiktok",
+  "captionIG": "What happens if you flush a plane toilet while you're sitting on it? ✈️ It flushes with air, so people believed the story. Seat up or seat down? #howitsbuilt #airplane #flying #myth #travelfacts",
+  "lines": [
+    {
+      "beat": "hook",
+      "text": "What happens if you flush a plane toilet while you're sitting on it?"
+    },
+    {
+      "beat": "story",
+      "text": "Because there's a story that a woman got *stuck* on one for two hours,"
+    },
+    {
+      "beat": "air",
+      "text": "and it sounds real, because it flushes with *air*."
+    },
+    {
+      "beat": "balloon",
+      "text": "See, the air up there is so thin, the plane has to blow itself up like a *balloon*,"
+    },
+    {
+      "beat": "door",
+      "text": "so when you hit flush, a little door opens, and all that air tries to get out through the *toilet*,"
+    },
+    {
+      "beat": "tank",
+      "text": "and it drags everything with it, to a tank in the back."
+    },
+    {
+      "beat": "seal",
+      "text": "But to trap you, it needs a perfect *seal*, and the seat has gaps, so air just slips in around you."
+    },
+    {
+      "beat": "fake",
+      "text": "So that story's *fake*."
+    },
+    {
+      "beat": "up",
+      "text": "But one woman really did get hurt, because she sat on it with the seat *up*."
+    },
+    {
+      "beat": "end",
+      "text": "So keep it down, and next time you fly, ask somebody,"
+    }
+  ]
+}

@@ -1,22 +1,45 @@
 {
-  "title": "What's inside a firework",
+  "title": "How a firework makes a shape",
   "tail": 0.4,
   "minTotal": 20,
   "cover": 0.5,
-  "hook": "What's *inside* a firework",
+  "hook": "How does a firework make a *SHAPE*?",
   "coldOpen": 0,
   "hookUntil": 3.0,
-  "caption": "What's inside a firework 🎆 How a firework works: the lift charge, the fuse, the burst charge and the stars, plus the metals that make the colors. What's your favorite color? #howitsbuilt #fireworks #newyearseve #howitworks #learnontiktok",
-  "captionIG": "What's inside a firework 🎆 How a firework works: the lift charge, the fuse, the burst charge and the stars, plus the metals that make the colors. What's your favorite color? #howitsbuilt #fireworks #newyearseve #howitworks #science",
+  "caption": "How does a firework know what shape to make? 🎆 Inside a firework: the gunpowder under it, the slow fuse, and the trick that puts a heart in the sky. What shape would you make? #howitsbuilt #fireworks #newyearseve #howitworks #learnontiktok",
+  "captionIG": "How does a firework know what shape to make? 🎆 Inside a firework: the gunpowder under it, the slow fuse, and the trick that puts a heart in the sky. What shape would you make? #howitsbuilt #fireworks #newyearseve #howitworks #science",
   "lines": [
-    { "beat": "hook",  "text": "This is what's inside a firework." },
-    { "beat": "tube",  "text": "The *shell* sits at the bottom of a tube, and under it is the *lift charge*, a pouch of black powder," },
-    { "beat": "lift",  "text": "so when that blows, the shell shoots up, sometimes a thousand feet." },
-    { "beat": "fuse",  "text": "But it can't go off yet, so the same blast lights a slow *fuse* that burns on the way up," },
-    { "beat": "burst", "text": "and when it reaches the middle, the *burst charge* goes off and rips the shell open," },
-    { "beat": "stars", "text": "and out fly the *stars*, so every streak of light you see is one of these little balls, burning." },
-    { "beat": "ring",  "text": "And how they're packed is the shape you get, so if you pack them in a ring, you get a ring in the sky." },
-    { "beat": "color", "text": "But the color is metal. *Strontium* burns red, *barium* burns green, and *copper* burns blue, and that's the hardest one to make." },
-    { "beat": "end",   "text": "So when everyone looks up at midnight, tell them," }
+    {
+      "beat": "hook",
+      "text": "How does a firework know what shape to make?"
+    },
+    {
+      "beat": "nobody",
+      "text": "There's no computer in it, and nobody's steering it."
+    },
+    {
+      "beat": "sit",
+      "text": "It's just a cardboard ball, sitting on a bag of *gunpowder*,"
+    },
+    {
+      "beat": "lift",
+      "text": "so that blows first, shoots it a thousand feet up, and lights a slow *fuse* on the way."
+    },
+    {
+      "beat": "burst",
+      "text": "Then the fuse hits the middle, the ball rips open, and out fly burning pellets, called *stars*,"
+    },
+    {
+      "beat": "trick",
+      "text": "and that's the trick. The shape was in there the whole time. Pack them in a *heart*, and you get a heart."
+    },
+    {
+      "beat": "spin",
+      "text": "But the ball spins on the way up, so they fire a few at once, because from the side, your heart is just a line."
+    },
+    {
+      "beat": "end",
+      "text": "So when everyone looks up at midnight, ask them,"
+    }
   ]
 }

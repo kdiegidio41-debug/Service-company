@@ -47,13 +47,15 @@ machine (the narration voice downloads from GitHub).
 
 ## Narration voice
 
-Kokoro, an open model under the Apache 2.0 license, which allows commercial use. It runs locally, so narration costs nothing.
+**The voice is Aiden (`qwen:aiden`)**, set once at the top of `tools/voice.py`. In the logs it's called "voice 3". It comes from Qwen3-TTS, an open
+model under the Apache 2.0 license, which allows commercial use. It runs locally, so narration costs nothing.
 
-Since Dec 23, 2026 the voice is **Michael's sound with Fenrir's delivery** (`am_michael/am_fenrir`), set once at the top of
-`tools/voice.py`. The owner picked Michael but found the read flat, and sent a clip from another channel with the rhythm they want.
-We measured that clip's delivery and matched it. We did not copy its narrator's voice, which belongs to someone else.
-The owner heard three samples and chose this one on Dec 23, 2026. **On Dec 24 they reopened it** ("it doesn't sound like the rest"), so they have five
-numbered samples to pick from (see "The natural voices" below). Until they name a number, keep this one.
+How we got here: the owner wanted a read with rhythm, and sent a clip from another channel. We measured that clip's delivery and matched it; we did not copy its
+narrator's voice, which belongs to someone else. From Dec 23, 2026 we used Kokoro (`am_michael/am_fenrir`, "voice 1"). On Dec 24 the owner said it still
+didn't sound like the channels people watch, heard five samples, and then handed over the decision. Aiden won on the numbers below: its pitch moves as much as the
+clip's does, where voice 1 moved about 15% less.
+
+These numbers are for voice 1, and the targets still hold for any voice:
 
 | Measured in the finished files | The clip | Skyscraper before | The ten new ones, average |
 | --- | --- | --- | --- |
@@ -66,35 +68,33 @@ numbered samples to pick from (see "The natural voices" below). Until they name 
 Three things make the rhythm:
 
 1. **The writing.** Half of the clip's rhythm is one running chain of "but" and "so" instead of separate statements. The skill has the rule.
-2. **The read.** `voice.py` varies the pace and the pauses line by line, then sets the overall speed so every video runs at about 5
-   syllables a second.
+2. **The read.** Aiden reads the whole script in one take, so each line runs into the next. `voice.py` then sets the overall speed so every video runs
+   at 215 to 250 words a minute.
 3. **The sound.** Never put a compressor or `loudnorm` on the voice: ours squeezed loud and soft syllables from 12 dB apart to 9, which
    sounds flat. (That 9 is the new voice through the old step.) `tools/master.py` spreads them a little instead, and says FLAT under 12.
 
-- **Another voice for one video:** `"voice"` in its script, either one name (`am_liam`), sound/delivery (`am_michael/am_liam`) or a natural voice
-  (`qwen:aiden`).
-- **A word that comes out wrong:** add it to `SAY` in `tools/voice.py`, spelled in sounds.
-- Earlier voices: `am_michael` alone from Dec 22, `bm_george` before that, `af_heart` for the first posts.
+- **A word that comes out wrong:** change the word, or spell it the way it sounds, and record again. (`SAY` and `"pace"` only work with the old Kokoro voices;
+  `"pause"` on a line works with both.)
+- Earlier voices, all Kokoro: `am_michael/am_fenrir` from Dec 23, `am_michael` alone from Dec 22, `bm_george` before that, `af_heart` for the first posts.
 
-### The natural voices
+### How the natural voice works
 
-Qwen3-TTS, an open model under the Apache 2.0 license (commercial use allowed). It also runs locally and costs nothing. Install it once per machine with
-`bash setup.sh natural` (about 11 GB, a few minutes), then set `VOICE = "qwen:aiden"` in `tools/voice.py`, or `"voice"` in one script.
+Install it once per machine with `bash setup.sh natural` (about 11 GB, a few minutes).
 `tools/natural.py` reads the whole script in one take, checks with the speech-to-text model that every word is there (and reads it again if not),
-cuts it into lines, shortens the breaths and speeds it up to the usual pace. A 30-second script takes about two and a half minutes to record.
+cuts it into lines, shortens the breaths and speeds it up to the usual pace. A 30-second script takes about a minute and a half to record; the first one after a
+restart takes about five, because the model has to load.
 
 | Sample | Setting | Pitch range, semitones | Pitch movement a second |
 | --- | --- | --- | --- |
 | The owner's clip | | 14.5 | 38.4 |
-| 1, the voice in use | `am_michael/am_fenrir` | 13.8 | 32.8 |
+| 1, in use until Dec 24 | `am_michael/am_fenrir` | 13.8 | 32.8 |
 | 2, Ryan | `qwen:ryan` | 17.3 | 43.3 |
-| 3, Aiden | `qwen:aiden` | 14.3 | 38.6 |
+| **3, Aiden, in use** | `qwen:aiden` | 14.3 | 38.6 |
 | 4, "Bright" | made from a description | 13.5 | 34.8 |
 | 5, "Deep" | made from a description | 11.5 | 34.0 |
 
-Samples 1 to 5 read the same three sentences at the same pace. Numbers 2 and 3 work today. Numbers 4 and 5 sound a little different on every read, so
-picking one means saving its best clip and having the model copy that; this isn't built yet. On a whole script (020-elevator) Aiden measured 16.8 and
-46.0 against 14.1 and 33.7 for the voice in use.
+Samples 1 to 5 read the same three sentences at the same pace. On a whole script (020-elevator) Aiden measured 16.8 and 46.0, against 14.1 and 33.7 for
+voice 1.
 
 ## When and how often to post
 

@@ -1,21 +1,45 @@
 {
-  "title": "How the New Year's Eve ball drops",
+  "title": "Why we drop a ball on New Year's Eve",
   "tail": 0.4,
   "minTotal": 20,
   "cover": 0.5,
-  "hook": "How the New Year's ball *really* drops",
+  "hook": "Why do we drop a *BALL* on New Year's?",
   "coldOpen": 0,
   "hookUntil": 3.0,
-  "caption": "How the New Year's Eve ball really drops 🎉 Inside the Times Square ball drop: the winch, the pole, 5,280 crystals and a 60 second countdown. Would you stand in Times Square all night for it? #howitsbuilt #newyearseve #timessquare #balldrop #learnontiktok",
-  "captionIG": "How the New Year's Eve ball really drops 🎉 Inside the Times Square ball drop: the winch, the pole, 5,280 crystals and a 60 second countdown. Would you stand in Times Square all night for it? #howitsbuilt #newyearseve #timessquare #balldrop #nyc",
+  "caption": "Why do we drop a ball on New Year's Eve? 🎉 The Times Square ball drop started because fireworks got banned, and the idea came from ships. Would you stand in Times Square all night for it? #howitsbuilt #newyearseve #timessquare #balldrop #learnontiktok",
+  "captionIG": "Why do we drop a ball on New Year's Eve? 🎉 The Times Square ball drop started because fireworks got banned, and the idea came from ships. Would you stand in Times Square all night for it? #howitsbuilt #newyearseve #timessquare #balldrop #nyc",
   "lines": [
-    { "beat": "hook",    "text": "How does the New Year's Eve ball actually drop?" },
-    { "beat": "lower",   "text": "It doesn't, it gets lowered down a pole, on top of a building in Times Square," },
-    { "beat": "big",     "text": "and it's huge, over twelve feet wide, and about six tons, like an elephant." },
-    { "beat": "crystal", "text": "And it's covered in more than five thousand *crystals*, with lights glowing behind them," },
-    { "beat": "winch",   "text": "so a computer runs a motor called a *winch*, that lets out the cable at one steady speed, and the whole trip takes exactly sixty seconds." },
-    { "beat": "start",   "text": "It starts at eleven fifty-nine, and reaches the bottom right at midnight." },
-    { "beat": "years",   "text": "And it's come down almost every New Year's Eve since 1907, but it skipped two, during World War Two, when the city had to dim its lights." },
-    { "beat": "end",     "text": "So when everybody's counting down, ask them," }
+    {
+      "beat": "hook",
+      "text": "Why do we drop a ball on New Year's Eve?"
+    },
+    {
+      "beat": "banned",
+      "text": "Because the first idea got *banned*."
+    },
+    {
+      "beat": "today",
+      "text": "See, today it's a six ton ball, covered in five thousand *crystals*, and a computer lowers it in exactly sixty seconds."
+    },
+    {
+      "beat": "fire",
+      "text": "But in 1904, they just shot *fireworks* off the roof, and hot ash rained down on the crowd, so the city banned it."
+    },
+    {
+      "beat": "need",
+      "text": "So now they needed something else for midnight, and they copied it from *sailors*."
+    },
+    {
+      "beat": "ship",
+      "text": "Because ships had to know the exact time, so every day, a big ball dropped down a pole on shore, and every captain set their *clock*."
+    },
+    {
+      "beat": "bulbs",
+      "text": "So they covered one in light bulbs, and dropped it at midnight,"
+    },
+    {
+      "beat": "end",
+      "text": "and now up to a million people stand there watching a *ship's clock*, and nobody ever asks,"
+    }
   ]
 }

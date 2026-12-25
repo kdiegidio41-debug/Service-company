@@ -1,23 +1,57 @@
 {
-  "title": "How an igloo keeps you warm",
+  "title": "Why an igloo doesn't melt when you're warm inside",
   "tail": 0.4,
   "minTotal": 20,
   "cover": 0.5,
   "hook": "How does a house of snow keep you *WARM*?",
   "coldOpen": 0,
   "hookUntil": 3.0,
-  "caption": "How does a house made of snow keep you warm? ❄️ How an igloo works: trapped air, a low entrance, a snow bench and a hole in the roof. Would you sleep in one? #howitsbuilt #igloo #winter #science #learnontiktok",
-  "captionIG": "How does a house made of snow keep you warm? ❄️ How an igloo works: trapped air, a low entrance, a snow bench and a hole in the roof. Would you sleep in one? #howitsbuilt #igloo #winter #science #howitworks",
+  "caption": "If it's warm inside an igloo, why doesn't it melt? ❄️ How an igloo works, an Inuit invention: trapped air, a low door, one little lamp, and a wall that turns to ice. Would you sleep in one? #howitsbuilt #igloo #winter #science #learnontiktok",
+  "captionIG": "If it's warm inside an igloo, why doesn't it melt? ❄️ How an igloo works, an Inuit invention: trapped air, a low door, one little lamp, and a wall that turns to ice. Would you sleep in one? #howitsbuilt #igloo #winter #science #howitworks",
   "lines": [
-    { "beat": "hook",   "text": "How does a house made of snow keep you warm?" },
-    { "beat": "air",    "text": "Because snow is mostly *trapped air*, just like your puffy coat," },
-    { "beat": "temp",   "text": "so your body heat alone can make it sixty degrees warmer inside than outside." },
-    { "beat": "door",   "text": "But cold air sinks, so you dig the *entrance* lower than the floor, and the cold pools down there," },
-    { "beat": "bed",    "text": "while you sleep up on a *snow bench*, where the warm air ends up." },
-    { "beat": "melt",   "text": "But doesn't it melt? A little, but then it freezes into a layer of *ice*, and that makes it stronger," },
-    { "beat": "strong", "text": "so strong, a person can stand on the roof." },
-    { "beat": "spiral", "text": "And Inuit builders stack it from the inside, in one long *spiral*, so every block leans on the last one." },
-    { "beat": "vent",   "text": "But if you seal it up completely, you run out of fresh air, so you poke a *hole* in the top," },
-    { "beat": "end",    "text": "and now you can tell anybody who asks," }
+    {
+      "beat": "hook",
+      "text": "How does a house made of snow keep you warm?"
+    },
+    {
+      "beat": "but",
+      "text": "And if it's warm in there, why doesn't it melt?"
+    },
+    {
+      "beat": "does",
+      "text": "It does. That's the *trick*."
+    },
+    {
+      "beat": "temp",
+      "text": "See, it's forty below outside, and the only heat in there is you, and one little lamp,"
+    },
+    {
+      "beat": "air",
+      "text": "but snow is mostly *trapped air*, like a puffy coat, so that heat can't get out,"
+    },
+    {
+      "beat": "door",
+      "text": "and the *door* is lower than the floor, so the cold sinks down there, and stays there."
+    },
+    {
+      "beat": "warm",
+      "text": "So now it's sixty degrees warmer, and the walls start to melt,"
+    },
+    {
+      "beat": "ice",
+      "text": "but the snow behind them is still freezing, so all that water turns to *ice*,"
+    },
+    {
+      "beat": "strong",
+      "text": "and now it's so strong, a person can stand on the roof."
+    },
+    {
+      "beat": "vent",
+      "text": "Just poke a *hole* in the top, so you can breathe,"
+    },
+    {
+      "beat": "end",
+      "text": "and now you can tell anybody who asks,"
+    }
   ]
 }

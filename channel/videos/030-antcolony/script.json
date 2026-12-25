@@ -1,0 +1,49 @@
+{
+  "title": "What's under an ant hole",
+  "tail": 0.4,
+  "minTotal": 20,
+  "cover": 0.5,
+  "hook": "They poured *CEMENT* down an ant hole",
+  "coldOpen": 0,
+  "hookUntil": 3.0,
+  "caption": "What happens if you pour ten tons of cement down an ant hole? 🐜 They really did it in Brazil, after the ants had left. Would you want to see what's under yours? #howitsbuilt #ants #nature #underground #learnontiktok",
+  "captionIG": "What happens if you pour ten tons of cement down an ant hole? 🐜 They really did it in Brazil, after the ants had left. Would you want to see what's under yours? #howitsbuilt #ants #nature #underground #science",
+  "lines": [
+    {
+      "beat": "hook",
+      "text": "What happens if you pour ten tons of cement down an ant hole?"
+    },
+    {
+      "beat": "real",
+      "text": "Scientists in Brazil actually did it, and don't worry, the ants had already *moved out*."
+    },
+    {
+      "beat": "pour",
+      "text": "But the hole wouldn't fill up. It just kept drinking, so they poured for three *days*,"
+    },
+    {
+      "beat": "dig",
+      "text": "then they dug for weeks, and right there under the dirt,"
+    },
+    {
+      "beat": "city",
+      "text": "there was a *city*. Twenty six feet deep, so you could bury a two story house in there."
+    },
+    {
+      "beat": "rooms",
+      "text": "It had highways, and side streets, and *farms*, because these ants cut up leaves, and grow their food on them."
+    },
+    {
+      "beat": "trash",
+      "text": "It even had trash rooms, and air shafts, so nobody suffocates."
+    },
+    {
+      "beat": "dirt",
+      "text": "And they dug it all out by *mouth*, about forty tons of dirt, one crumb at a time."
+    },
+    {
+      "beat": "end",
+      "text": "So next time you see a little hole in the grass, ask yourself,"
+    }
+  ]
+}

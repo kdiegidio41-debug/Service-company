@@ -1,23 +1,57 @@
 {
-  "title": "How a bridge is built in a river",
+  "title": "How a bridge is built in the middle of a river",
   "tail": 0.4,
   "minTotal": 20,
   "cover": 0.5,
   "hook": "How do you build a bridge *IN* a river?",
   "coldOpen": 0,
   "hookUntil": 3.0,
-  "caption": "How do you build a bridge in the middle of a river? 🌉 Inside a cofferdam: sheet piles, braces, a concrete seal, pumps and the bridge pier. Would you go down there? #howitsbuilt #bridge #construction #engineering #learnontiktok",
-  "captionIG": "How do you build a bridge in the middle of a river? 🌉 Inside a cofferdam: sheet piles, braces, a concrete seal, pumps and the bridge pier. Would you go down there? #howitsbuilt #bridge #construction #engineering #civilengineering",
+  "caption": "How do you build a bridge in the middle of a river? 🌉 Inside a cofferdam: steel sheets, braces, pumps, and the concrete that gets poured straight through the water. Would you go down there? #howitsbuilt #bridge #construction #engineering #learnontiktok",
+  "captionIG": "How do you build a bridge in the middle of a river? 🌉 Inside a cofferdam: steel sheets, braces, pumps, and the concrete that gets poured straight through the water. Would you go down there? #howitsbuilt #bridge #construction #engineering #civilengineering",
   "lines": [
-    { "beat": "hook",   "text": "How do you build a bridge in the middle of a river?" },
-    { "beat": "hole",   "text": "First, you make a dry hole in it," },
-    { "beat": "sheets", "text": "so you hammer steel *sheets* into the riverbed, and they lock together into a wall, all the way around." },
-    { "beat": "brace",  "text": "But the river pushes hard on that wall, so steel *braces* hold it open." },
-    { "beat": "seal",   "text": "But if you pumped it dry now, water would push up through the bottom, so you pour a thick concrete *seal* first, right through the water." },
-    { "beat": "pump",   "text": "Then the pumps go on, and now you're standing on the bottom of a river," },
-    { "beat": "pier",   "text": "so you build up, steel and concrete, until the *pier* sticks out of the water." },
-    { "beat": "flood",  "text": "Then you let the river back in, and pull out the walls," },
-    { "beat": "deck",   "text": "and you do that a few more times, and lay the road on top." },
-    { "beat": "end",    "text": "But nobody driving over it ever asks," }
+    {
+      "beat": "hook",
+      "text": "How do you build a bridge in the middle of a river?"
+    },
+    {
+      "beat": "bottom",
+      "text": "These people are standing on the bottom of it right now,"
+    },
+    {
+      "beat": "danger",
+      "text": "and the scary part isn't the walls. It's the *floor*."
+    },
+    {
+      "beat": "sheets",
+      "text": "See, you hammer steel sheets into the riverbed, until they lock together into a box,"
+    },
+    {
+      "beat": "brace",
+      "text": "but the river squeezes that box, so steel *braces* hold it open."
+    },
+    {
+      "beat": "try",
+      "text": "So now you just pump the water out, right? Nope. The river comes up through the floor,"
+    },
+    {
+      "beat": "seal",
+      "text": "so they pour thick *concrete* first, straight through the water."
+    },
+    {
+      "beat": "hard",
+      "text": "And it still gets hard, because concrete doesn't dry, it reacts *with* water."
+    },
+    {
+      "beat": "pump",
+      "text": "So that plugs the floor, and now you can pump it dry,"
+    },
+    {
+      "beat": "pier",
+      "text": "build the *pier*, let the river back in,"
+    },
+    {
+      "beat": "end",
+      "text": "and the road goes on top. And nobody driving over it ever asks,"
+    }
   ]
 }
