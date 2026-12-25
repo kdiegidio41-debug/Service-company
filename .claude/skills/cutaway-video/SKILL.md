@@ -191,6 +191,9 @@ render with `--resume 1` and run `mux.sh` again. Never edit a scene while it's r
      Then run it with nothing behind it, and read the table and the comparisons.
    - **What the numbers mean.** Over 55% skipped: the first second failed, so change the first frame and the headline of every coming video that opens that way. Under 35% skipped but few
      views: give it two more days. Watched less than 40% of a home build: shorten it and cut the slow part. Many sends or saves: make more like it.
+   - **TikTok is different so far.** The first five all got 203 to 280 views, whatever they were about, and hardly grew after the first day. So compare the share watched there, not the views. The three under a
+     minute held 36 to 43%, the two over a minute 20 and 32%: stay under a minute. "Behind on TikTok" means at least 25% behind; smaller gaps are noise. The first video that passes 1,000 views
+     there is the one to copy.
    - **Act on it before the next post goes out.** 1,000 views or more: two more of that kind within three days. The same weakness twice in a row: fix it in everything that's still queued. Write
      what changed, and why, at the top of `log.md`, and tell the owner.
    - Say honestly what can't be known: voice 3, held-back answers, sound effects and end cards all started on Dec 25, 2026, so the numbers can't say which of them did what.

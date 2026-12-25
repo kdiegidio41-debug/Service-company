@@ -2,6 +2,7 @@
 """The scoreboard: what every post did, and what the winners share.
   python3 tools/score.py                         the table, then each trait compared (Instagram has the skip rate, so it leads)
   python3 tools/score.py add <id> <instagram|tiktok> "<posted, ET>" views=1427 reach=1157 skip=28.3 watch=25 likes=37 comments=0 shares=1 saves=2
+      at="2026-12-25 13:39" if the numbers are older than now (Buffer's metricsUpdatedAt, in ET); without it, the time is now
   python3 tools/score.py followers instagram=12 tiktok=30
 Numbers go into scoreboard.json. A new video also needs a line under "videos": kind (home | other), open (what the first frame is: "day, cut open" ...),
 lines (of headline), len (seconds), voice, sound, next (has the end card). skip = the share who swipe away in the first seconds."""
@@ -17,13 +18,13 @@ def save():
         + '\n  ],\n  "followers": [\n' + rows('    ' + j(f) for f in D['followers']) + '\n  ]\n}\n')
 
 def pairs(args):
-    return {k: float(v) if '.' in v else int(v) for k, v in (a.split('=') for a in args)}
+    return {k: v if k == 'at' else float(v) if '.' in v else int(v) for k, v in (a.split('=') for a in args)}
 
 def show():
     rows = []
     for p in D['posts']:
         v, c = D['videos'][p['id']], p['checks'][-1]; age = (datetime.datetime.fromisoformat(c['at']) - datetime.datetime.fromisoformat(p['posted'])).total_seconds() / 3600
-        rows.append(dict(v, id=p['id'], on=p['on'], posted=p['posted'], age=age, **c))
+        rows.append(dict(v, id=p['id'], on=p['on'], posted=p['posted'], age=age, size='over a minute' if v['len'] > 60 else 'under a minute', share=100 * c['watch'] / v['len'], **c))
     for on in ('instagram', 'tiktok'):
         R = sorted((r for r in rows if r['on'] == on), key=lambda r: -r['views'])
         if not R: continue
@@ -32,11 +33,11 @@ def show():
             print(f"{r['id']:20}{r['posted'][5:]:>13}{r['age']:>6.0f}h{r['views']:>7}{(str(r['skip']) + '%') if 'skip' in r else '-':>7}{r['watch']:>6}s {100 * r['watch'] / r['len']:>3.0f}%{r['likes']:>7}{r.get('shares', 0):>7}{r.get('saves', 0):>7}"
                   f"  {r['kind']}; {r['open']}; {r['lines']}-line headline; {r['len']:.0f}s; {r['voice']}{'; sound' if r['sound'] else ''}{'; end card' if r['next'] else ''}")
         print('  what goes with it (middle value; few posts, so a lead and not proof):')
-        for trait, name in (('kind', 'topic'), ('open', 'first frame'), ('lines', 'headline lines'), ('voice', 'voice'), ('sound', 'sound effects'), ('next', 'end card')):
+        for trait, name in (('kind', 'topic'), ('open', 'first frame'), ('lines', 'headline lines'), ('size', 'length'), ('voice', 'voice'), ('sound', 'sound effects'), ('next', 'end card')):
             G = {}
             for r in R: G.setdefault(r[trait], []).append(r)
             if len(G) > 1:
-                cell = lambda k, g: f"{k}: {st.median(r['views'] for r in g):.0f} views" + (f", {st.median(r['skip'] for r in g if 'skip' in r):.0f}% skip" if any('skip' in r for r in g) else '') + f" ({len(g)})"
+                cell = lambda k, g: f"{k}: {st.median(r['views'] for r in g):.0f} views" + (f", {st.median(r['skip'] for r in g if 'skip' in r):.0f}% skip" if any('skip' in r for r in g) else '') + f", {st.median(r['share'] for r in g):.0f}% watched ({len(g)})"
                 print(f"    {name:15}" + '   |   '.join(cell(k, g) for k, g in sorted(G.items(), key=lambda kg: -st.median(r['views'] for r in kg[1]))))
         bad = [r['id'] for r in R if r.get('skip', 0) > 55]
         if bad: print(f"  opening failed (over 55% swiped away): {', '.join(bad)}. Don't repeat that kind of first second.")
@@ -52,8 +53,8 @@ if a[:1] == ['add']:
     if i not in D['videos'] or on not in ('instagram', 'tiktok'): sys.exit(f'{i} needs a line under "videos" in scoreboard.json, and the place is instagram or tiktok')
     p = next((p for p in D['posts'] if p['id'] == i and p['on'] == on), None)
     if not p: p = dict(id=i, on=on, posted=posted, checks=[]); D['posts'].append(p)
-    p['checks'].append(dict(at=stamp, **pairs(a[4:]))); save(); print('added', i, on, p['checks'][-1])
+    p['checks'].append({'at': stamp, **pairs(a[4:])}); save(); print('added', i, on, p['checks'][-1])
 elif a[:1] == ['followers']:
-    D['followers'].append(dict(at=stamp, **pairs(a[1:]))); save(); print('added', D['followers'][-1])
+    D['followers'].append({'at': stamp, **pairs(a[1:])}); save(); print('added', D['followers'][-1])
 elif a: sys.exit(__doc__)
 else: show()
