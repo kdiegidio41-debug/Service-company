@@ -16,7 +16,8 @@ for arg in sys.argv[1:]:
     vid, media = arg.split('=')
     d = json.loads((ROOT / 'videos' / vid / 'script.json').read_text(encoding='utf8'))
     old = re.search(rf'^## {re.escape(vid)}:.*?(?=^## |\Z)', text, re.S | re.M)
-    ticks = re.search(r'^- Posted on TikTok:.*$', old.group(0), re.M).group(0) if old else '- Posted on TikTok: [ ]   Posted on Instagram: [ ]'
+    ticks = old and re.search(r'^- Posted.*$', old.group(0), re.M)
+    ticks = ticks.group(0) if ticks else '- Posted on TikTok: [ ]   Posted on Instagram: [ ]'
     block = (f"## {vid}: {d['title']}\n\n- Video: {BASE}/{media}.mp4\n- Caption: `{d['caption']}`\n{ticks}\n"
              f"- Instagram caption: `{d['captionIG']}`\n\n")
     text = text[:old.start()] + block + text[old.end():] if old else text.rstrip() + '\n\n' + block

@@ -28,7 +28,7 @@ Every video uses voice 3 (set in `tools/voice.py`), a script that holds the answ
 | 029-airplanetoilet | 2026-12-26 | 2 | 6b2df2229150bd720a1a3beb | 6b2df2229150bd720a1a3bff | 408c5700 |
 | 030-antcolony | 2026-12-27 | 1 | 6b2df2231190b2fe8471a9c5 | 6b2df2246a8dfd2bf7a0c284 | f97dcd27 |
 | 007-pond (home) | 2026-12-27 | 2 | 6b29ad00cc5be11480f77a09 | 6b29ad4e14f5e292b14e773a | 55e3bf71 |
-| 002-septic (home) | 2026-12-28 | 1 | created after 4 PM on Dec 25 | created after 6 PM on Dec 25 | 66c48d86 |
+| 002-septic (home) | 2026-12-28 | 1 | not created yet | not created yet | 66c48d86 (Buffer file 6b2ead20c070b81a60d2e1de) |
 | 025-bridge | 2026-12-28 | 2 | 6b29acfe14f5e292b14e5097 | 6b29ad4da5fa4d02e3a8ce57 | 0fe06aaf |
 | 028-titanic | 2026-12-29 | 1 | 6b2c8c30a67e7d5caa68e0dc | 6b2c8c3019ced2050a8aa368 | 127c53f5 |
 | 024-balldrop | 2026-12-30 | 2 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | 119e1aee |
@@ -43,7 +43,7 @@ One home build and one other video a day; the home build changes slots every day
 | Fri Dec 25 | fire sprinklers | **basement** | |
 | Sat Dec 26 | **foundation** | plane toilet | |
 | Sun Dec 27 | ant nest | **pond** | |
-| Mon Dec 28 | **septic** | bridge | the septic's two posts: Buffer holds ten per channel, so each one is created once tonight's first post is out |
+| Mon Dec 28 | **septic** | bridge | create the septic's two posts with the Buffer file above. Buffer holds ten per channel, so this waits for the first post of Dec 25; a check at 6:20 PM that day does it |
 | Tue Dec 29 | Titanic | **toilet** (006) | build it: the script is new and fact-checked, the picture plan is in `videos/006-toilet/plan.md` |
 | Wed Dec 30 | **roof and ice dams** (008) | ball drop | build it: script and `videos/008-roof/plan.md` are ready |
 | Thu Dec 31 | fireworks | **ice rink** (016) | build it: script and `videos/016-icerink/plan.md` are ready |

@@ -174,13 +174,14 @@ render with `--resume 1` and run `mux.sh` again. Never edit a scene while it's r
 
 ## 6. Host, queue and log
 
-1. **Host (free):** Higgsfield `media_upload` (`files[]`, up to 20), then `bash channel/tools/upload.sh out/<id>/final.mp4 '<upload_url>'`
-   (expect HTTP 200; a link takes one file, so upload only what's finished), then `media_confirm` (type `video`). Hosted files are the permanent copies; `out/` disappears with the machine.
-2. **Buffer:** `upload_asset` with the hosted URL, then `create_post` (or `edit_post` to swap a queued post) on both channels. IDs, the
+1. **Host (free):** look at `sheet.jpg` and `pops.jpg` first; a mistake found after this step costs a new link and two more edits. Higgsfield `media_upload` (`files[]`, up to 20), then `bash channel/tools/upload.sh out/<id>/final.mp4 '<upload_url>'`
+   (expect HTTP 200; a link takes one file, so upload only what's finished. HTTP 400 means the link is a few hours old: ask for a new one), then `media_confirm` (type `video`). Hosted files are the permanent copies; `out/` disappears with the machine.
+2. **Buffer:** `upload_asset` with the hosted URL (the size it reports must equal the local file's), then `create_post` (or `edit_post` to swap a queued post) on both channels. IDs, the
    exact settings and the current queue are in `channel/buffer-posts.md`. Two a day, America/New_York: slot 1 is
    TikTok 4:00 PM and Instagram 6:00 PM, slot 2 is TikTok 7:00 PM and Instagram 9:00 PM. The same video goes in the same slot on both. The home build swaps slots
    every day, so the times can be compared. Up to 10 queued per channel on the free plan. Always keep the AI label on.
-3. **Log:** `channel/log.md`, `channel/buffer-posts.md`, `channel/backlog-links.md`, tick `channel/topics.md`, commit and push.
+3. **Log:** `channel/log.md`, `channel/buffer-posts.md` (queue and plan), `python3 channel/tools/links.py <id>=<media_id>` for `channel/backlog-links.md`, a line in `channel/scoreboard.json`, tick
+   `channel/topics.md`, commit and push. If the next home build isn't built yet, leave its script and a `plan.md` with the pictures in its folder: the next run can start building straight away.
 4. **Learn from every post, every day.** All of it goes into `channel/scoreboard.json`:
    - **Instagram** (free, with the numbers that matter most): Supermetrics `data_query`, `ds_id` IGI, `ds_accounts` 17841442493313153, fields `timestamp,media_permalink,media_views,media_reach,
      media_reel_avg_watch_time,media_reels_skip_rate,media_like_count,media_comments_count,media_shares,media_saved`, `date_range_type` last_7_days_inc, settings `{"report_type": "AccountMediaVideo"}`, timezone

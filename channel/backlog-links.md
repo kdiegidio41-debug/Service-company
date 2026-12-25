@@ -145,21 +145,24 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 023-fireworks: How a firework makes a shape
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/ea225a2f-eb3d-48eb-9eac-bb902652de47.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/f14ac01d-1884-4847-b8e7-03678c131e96.mp4
 - Caption: `How does a firework know what shape to make? 🎆 Inside a firework: the gunpowder under it, the slow fuse, and the trick that puts a heart in the sky. What shape would you make? #howitsbuilt #fireworks #newyearseve #howitworks #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `How does a firework know what shape to make? 🎆 Inside a firework: the gunpowder under it, the slow fuse, and the trick that puts a heart in the sky. What shape would you make? #howitsbuilt #fireworks #newyearseve #howitworks #science`
 
 ## 024-balldrop: Why we drop a ball on New Year's Eve
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/67ce9c62-f75e-4c1b-a61a-c97051be2fe5.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/119e1aee-7559-4454-8c1b-4639b8bd1282.mp4
 - Caption: `Why do we drop a ball on New Year's Eve? 🎉 The Times Square ball drop only exists because fireworks got banned. But why a ball? Would you stand there all night to see it? #howitsbuilt #newyearseve #timessquare #balldrop #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `Why do we drop a ball on New Year's Eve? 🎉 The Times Square ball drop only exists because fireworks got banned. But why a ball? Would you stand there all night to see it? #howitsbuilt #newyearseve #timessquare #balldrop #nyc`
 
 ## 025-bridge: How a bridge is built in the middle of a river
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/94b4b966-08a9-4961-b23a-364467af958e.mp4
-- Caption: `How do you build a bridge in the middle of a river? 🌉 Inside a cofferdam: steel sheets, braces, pumps, and the concrete that gets poured straight through the water. Would you go down there? #howitsbuilt #bridge #construction #engineering #learnontiktok`
-- Instagram caption: `How do you build a bridge in the middle of a river? 🌉 Inside a cofferdam: steel sheets, braces, pumps, and the concrete that gets poured straight through the water. Would you go down there? #howitsbuilt #bridge #construction #engineering #civilengineering`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/0fe06aaf-04a0-4464-89f9-4bc12a3691b3.mp4
+- Caption: `How do you build a bridge in the middle of a river? 🌉 These ducks are standing on the bottom of one, and the walls aren't the scary part. Would you go down there? #howitsbuilt #bridge #construction #engineering #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `How do you build a bridge in the middle of a river? 🌉 These ducks are standing on the bottom of one, and the walls aren't the scary part. Would you go down there? #howitsbuilt #bridge #construction #engineering #civilengineering`
 
 ## 026-gaspump: How a gas pump knows your tank is full
 
@@ -187,6 +190,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 030-antcolony: What's under an ant hole
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/880871d6-c41e-4a39-987a-9169fbf3e1e0.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/f97dcd27-f124-4982-80c0-dca5fa9e1bf0.mp4
 - Caption: `What happens if you pour ten tons of cement down an ant hole? 🐜 Scientists in Brazil really did it, after the ants had left. Guess how deep it goes before you watch. #howitsbuilt #ants #nature #underground #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `What happens if you pour ten tons of cement down an ant hole? 🐜 Scientists in Brazil really did it, after the ants had left. Guess how deep it goes before you watch. #howitsbuilt #ants #nature #underground #science`
