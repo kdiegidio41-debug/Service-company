@@ -127,8 +127,24 @@ export function build(ctx) {
   const roofTex = lib.tex.shingles.clone(); roofTex.repeat.set(3, 2); roofTex.needsUpdate = true;
   const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf([[-3.75, 0], [3.75, 0], [0, 2.1]]), { depth: D + 0.4, bevelEnabled: false }), lib.std({ map: roofTex }));
   roof.position.set(0, 2.8, -D - 0.2); roof.castShadow = true; house.add(roof);
-  const houseCrack = new THREE.Line(new THREE.BufferGeometry().setFromPoints([[3.25, 2.4], [3.15, 2.0], [3.22, 1.6], [3.12, 1.1]].map(([x, y]) => new THREE.Vector3(x, y, 0.02))), new THREE.LineBasicMaterial({ color: '#222222' }));
-  house.add(houseCrack);
+  // cracks grow across the back wall: each is a jagged strip, widest at its start
+  const crackMat = basic({ color: '#2a211c', side: THREE.DoubleSide });
+  const cracks = [
+    [[1.7, 1.05], [1.95, 0.85], [1.88, 0.62], [2.25, 0.45], [2.2, 0.2]],
+    [[0.1, 2.15], [-0.15, 2.32], [-0.08, 2.5], [-0.45, 2.62], [-0.5, 2.8]],
+    [[1.7, 2.15], [2.05, 2.25], [2.15, 2.48], [2.5, 2.55], [2.62, 2.8]],
+    [[-3.1, 2.3], [-2.75, 2.05], [-2.8, 1.8], [-2.3, 1.55], [-2.35, 1.3], [-1.95, 1.1]],
+  ].map((pts, k) => {
+    const pos = [], idx = [];
+    pts.forEach(([x, y], i) => {
+      const w = 0.075 * (1 - 0.8 * i / (pts.length - 1)), [px, py] = pts[Math.max(0, i - 1)], [nx, ny] = pts[Math.min(pts.length - 1, i + 1)];
+      const l = Math.hypot(nx - px, ny - py) || 1, ox = -(ny - py) / l * w, oy = (nx - px) / l * w;
+      pos.push(x + ox, y + oy, 0, x - ox, y - oy, 0);
+      if (i) idx.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i);
+    });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+    const m = new THREE.Mesh(g, crackMat); m.position.z = -D + 0.17; m.userData = { n: idx.length, from: k * 0.16 }; house.add(m); return m;
+  });
   scene.add(house);
 
   // ---------------- the duck ----------------
@@ -136,21 +152,22 @@ export function build(ctx) {
 
   // ---------------- camera ----------------
   ctx.shots([
-    { at: 0, offset: 0, pos: [0.4, 4.2, 17], look: [0, 1.0, -3], push: 0.05 },
+    { at: 0, offset: 0, pos: [0.4, 3.4, 16], look: [0.25, 1.0, -3], push: 0.07 },
     { at: 'footing', offset: 0.6, pos: [2.7, 1.4, 9.5], look: [2.95, -0.5, -1], blend: 1.0 },
     { at: 'frost', pos: [2.8, 0.8, 10], look: [3.0, -0.8, -1] },
     { at: 'frostline', pos: [2.8, 0.4, 10.5], look: [3.0, -1.0, -1] },
     { at: 'bend', pos: [2.95, 3.6, 5.5], look: [2.95, -1.6, -3.2] },
-    { at: 'rebar', offset: 2.2, pos: [2.8, 0.0, 8.5], look: [2.95, -1.3, -0.5], blend: 1.0 },
+    { at: tl.at('rebar', 0.55), offset: 0, pos: [2.8, 0.0, 8.5], look: [2.95, -1.3, -0.5], blend: 1.0 },
     { at: 'forms', pos: [2.8, 0.8, 9.5], look: [2.95, -0.6, -1] },
     { at: 'wick', pos: [2.8, 0.9, 6.0], look: [2.95, 0.0, -0.5] },
     { at: 'frame', pos: [0.4, 4.2, 17], look: [0, 1.2, -3] },
-    { at: 'bolts', offset: 0.4, pos: [2.8, 0.9, 6.0], look: [2.95, 0.15, -0.5] },
-    { at: 'bolts', offset: 3.4, pos: [0.4, 4.0, 16], look: [0, 1.1, -3], blend: 1.0 },
+    { at: 'bolts', offset: 0.25, pos: [2.8, 0.9, 6.0], look: [2.95, 0.15, -0.5] },
+    { at: tl.at('bolts', 0.64), offset: 0, pos: [0.4, 4.0, 16], look: [0, 1.1, -3], blend: 0.7 },
     { at: 'termites', pos: [3.2, 0.5, 7], look: [3.2, -0.4, -0.5] },
     { at: 'end', pos: [0.6, 4.5, 18], look: [0.2, 1.0, -3], push: 0.08 },
   ]);
 
+  const sunk = () => lerp(0.3, 1, tl.p('hook', 0, 0.75));
   return t => {
     ctx.shake = 0;
     // ---- dig: shallow, then below the frost line, then backfill around the new walls
@@ -256,8 +273,9 @@ export function build(ctx) {
     // ---- the house: sinks in the hook, gets lifted away, comes back, slides off in the quake, gets bolted down
     let hy = 0, hx = 0, hrz = 0, hVis = true;
     if (!tl.on('footing') || tl.p('footing', 0, 0.25) < 1) {
-      const sink = tl.p('hook', 0.2, 0.9);
-      hy = -0.56 + -0.3 * sink; hrz = -0.05 * sink;
+      const sink = sunk();
+      hrz = -0.17 * sink; hy = -0.56 - 3.25 * Math.sin(-hrz);        // turns about its left corner, so only the right side goes down
+      ctx.shake = 0.05 * tl.p('hook', 0.02, 0.1) * (1 - tl.p('hook', 0.6, 0.75));
       hy += 10 * tl.p('footing', 0.0, 0.25) ** 2;
     } else if (!tl.on('frame')) hVis = false;
     else {
@@ -272,7 +290,8 @@ export function build(ctx) {
     house.visible = hVis;
     house.position.set(hx, SILL_TOP + hy, 0);
     house.rotation.z = hrz;
-    houseCrack.visible = !tl.on('footing') && tl.p('hook', 0.6, 0.65) > 0;
+    const crackK = tl.on('footing') ? 0 : tl.p('hook', 0, 0.8);
+    cracks.forEach(m => { m.visible = crackK > 0 || !tl.on('footing'); m.geometry.setDrawRange(0, tl.on('footing') ? 0 : 6 * Math.round(m.userData.n / 6 * clamp01((0.3 + crackK - m.userData.from) / 0.55))); });
     const boltK = tl.p('bolts', 0.3, 0.6);
     bolt.visible = boltK > 0.001;
     bolt.scale.y = Math.max(0.001, boltK);
@@ -295,11 +314,13 @@ export function build(ctx) {
     const dk = duck.group;
     dk.scale.setScalar(0.85);
     duck.tint('#ffffff', 0);
-    const slideOff = tl.p('hook', 0.55, 0.95);
-    if (!tl.on('footing') && slideOff < 1) {
-      const roofY = SILL_TOP + hy + 2.8 + 2.1;
-      if (slideOff <= 0) { dk.position.set(0, roofY, -2.6); dk.rotation.set(0, -0.5, 0); }
-      else { dk.position.set(lerp(0, 4.3, slideOff), lerp(roofY, 0.02, slideOff * slideOff), lerp(-2.6, -1.2, slideOff)); dk.rotation.set(0, -0.5, -slideOff * 4); }
+    const slide1 = tl.lin('hook', 0.2, 0.55), fall = tl.lin('hook', 0.55, 0.8);
+    if (!tl.on('footing') && fall < 1) {
+      // sits on the ridge, slides down the right side of the roof as it tips, drops off the edge
+      const c = Math.cos(hrz), n = Math.sin(hrz), at = (x, y) => [x * c - y * n, SILL_TOP + hy + x * n + y * c];
+      const e = slide1 * slide1, [rx, ry] = at(3.55 * e, 2.8 + 2.1 - 2.1 * 3.55 * e / 3.75);
+      if (fall <= 0) { dk.position.set(rx, ry, -1.1); dk.rotation.set(0, -0.5, hrz - 0.5 * Math.min(1, slide1 * 3)); }
+      else { dk.position.set(lerp(rx, 4.3, fall), lerp(ry, 0.02, fall * fall), lerp(-1.1, -1.2, fall)); dk.rotation.set(0, lerp(-0.5, -0.9, fall), lerp(-0.7, -Math.PI * 2, fall)); }
     } else {
       dk.position.set(4.3, 0.02, -1.2); dk.rotation.set(0, -0.9, 0);
       const cold = tl.p('frost', 0.1, 0.4) * (1 - tl.p('bend', 0, 0.4));

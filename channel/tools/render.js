@@ -76,9 +76,9 @@ async function checkTags(port, opt) {
       for (const t of opt.times) for (const g of await page.evaluate(t => window.tagsAt(t), t)) console.log(`    ${t.toFixed(1)}s  "${g.text}"  across ${Math.round(g.l * 100)}-${Math.round(g.r * 100)}%  down ${Math.round(g.t * 100)}-${Math.round(g.b * 100)}%`);
       return;
     }
-    const { steps, hookUntil } = await page.evaluate(() => {
+    const { steps, hookUntil, nextFrom } = await page.evaluate(() => {
       const steps = []; for (let i = 0; i / 10 < window.duration; i++) steps.push({ t: i / 10, tags: window.tagsAt(i / 10) });
-      return { steps, hookUntil: window.hookUntil };
+      return { steps, hookUntil: window.hookUntil, nextFrom: window.nextFrom };
     });
     const found = new Map(), hit = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
     const add = (t, tag, issue, amount) => {
@@ -92,7 +92,7 @@ async function checkTags(port, opt) {
       const area = (g.r - g.l) * (g.b - g.t), inside = hit(g, { l: 0, r: 1, t: 0, b: 1 });
       if (inside < area * 0.985) add(t, g, 'is cut off', 1 - inside / area);  // 100% = fully off screen
       const cap = hit(g, { l: 0.36, r: 0.64, t: 0.45, b: 0.5 }) / area; if (cap > 0.12) add(t, g, 'covers the caption', cap);
-      const head = t < hookUntil - 0.2 ? hit(g, { l: 0.08, r: 0.92, t: 0.13, b: 0.32 }) / area : 0; if (head > 0.12) add(t, g, 'is behind the headline', head);
+      const head = t < hookUntil - 0.2 || t > nextFrom ? hit(g, { l: 0.08, r: 0.92, t: 0.13, b: 0.32 }) / area : 0; if (head > 0.12) add(t, g, t > nextFrom ? 'is behind the end card' : 'is behind the headline', head);
       if (g.t > 0.84 && inside > area * 0.5) add(t, g, 'is low, under TikTok\'s text', 1);
       for (const o of tags) if (o !== g && o.text < g.text) { const k = hit(g, o) / Math.min(area, (o.r - o.l) * (o.b - o.t)); if (k > 0.12) add(t, g, `overlaps "${o.text}"`, k); }
     }

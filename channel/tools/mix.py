@@ -5,8 +5,8 @@ out/<id>/voice-final.wav + videos/<id>/sounds.json + sounds/ -> out/<id>/sound.w
 sounds.json is a list of cues. The names in "play" are the recordings in sounds/index.json (tools/sounds.py list).
   {"play": "wind", "at": "hook", "until": "tease"}         a background: loops from `at` to `until`
   {"play": "thud", "at": "hook:fell+0.3", "db": -3}        a hit: the moment it gets loud lands exactly on `at`
-`at` and `until` are a beat ("hook", "end"), a word in it ("hook:fell"; "hook:the:1" is the second "the"), "finish" (the video's last moment)
-or seconds, plus an offset like "+0.3".
+`at` and `until` are a beat ("hook", "end"), a word in it ("hook:fell"; "hook:the:1" is the second "the"), a share of a beat ("pump@0.35", the
+same moment as tl.p('pump', 0.35, ...) in the scene), "finish" (the video's last moment) or seconds, plus an offset like "+0.3".
 Optional: db (louder or quieter than normal), rise (dB it grows by from start to end), speed (0.5 = half speed, an octave lower),
 bend (semitones it glides by), from (seconds into the recording), in / out (fade seconds), pan (-1 left to 1 right).
 
@@ -58,12 +58,15 @@ class Clock:
         if not isinstance(at, str):
             return float(at)
         name, off = re.fullmatch(r'(.+?)([+-][\d.]+)?', at).groups(); beat, word, nth = (name.split(':') + ['', ''])[:3]
-        off, nth = float(off or 0), int(nth or 0)
+        off, nth = float(off or 0), int(nth or 0); beat, _, part = beat.partition('@')
         if beat == 'finish':
             return self.tl['duration'] + off
         line = next((l for l in self.tl['lines'] if l['beat'] == beat), None)
         if not line:
             sys.exit(f'{at}: no beat called {beat}')
+        if part:                      # "pump@0.35": the scene's tl.p('pump', 0.35, ...), a share of the time until the next line starts
+            i = self.tl['lines'].index(line); end = self.tl['lines'][i + 1]['start'] if i + 1 < len(self.tl['lines']) else self.tl['duration']
+            return line['start'] + float(part) * (end - line['start']) + off
         if not word:
             return line['start'] + off
         said = [w['start'] for w in self.tl['words'] if line['start'] - 1e-3 <= w['start'] < line['end'] - 1e-3 and norm(w['w']) == norm(word)]

@@ -1,81 +1,28 @@
 {
   "title": "How a septic tank works",
-  "voice": "am_michael",
-  "speed": 1.2,
-  "gap": 0.15,
-  "tail": 1.4,
-  "cover": 30.0,
-  "caption": "Where your flush goes when you're not on a sewer 🚽 How a septic system works, from the tank to the drain field. Is your house on septic or sewer? #howitsbuilt #septic #homeowner #howitworks #learnontiktok",
-  "captionIG": "Where your flush goes when you're not on a sewer 🚽 How a septic system works, from the tank to the drain field. Is your house on septic or sewer? #howitsbuilt #septic #homeowner #howitworks #diy",
-  "hook": "Where your flush goes with *no sewer*",
+  "tail": 0.9,
+  "coldOpen": 0,
+  "hook": "Where your *flush* really goes",
+  "next": "your toilet is secretly a *siphon*",
+  "caption": "Where your flush goes when you're not on a sewer 🚽 It never leaves your yard. So why doesn't it smell? Is your house on septic or sewer? Next: your toilet's secret. #howitsbuilt #septic #homeowner #howitworks #learnontiktok",
+  "captionIG": "Where your flush goes when you're not on a sewer 🚽 It never leaves your yard. So why doesn't it smell? Is your house on septic or sewer? Next: your toilet's secret. #howitsbuilt #septic #homeowner #howitworks #diy",
   "lines": [
-    {
-      "beat": "hook",
-      "text": "If your house isn't on a city sewer, every time you *flush*, it goes into your backyard."
-    },
-    {
-      "beat": "pit",
-      "text": "You could just pipe it into a hole."
-    },
-    {
-      "beat": "poison",
-      "text": "But raw sewage soaks into the ground and poisons the *well* water."
-    },
-    {
-      "beat": "tank",
-      "text": "So you bury a big concrete *tank* instead."
-    },
-    {
-      "beat": "still",
-      "text": "Everything from the house flows in and sits still."
-    },
-    {
-      "beat": "sludge",
-      "text": "Heavy solids sink to the bottom and turn into *sludge*."
-    },
-    {
-      "beat": "scum",
-      "text": "Grease floats to the top as *scum*."
-    },
-    {
-      "beat": "middle",
-      "text": "And in the middle is mostly clear liquid."
-    },
-    {
-      "beat": "bacteria",
-      "text": "Bacteria in the tank slowly eat away at the solids."
-    },
-    {
-      "beat": "full",
-      "text": "But a family fills a tank like this in less than a week."
-    },
-    {
-      "beat": "outlet",
-      "text": "So you add an outlet pipe in the middle layer, with a *baffle* so the scum can't escape."
-    },
-    {
-      "beat": "field",
-      "text": "That liquid flows out to a *drain field*: pipes full of holes, laid in trenches of gravel."
-    },
-    {
-      "beat": "soil",
-      "text": "It trickles down through the soil, and the soil filters out the germs before it reaches the groundwater."
-    },
-    {
-      "beat": "greener",
-      "text": "Which is why the grass over a drain field often grows the greenest in the yard."
-    },
-    {
-      "beat": "never",
-      "text": "But the sludge never fully goes away."
-    },
-    {
-      "beat": "pumpout",
-      "text": "So about every three to five years, a truck shows up and pumps it all out."
-    },
-    {
-      "beat": "end",
-      "text": "Congratulations, you just built a *septic system*."
-    }
+    { "beat": "hook", "text": "If your house isn't on a city sewer, every time you *flush*, it goes into your backyard." },
+    { "beat": "pit", "text": "You could just pipe it into a hole," },
+    { "beat": "poison", "text": "but raw sewage soaks into the ground and poisons the *well* water." },
+    { "beat": "tank", "text": "So you bury a big concrete *tank* instead," },
+    { "beat": "still", "text": "and everything from the house flows in and sits still." },
+    { "beat": "sludge", "text": "The heavy stuff sinks to the bottom and turns into *sludge*," },
+    { "beat": "scum", "text": "grease floats to the top as *scum*," },
+    { "beat": "middle", "text": "and in the middle, it's mostly clear liquid." },
+    { "beat": "bacteria", "text": "Bacteria slowly eat away at the solids," },
+    { "beat": "full", "text": "but a family fills a tank like this in less than a week." },
+    { "beat": "outlet", "text": "So you add an outlet pipe in the middle layer, with a *baffle* so the scum can't escape," },
+    { "beat": "field", "text": "and that liquid flows out to a *drain field*, which is pipes full of holes, laid in trenches of gravel." },
+    { "beat": "soil", "text": "It trickles down, and the soil filters out the germs before it reaches the groundwater." },
+    { "beat": "greener", "text": "But if the grass above it ever turns bright green and spongy, that's a warning sign, because your system may be failing." },
+    { "beat": "never", "text": "And the sludge never fully goes away." },
+    { "beat": "pumpout", "text": "So every three to five years, a truck shows up and pumps it all out." },
+    { "beat": "end", "text": "And that's your *septic system*. Next, what your toilet is hiding from you." }
   ]
 }

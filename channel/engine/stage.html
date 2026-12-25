@@ -19,13 +19,18 @@
   #hook { position: absolute; left: 6%; right: 6%; top: 12.5%; text-align: center; font-family: 'Fredoka', sans-serif;
     font-weight: 700; color: #fff; line-height: 1.08; paint-order: stroke fill; transform-origin: 50% 50%;
     text-shadow: 0 0.06em 0.14em rgba(0,0,0,0.5); opacity: 0; }
-  #hook b { color: #ffd23f; font-weight: 700; }
+  #hook b, #next b { color: #ffd23f; font-weight: 700; }
+  /* the end card: over the last line, it names the next video, so there's a reason to follow */
+  #next { position: absolute; left: 6%; right: 6%; top: 12.5%; text-align: center; font-family: 'Fredoka', sans-serif;
+    font-weight: 700; color: #fff; line-height: 1.1; paint-order: stroke fill; transform-origin: 50% 40%;
+    text-shadow: 0 0.06em 0.14em rgba(0,0,0,0.5); opacity: 0; }
+  #next small { display: block; font-size: 0.62em; margin-bottom: 0.3em; }
   #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
 </style>
 <script type="importmap">{ "imports": { "three": "../node_modules/three/build/three.module.js" } }</script>
 </head>
 <body>
-<div id="stage"><canvas id="c"></canvas><div id="vignette"></div><div id="cap"><span></span></div><div id="hook"></div><div id="flash"></div></div>
+<div id="stage"><canvas id="c"></canvas><div id="vignette"></div><div id="cap"><span></span></div><div id="hook"></div><div id="next"></div><div id="flash"></div></div>
 <script type="module">
 import { createStage } from './engine.js';
 try {
@@ -47,26 +52,37 @@ try {
   const update = await sceneModule.build(ctx);
 
   // Cold open: if the script has a "hook" headline, the first coldOpen seconds show the finished build
-  // (the cover moment) under that headline, then a quick flash cuts back to the start of the build.
+  // (from the cover moment on, so it moves) under that headline, then a quick flash cuts back to the start of the build.
+  // "openAt" picks another moment. One far past the end (1000) lets a scene draw a picture of its own there: see 003-basement.
   const hookEl = document.getElementById('hook'), flashEl = document.getElementById('flash');
   const hook = script.hook || '';
   const cold = hook ? (script.coldOpen ?? 1.6) : 0, last = timeline.lines[timeline.lines.length - 1],
     cover = script.openAt ?? Math.min(timeline.duration - 0.1, last.end + 0.6),  // just after the last line: the finished build
     hookUntil = hook ? (script.hookUntil ?? 3.2) : 0;
+  const rich = x => x.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\*([^*]+)\*/g, '<b>$1</b>');
   if (hook) {
-    hookEl.innerHTML = hook.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\*([^*]+)\*/g, '<b>$1</b>');
+    hookEl.innerHTML = rich(hook);
     hookEl.style.fontSize = Math.round(H * 0.062) + 'px';
     hookEl.style.webkitTextStroke = `${Math.round(H * 0.011)}px #141414`;
+  }
+  // End card: "next" in script.json names the next video ("Why your house doesn't *sink*"). It shows from the last line to the end.
+  const nextEl = document.getElementById('next'), next = script.next || '', nextFrom = next ? last.start + (script.nextAt ?? 0.1) : Infinity;
+  if (next) {
+    nextEl.innerHTML = `<small>${rich(script.nextLabel ?? 'Follow for the next part:')}</small>${rich(next)}`;
+    nextEl.style.fontSize = Math.round(H * 0.052) + 'px';
+    nextEl.style.webkitTextStroke = `${Math.round(H * 0.0095)}px #141414`;
   }
   const clamp = x => Math.max(0, Math.min(1, x));
   window.duration = timeline.duration;
   window.renderAt = t => {
-    ctx.frame(t, update, t < cold ? cover : t);
+    ctx.frame(t, update, t < cold ? cover + t : t);
     hookEl.style.opacity = hook ? String(1 - clamp((t - (hookUntil - 0.35)) / 0.35)) : '0';
+    const shown = clamp((t - nextFrom) / 0.2);
+    nextEl.style.opacity = String(shown); nextEl.style.transform = `scale(${(0.9 + 0.1 * shown).toFixed(3)})`;
     flashEl.style.opacity = cold ? String(t >= cold ? 0.7 * (1 - clamp((t - cold) / 0.2)) : 0) : '0';
   };
   window.tagsAt = t => ctx.tagsAt(t, update); window.fightsAt = t => ctx.fightsAt(t, update);
-  window.hookUntil = hookUntil; window.coldOpen = cold;
+  window.hookUntil = hookUntil; window.coldOpen = cold; window.nextFrom = Number.isFinite(nextFrom) ? nextFrom : 1e9;
   window.renderAt(0);
   window.ready = true;
 } catch (e) {

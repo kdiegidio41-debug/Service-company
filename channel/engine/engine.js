@@ -514,7 +514,8 @@ export function createStage({ canvas, width, height, timeline, captionEl }) {
     shots(list) {
       const S = list.map(s => ({ ...s, time: (typeof s.at === 'string' ? tl.start(s.at) : s.at) + (s.offset ?? -0.2), pos: new THREE.Vector3(...s.pos), look: new THREE.Vector3(...s.look) }))
         .sort((a, b) => a.time - b.time);
-      S.forEach((s, i) => { s.until = i + 1 < S.length ? S[i + 1].time : tl.duration; });
+      // a shot far past the end belongs to the opening picture (script.json: "openAt": 1000), so it has its own clock
+      S.forEach((s, i) => { s.until = s.time > tl.duration ? s.time + 3 : Math.min(i + 1 < S.length ? S[i + 1].time : tl.duration, tl.duration); });
       const state = (s, t) => {
         const k = clamp01((t - s.time) / Math.max(0.5, s.until - s.time));
         return { pos: s.pos.clone().lerp(s.look, (s.push ?? 0.04) * k), look: s.look.clone(), fov: s.fov ?? 34 };

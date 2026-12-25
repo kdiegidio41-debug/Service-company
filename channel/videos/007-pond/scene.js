@@ -56,14 +56,22 @@ export function build(ctx) {
 
   // ---------------- water ----------------
   const waterPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), -1.7);
-  const waterMat = new THREE.MeshStandardMaterial({ color: '#2f9fd6', transparent: true, opacity: 0.62, roughness: 0.12, clippingPlanes: [waterPlane], depthWrite: false });
+  const cleanSide = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 100), swampSide = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);   // opening picture: a wipe from swamp to clear
+  const waterMat = new THREE.MeshStandardMaterial({ color: '#2f9fd6', transparent: true, opacity: 0.62, roughness: 0.12, clippingPlanes: [waterPlane, cleanSide], depthWrite: false });
   const water = add(new THREE.Mesh(extrude(LN, D - 0.17), waterMat), false, false);
   water.position.z = -D + 0.12;
-  const surfMat = new THREE.MeshStandardMaterial({ color: '#8fd4f5', transparent: true, opacity: 0.8, roughness: 0.05, depthWrite: false });
+  const surfMat = new THREE.MeshStandardMaterial({ color: '#8fd4f5', transparent: true, opacity: 0.8, roughness: 0.05, depthWrite: false, clippingPlanes: [cleanSide] });
   const surf = add(new THREE.Mesh(new THREE.PlaneGeometry(1, D - 0.17), surfMat), false, false);
   surf.rotation.x = -Math.PI / 2; surf.position.z = (-D + 0.12 - 0.05) / 2;
   const lip = add(new THREE.Mesh(new THREE.PlaneGeometry(1, 0.05), basic({ color: '#e9fbff' })), false, false);
   lip.position.z = -0.04;
+  const swamp = new THREE.Group(); scene.add(swamp);
+  const swampWater = new THREE.Mesh(extrude(LN, D - 0.17), new THREE.MeshStandardMaterial({ color: '#6c8f22', transparent: true, opacity: 0.9, roughness: 0.4, clippingPlanes: [waterPlane, swampSide], depthWrite: false }));
+  swampWater.position.z = -D + 0.12; swamp.add(swampWater);
+  const swampTop = new THREE.Mesh(new THREE.PlaneGeometry(6.3, D - 0.17), new THREE.MeshStandardMaterial({ color: '#8fae3c', roughness: 0.6, clippingPlanes: [swampSide] }));
+  swampTop.rotation.x = -Math.PI / 2; swampTop.position.z = surf.position.z; swamp.add(swampTop);
+  const jumpI = instanced(ctx, new THREE.SphereGeometry(0.05, 6, 5), basic({ color: '#e6f8ff' }), 32);
+  const jumps = Array.from({ length: 32 }, (_, i) => ({ out: i < 14, a: (R() - 0.5) * 1.5, v: 1.4 + R() * 1.6, z: (R() - 0.5) * 0.4 }));
   const specI = instanced(ctx, new THREE.SphereGeometry(0.03, 6, 5), basic({ color: '#4c8f1a' }), 60);
   const specs = Array.from({ length: 60 }, (_, i) => { const x = -1.4 + R() * 2.8; return { x, y: bottomAt(LN, x) + 0.08 + R() * 1.0, z: i < 30 ? -0.12 - R() * 0.2 : -0.5 - R() * 4, ph: R() * 6.28 }; });
   const bugI = instanced(ctx, new THREE.SphereGeometry(0.025, 6, 5), basic({ color: '#111111' }), 26);
@@ -165,11 +173,16 @@ export function build(ctx) {
     { at: 'plants', pos: [0, 4.6, 14], look: [0, -0.4, -2.6] },
     { at: 'heron', pos: [-1.6, 2.6, 12], look: [-1.8, 0.0, -2] },
     { at: 'caves', pos: [-0.4, 1.2, 11], look: [-0.5, -1.2, -1.5] },
-    { at: 'end', pos: [0.8, 5.2, 19], look: [0.6, -0.4, -2.6], push: 0.08 },
+    { at: 'end', pos: [0.5, 4.2, 16], look: [0.45, -0.5, -2.2], push: 0.08 },
+    { at: 1000, offset: -1, pos: [0.35, 3.3, 14.2], look: [0.3, -0.35, -1.8], blend: 0.01, push: 0.1 },
   ]);
 
   const SUN = new THREE.Vector3(2.0, 5.6, -6);
   return t => {
+    const cold = t >= 1000, ct = t - 1000;      // the opening picture: half swamp, half clear, and the clean half sweeps across
+    const wx = lerp(-0.35, 3.4, clamp01((ct - 0.3) / 0.9) ** 1.5);
+    cleanSide.constant = cold ? wx : 100; swampSide.constant = -wx;
+    swamp.visible = cold && wx < 3.2; swampTop.position.y = -0.2;
     // ---- dig, then a soak-away fill
     const dig = lerp(0.02, -1.8, tl.p('hook', 0.02, 0.42));
     digPlane.constant = dig;
@@ -240,14 +253,14 @@ export function build(ctx) {
     waterMat.color.copy(mixColor('#2f9fd6', '#6f9b2c', algae).lerp(new THREE.Color('#a8a54a'), ammonia * 0.8));
     surfMat.color.copy(mixColor('#8fd4f5', '#a8c45a', algae).lerp(new THREE.Color('#cbc77a'), ammonia * 0.8));
     specs.forEach((s, i) => {
-      if (!hasWater || algae < 0.05 || s.y > lv - 0.04) return specI.hide(i);
-      specI.set(i, s.x + 0.05 * Math.sin(t + s.ph), s.y + 0.04 * Math.sin(t * 1.3 + s.ph), s.z, algae);
+      if (!hasWater || (algae < 0.05 && !(cold && s.x > wx + 0.1)) || s.y > lv - 0.04) return specI.hide(i);
+      specI.set(i, s.x + 0.05 * Math.sin(t + s.ph), s.y + 0.04 * Math.sin(t * 1.3 + s.ph), cold ? 0.03 : s.z, cold ? 1.3 : algae);
     });
     specI.done();
     const bugK = tl.p('still', 0.5, 0.8) * (1 - tl.p('pump', 0.3, 1));
     bugs.forEach((b, i) => {
-      if (bugK < 0.01) return bugI.hide(i);
-      bugI.set(i, b.x + 0.25 * Math.sin(t * 5 + b.ph), lv + 0.25 + 0.15 * Math.sin(t * 7 + b.ph * 2), b.z + 0.2 * Math.cos(t * 4 + b.ph), bugK);
+      if (bugK < 0.01 && !(cold && b.x > wx + 0.2)) return bugI.hide(i);
+      bugI.set(i, b.x + 0.25 * Math.sin(t * 5 + b.ph), lv + 0.25 + 0.15 * Math.sin(t * 7 + b.ph * 2), b.z + 0.2 * Math.cos(t * 4 + b.ph), cold ? 1.4 : bugK);
     });
     bugI.done();
 
@@ -304,7 +317,8 @@ export function build(ctx) {
     const fishOn = tl.p('fish', 0.0, 0.2);
     const sick = ammonia;
     const flee = tl.p('heron', 0.4, 0.7);
-    const hide = tl.p('caves', 0.4, 0.85);
+    const hide = cold ? 0 : tl.p('caves', 0.4, 0.85) * (1 - tl.p('end', 0.05, 0.3));       // they come back out for the ending
+    const leap = cold ? clamp01((ct - 0.35) / 1.0) : tl.lin('end', 0.32, 0.6);              // one jumps clear of the water
     fishes.forEach((f, i) => {
       f.g.visible = tl.on('fish') && fishOn > 0.01 && hasWater;
       const speed = f.w * (1 - 0.7 * sick) * (1 + 1.5 * flee * (1 - hide));
@@ -316,7 +330,19 @@ export function build(ctx) {
       f.g.rotation.set(0, -a - Math.PI / 2 + hide * 1.2, sick * 0.6 * Math.sin(t + i));
       f.g.scale.setScalar(Math.max(0.001, 1.4 * fishOn));
       f.bodyMat.color.copy(mixColor(f.base, '#8f8a7a', sick * 0.7));
+      if (cold) { f.g.scale.setScalar(1.9); f.g.visible = x < wx - 0.2 || (i === 1 && leap > 0); }
+      if (i === 1 && leap > 0 && leap < 1) {
+        f.g.position.set(lerp(-1.9, 0.5, leap), lv - 0.2 + 5.2 * leap * (1 - leap), -0.9);
+        f.g.rotation.set(0, 0, lerp(1.0, -1.0, leap)); f.g.scale.setScalar(2.3);
+      }
     });
+    const T0 = cold ? 0.35 : tl.at('end', 0.32), T1 = cold ? 1.0 : tl.at('end', 0.6) - tl.at('end', 0.32), now = cold ? ct : t;
+    jumps.forEach((j, i) => {
+      const q = (now - T0 - (j.out ? 0.04 : 0.94) * T1) / 0.55;
+      if (q <= 0 || q >= 1 || (!cold && !tl.on('end'))) return jumpI.hide(i);
+      jumpI.set(i, lerp(-1.9, 0.5, j.out ? 0.06 : 0.94) + j.a * q * 0.7, lv + j.v * q * 0.55 - 1.5 * q * q, -0.9 + j.z, 1.2 * (1 - q * 0.6));
+    });
+    jumpI.done();
     const poopK = tl.p('fish', 0.4, 0.6) * (1 - tl.p('filter', 0.4, 0.9));
     for (let i = 0; i < 30; i++) {
       if (poopK < 0.01) { poopI.hide(i); continue; }

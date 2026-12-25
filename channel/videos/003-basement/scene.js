@@ -26,6 +26,12 @@ export function build(ctx) {
   const floodTop = add(new THREE.Mesh(new THREE.PlaneGeometry(6.38, 0.05), basic({ color: '#dff4ff' })), false, false);
   floodTop.position.z = 0.005;
 
+  // the opening picture (script.json: "openAt": 1000): the finished house with its basement filling up
+  const pool = add(new THREE.Mesh(new THREE.BoxGeometry(5.86, 1, D - 0.3), floodMat), false, false);
+  pool.position.z = -(D - 0.3) / 2 - 0.012;
+  const poolTop = add(new THREE.Mesh(new THREE.PlaneGeometry(5.86, 0.05), basic({ color: '#dff4ff' })), false, false);
+  poolTop.position.z = 0.006;
+
   // groundwater in the soil, and the water it pushes toward the hole
   const gwMat = basic({ color: '#3e95e0', transparent: true, opacity: 0, depthWrite: false });
   for (const [a, b] of [[-30, -3.2], [3.2, 30]]) add(new THREE.Mesh(new THREE.PlaneGeometry(b - a, 2.6), gwMat), false, false).position.set((a + b) / 2, -2.9, 0.003);
@@ -181,10 +187,12 @@ export function build(ctx) {
     { at: 'roof', pos: [3.2, 3.6, 20], look: [3.2, 0.9, -1] },
     { at: 'spouts', pos: [5.0, 2.2, 19], look: [5.2, -0.4, -1] },
     { at: 'end', pos: [1.0, 4.2, 27], look: [1.0, -0.8, -2.5], push: 0.08 },
+    { at: 1000, offset: -1, pos: [0.3, 1.6, 23], look: [0, -0.45, -1], blend: 0.01, push: 0.12 },
   ]);
 
   const UP = new THREE.Vector3(0, 1, 0);
   return t => {
+    const cold = t >= 1000, ct = t - 1000;      // the opening picture: no drains or pumps yet, and water coming in
     // ---- hook: dig, then the hole floods
     const dig = lerp(0.02, -3.0, tl.p('hook', 0.0, 0.5));
     digPlane.constant = dig;
@@ -247,13 +255,13 @@ export function build(ctx) {
       arrowI.set(i, s * (3.55 + 0.05 * Math.sin(t * 6 + i)), y, 0.03, pres * k, 0, 0, s > 0 ? Math.PI / 2 : -Math.PI / 2);
     }
     arrowI.done();
-    const cracked = tl.p('pressure', 0.62, 0.66);
-    crackLine.visible = cracked > 0 && !tl.on('drain');
-    const leak = tl.p('pressure', 0.68, 0.75) * (1 - tl.p('drain', 0.0, 0.2));
+    const cracked = tl.p('pressure', 0.62, 0.66), jetY = cold ? -0.35 : -1.72;
+    crackLine.visible = (cracked > 0 && !tl.on('drain')) || cold; crackLine.position.y = jetY + 1.72;
+    const leak = cold ? 1 : tl.p('pressure', 0.68, 0.75) * (1 - tl.p('drain', 0.0, 0.2));
     jet.forEach((j, i) => {
       if (leak < 0.01) return jetI.hide(i);
       const q = (t * 1.6 + j.ph) % 1;
-      jetI.set(i, 2.93 - q * 1.7, -1.72 + j.dy * q - 0.5 * q * q, 0.02 + j.dz * q, leak * (1 - 0.5 * q));
+      jetI.set(i, 2.93 - q * 1.7, jetY + j.dy * q - (cold ? 1.5 : 0.5) * q * q, 0.02 + j.dz * q, leak * (1 - 0.5 * q));
     });
     jetI.done();
 
@@ -312,6 +320,7 @@ export function build(ctx) {
       smooth(tl.at('roof', 0.2), tl.at('roof', 0.22), t) * (1 - smooth(tl.at('roof', 0.23), tl.at('roof', 0.3), t)));
     ctx.lights.hemi.intensity += 2.2 * flash;
     const lightsOn = tl.p('walls', 0.9, 1) * (1 - outage);
+    bulb.visible = hK > 0.5;
     bulb.material.emissiveIntensity = 1.6 * lightsOn; bLight.intensity = 7 * lightsOn;
     shadeMat.emissiveIntensity = 0.9 * lightsOn; roomLight.intensity = 5 * lightsOn;
     rain.forEach((r, i) => {
@@ -362,6 +371,16 @@ export function build(ctx) {
       const k = easeOutBack(tl.lin('end', 0.1, 0.45));
       ring.visible = true; ring.scale.setScalar(Math.max(0.001, k)); ring.position.set(-0.9, FLOOR + 0.14, -1.6);
       dk.position.set(-0.9, FLOOR + 0.14 * k, -1.6); dk.rotation.set(0, -0.45, -0.18 * k);
+    }
+    const lvl = lerp(-2.1, -1.05, clamp01(ct / 1.7)) + 0.03 * Math.sin(ct * 5);
+    pool.visible = poolTop.visible = cold;
+    if (cold) {
+      pool.scale.y = lvl - FLOOR; pool.position.y = (lvl + FLOOR) / 2; poolTop.position.y = lvl;
+      ring.position.set(-0.7, lvl + 0.02, -1.6); dk.position.set(-0.7, lvl + 0.04, -1.6); dk.rotation.set(0, -0.35 + 0.2 * Math.sin(ct * 2), 0.09 * Math.sin(ct * 4.4));
+      gwMat.opacity = 0.42;
+      for (const m of [pitBack, ...pitWalls, pitFloor, pitOpen, pitWater, pump1, pump1Led, rod, floatBall, pump2, battery, ...membrane, ...drains.map(d => d.g)]) m.visible = false;
+      for (const p of [toPitL, toPitR, discharge, extension]) { p.grow(0); p.flow(t, 0, 1); }
+      for (let i = 0; i < 14; i++) outI.hide(i); outI.done();
     }
   };
 }

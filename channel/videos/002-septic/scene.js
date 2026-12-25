@@ -173,30 +173,35 @@ export function build(ctx) {
   const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, 0.1), basic({ color: '#0d0d0d' })); bridge.position.set(0.41, 0.79, 0); shades.add(bridge);
   duck.group.add(shades);
 
+  // soggy ground over a failing drain field
+  const bogMat = basic({ color: '#46521f', transparent: true, opacity: 0.85 });
+  const bog = add(new THREE.Mesh(new THREE.CircleGeometry(1, 40), bogMat), false, false); bog.rotation.x = -Math.PI / 2; bog.position.set(6.1, 0.03, -1.3);
+  const bogI = instanced(ctx, new THREE.SphereGeometry(0.07, 10, 8), basic({ color: '#7d8a3c' }), 12);
+
   // ---------------- camera ----------------
   ctx.shots([
-    { at: 0, offset: 0, pos: [-5.2, 1.9, 6.6], look: [-5.6, 0.75, -1.3], push: 0.05 },
-    { at: 'hook', offset: 3.2, pos: [-3.6, 3.0, 15], look: [-3.4, -0.6, -1], blend: 1.1 },
+    { at: 0, offset: 0, pos: [-5.35, 2.2, 5.6], look: [-5.62, 0.62, -1.3], push: 0.08 },
+    { at: tl.at('hook', 0.36), offset: 0, pos: [-3.9, 1.3, 11.5], look: [-3.9, -0.2, -0.5], blend: 0.6 },
     { at: 'pit', pos: [-1.2, 2.8, 14.5], look: [-1.0, -1.0, -1.2] },
-    { at: 'poison', pos: [3.6, 3.2, 30], look: [3.7, -1.7, -1], blend: 1.0 },
+    { at: 'poison', pos: [3.4, 3.2, 28], look: [3.5, -1.0, -1], blend: 0.8 },
     { at: 'tank', pos: [0, 4.4, 17], look: [0, -1.3, -1.5] },
     { at: 'still', pos: [0, 1.2, 14], look: [0, -1.55, -0.6] },
     { at: 'full', pos: [-2.4, 2.6, 27], look: [-2.4, -1.0, -1.2] },
     { at: 'outlet', pos: [1.8, 1.2, 12.5], look: [2.2, -1.4, -0.5] },
     { at: 'field', pos: [5.6, 3.2, 19], look: [5.8, -1.4, -1.0] },
-    { at: 'soil', pos: [5.8, 1.0, 22], look: [5.9, -2.7, -0.5] },
+    { at: 'soil', pos: [5.8, 1.0, 18.5], look: [5.9, -2.2, -0.5] },
     { at: 'greener', pos: [6.0, 4.8, 13], look: [6.0, 0.0, -2.4] },
     { at: 'never', pos: [0, 1.2, 14], look: [0, -1.55, -0.6] },
     { at: 'pumpout', pos: [3.4, 4.6, 20], look: [3.0, -0.2, -2.3] },
-    { at: 'end', pos: [2.2, 7.5, 28], look: [2.2, -0.6, -2.4], push: 0.08 },
+    { at: 'end', pos: [2.1, 5.8, 24], look: [2.1, -0.5, -2.0], push: 0.08 },
   ]);
 
   return t => {
     // ---- hook: the flush
-    handle.rotation.z = -0.5 * (tl.p('hook', 0.38, 0.44) - tl.p('hook', 0.5, 0.56));
-    const flush = tl.p('hook', 0.42, 0.78);
-    bowlWater.rotation.z = -t * 14 * flush * (1 - tl.p('hook', 0.85, 1));
-    const sewerOn = tl.p('hook', 0.6, 0.7) * (1 - tl.p('tank', 0, 0.1)) + tl.p('still', 0, 0.1) * (1 - tl.p('outlet', 0.3, 0.5));
+    handle.rotation.z = -0.5 * (1 - tl.p('hook', 0.12, 0.2));
+    const flush = 1 - tl.p('hook', 0.4, 0.5);
+    bowlWater.rotation.z = -t * 14 * flush;
+    const sewerOn = tl.p('hook', 0.36, 0.44) * (1 - tl.p('tank', 0, 0.1)) + tl.p('still', 0, 0.1) * (1 - tl.p('outlet', 0.3, 0.5));
     sewer.grow(1);
     sewer.flow(t, clamp01(sewerOn), 1.4);
 
@@ -338,22 +343,39 @@ export function build(ctx) {
     hose.grow(tl.p('pumpout', 0.3, 0.45));
     hose.flow(t, tl.p('pumpout', 0.45, 0.55) * (1 - tl.p('pumpout', 0.95, 1)), 1.2);
 
-    // ---- the duck: sits on the toilet, gets flushed, turns up sunbathing on the drain field
-    const dk = duck.group;
-    const swirl = tl.p('hook', 0.48, 0.8);
-    if (!tl.on('greener')) {
-      dk.visible = swirl < 0.98;
-      dk.scale.setScalar(0.62 * Math.max(0.001, 1 - swirl));
-      dk.position.set(TOILET_X + 0.12, 0.62 - 0.25 * swirl, -1.3);
-      dk.rotation.set(0, -0.8 + swirl * 18, 0);
-      shades.visible = false;
+    // ---- the duck: already going round in the first frame, rides the pipe, lands in the pit, floats in the tank,
+    //      comes back up when the tank is full, then sunbathes on the drain field until the ground turns to soup
+    const dk = duck.group, put = (x, y, z, k, rx = 0, ry = 0, rz = 0) => { dk.visible = k > 0.01; dk.scale.setScalar(Math.max(0.001, k)); dk.position.set(x, y, z); dk.rotation.set(rx, ry, rz); };
+    shades.visible = tl.on('greener');
+    const swirl = tl.lin('hook', 0.0, 0.34), ride = tl.lin('hook', 0.38, 0.97), dy = 0.03 * Math.sin(t * 3);
+    if (!tl.on('pit')) {
+      if (swirl < 1) put(TOILET_X + 0.12 + 0.13 * (1 - swirl) * Math.cos(t * 13), 0.64 - 0.3 * swirl * swirl, -1.3 + 0.1 * (1 - swirl) * Math.sin(t * 13), 0.72 * (1 - swirl ** 4), 0, -0.8 - t * 13, 0.25);
+      else {
+        const a = clamp01(ride / 0.16), c = clamp01((ride - 0.16) / 0.84);
+        put(lerp(TOILET_X, -2.55, c), lerp(lerp(0.0, -0.75, a), -1.05, c) + 0.1, 0.3, 0.42, 0, 0, a < 1 ? -1.3 : -0.12 + 0.12 * Math.sin(t * 16));
+      }
+    } else if (!tl.on('still')) {
+      const f = tl.lin('pit', 0.3, 0.5), gone = 1 - tl.p('tank', 0.0, 0.12);
+      if (f < 1) put(lerp(-2.5, -1.35, f), lerp(-1.0, -2.3, f * f) + 0.5 * Math.sin(Math.PI * f), -0.35, 0.55, 0, -0.4, -5 * f);
+      else put(-1.35 + 0.1 * Math.sin(t), sewageLv - 0.1 + dy, -0.35, 0.55 * gone, 0, -0.4 + 0.2 * Math.sin(t * 0.8), 0.08 * Math.sin(t * 2.2));
+    } else if (!tl.on('full')) {
+      const f = tl.lin('still', 0.1, 0.45);
+      put(lerp(-1.7, -0.9, f) + 0.12 * Math.sin(t * 0.7), lerp(-1.0, liqTop - 0.08, f * f) + dy * f, -0.32, 0.5 * tl.p('still', 0.05, 0.15), 0, -0.4 + 0.25 * Math.sin(t * 0.6), 0.07 * Math.sin(t * 2.1));
+    } else if (!tl.on('greener')) {
+      const up = tl.p('full', 0.4, 0.75);
+      if (up <= 0) put(-0.9, Math.min(liqTop, -1.25) - 0.08, -0.32, 0.5 * (1 - tl.p('full', 0.0, 0.2)));
+      else put(TOILET_X + 0.12, 0.42 + 0.24 * up + dy, -1.3, 0.72 * up * (tl.on('outlet') ? 0 : 1), 0, -0.7, 0.1 * Math.sin(t * 2.4));
     } else {
-      const pop = easeOutBack(tl.lin('greener', 0.45, 0.7));
-      dk.visible = pop > 0;
-      dk.scale.setScalar(0.8 * Math.max(0.001, pop));
-      dk.position.set(6.2, 0.05, -1.4);
-      dk.rotation.set(0, -0.6, 0.45 + 0.04 * Math.sin(t * 1.5));
-      shades.visible = true;
+      const pop = easeOutBack(tl.lin('greener', 0.12, 0.3)), wet = tl.p('greener', 0.42, 0.85);
+      put(6.1, 0.05 - 0.14 * wet, -1.3, 0.85 * Math.max(0, pop), 0, -0.6, 0.42 * (1 - wet) + 0.04 * Math.sin(t * 1.5) + 0.12 * wet * Math.sin(t * 5));
     }
+    const wet = tl.p('greener', 0.42, 0.85) * (1 - tl.p('never', 0.3, 1));
+    bog.visible = wet > 0.01; bog.scale.setScalar(Math.max(0.001, 1.25 * wet));
+    for (let i = 0; i < 12; i++) {
+      const q = (t * 0.9 + i / 12) % 1, a = i * 2.4, r = 0.35 + 0.75 * ((i * 7) % 12) / 12;
+      if (wet < 0.3) { bogI.hide(i); continue; }
+      bogI.set(i, 6.1 + r * Math.cos(a), 0.03, -1.3 + r * Math.sin(a), wet * Math.sin(Math.PI * q) * 1.3);
+    }
+    bogI.done();
   };
 }
