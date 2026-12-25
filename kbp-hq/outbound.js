@@ -221,17 +221,7 @@ async function addCal() {
 }
 
 /* ---------- finding more where it's still open ---------- */
-const CITIES = {
-  ET: ['Lancaster, PA', 'Allentown, PA', 'Wilmington, DE', 'Reading, PA', 'Harrisburg, PA', 'York, PA'],
-  CT: ['Omaha, NE', 'Tulsa, OK', 'Des Moines, IA', 'Madison, WI', 'Springfield, MO', 'Lincoln, NE', 'Sioux Falls, SD', 'Waco, TX'],
-  MT: ['Boise, ID', 'Fort Collins, CO', 'Billings, MT', 'Albuquerque, NM', 'Provo, UT', 'Colorado Springs, CO', 'Ogden, UT', 'Cheyenne, WY'],
-  AZ: ['Tucson, AZ', 'Mesa, AZ', 'Prescott, AZ', 'Gilbert, AZ', 'Flagstaff, AZ'],
-  PT: ['Spokane, WA', 'Eugene, OR', 'Reno, NV', 'Fresno, CA', 'Salem, OR', 'Bakersfield, CA', 'Tacoma, WA', 'Bend, OR', 'Modesto, CA', 'Yakima, WA'],
-  AK: ['Anchorage, AK', 'Wasilla, AK', 'Fairbanks, AK'],
-  HI: ['Honolulu, HI', 'Hilo, HI', 'Kahului, HI', 'Kailua-Kona, HI']
-};
-/* trades where one job is worth enough to pay for ads; the first four are named the way the nightly leads name them */
-const LIKE = ['Roofing', 'HVAC', 'Plumbing', 'Remodeling', 'Landscaping', 'Tree service', 'House painting', 'Fencing', 'Pest control', 'Garage door repair', 'Epoxy garage floors', 'Deck builder', 'Junk removal'];
+const { CITIES, LIKE } = LIB;
 /* the furthest west that still has over an hour of business left; tomorrow's safest bet if nowhere does */
 const bestZone = () => ['PT', 'AZ', 'MT', 'CT', 'ET', 'AK', 'HI'].find(k => { const m = LIB.zoneClock(k).min; return m >= 480 && m <= 945; }) || 'PT';
 function nextSearch(zone) {

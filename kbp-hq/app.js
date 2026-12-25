@@ -143,6 +143,7 @@ function subscribe() {
     hook('memory');
     refresh();
   }, () => {});
+  cap.db.doc('meta/mailer').onSnapshot(s => { S.mailer = s.exists ? s.data() : {}; refresh(); }, () => {});
   for (const k of ['books', 'auto']) cap.db.doc('meta/' + k).onSnapshot(s => {
     const list = s.exists ? s.data()?.list : null;
     S[k] = Array.isArray(list) ? list.filter(x => x && typeof x === 'object') : [];
@@ -155,7 +156,7 @@ let packMemo = {};
 function mergeLeads() {
   const skip = String(S.settings.skip || '');
   if (packMemo.src !== S.stock || packMemo.skip !== skip) { const { map, n } = LIB.fromStock(S.stock, skip); packMemo = { src: S.stock, skip, map }; S.skipN = n; }
-  S.leads = LIB.withWorked(packMemo.map, S.leadDocs, S.prep); S.rev++;
+  S.leads = LIB.withWorked(packMemo.map, S.leadDocs, S.prep, skip); S.rev++;
 }
 const hook = c => { for (const f of K.data) { try { f(c); } catch (e) { console.error(e); } } };
 
@@ -202,9 +203,9 @@ function saveDoc(col, id, patch, isNew) {
   return put(`${col}/${id}`, clean({ ...patch, ...stamp, id }), true);
 }
 const saveLead = (id, patch) => saveDoc('leads', id, patch);
-/* a lead that is also in a batch, or has a booked call on the calendar, needs a marker or it would come back */
+/* a lead that is also in a batch (or `found` by a run), or has a booked call on the calendar, needs a marker or it would come back */
 function dropLead(id) {
-  const booked = S.leads[id]?.booked, mark = { gone: true, ...(booked ? { booked } : {}) }, stays = !!packMemo.map?.[id] || !!booked;
+  const booked = S.leads[id]?.booked, mark = { gone: true, ...(booked ? { booked } : {}) }, stays = !!packMemo.map?.[id] || !!S.leads[id]?.found || !!booked;
   delete S.leads[id];
   if (stays) S.leadDocs[id] = { id, ...mark }; else delete S.leadDocs[id];
   S.rev++; refresh();
@@ -615,7 +616,7 @@ Area: ${area}
 Look for owner-run businesses that ads could pay off for: ${min ? `${min} or more public reviews, ` : ''}a rating of 4.3 or better, and jobs where one new customer is worth real money.
 Rules:
 - Use web search. Include only businesses you actually found in search results. Never invent a business, phone number, email, review count or rating.
-- Use null for anything you did not find.${email === 'must' ? ' Include only businesses with an email address published on their own website or an official listing, and give that address. Skip any business where you can\'t find one, even if that means returning fewer.' : email ? ' Include an email only if it is published on their own website or an official listing.' : ' Set email to null.'}
+- Use null for anything you did not find.${email === 'must' ? ' Include only businesses with an email address published on their own website, their own Facebook page or an official listing, and give that address. Skip any business where you can\'t find one, even if that means returning fewer. Most small ones show it on their Facebook page, so search for pages on facebook.com, worded like this: tree service Boise Idaho small business page with email address and phone number.' : email ? ' Include an email only if it is published on their own website, their own Facebook page or an official listing.' : ' Set email to null.'}
 - "alive": "active" only if you saw evidence of activity in the last 6 months (a recent review, a recent social post, a current website, listed hours). "closed" if a listing says permanently closed. Otherwise "unclear". Put that evidence in "evidence".
 - "facebook": the full address of their Facebook page, only if you found it.
 - Skip national chains and franchises.${known.length ? `\n- Skip these, we already have them (never search for this list): ${known.join('; ')}.` : ''}
@@ -1108,7 +1109,7 @@ function dueList(c) {
   for (const l of leads()) {
     const q = l.seq;
     if (!q || q.campaignId !== c.id || q.stopped) continue;
-    if (!emailOk(l.email) || suppressed(l.email) || STOP.has(l.status)) continue;
+    if (!emailOk(l.email) || suppressed(l.email) || STOP.has(l.status) || l.status === 'Call back' || q.sending) continue; // somebody who asked for a call isn't "I haven't heard back"
     const next = (q.step ?? -1) + 1;
     if (next >= c.steps.length) continue;
     if (next === 0 || now - (q.lastAt || 0) >= (num(c.steps[next].wait) || 3) * 864e5) out.push({ l, step: next });
@@ -1147,6 +1148,20 @@ Return JSON: {"openers":{"<id>":"sentence"}}`);
   } catch (e) { toast(e.message, true); }
   M.aiBusy = false; renderMain();
 }
+/* one email to one lead. mailer.js, which sends by itself, comes through here too */
+async function mailOne(c, l, step, mode, more) {
+  const { subject, body } = buildEmail(c, l, step), input = { to: [l.email.trim()], subject, body };
+  if (mode === 'send' && step > 0 && l.seq?.threadId) input.replyThreadId = l.seq.threadId;
+  const r = await tool('Gmail', mode === 'send' ? 'send_message' : 'create_draft', input);
+  await mailed(c, l, step, mode, { subject, threadId: r?.threadId || '', ...more });
+}
+/* the record of it: a row in `sends`, how far they are in the sequence, and their history */
+async function mailed(c, l, step, mode, { subject, threadId, at = Date.now(), auto }) {
+  await saveDoc('sends', 's' + rid(), { leadId: l.id, campaignId: c.id, step, v: l.seq?.v || 'A', to: l.email.trim(), subject, at, by: S.me, mode, threadId, from: K.reach?.conn() || '', ...(auto ? { auto: true } : {}) }, true);
+  const patch = { seq: { ...l.seq, step, lastAt: at, threadId: (step === 0 ? threadId : l.seq?.threadId) || l.seq?.threadId || '', sending: null } };
+  if (groupOf(l.status || 'Not called').key === 'call') patch.status = 'Emailed';
+  await logLead(l.id, `${mode === 'send' ? 'Sent' : 'Drafted'} email ${step + 1}: “${subject}”`, patch);
+}
 async function sendBatch() {
   const c = S.campaigns[S.mail.cid], st = S.settings, M = S.mail;
   if (!c || !st.address || !S.me) return;
@@ -1155,29 +1170,16 @@ async function sendBatch() {
   if (!list.length) return;
   const mode = st.mode === 'send' ? 'send' : 'draft';
   const bad = await K.reach?.wrongBox(); if (bad) { M.msg = bad; renderMain(); return; } // never from somebody's personal Gmail
-  if (mode === 'send' && !(await ask(`Send ${plural(list.length, 'email')} now?`, `They go out from ${K.reach?.conn() || 'your connected Gmail'}, one every 10–20 seconds. Keep this page open until it finishes.`, 'Send them'))) return;
+  const from = K.reach?.conn() || '';
+  if (mode === 'send' && !(await ask(`Send ${plural(list.length, 'email')} now?`, `They go out from ${from || 'your connected Gmail'}, one every 10–20 seconds. Keep this page open until it finishes.${K.reach?.free(from) ? ' This is a free mailbox. Google\'s rules don\'t allow cold email from one, and it can close the account.' : ''}`, 'Send them'))) return;
   M.busy = true; M.stop = false; M.msg = ''; renderMain();
   let ok = 0;
   for (const { l, step } of list) {
     if (M.stop) break;
     const fresh = S.leads[l.id];
-    if (!fresh || suppressed(fresh.email) || STOP.has(fresh.status) || fresh.seq?.stopped) continue;
-    const { subject, body } = buildEmail(c, fresh, step);
+    if (!fresh || suppressed(fresh.email) || STOP.has(fresh.status) || fresh.seq?.stopped || fresh.seq?.sending || (fresh.seq?.step ?? -1) + 1 !== step) continue; // the last two: it went out by itself meanwhile
     try {
-      let r;
-      if (mode === 'send') {
-        const input = { to: [fresh.email.trim()], subject, body };
-        if (step > 0 && fresh.seq?.threadId) input.replyThreadId = fresh.seq.threadId;
-        r = await tool('Gmail', 'send_message', input);
-      } else {
-        r = await tool('Gmail', 'create_draft', { to: [fresh.email.trim()], subject, body });
-      }
-      const sid = 's' + rid();
-      await saveDoc('sends', sid, { leadId: l.id, campaignId: c.id, step, v: fresh.seq?.v || 'A', to: fresh.email.trim(), subject, at: Date.now(), by: S.me, mode, threadId: r?.threadId || '' }, true);
-      const seq = { ...fresh.seq, step, lastAt: Date.now(), threadId: (step === 0 ? r?.threadId : fresh.seq?.threadId) || fresh.seq?.threadId || '' };
-      const patch = { seq };
-      if (groupOf(fresh.status || 'Not called').key === 'call') patch.status = 'Emailed';
-      await logLead(l.id, `${mode === 'send' ? 'Sent' : 'Drafted'} email ${step + 1}: “${subject}”`, patch);
+      await mailOne(c, fresh, step, mode);
       ok++;
       M.msg = `${mode === 'send' ? 'Sent' : 'Drafted'} ${ok} of ${list.length}…`; renderMain();
       if (mode === 'send') await sleep(10000 + Math.random() * 10000);
@@ -1400,7 +1402,7 @@ async function runClientAi(id, k) {
   const v = i => $('#' + i)?.value?.trim() || '';
   let prompt;
   const who = `${c.name}, a ${c.trade || 'local business'} in ${c.town || 'town'}`;
-  if (k === 'ad') { if (!v('ca_text')) { toast('Say what the ad should push.', true); return; } prompt = `Write 2 versions of a Facebook and Instagram ad for ${who}. What it should push: ${v('ca_text')}.
+  if (k === 'ad') { if (!v('ca_text')) { toast('Say what the ad should push.', true); return; } prompt = `Write 2 versions of a Facebook and Instagram ad for ${who}. What it should push: ${v('ca_text')}.${K.launch?.facts(c) || ''}
 Rules:
 ${AD_RULES}
 For each version give four lines: Headline, Text, Button (Call now or Get quote), Photo (what the picture should show). Label them Version 1 and Version 2.`; }
@@ -1436,8 +1438,8 @@ function vSetup() {
     </div></div>
     <div class="card"><h3>Cold email</h3><div class="grid" style="gap:10px">
       ${f('address', 'Mailing address (required by law in every cold email)', 'text', 'placeholder="PO Box 123, Newtown, PA 18940"', 'A PO box or a virtual mailbox works, so you don\'t put a home address in hundreds of emails.')}
-      ${f('fromEmail', 'Send cold email from', 'email', 'placeholder="you@yourdomain.com"', 'Sending stops if a different Gmail is connected, so nothing goes out from a personal account by mistake.')}
-      ${f('dailyCap', 'Most emails per person per day', 'number', 'min="1" max="60"', '25 is safe for a newer Gmail account. Raise it slowly, a few a week.')}
+      ${f('fromEmail', 'Send cold email from', 'email', 'placeholder="you@yourdomain.com"', 'Use a mailbox on your own domain. Google doesn\'t allow cold email from a free Gmail and can close it. Sending stops if a different Gmail is connected.')}
+      ${f('dailyCap', 'Most emails per person per day', 'number', 'min="1" max="60"', '25 is plenty for one mailbox. When emails go out by themselves they start at 5 a day and work up to this.')}
       <label>Mode<select data-sf="mode"><option value="draft" ${s.mode !== 'send' ? 'selected' : ''}>Put them in Gmail Drafts (you press send)</option><option value="send" ${s.mode === 'send' ? 'selected' : ''}>Send right away</option></select></label>
       <p class="small mute">Emails go out from whichever Gmail is connected to Claude for the person clicking. Connect a KBP Gmail, never an account somebody else manages.</p>
     </div></div>
@@ -1560,14 +1562,14 @@ document.addEventListener('input', e => {
   if (el.dataset.in === 'q') { S.f.q = el.value; S.f.page = 0; renderLeadRows(); }
 });
 
-/* ---------- modules: what ads.js, jarvis.js, outbound.js, outreach.js, groups.js and dashboard.js may use and hook into ---------- */
+/* ---------- modules: what ads.js, jarvis.js, outbound.js, outreach.js, mailer.js, groups.js and dashboard.js may use and hook into ---------- */
 const K = {
   S, LIB, cap, $, $$, esc, num, money, pad, ymd, today, monthKey, plural, fmtDate, fmtWhen, addDays, hash, rid, sum, lsGet, lsSet, emailOk, safeUrl,
   PEOPLE, STATUSES, GROUPS, CLIENT_ST, VIEWS,
   toast, ask, refresh, banner, todayBody, openDrawer, closeDrawer, renderDrawer,
   put, del, saveDoc, logLead, dropLead, unwork, saveSettings, setClient, removeClient, mrrOf, totalMrr,
   leads, leadId, groupOf, score, scoreClass, reasons, firstName, digits, when, leadItem, stPill, pushback: OBJ, suppressed, delivList, adLib, adWords, adToggle, adMock, planOf, callTime, AD_RULES, footer, contactIndex,
-  tool, askJSON, calendarEvent, findBusinesses, addBusinesses, loadSheets, runImport, checkReplies, sentToday, plain, emailsIn, buildEmail, dueList, addSuppress, parseCSV,
+  tool, askJSON, calendarEvent, findBusinesses, addBusinesses, loadSheets, runImport, checkReplies, sentToday, plain, emailsIn, buildEmail, dueList, mailOne, mailed, addSuppress, parseCSV,
   views: {},     // view name -> render function
   acts: ACT,     // data-act click handlers
   change: [],    // el => true when handled

@@ -299,7 +299,7 @@ const ready = () => { const s = set(); return K.leads().filter(l => LIB.fbReady(
 let poolMemo = { rev: -1, m: {} };
 function pool(s) {
   const key = [me(), s.where, s.trades.join()].join('|'); if (poolMemo.rev !== S.rev) poolMemo = { rev: S.rev, m: {} };
-  return poolMemo.m[key] ??= LIB.fbNext(K.leads(), { who: me(), set: s }).filter(l => !K.suppressed(l.email));
+  return poolMemo.m[key] ??= LIB.fbNext(K.leads(), { who: me(), set: s, mail: !!K.mailer?.on() }).filter(l => !K.suppressed(l.email));
 }
 /* how a lead from our own list looks once we've written to them */
 function fromPage(l) {

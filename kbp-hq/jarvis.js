@@ -216,11 +216,15 @@ ${tools ? `- Use your tools to look things up and to make changes. Never guess a
 ${tools ? `- Leads from a client's ads belong to the client. check_client_leads shows who filled in the form. Tell the user to get the name to the owner right away, because the first few minutes matter most. Never offer to contact those people yourself.
 - Every client with ads running gets a short report each Monday, and a summary the day before a free trial ends. prepare_client_report writes it from Facebook's real numbers and shows it as a card: never write one yourself or change its numbers. If nobody reached out, say so and tell the user to call the owner. When the owner says how many turned into jobs, save it with log_client_jobs.
 ` : ''}- Writing ads: 2 short versions with only what the client can back up. No invented prices, guarantees, reviews or results. The ad budget goes on the client's own card and ad account, never the agency's. Give a new ad about a week before judging it, and say plainly when the numbers are bad.
+- Cold email can go out by itself: Mass outreach tab, Email, "Sends on its own". It needs a mailbox on their own domain (Google bars cold email from a free Gmail), that mailbox connected to Claude, and a mailing address. Then it sends while KBP HQ is open. Only the user can turn it on, there.
 - Stay legal: cold emails need the postal address and an opt-out line (added automatically for leads). Never suggest bought email lists, robocalls or AI voice calls to prospects (illegal without consent under the TCPA). Never promise a client results or a number of leads.
 - Now: ${d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}, ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} (${today()}). Use YYYY-MM-DD dates in tools.
 
 Team memory:
-${mem}
+${mem}${K.launch?.plan() ? `
+
+The team's own game plan for ads (the rules above still win):
+${K.launch.plan()}` : ''}
 
 Live numbers:
 - MRR ${money(mrr())} of a ${money(goal())} goal (ARR ${money(mrr() * 12)}); ${plural(p.need, 'more client')} needed. Change in the last 7 days: ${money(weekGain())}.
@@ -298,7 +302,7 @@ const findClient = v => findIn(clients(), v, 'client');
 const WHEN = 'YYYY-MM-DD, or "with ads" when the free trial should start the day their ads go on', withAds = v => /\bads?\b/i.test(v || '');
 function clientOut(c) {
   const mk = K.monthKey(), dl = K.delivList();
-  return { id: c.id, name: c.name, status: c.status, price: num(c.price), started: c.start || '', trial_ends: c.trialEnds || (K.ads?.waits(c) ? 'not started: it starts the day their ads go on' : ''), ...(K.ads?.day(c) ? { ads_planned_for: c.goLive } : {}), trial_days_left: c.status === 'Trial' && c.trialEnds ? dayDiff(c.trialEnds) : null, contact: c.contact || '', phone: c.phone || '', email: c.email || '', has_payment_link: !!c.stripe, ads: K.ads?.line(c).replace('Ads: ', '') || '', open_requests: Object.values(S.tickets).filter(t => t.clientId === c.id && t.status !== 'Done').map(t => ({ id: t.id, request: t.title, status: t.status })), checklist_done: `${Object.values(c.checks?.[mk] || {}).filter(Boolean).length} of ${dl.length}` };
+  return { id: c.id, name: c.name, status: c.status, price: num(c.price), started: c.start || '', trial_ends: c.trialEnds || (K.ads?.waits(c) ? 'not started: it starts the day their ads go on' : ''), ...(K.ads?.day(c) ? { ads_planned_for: c.goLive } : {}), trial_days_left: c.status === 'Trial' && c.trialEnds ? dayDiff(c.trialEnds) : null, contact: c.contact || '', phone: c.phone || '', email: c.email || '', has_payment_link: !!c.stripe, ads: K.ads?.line(c).replace('Ads: ', '') || '', open_requests: Object.values(S.tickets).filter(t => t.clientId === c.id && t.status !== 'Done').map(t => ({ id: t.id, request: t.title, status: t.status })), checklist_done: `${Object.values(c.checks?.[mk] || {}).filter(Boolean).length} of ${dl.length}`, ...(K.launch ? K.launch.out(c) : {}) };
 }
 
 const BUSY = { search_leads: 'Searching your leads', run_outbound: 'Checking who\'s open', outreach_results: 'Adding up your outreach', dashboard_numbers: 'Pulling your numbers', get_lead: 'Opening the lead', log_call: 'Logging the call', update_lead: 'Updating the lead', add_lead: 'Adding the lead', list_clients: 'Checking your clients', update_client: 'Updating the client', add_client: 'Adding the client', log_client_request: 'Logging the request', close_client_request: 'Updating the request', check_client_ads: 'Reading their ads on Facebook', start_new_ad: 'Opening the new-ad form', change_client_ads: 'Getting the change ready', check_client_leads: 'Reading who came in', prepare_client_report: 'Writing their report', log_client_jobs: 'Saving their jobs', add_reminder: 'Setting a reminder', list_reminders: 'Checking reminders', complete_reminder: 'Checking it off', prepare_email: 'Writing the email', add_calendar_event: 'Getting the calendar event ready', check_calendar: 'Reading your calendar', check_email_replies: 'Checking Gmail for replies', search_email: 'Searching your email', read_email: 'Reading that email', find_new_leads: 'Starting the lead search', import_leads_sheet: 'Starting the import', remember: 'Saving that', open_in_app: 'Opening it' };
@@ -829,20 +833,22 @@ function tick() {
     if (free && new Date().getDay() % 6) for (const s of slots) if (s <= now && now < later(s, 120) && once(key(s))) { speakUp(checkIn()); break; }
   }
   for (const n of K.care?.news() || []) speakUp(n.lines, n.cards, n.note); // a lead can't wait for a quiet moment
+  const halt = K.mailer?.news(); if (halt) speakUp(halt);
   autoMail();
-  K.care?.tick();
+  K.care?.tick(); K.mailer?.tick();
 }
 /* once someone has connected Gmail or checked it by hand, keep checking every 30 minutes */
 const mailKey = () => 'kbp.mail.' + (me() || '_');
 function markMail() { const m = {}; for (const t of S.inbox.threads.slice(0, 200)) m[t.id] = String(t.date || ''); K.lsSet(mailKey(), JSON.stringify(m)); if (me() && prof().mail !== true) saveProf({ mail: true }); }
-async function autoMail() {
+async function autoMail(now) { // `now`: mailer.js is about to write from this mailbox and has to know who answered
   let seen; try { seen = JSON.parse(K.lsGet(mailKey()) || 'null'); } catch { seen = null; }
-  if ((!seen && !K.g?.mailOn()) || J.mailOff || !K.cap.mcp || !K.contactIndex().size || Date.now() - Math.max(J.mailAt, S.inbox.checked || 0) < 30 * 60e3) return;
+  if (!now && ((!seen && !K.g?.mailOn()) || J.mailOff || !K.cap.mcp || !K.contactIndex().size || Date.now() - Math.max(J.mailAt, S.inbox.checked || 0) < 30 * 60e3)) return false;
   J.mailAt = Date.now();
-  if (!(await K.checkReplies({ quiet: true }))) { J.mailOff = true; return; } // try again on the next visit
+  if (!(await K.checkReplies({ quiet: true }))) { if (!now) J.mailOff = true; return false; } // try again on the next visit
   const fresh = S.inbox.threads.filter(t => t.theirs && t.who && (seen ? seen[t.id] !== String(t.date || '') : Date.now() - new Date(t.date) < 3 * 864e5)); // on a new device, only the last 3 days count as new
   markMail();
   if (fresh.length) speakUp([`New mail, ${addr()}. ${fresh.slice(0, 3).map(t => `${t.who.name}${t.who.kind === 'client' ? ', your client,' : ''} wrote: “${str(t.snippet, 110)}”`).join(' ')}`, 'Answer it now. A warm reply goes cold in a day.']);
+  return true;
 }
 
 /* ---------- desktop app: menu bar, notifications, hotkey ---------- */
@@ -1183,7 +1189,7 @@ async function adsOut(id) {
 
 /* ---------- wiring into app.js ---------- */
 K.views.jarvis = vJarvis;
-K.jv = { goal, mrr, weekGain, trials, callsOn, plan, target, alerts, myTasks, clock12, prof, saveProf, tick, addr, once, mailOut }; // for outbound.js, dashboard.js, google.js, ads.js and care.js
+K.jv = { goal, mrr, weekGain, trials, callsOn, plan, target, alerts, myTasks, clock12, prof, saveProf, tick, addr, once, mailOut, readMail: () => autoMail(true) }; // for outbound.js, dashboard.js, google.js, ads.js and care.js
 Object.assign(K.acts, {
   jvBrief: brief,
   jvAsk: d => send(d.q),

@@ -286,7 +286,7 @@ function accessText(c) {
 1. Go to business.facebook.com and sign in. Open Settings, then Users, then Partners.
 2. Click Add, then "Give a partner access to your assets".
 3. Paste our business ID: ${biz || '[add it in KBP HQ under Setup]'}
-4. Pick your Facebook Page and turn on ads.
+4. Pick your Facebook Page, the one your customers already follow, and turn on ads.
 5. Pick your ad account and turn on managing campaigns. If you don't have an ad account yet, make one in the same Settings under Accounts, then Ad accounts.
 6. In Billing and payments, put your own card on the ad account. Facebook charges you directly, so you always see what's spent.
 
@@ -486,7 +486,7 @@ async function write(id) {
   const c = S.clients[id], u = ui(id), f = u.form; if (!c || !f || u.busy) return;
   u.busy = 'words'; draw();
   try {
-    const r = await K.askJSON(`Write one Facebook and Instagram ad for ${c.name}, a ${c.trade || 'local business'}${c.town ? ` in ${c.town}` : ''}. ${f.push ? `What it should push: ${f.push}.` : 'Pick the service most people in this trade call about.'} People who see it ${f.goal === 'calls' ? 'tap a button to call' : 'fill in a short form for a quote'}.
+    const r = await K.askJSON(`Write one Facebook and Instagram ad for ${c.name}, a ${c.trade || 'local business'}${c.town ? ` in ${c.town}` : ''}. ${f.push ? `What it should push: ${f.push}.` : 'Pick the service most people in this trade call about.'} People who see it ${f.goal === 'calls' ? 'tap a button to call' : 'fill in a short form for a quote'}.${K.launch?.facts(c) || ''}
 Rules:
 ${K.AD_RULES}
 - "photo" is one picture the owner could take with a phone this week.
@@ -576,7 +576,7 @@ function panel(c) {
   if (u.err) parts.push(`<p class="note bad" role="alert">${esc(u.err)}</p>`);
   if (week) parts.push(`<div class="note"><b>Their ads went on ${a.since === today() ? 'today' : esc(fmtDate(a.since))}.</b><p style="margin:4px 0 10px">Their free trial started ${c.start ? esc(fmtDate(c.start)) : 'before that'}, when nothing was running. Restart it so they get the full ${num(S.settings.trialDays) || 7} days of ads?</p><div class="row">${btn('adWeek', id, 'Restart their free trial', 'dark')}${btn('adWeekNo', id, 'Leave it', 'ghost')}</div></div>`);
   if (waits(c)) parts.push(`<p class="note">Their free trial starts the day their ads go on${planned(c) ? `, planned for ${bigDay(planned(c))}` : ''}. ${c.ad ? 'KBP HQ fills in the dates then.' : 'KBP HQ can only see that once their ad account is linked. If the ads are already on, type the end date below.'}</p>`);
-  parts.push(steps(c));
+  if (!K.launch?.before(c)) parts.push(steps(c)); // launch.js shows these, and the rest of what comes first, until the ads are on
   if (u.pick) parts.push(picker(c, u));
   else if (!c.ad || !c.page) parts.push(`<div class="grid" style="gap:12px">${c.ad || c.page ? '' : '<p style="margin:0">Link their Facebook Page and ad account. Then you and Jarvis can make their ads, turn them on and off, and see what they bring in, all from here.</p>'}<div class="row">${btn('adLook', id, u.busy === 'look' ? spin('Looking…') : c.ad ? 'Find their Page' : c.page ? 'Find their ad account' : 'Find their Page and ad account', 'go', busy)}</div></div>`);
   if (c.ad && a.at) parts.push(tiles(c, u));

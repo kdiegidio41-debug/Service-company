@@ -303,12 +303,18 @@ function fromStock(stock, skip) {
 }
 /* What the research run found (`prep`) fills in blanks: owner, email, website, what to say and the first
    line of an email. The booking agents also leave a whole email there, which waits for an OK. `owners`
-   were looked up for Facebook: their page and a message for each (`fbp`). `none` have no page we could find. */
-function withWorked(map, worked, prep) {
-  const m = { ...map }, s = (v, n) => String(v ?? '').trim().slice(0, n);
+   were looked up for Facebook: their page and a message for each (`fbp`). `none` have no page we could find.
+   A batch of kind "mail" can also hold businesses that are new to us. Those become leads (`found`). */
+function withWorked(map, worked, prep, skip) {
+  const m = { ...map }, s = (v, n) => String(v ?? '').trim().slice(0, n), rules = parseSkip(skip);
   for (const [id, l] of Object.entries(worked)) { if (l.gone) delete m[id]; else m[id] = l; }
   for (const d of Object.values(prep).sort((a, b) => (num(a.at) || 0) - (num(b.at) || 0))) {
     const at = num(d.at) || 0, each = (list, f) => { for (const p of Array.isArray(list) ? list : []) { const id = p?.phone ? leadId(p) : '', l = m[id]; if (l) m[id] = { ...l, ...f(p, l) }; } };
+    if (d.kind === 'mail') for (const p of Array.isArray(d.leads) ? d.leads : []) {
+      const id = p?.name && p.phone ? leadId(p) : ''; if (!id || m[id] || worked[id] || !emailOk(p.email)) continue;
+      const l = { id, name: s(p.name, 120), phone: s(p.phone, 30), trade: s(p.trade, 60), town: s(p.town, 60), state: s(p.state, 20), fb: fbPage(p.facebook), status: 'Not called', source: 'Found for email', createdAt: at, packed: d.id || 'mail', found: d.id || 'mail' };
+      if (!skipped(l, rules)) m[id] = l;
+    }
     each(d.leads, (p, l) => {
       const mail = s(p.subject, 160) && s(p.body, 3000) ? { subject: s(p.subject, 160), body: s(p.body, 3000), src: safeUrl(p.emailSource), at } : l.prep?.mail;
       return { askFor: l.askFor || askName(s(p.owner, 80)), website: l.website || safeUrl(p.website), email: l.email || (emailOk(p.email) ? s(p.email, 120) : ''), alive: l.alive || (['active', 'unclear', 'closed'].includes(p.alive) ? p.alive : ''),
@@ -317,7 +323,7 @@ function withWorked(map, worked, prep) {
     let i = 0;
     each(d.owners, (p, l) => {
       const url = fbPage(p.facebook); i++; if (!url || at <= (num(l.fbno) || 0) || at < (num(l.fbp?.at) || 0)) return {};
-      return { fb: fbPage(l.fb) || url, fbp: { url, page: s(p.page, 100), match: p.match === 'phone' ? 'phone' : 'town', about: s(p.about, 160), msg: s(p.message, 900), again: s(p.again, 500), for: s(d.for, 20), at, i } };
+      return { fb: fbPage(l.fb) || url, ...(!l.email && emailOk(p.email) ? { email: s(p.email, 120) } : {}), fbp: { url, page: s(p.page, 100), match: p.match === 'phone' ? 'phone' : 'town', about: s(p.about, 160), msg: s(p.message, 900), again: s(p.again, 500), for: s(d.for, 20), at, i } };
     });
     each(d.none, (p, l) => ({ ...(at > (num(l.fbno) || 0) ? { fbno: at } : {}), ...(p.closed === true && !l.alive ? { alive: 'closed' } : {}) }));
   }
@@ -384,10 +390,11 @@ const FB_DAY = 864e5, FB_KEEP = 14 * FB_DAY; // a message that waited two weeks 
 const fbFree = (l, who, now) => /^(Not called|No answer)$/.test(l.status || 'Not called') && l.alive !== 'closed' && !l.fbg && !l.seq && !l.clientId && (!l.owner || !who || l.owner === who) && !(num(l.fbno) > now - 90 * FB_DAY);
 const fbReady = (l, who, now = Date.now()) => !!l.fbp?.url && (!l.fbp.for || !who || l.fbp.for === who) && now - num(l.fbp.at) < FB_KEEP && fbFree(l, who, now);
 /* Best fit for ads first, with a head start for the ones who didn't pick up. Whoever was looked up for a
-   call this week and hasn't been called yet stays with the calls. */
-function fbNext(leads, { who = '', set = {}, now = Date.now() } = {}) {
+   call this week and hasn't been called yet stays with the calls. With `mail` on, whoever is about to get
+   an email isn't written to on Facebook as well. */
+function fbNext(leads, { who = '', set = {}, now = Date.now(), mail = false } = {}) {
   const calls = l => !tries(l) && !!l.prep?.opener && now - num(l.prep.at) < 6 * FB_DAY, taken = l => !!l.fbp?.url && now - num(l.fbp.at) < FB_KEEP;
-  return leads.filter(l => (l.town || l.phone) && fbFree(l, who, now) && !taken(l) && !calls(l) && fbFits(l, set)).map(l => ({ l, s: score(l) + (tries(l) ? 10 : 0) }))
+  return leads.filter(l => (l.town || l.phone) && fbFree(l, who, now) && !taken(l) && !calls(l) && !(mail && mailWaits(l) && mailFree(l)) && fbFits(l, set)).map(l => ({ l, s: score(l) + (tries(l) ? 10 : 0) }))
     .sort((a, b) => b.s - a.s || (a.l.id < b.l.id ? -1 : 1)).map(x => x.l);
 }
 /* what may be said about them in a message, and nothing else. `who` signs it */
@@ -395,6 +402,34 @@ function fbFacts(l, who) {
   const n = firstName(l), c = tries(l) && (l.log || []).find(x => outcome(x.text));
   return { business: l.name, first_name: n === 'there' ? '' : n, trade: l.trade || '', town: l.town || '', reviews: num(l.reviews) || '', stars: num(l.rating) || '', ...(c ? { called: !c.by || c.by === who ? 'I called and missed you' : `my partner ${c.by} called and missed you` } : {}) };
 }
+/* ---------- cold email ---------- */
+/* Google's rules keep cold email off free Gmail accounts, and the other free ones say the same */
+const FREE = /^(gmail|googlemail|yahoo|ymail|rocketmail|outlook|hotmail|live|msn|icloud|me|mac|aol|protonmail|zohomail|gmx|mail)\.com$|^(yahoo|hotmail|live|outlook|gmx)\.[a-z]{2,3}(\.[a-z]{2})?$|^proton\.me$/;
+const freeMail = e => FREE.test(String(e || '').trim().toLowerCase().split('@')[1] || '');
+/* nobody is talking with them, and we haven't written. Somebody who asked for a call back gets the call */
+const mailFree = l => emailOk(l.email) && !l.seq && !l.bounced && l.alive !== 'closed' && /^(Not called|No answer)$/.test(l.status || 'Not called');
+/* an email a run wrote, which nobody sent or skipped yet */
+const mailWaits = l => !!l.prep?.mail && l.mailSkip !== l.prep.mail.at;
+/* towns to look in, by time zone, and trades where one job is worth enough to pay for ads. The first four are named the way the nightly leads name them */
+const CITIES = {
+  ET: ['Lancaster, PA', 'Allentown, PA', 'Wilmington, DE', 'Reading, PA', 'Harrisburg, PA', 'York, PA'],
+  CT: ['Omaha, NE', 'Tulsa, OK', 'Des Moines, IA', 'Madison, WI', 'Springfield, MO', 'Lincoln, NE', 'Sioux Falls, SD', 'Waco, TX'],
+  MT: ['Boise, ID', 'Fort Collins, CO', 'Billings, MT', 'Albuquerque, NM', 'Provo, UT', 'Colorado Springs, CO', 'Ogden, UT', 'Cheyenne, WY'],
+  AZ: ['Tucson, AZ', 'Mesa, AZ', 'Prescott, AZ', 'Gilbert, AZ', 'Flagstaff, AZ'],
+  PT: ['Spokane, WA', 'Eugene, OR', 'Reno, NV', 'Fresno, CA', 'Salem, OR', 'Bakersfield, CA', 'Tacoma, WA', 'Bend, OR', 'Modesto, CA', 'Yakima, WA'],
+  AK: ['Anchorage, AK', 'Wasilla, AK', 'Fairbanks, AK'],
+  HI: ['Honolulu, HI', 'Hilo, HI', 'Kahului, HI', 'Kailua-Kona, HI']
+};
+const LIKE = ['Roofing', 'HVAC', 'Plumbing', 'Remodeling', 'Landscaping', 'Tree service', 'House painting', 'Fencing', 'Pest control', 'Garage door repair', 'Epoxy garage floors', 'Deck builder', 'Junk removal'];
+/* the next `n` searches in these zones, one a zone in turn: where we have the fewest leads, then in another order every day */
+function searches(leads, zones, n, day) {
+  const have = {}, out = [], key = (t, a) => `${t}|${a}`.toLowerCase();
+  for (const l of leads) { const k = key(l.trade, `${l.town}, ${stateOf(l)}`); have[k] = (have[k] || 0) + 1; }
+  const by = zones.map(z => CITIES[z].flatMap(a => LIKE.map(trade => ({ trade, area: a, n: have[key(trade, a)] || 0, o: hash(day + trade + a) }))).sort((a, b) => a.n - b.n || (a.o < b.o ? -1 : 1)));
+  for (let i = 0; out.length < n && i < 60; i++) { const x = by[i % zones.length].find(o => !out.some(y => y.area === o.area || y.trade === o.trade)); if (x) out.push(x); }
+  return out.map(({ trade, area }) => { const [town, st] = area.split(', '); return { trade, town, state: st }; });
+}
+
 const tabDay = (name, now = new Date()) => {
   const m = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b/i.exec(String(name || '')); if (!m) return '';
   const mo = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[1].toLowerCase()) / 3; let y = now.getFullYear();
@@ -405,6 +440,7 @@ const tabDay = (name, now = new Date()) => {
 root.KBP_LIB = {
   PEOPLE, STATUSES, ZONES, ZONE, num, digits, hash, phoneKey, leadKey, leadId, stateOf, areaZone, zoneOf, zoneClock, gap, fmtMin, fmtSpan, mins, hhmm, windowOf, callState, closes, outcome, answered, REST, tries, retry, isWarm, isClient, onRetry, ahead, missed,
   holiday, noCalls, workday, parseSkip, skipped, askName, cellVal, rowsToLeads, slim, pack, unpack, tabDay, STATE_NAME,
-  fromStock, withWorked, adTrade, score, fbPage, fbChat, fbLink, TRADE_SETS, tradeSet, fbFits, fbReady, fbNext, firstName, fbFacts
+  fromStock, withWorked, adTrade, score, fbPage, fbChat, fbLink, TRADE_SETS, tradeSet, fbFits, fbReady, fbNext, firstName, fbFacts,
+  emailOk, freeMail, mailFree, mailWaits, CITIES, LIKE, searches
 };
 })(typeof window === 'undefined' ? globalThis : window);

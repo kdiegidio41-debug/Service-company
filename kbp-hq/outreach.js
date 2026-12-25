@@ -2,8 +2,9 @@
    the first email run against each other, big sends go out through a sending tool such as Instantly,
    and one table shows what every kind of outreach turned into: answers, meetings, clients, dollars.
    The other half of the screen, Facebook, is groups.js; it books and counts with the code here.
-   A module for app.js, which holds the sending itself. Nothing goes out without a click. There is no
-   cold texting here on purpose: a marketing text needs the owner's consent first (TCPA). */
+   A module for app.js, which holds the sending itself. From here an email goes out on a click. The switch
+   that lets them go out by themselves is mailer.js. There is no cold texting here on purpose: a marketing
+   text needs the owner's consent first (TCPA). */
 (window.KBP_MODULES = window.KBP_MODULES || []).push(function outreach(K) {
 'use strict';
 const { S, LIB, $, esc, num, money, plural, today, fmtDate, fmtWhen, toast, emailOk, safeUrl } = K;
@@ -20,6 +21,7 @@ function camp() { const M = S.mail; if (!S.campaigns[M.cid]) M.cid = camps()[0]?
 const want = () => String(S.settings.fromEmail || '').trim().toLowerCase();
 const conn = () => String(S.cal?.mail || '').trim().toLowerCase();
 const wrong = () => !!want() && !!conn() && undot(conn()) !== undot(want());
+const free = LIB.freeMail;
 /* asks Gmail, then says what is wrong, or '' when cold email may go out */
 async function wrongBox() {
   try { await K.g?.askGmail?.(); } catch (e) { return e.message; }
@@ -41,7 +43,7 @@ function handed(id) { // the hand-off a lead went out in, or ''
 }
 
 /* ---------- who can get a first email ---------- */
-const canMail = l => emailOk(l.email) && !l.seq && !l.bounced && l.alive !== 'closed' && K.groupOf(l.status || 'Not called').key === 'call' && !K.suppressed(l.email) && !handed(l.id);
+const canMail = l => LIB.mailFree(l) && !K.suppressed(l.email) && !handed(l.id);
 const byScore = (a, b) => K.score(b) - K.score(a);
 function pool() {
   const P = R.pick, seen = new Set();
@@ -68,9 +70,11 @@ async function toQueue() {
 
 /* ---------- emails the booking agents wrote ----------
    They arrive in `prep` with the research: subject, body, and the page where the business publishes the address. */
-const waits = l => !!l.prep?.mail && l.mailSkip !== l.prep.mail.at;
+const waits = LIB.mailWaits;
 const waiting = () => K.leads().filter(l => waits(l) && canMail(l)).sort(byScore);
-const textOf = l => ({ subject: l.prep.mail.subject, body: l.prep.mail.body, ...(R.edit[l.id] || {}) });
+/* the words as they stand: what a person changed (kept on the lead as `mailEdit`) wins over what was written */
+const textOf = l => { const m = l.prep.mail, e = l.mailEdit?.at === m.at ? l.mailEdit : {}, now = R.edit[l.id] || {}; return { subject: now.subject ?? e.subject ?? m.subject, body: now.body ?? e.body ?? m.body }; };
+const seqFor = (l, cid) => { const t = textOf(l); return { campaignId: cid, step: -1, enrolledAt: Date.now(), stopped: false, v: 'Agent', first: { subject: t.subject.trim(), body: t.body.trim() } }; };
 async function campId() {
   const c = camp(); if (c) return c.id;
   await K.acts.newCamp(); return S.mail.cid;
@@ -79,12 +83,12 @@ async function approve(ids) {
   const cid = await campId(); let n = 0;
   for (const id of ids) {
     const l = S.leads[id]; if (!l || !waits(l) || !canMail(l)) continue;
-    const t = textOf(l), first = { subject: t.subject.trim(), body: t.body.trim() };
-    if (!first.subject || !first.body) { toast(`${l.name} needs a subject and a message.`, true); continue; }
+    const seq = seqFor(l, cid);
+    if (!seq.first.subject || !seq.first.body) { toast(`${l.name} needs a subject and a message.`, true); continue; }
     delete R.edit[id]; n++;
-    await K.logLead(id, 'Email approved', { email: l.email, seq: { campaignId: cid, step: -1, enrolledAt: Date.now(), stopped: false, v: 'Agent', first } });
+    await K.logLead(id, 'Email approved', { email: l.email, seq });
   }
-  if (n) toast(`${plural(n, 'email')} in the send queue. Nothing goes out until you press send.`);
+  if (n) toast(`${plural(n, 'email')} in the send queue. ${K.mailer?.on() ? `${n === 1 ? 'It goes' : 'They go'} out by ${n === 1 ? 'itself' : 'themselves'}, in business hours where they are.` : 'Nothing goes out until you press send.'}`);
 }
 
 /* ---------- a file for the sending tool, and the results back ---------- */
@@ -337,14 +341,20 @@ function band(cur = 'email', all = records()) {
     <div><p class="tlab">Meetings booked from outreach</p><p class="rcbig">${booked}</p><p class="rcsay">${esc(cur === 'groups' ? verdictFb(g) : verdict(mail, all))}</p></div>
     <table class="rctab"><thead><tr><th scope="col"><span class="sr">Kind</span></th><th scope="col">Reached</th><th scope="col">Answered</th><th scope="col">Meetings</th><th scope="col">Clients</th></tr></thead><tbody>${row('Cold email', m)}${row('Cold calls', c)}${row('Facebook', g)}</tbody></table></section>`;
 }
-function ready() {
-  const st = S.settings, all = K.leads(), have = all.filter(l => emailOk(l.email)).length, todo = [];
-  if (!st.address) todo.push(['Add a mailing address', 'The law wants one in every cold email, and nothing sends without it. A PO box works.', '<a class="btn sm" href="#setup">Open Setup</a>']);
-  if (wrong()) todo.push([`Connect ${want()}`, `Claude is connected to ${conn()}, so cold email is on hold. Switch it in claude.ai under Settings, then Connectors.`, `<button class="sm" data-act="rcBox">Check again</button>`]);
-  else if (!conn() && K.cap.mcp) todo.push(['Check which Gmail sends', `Cold email should go out from ${want() || 'your KBP address'}.`, `<button class="sm" data-act="rcBox" ${R.busy ? 'disabled' : ''}>Check</button>`]);
-  if (have < 50) todo.push(['Get email addresses', `${have} of your ${all.length.toLocaleString('en-US')} leads ${have === 1 ? 'has' : 'have'} one. The rest are for calling.`, `<button class="sm" data-act="rcFind" ${R.busy || !K.cap.web ? 'disabled' : ''}>${R.busy === 'find' ? spin('Searching…') : 'Find 10'}</button>`]);
-  if (!todo.length) return '';
-  return `<section class="card rcready"><h2>Before you send</h2>${todo.map(([t, d, b]) => `<div class="rcrow"><div><b>${esc(t)}</b><p class="small mute">${esc(d)}</p></div>${b}</div>`).join('')}${R.finding ? `<p class="small mute" style="margin-bottom:0">Looking for ${esc(R.finding)}. This takes about a minute.</p>` : ''}</section>`;
+const HOW = `<details class="plain"><summary>How to get one</summary><ol class="rcsteps">
+  <li>Buy a second domain close to your name, only for cold email. If it ever gets marked as spam, your main one is safe.</li>
+  <li>Start Google Workspace on it. The cheapest plan with one address is enough.</li>
+  <li>Do Google's steps for SPF, DKIM and DMARC. Without those three your emails land in spam.</li>
+  <li>In claude.ai open Settings, then Connectors, and connect Gmail with the new address.</li>
+  <li>Put it on the Setup tab here, under “Send cold email from”.</li></ol></details>`;
+/* the steps still open before anything can go out, and the one for getting addresses. Rows for the card in mailer.js */
+function todo() {
+  const st = S.settings, all = K.leads(), have = all.filter(l => emailOk(l.email)).length, must = [], w = want(), setup = '<a class="btn sm" href="#setup">Open Setup</a>';
+  const row = ([t, d, b, more]) => `<div class="rcrow"><div><b>${esc(t)}</b><p class="small mute">${esc(d)}</p></div>${b}${more ? `<div class="rcmore">${more}</div>` : ''}</div>`;
+  if (!w || free(w)) must.push(['Get a mailbox on your own domain', `${w ? `${w} is a free one. ` : ''}Google doesn't allow cold email from a free Gmail and can close it for good.`, setup, HOW]);
+  else if (wrong()) must.push([`Connect ${w}`, `Claude is connected to ${conn()}. Switch it in claude.ai under Settings, then Connectors.`, `<button class="sm" data-act="rcBox">Check again</button>`]);
+  if (!st.address) must.push(['Add a mailing address', 'The law wants one in every cold email. A PO box works.', setup]);
+  return { todo: must.map(row).join(''), find: have >= 50 ? '' : row(['Get email addresses', `${have} of your ${all.length.toLocaleString('en-US')} leads ${have === 1 ? 'has' : 'have'} one. The rest are for calling.`, `<button class="sm" data-act="rcFind" ${R.busy || !K.cap.web ? 'disabled' : ''}>${R.busy === 'find' ? spin('Searching…') : 'Find 10'}</button>`]) + (R.finding ? `<p class="small mute" style="margin-bottom:0">Looking for ${esc(R.finding)}. This takes about a minute.</p>` : '') };
 }
 function draft(l) {
   const t = textOf(l), id = esc(l.id), src = safeUrl(l.prep.mail.src);
@@ -353,13 +363,14 @@ function draft(l) {
     <p class="small mute">To ${esc(l.email)}${src ? ` · <a href="${esc(src)}" target="_blank" rel="noopener">where they publish it</a>` : ''}</p>
     <label class="sr" for="rcs_${id}">Subject</label><input id="rcs_${id}" data-rce="subject" data-id="${id}" value="${esc(t.subject)}">
     <label class="sr" for="rct_${id}">Message</label><textarea id="rct_${id}" rows="8" data-rce="body" data-id="${id}">${esc(t.body)}</textarea>
+    ${K.mailer?.goesOn(l) ? `<p class="small">Goes out by itself from ${esc(K.mailer.goesOn(l))} on, unless you skip it.</p>` : ''}
     <div class="row"><button class="go" data-act="rcOk" data-id="${id}">Approve</button><button data-act="rcSkip" data-id="${id}">Skip</button></div></article>`;
 }
 function approvals() {
-  const a = waiting(), more = a.length - R.show;
-  if (!a.length) return `<section class="card rco1"><h2>Waiting for your OK</h2><p class="mute" style="margin-bottom:0">Nothing right now. When your booking agents write to a business, the email lands here first. You read it, change it if you want, and approve it.</p></section>`;
-  return `<section class="card rco1"><div class="spread"><h2>${plural(a.length, 'email')} waiting for your OK</h2>${a.length > 1 ? `<button class="sm" data-act="rcAll">Approve all ${a.length}</button>` : ''}</div>
-    <p class="small mute">Your mailing address and the “reply stop” line go under each one. Follow-ups come from the campaign.</p>
+  const a = waiting(), more = a.length - R.show, own = K.mailer?.on();
+  if (!a.length) return `<section class="card rco1"><h2>${own ? 'Written and next up' : 'Waiting for your OK'}</h2><p class="mute" style="margin-bottom:0">Nothing right now. When KBP HQ writes to a business, the email lands here first. ${own ? 'You have until the next workday to change it or skip it.' : 'You read it, change it if you want, and approve it.'}</p></section>`;
+  return `<section class="card rco1"><div class="spread"><h2>${own ? `${plural(a.length, 'email')} written and next up` : `${plural(a.length, 'email')} waiting for your OK`}</h2>${a.length > 1 ? `<button class="sm" data-act="rcAll">Approve all ${a.length}</button>` : ''}</div>
+    <p class="small mute">${own ? 'Change the words or press Skip. Approve lets one go out today already. ' : ''}Your mailing address and the “reply stop” line go under each one. Follow-ups come from the campaign.</p>
     ${a.slice(0, R.show).map(draft).join('')}${more > 0 ? `<button data-act="rcMore">Show ${Math.min(more, 6)} more</button>` : ''}</section>`;
 }
 function queue(c) {
@@ -368,10 +379,10 @@ function queue(c) {
   const stop = !st.address ? 'Sending is off until your mailing address is in Setup.' : !S.me ? 'Pick your name at the top right first.' : wrong() ? `Sending is off while Claude is connected to ${conn()}.` : '';
   return `<section class="card rco2"><div class="spread"><h2>Send from Gmail</h2><span class="pill ${left ? 'ok' : 'warn'}">${cap - left} of ${cap} today</span></div>
     <p class="rcnum">${due.length}<span>${due.length === 1 ? 'email is' : 'emails are'} ready</span></p>
-    ${stop ? `<p class="note warn">${esc(stop)}</p>` : ''}
+    ${stop ? `<p class="note warn">${esc(stop)}</p>` : n && free(want()) ? `<p class="note warn">${esc(want())} is a free mailbox. Google's rules don't allow cold email from one, and it can close the account.</p>` : ''}
     <div class="row"><button class="go" data-act="sendBatch" ${M.busy || stop || !n ? 'disabled' : ''}>${M.busy ? spin('Working…') : n ? `${verb} the next ${n}` : `Nothing to ${verb.toLowerCase()}`}</button>${M.busy ? '<button data-act="stopBatch">Stop</button>' : ''}${open ? `<button data-act="aiOpeners" ${M.aiBusy || !K.cap.sample ? 'disabled' : ''}>${M.aiBusy ? spin('Writing…') : `Write ${plural(open, 'first line')} with AI`}</button>` : ''}</div>
     ${M.msg ? `<p class="note" style="margin-top:12px">${esc(M.msg)}</p>` : ''}
-    <p class="small mute">One goes out every 10 to 20 seconds, first emails and follow-ups together. They stop by themselves when somebody answers.</p>
+    <p class="small mute">${K.mailer?.on() ? 'These go out by themselves. Press the button only if you don\'t want to wait. ' : 'One goes out every 10 to 20 seconds, first emails and follow-ups together. '}They stop by themselves when somebody answers.</p>
     ${next ? `<details class="plain"><summary>See the next one, to ${esc(due[0].l.name)}</summary><div class="pre" style="margin-top:8px"><b>${esc(next.subject)}</b>\n\n${esc(next.body)}</div></details>` : ''}</section>`;
 }
 function picker(c) {
@@ -407,7 +418,7 @@ function working(all) {
 function agents() {
   const d = Object.values(S.prep).filter(x => x.run && typeof x.run === 'object').sort((a, b) => (num(b.at) || 0) - (num(a.at) || 0))[0], r = d?.run, n = k => num(r?.[k]) || 0;
   return `<section class="card rco5"><h2>Your booking agents</h2>${r ? `<p>Last run ${esc(fmtWhen(d.at))}: ${esc([`${n('looked')} looked up`, n('calls') && `${n('calls')} ready to call`, n('emails') && `${plural(n('emails'), 'email')} written`, n('closed') && `${n('closed')} closed down`, n('booked') && `${plural(n('booked'), 'meeting')} booked`].filter(Boolean).join(', '))}.</p>${r.note ? `<p class="small mute">${esc(String(r.note).slice(0, 300))}</p>` : ''}` : '<p class="mute">They look up your next best businesses, write each one a call opener and an email, check every fact, and leave the work here. Ask Claude to book you meetings and they start.</p>'}
-    <p class="small mute" style="margin-bottom:0">They never call, text or send a cold email. You do that part.</p></section>`;
+    <p class="small mute" style="margin-bottom:0">They only find and write. They never call, text or email anybody.</p></section>`;
 }
 function messages(c) {
   const all = camps(), busy = R.busy === 'b';
@@ -429,14 +440,15 @@ function recent() {
 const RULES = `<details class="sec"><summary>The rules this follows, and why texting isn't here</summary><ul>
   <li><b>No cold texts.</b> A marketing text to somebody who never agreed to it can cost $500 to $1,500, and phone carriers shut the number off. Text people only after they talk to you.</li>
   <li><b>No automated DMs.</b> Facebook and Instagram only let software answer people who wrote first. A ban there could take your clients' ads down too.</li>
+  <li><b>Not from a free Gmail.</b> Google's rules bar cold email from those, and the account can be closed. Use a mailbox on your own domain.</li>
   <li><b>Every email carries</b> your real postal address and a way to say stop. Anyone who says stop goes on the do-not-email list for good, by itself.</li>
   <li><b>Small batches.</b> Hundreds of near-identical emails from one Gmail get the account shut. That's what several inboxes and a sending tool are for.</li>
   <li><b>Say one true thing about their business.</b> Generic emails mostly get ignored.</li></ul></details>`;
 K.views.email = () => {
   if (K.cap.db && !(S.loaded.leads && S.loaded.stock && S.loaded.campaigns)) return '<h1>Mass outreach</h1><div class="empty" style="margin-top:16px"><h3><span class="spin"></span> Loading your outreach…</h3></div>';
   const c = camp(), all = records();
-  return `<h1>Mass outreach</h1>${tabs('email')}<p class="mute rcsub">Calls and emails that turn into meetings. No email goes out until you press send.</p>
-    ${band('email', all)}${ready()}<div class="rccols"><div>${approvals()}${agents()}${working(all)}</div><div>${queue(c)}${picker(c)}${volume(c)}</div></div>${messages(c)}${recent()}${RULES}`;
+  return `<h1>Mass outreach</h1>${tabs('email')}<p class="mute rcsub">Calls and emails that turn into meetings.${K.mailer?.on() ? '' : ' No email goes out until you press send or turn on “Sends on its own”.'}</p>
+    ${band('email', all)}${K.mailer?.card(todo()) || ''}<div class="rccols"><div>${approvals()}${agents()}${working(all)}</div><div>${queue(c)}${picker(c)}${volume(c)}</div></div>${messages(c)}${recent()}${RULES}`;
 };
 
 /* ---------- buttons and fields ---------- */
@@ -458,6 +470,7 @@ K.change.push(el => {
   if (el.id === 'rcback') { bringBack(el.files?.[0]).catch(e => { R.busy = ''; toast(e.message, true); }); el.value = ''; return true; }
   if (d.rcp) { R.pick[d.rcp] = d.rcp === 'n' ? num(el.value) || 25 : el.value; K.refresh(); return true; }
   if (d.cb) { const c = camp(); if (c?.b) K.saveDoc('campaigns', c.id, { b: { ...c.b, [d.cb]: el.value } }); return true; }
+  if (d.rce) { const l = S.leads[d.id]; if (l?.prep?.mail) K.saveDoc('leads', d.id, { mailEdit: { at: l.prep.mail.at, ...textOf(l) } }); } // it may go out later, from another device
   return !!(d.rce || d.rcb); // kept as they type
 });
 document.addEventListener('input', e => {
@@ -472,7 +485,7 @@ K.hotMods.outreach = { save: () => ({ cut: R.cut, edit: R.edit, show: R.show, bo
 const bookedOn = (how, since) => Object.values(S.leadDocs).filter(l => !l.gone).map(l => ({ l, b: booking(l) })).filter(x => x.b?.how === how && !x.b.call && !num(x.l.booked?.made) && x.b.at >= since);
 function numbers() {
   const all = records(), mail = all.filter(x => x.ch === 'email'), show = x => ({ name: x.k, businesses: x.n, answered: x.got, interested: x.hot, meetings: x.booked, clients: x.signed, dollars_a_month: x.mrr });
-  return { verdict: verdict(mail, all), by_message: groups(all, 'msg').map(show), by_trade: groups(all, 'trade').slice(0, 8).map(show), by_person: groups(all, 'who').map(show), waiting_for_ok: waiting().length, ready_to_send: K.sum(camps(), c => K.dueList(c).length), leads_with_an_email: K.leads().filter(l => emailOk(l.email)).length, sending_blocked_by: [!S.settings.address && 'no mailing address in Setup', wrong() && `Claude is connected to ${conn()} instead of ${want()}`].filter(Boolean) };
+  return { verdict: verdict(mail, all), by_message: groups(all, 'msg').map(show), by_trade: groups(all, 'trade').slice(0, 8).map(show), by_person: groups(all, 'who').map(show), waiting_for_ok: waiting().length, ready_to_send: K.sum(camps(), c => K.dueList(c).length), leads_with_an_email: K.leads().filter(l => emailOk(l.email)).length, sends_on_its_own: K.mailer?.numbers() || null, sending_blocked_by: [free(want()) && `${want()} is a free mailbox, and Google's rules bar cold email from those. They need one on their own domain`, !S.settings.address && 'no mailing address in Setup', wrong() && `Claude is connected to ${conn()} instead of ${want()}`].filter(Boolean) };
 }
-K.reach = { numbers, records, booking, handed, wrongBox, wrong, conn, want, versions, offer, openTimes, sayTime, bookBox, tabs, band, readResults, better, bookedOn, waiting };
+K.reach = { numbers, records, booking, handed, wrongBox, wrong, conn, want, free, camps, campId, seqFor, versions, offer, openTimes, sayTime, bookBox, tabs, band, readResults, better, bookedOn, waiting };
 });
