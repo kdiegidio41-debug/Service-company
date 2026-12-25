@@ -97,12 +97,12 @@ function alerts() {
     const e = K.care?.trialEnd(c), o = { act: e?.act || 'openClient', id: c.id, label: e?.label || 'Open' }; // what there is to show for it comes before the bill
     if (K.ads?.waits(c)) out.push({ ...o, tone: 'info', text: `${c.name}'s free trial starts the day their ads go on${K.ads.day(c) ? `, planned for ${K.ads.day(c)}` : ''}.` });
     else if (left == null) out.push({ ...o, tone: 'warn', text: `${c.name}'s free trial has no end date. Set one so it doesn't become a free month.` });
-    else if (left < 0) out.push({ ...o, tone: 'bad', text: `${c.name}'s free trial ended ${plural(-left, 'day')} ago. ${e?.text || 'Charge them or have the talk today.'}` });
-    else if (left === 0) out.push({ ...o, tone: 'bad', text: `${c.name}'s free trial ends today. ${e?.text || 'Send the payment link.'}` });
-    else if (left <= 2) out.push({ ...o, tone: 'warn', text: `${c.name}'s free trial ends ${left === 1 ? 'tomorrow' : 'in 2 days'}. ${e?.text || 'Have the payment link ready.'}` });
+    else if (left < 0) out.push({ ...o, tone: 'bad', text: `${c.name}'s free trial ended ${plural(-left, 'day')} ago. ${e?.text || (K.deb?.hold(c) ? '' : 'Charge them or have the talk today.')} ${K.deb?.hold(c) || ''}`.trim() });
+    else if (left === 0) out.push({ ...o, tone: 'bad', text: `${c.name}'s free trial ends today. ${e?.text || (K.deb?.hold(c) ? '' : 'Send the payment link.')} ${K.deb?.hold(c) || ''}`.trim() });
+    else if (left <= 2) out.push({ ...o, tone: 'warn', text: `${c.name}'s free trial ends ${left === 1 ? 'tomorrow' : 'in 2 days'}. ${e?.text || 'Have the payment link ready.'} ${K.deb?.hold(c) || ''}`.trim() });
     else out.push({ ...o, tone: 'info', text: `${c.name}'s free trial ends ${fmtDate(c.trialEnds)}, in ${left} days.` });
   }
-  out.push(...(K.ads?.alerts() || []), ...(K.care?.alerts() || []));
+  out.push(...(K.deb?.alerts() || []), ...(K.ads?.alerts() || []), ...(K.care?.alerts() || []));
   for (const l of unready().slice(0, 2)) out.push({ tone: 'warn', act: 'auditFor', id: l.id, label: 'Make them', text: `Your call with ${l.askFor ? `${l.askFor} from ` : ''}${l.name} is ${callWhen(l)}, and their two ads aren't made yet.` });
   const fb = new Set((K.groups?.onUs() || []).map(l => l.id));
   for (const [v, label, did, r] of [['groups', 'Answer', 'answered on Facebook', replied().filter(l => fb.has(l.id))], ['inbox', 'Replies', 'replied', replied().filter(l => !fb.has(l.id))]]) if (r.length) out.push({ tone: 'warn', act: 'jvGo', v, label, text: `${plural(r.length, 'lead')} ${did} and ${r.length === 1 ? 'is' : 'are'} waiting on you: ${r.slice(0, 3).map(l => l.name).join(', ')}.` });
@@ -123,6 +123,7 @@ function nextMove() {
   const e = t && K.care?.trialEnd(t.c)?.kind;
   if (e === 'never' || e === 'blind') return `Top priority: ${t.c.name}. The free trial is over and there are no results to show for it. ${e === 'never' ? 'Get the ads on and move the end date.' : 'Get into their ad account today.'}`;
   if (e === 'quiet') return `Top priority: call ${t.c.name}. The free trial is over and nobody reached out from the ads, so talk before you ask for money.`;
+  if (t && K.deb?.hold(t.c)) return `${t.c.name}'s free days are over, but don't charge yet. Deborah has a few things to clear first, so go through her list today.`;
   if (t) return `Top priority: get ${t.c.name}'s card on file today. ${e === 'ready' ? 'Their results are written up, so send those first.' : e === 'check' ? 'Check their ads first, so you can show what they did.' : 'Nothing else matters as much.'}`;
   const r = replied()[0];
   if (r) return LIB.tries(r) && !onFb(r) ? `Call ${r.name} again first. They wrote back to you, and you haven't reached them yet.` : `Answer ${r.name} first. A warm reply goes cold in a day.`;
@@ -216,6 +217,7 @@ ${tools ? `- Use your tools to look things up and to make changes. Never guess a
 ${tools ? `- Leads from a client's ads belong to the client. check_client_leads shows who filled in the form. Tell the user to get the name to the owner right away, because the first few minutes matter most. Never offer to contact those people yourself.
 - Every client with ads running gets a short report each Monday, and a summary the day before a free trial ends. prepare_client_report writes it from Facebook's real numbers and shows it as a card: never write one yourself or change its numbers. If nobody reached out, say so and tell the user to call the owner. When the owner says how many turned into jobs, save it with log_client_jobs.
 ` : ''}- Writing ads: 2 short versions with only what the client can back up. No invented prices, guarantees, reviews or results. The ad budget goes on the client's own card and ad account, never the agency's. Give a new ad about a week before judging it, and say plainly when the numbers are bad.
+- Deborah keeps the agency's money: payments, costs, taxes, due dates, and whether a client may be charged. ${tools ? 'Call check_the_books before you say anything about those, and only use its numbers.' : 'Send money questions to the Deborah tab.'} Never tell anybody to send a payment link or charge a client unless she has ok_to_charge for them. Logging money happens with her, on the Deborah tab. Never ask for or repeat a Social Security, card or bank number.
 - Cold email can go out by itself: Mass outreach tab, Email, "Sends on its own". It needs a mailbox on their own domain (Google bars cold email from a free Gmail), that mailbox connected to Claude, and a mailing address. Then it sends while KBP HQ is open. Only the user can turn it on, there.
 - Stay legal: cold emails need the postal address and an opt-out line (added automatically for leads). Never suggest bought email lists, robocalls or AI voice calls to prospects (illegal without consent under the TCPA). Never promise a client results or a number of leads.
 - Now: ${d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}, ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} (${today()}). Use YYYY-MM-DD dates in tools.
@@ -305,7 +307,7 @@ function clientOut(c) {
   return { id: c.id, name: c.name, status: c.status, price: num(c.price), started: c.start || '', trial_ends: c.trialEnds || (K.ads?.waits(c) ? 'not started: it starts the day their ads go on' : ''), ...(K.ads?.day(c) ? { ads_planned_for: c.goLive } : {}), trial_days_left: c.status === 'Trial' && c.trialEnds ? dayDiff(c.trialEnds) : null, contact: c.contact || '', phone: c.phone || '', email: c.email || '', has_payment_link: !!c.stripe, ads: K.ads?.line(c).replace('Ads: ', '') || '', open_requests: Object.values(S.tickets).filter(t => t.clientId === c.id && t.status !== 'Done').map(t => ({ id: t.id, request: t.title, status: t.status })), checklist_done: `${Object.values(c.checks?.[mk] || {}).filter(Boolean).length} of ${dl.length}`, ...(K.launch ? K.launch.out(c) : {}) };
 }
 
-const BUSY = { search_leads: 'Searching your leads', run_outbound: 'Checking who\'s open', outreach_results: 'Adding up your outreach', dashboard_numbers: 'Pulling your numbers', get_lead: 'Opening the lead', log_call: 'Logging the call', update_lead: 'Updating the lead', add_lead: 'Adding the lead', list_clients: 'Checking your clients', update_client: 'Updating the client', add_client: 'Adding the client', log_client_request: 'Logging the request', close_client_request: 'Updating the request', check_client_ads: 'Reading their ads on Facebook', start_new_ad: 'Opening the new-ad form', change_client_ads: 'Getting the change ready', check_client_leads: 'Reading who came in', prepare_client_report: 'Writing their report', log_client_jobs: 'Saving their jobs', add_reminder: 'Setting a reminder', list_reminders: 'Checking reminders', complete_reminder: 'Checking it off', prepare_email: 'Writing the email', add_calendar_event: 'Getting the calendar event ready', check_calendar: 'Reading your calendar', check_email_replies: 'Checking Gmail for replies', search_email: 'Searching your email', read_email: 'Reading that email', find_new_leads: 'Starting the lead search', import_leads_sheet: 'Starting the import', remember: 'Saving that', open_in_app: 'Opening it' };
+const BUSY = { search_leads: 'Searching your leads', run_outbound: 'Checking who\'s open', outreach_results: 'Adding up your outreach', dashboard_numbers: 'Pulling your numbers', get_lead: 'Opening the lead', log_call: 'Logging the call', update_lead: 'Updating the lead', add_lead: 'Adding the lead', list_clients: 'Checking your clients', update_client: 'Updating the client', add_client: 'Adding the client', log_client_request: 'Logging the request', check_client_ads: 'Reading their ads on Facebook', start_new_ad: 'Opening the new-ad form', change_client_ads: 'Getting the change ready', check_client_leads: 'Reading who came in', prepare_client_report: 'Writing their report', log_client_jobs: 'Saving their jobs', add_reminder: 'Setting a reminder', list_reminders: 'Checking reminders', complete_reminder: 'Checking it off', prepare_email: 'Writing the email', add_calendar_event: 'Getting the calendar event ready', check_calendar: 'Reading your calendar', check_email_replies: 'Checking Gmail for replies', search_email: 'Searching your email', read_email: 'Reading that email', find_new_leads: 'Starting the lead search', import_leads_sheet: 'Starting the import', remember: 'Saving that', open_in_app: 'Opening it' };
 function toolsFor(m) {
   const T = [];
   const add = (name, description, properties, required, execute) => T.push({ name, description, inputSchema: { type: 'object', properties, required }, execute: async (i, ctx) => { m.working = BUSY[name] || 'Working'; paintSoon(); try { return await execute(i || {}, ctx); } finally { m.working = ''; paintSoon(); } } });
@@ -338,6 +340,9 @@ function toolsFor(m) {
 
   add('dashboard_numbers', 'The business numbers: MRR, ARR, goal, change in the last 7 days, new clients this week, paying clients, free trials with days left, and the last 7 days of calls, answers and meetings for each person.',
     {}, [], () => { const n = K.dash.numbers(); return { mrr: n.mrr, arr: n.arr, goal: n.goal, clients_needed: n.need, mrr_change_7_days: n.gain, new_clients_7_days: n.fresh.map(c => c.name), paying_clients: n.paying.map(c => c.name), free_trials: n.trials.map(t => ({ name: t.c.name, price: num(t.c.price), ends: t.c.trialEnds || (K.ads?.waits(t.c) ? 'not started: it starts the day their ads go on' : ''), days_left: t.left, has_payment_link: !!t.c.stripe })), last_7_days: { ...n.week, trials_started: n.started, started_paying: n.paid, booked_by_email: n.mailed.length, emails_sent: n.sent, messaged_on_facebook: n.fbMsgs, booked_on_facebook: n.onFb.length, booked_on_our_page: n.page.length, page_bookings_came_from: n.from }, by_person: n.by.map(p => ({ name: p.n, today: p.today, target: p.target, calls_7_days: p.calls, answered: p.answered, booked: p.booked })), open_client_requests: n.open.length }; });
+
+  add('check_the_books', 'What Deborah, who keeps the money, has: what KBP took in, what is set aside and still owed for taxes, due dates, what still blocks taking payments, and for each client whether they may be charged and when the next payment is due.',
+    {}, [], () => K.deb ? K.deb.facts() : { note: 'Not available in this view.' });
 
   add('get_lead', 'Get one lead in full: contact details, status, owner, next follow-up, why they are worth calling, notes and the last 8 history entries.',
     { id: { type: 'string', description: 'Lead id, or the exact business name' } }, ['id'],
@@ -447,26 +452,23 @@ function toolsFor(m) {
       return { ok: true, client: clientOut(S.clients[id]), mrr: mrr() };
     });
 
-  add('log_client_request', 'Log something a client asked for: a change, a question or a complaint. It stays under "Needs you" until it is closed.',
-    { client_id: { type: 'string', description: 'Client id, or the exact business name' }, request: { type: 'string', description: 'What they want, one short line' }, detail: { type: 'string' }, channel: { type: 'string', enum: ['Call', 'Text', 'Email', 'In person'] } }, ['client_id', 'request'],
+  add('log_client_request', 'Log something a client asked for: a change, a question or a complaint. It stays under "Needs you" until it is closed. To mark one as done, or as waiting on the client, pass its id from list_clients with a status and nothing else is needed.',
+    { client_id: { type: 'string', description: 'Client id, or the exact business name' }, request: { type: 'string', description: 'What they want, one short line' }, detail: { type: 'string' }, channel: { type: 'string', enum: ['Call', 'Text', 'Email', 'In person'] }, id: { type: 'string', description: 'Only for a request that is already logged' }, status: { type: 'string', enum: ['Done', 'Waiting on client'] }, what_we_did: { type: 'string' } }, [],
     i => {
+      if (i.id) {
+        const t = S.tickets[str(i.id, 60)]; if (!t) throw new Error('No request with that id. Use list_clients to find it.');
+        const status = i.status === 'Waiting on client' ? i.status : 'Done', patch = { status };
+        if (i.what_we_did) patch.reply = str(i.what_we_did, 1500);
+        const prev = before('tickets', t.id, Object.keys(patch));
+        K.saveDoc('tickets', t.id, patch);
+        did(m, `${status === 'Done' ? 'Done' : 'Waiting on the client'}: ${t.title}`, [{ col: 'tickets', id: t.id, prev }], { kind: 'client', id: t.clientId });
+        return { ok: true };
+      }
       const c = findClient(i.client_id), title = str(i.request, 160); if (!title) throw new Error('Say what they asked for.');
       const id = 't' + K.rid();
       K.saveDoc('tickets', id, { clientId: c.id, title, detail: str(i.detail, 1500), channel: ['Call', 'Text', 'Email', 'In person'].includes(i.channel) ? i.channel : 'Call', status: 'Open', by: me() }, true);
       did(m, `Logged a request from ${c.name}: ${title}`, [{ col: 'tickets', id, created: true }], { kind: 'client', id: c.id });
       return { ok: true, id };
-    });
-
-  add('close_client_request', 'Mark a client request as done, or as waiting on the client. Get the request id from list_clients.',
-    { id: { type: 'string' }, status: { type: 'string', enum: ['Done', 'Waiting on client'] }, what_we_did: { type: 'string' } }, ['id'],
-    i => {
-      const t = S.tickets[str(i.id, 60)]; if (!t) throw new Error('No request with that id. Use list_clients to find it.');
-      const status = i.status === 'Waiting on client' ? i.status : 'Done', patch = { status };
-      if (i.what_we_did) patch.reply = str(i.what_we_did, 1500);
-      const prev = before('tickets', t.id, Object.keys(patch));
-      K.saveDoc('tickets', t.id, patch);
-      did(m, `${status === 'Done' ? 'Done' : 'Waiting on the client'}: ${t.title}`, [{ col: 'tickets', id: t.id, prev }], { kind: 'client', id: t.clientId });
-      return { ok: true };
     });
 
   add('check_client_ads', 'Read a client\'s Facebook and Instagram ads right now: which campaigns are on, the daily budgets, spend, leads and calls for the last 7 and 14 days, whether their card is on the ad account, and any change waiting for approval. Takes up to a minute. Use it before saying how their ads are doing.',
@@ -639,8 +641,8 @@ function toolsFor(m) {
       return { ok: true };
     });
 
-  add('open_in_app', 'Open a lead or client\'s details, or go to a screen: dashboard (MRR, ARR, clients this week, updates), outbound (call the businesses that are open now), find (lead finder and import), leads, audit (ad plan for a meeting: two ads you\'d run for them; pass a lead id to preselect it), groups (mass outreach on Facebook: find owners in groups, messages to send, who answered), email (mass outreach by email: waiting for an OK, sending, and results), inbox (replies), clients, setup.',
-    { what: { type: 'string', enum: ['lead', 'client', 'screen'] }, id: { type: 'string' }, screen: { type: 'string', enum: ['dashboard', 'outbound', 'find', 'leads', 'audit', 'groups', 'email', 'inbox', 'clients', 'setup'] } }, ['what'],
+  add('open_in_app', 'Open a lead or client\'s details, or go to a screen: deborah (the money: payments, costs, taxes, who may be charged), dashboard (MRR, ARR, clients this week, updates), outbound (call the businesses that are open now), find (lead finder and import), leads, audit (ad plan for a meeting: two ads you\'d run for them; pass a lead id to preselect it), groups (mass outreach on Facebook: find owners in groups, messages to send, who answered), email (mass outreach by email: waiting for an OK, and sending), engine (results of the outreach: who was contacted, who answered, meetings, by day and by trade), inbox (replies), clients, setup.',
+    { what: { type: 'string', enum: ['lead', 'client', 'screen'] }, id: { type: 'string' }, screen: { type: 'string', enum: ['deborah', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'groups', 'email', 'engine', 'inbox', 'clients', 'setup'] } }, ['what'],
     i => {
       if (i.what === 'lead') { const l = findLead(i.id); setTimeout(() => K.openDrawer('lead', l.id), 50); return { ok: true }; }
       if (i.what === 'client') { const c = findClient(i.id); setTimeout(() => K.openDrawer('client', c.id), 50); return { ok: true }; }
@@ -650,6 +652,7 @@ function toolsFor(m) {
       return { ok: true, note: 'Opening it. The chat is kept for when they come back.' };
     });
 
+  // keep it at 32: a view may take no more, and then the last ones here are gone without a word. Fold a new one into one that's there.
   return cap.maxTools ? T.slice(0, cap.maxTools) : T;
 }
 
@@ -1189,7 +1192,7 @@ async function adsOut(id) {
 
 /* ---------- wiring into app.js ---------- */
 K.views.jarvis = vJarvis;
-K.jv = { goal, mrr, weekGain, trials, callsOn, plan, target, alerts, myTasks, clock12, prof, saveProf, tick, addr, once, mailOut, readMail: () => autoMail(true) }; // for outbound.js, dashboard.js, google.js, ads.js and care.js
+K.jv = { goal, mrr, weekGain, trials, callsOn, plan, target, alerts, myTasks, clock12, prof, saveProf, tick, addr, once, mailOut, readMail: () => autoMail(true), dict: () => cap.dict }; // for outbound.js, dashboard.js, google.js, ads.js and care.js
 Object.assign(K.acts, {
   jvBrief: brief,
   jvAsk: d => send(d.q),
@@ -1334,9 +1337,10 @@ if (use) {
   use('dictation').then(d => {
     cap.dict = d || null;
     if (d) {
-      d.onPartial(({ text }) => { J.partial = text; showDraft(); });
-      d.onFinal(({ text }) => { const sep = J.base && !/\s$/.test(J.base) && !/^\s/.test(text) ? ' ' : ''; J.base += sep + text; J.partial = ''; showDraft(); });
+      d.onPartial(({ text }) => { if (K.mic) { K.mic('partial', text); return; } J.partial = text; showDraft(); });
+      d.onFinal(({ text }) => { if (K.mic) { K.mic('final', text); return; } const sep = J.base && !/\s$/.test(J.base) && !/^\s/.test(text) ? ' ' : ''; J.base += sep + text; J.partial = ''; showDraft(); });
       d.onState(({ state, reason }) => {
+        if (K.mic) { K.mic('state', { state, reason }); return; } // Deborah is listening
         J.listening = state !== 'idle';
         setStatus(J.listening ? 'listening' : J.talking ? 'speaking' : J.busy ? 'thinking' : 'idle');
         if (state !== 'idle') { paintAsk(); return; }

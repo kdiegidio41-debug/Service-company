@@ -239,7 +239,7 @@ const range = r => r.from === r.to ? fmtDate(r.from) : `${fmtDate(r.from)} to ${
 const young = r => r.up < 7; // Facebook needs about a week before a quiet start means anything
 const HOLE = /\[[^\]\n]{4,}\]/; // something only the person knows, to fill in before it goes out
 function draft(c, r) {
-  const s = r.s, cash = n => A.cash(n, c.ads?.cur), trial = r.kind === 'trial', out = [hi(c), ''], price = num(c.price) || 0, link = K.safeUrl(c.stripe), big = n => n.toLocaleString('en-US');
+  const s = r.s, cash = n => A.cash(n, c.ads?.cur), trial = r.kind === 'trial', out = [hi(c), ''], price = num(c.price) || 0, link = K.deb?.hold(c) ? '' : K.safeUrl(c.stripe), big = n => n.toLocaleString('en-US');
   const end = trial ? `Your free trial ${left(c) < 0 ? 'ended' : 'ends'} ${new Date(c.trialEnds + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}` : '';
   const shown = s.views ? `${big(s.views)} times${s.clicks ? ` and tapped ${big(s.clicks)} times` : ''}` : '';
   if (r.got) {
@@ -264,7 +264,7 @@ function draft(c, r) {
 /* what the person sending it should know first */
 function advice(c, r) {
   const o = owner(c), trial = r.kind === 'trial';
-  if (r.got) return trial ? `This is the one that turns a free trial into a paying client. Send it, then call ${o} the same day.${K.safeUrl(c.stripe) ? '' : ' There\'s no payment link saved for them yet, so have one ready.'}` : '';
+  if (r.got) return trial ? `This is the one that turns a free trial into a paying client. Send it, then call ${o} the same day.${K.deb?.hold(c) ? ` ${K.deb.hold(c)}` : K.safeUrl(c.stripe) ? '' : ' There\'s no payment link saved for them yet, so have one ready.'}` : '';
   if (young(r)) return trial ? `Their ads have only been on for ${plural(r.up, 'day')}, so there's nothing to judge yet. Move the trial end before you ask for money.` : '';
   return trial ? `Nobody reached out, so don't ask for money with this one. Call ${o}, say what you'd change, and offer a few more days.` : `Nobody reached out. Call ${o} as well as sending this: bad news lands better by phone. Then change one thing this week, the offer, the photo or the button, and write it in.`;
 }

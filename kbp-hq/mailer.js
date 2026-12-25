@@ -77,7 +77,7 @@ function plan(at = new Date()) {
 function blocks() {
   const w = RC.want();
   if (!w || RC.free(w)) return `It needs a mailbox on your own domain. ${w ? `${w} is a free one, and Google doesn't allow cold email from those.` : 'Put its address on the Setup tab.'}`;
-  if (RC.wrong()) return `Claude is connected to ${RC.conn()}, not ${w}. Switch it in claude.ai under Settings, then Connectors.`;
+  if (RC.wrong()) return `Claude is connected to ${RC.conn()}, not ${w}. Switch it in claude.ai under Customize, then Connectors.`;
   return S.settings.address ? '' : 'Your mailing address is missing on the Setup tab. The law wants it in every cold email.';
 }
 const keep = patch => { S.mailer = { ...(S.mailer || {}), ...patch }; return K.put('meta/mailer', JSON.parse(JSON.stringify(S.mailer)), false); };
@@ -161,7 +161,7 @@ async function tick(now) {
 async function turnOn() {
   const w = RC.want(), n = RC.waiting().length;
   if (!S.me) { toast('Pick your name at the top right first.', true); return; }
-  if (!(await K.ask('Let KBP HQ send your cold emails?', `You get a test at ${w} first. Then they go out from there by themselves, while KBP HQ is open here.${n ? ` ${plural(n, 'written email')} ${n === 1 ? 'starts' : 'start'} going out on ${say(after(Date.now()))}, so read ${n === 1 ? 'it' : 'them'} before that and skip what you don't like.` : ''}`, 'Turn it on'))) return;
+  if (!(await K.ask('Let KBP HQ send your cold emails?', `You get a test at ${w} first. Then they go out from there by themselves, while KBP HQ is open here.${n ? ` ${plural(n, 'written email')} ${n === 1 ? 'starts' : 'start'} going out ${say(after(Date.now()))}, so read ${n === 1 ? 'it' : 'them'} before that and skip what you don't like.` : ''} Is the mailbox new? Then give it two weeks of normal mail first, so fewer of these land in spam.`, 'Turn it on'))) return;
   const bad = await RC.wrongBox() || blocks(); if (bad) { toast(bad, true); return; }
   try { await K.tool('Gmail', 'send_message', { to: [w], subject: 'Test from KBP HQ', body: `It works. Your cold emails go out from this address by themselves now, on workdays from 9 to 4:30 where the business is.\n\nThis is what stands under every one of them:${K.footer()}` }); }
   catch (e) { toast(e.message, true); return; }

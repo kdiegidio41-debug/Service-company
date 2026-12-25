@@ -36,8 +36,9 @@ const DEF = {
   skip: '' // never-call rules, one per line, like "PA: window, pressure wash"
 };
 const NUMS = ['price', 'goal', 'dailyCap', 'trialDays', 'callsPerMeeting', 'meetingsPerClient'];
-const VIEWS = ['jarvis', 'today', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'email', 'groups', 'inbox', 'clients', 'setup'];
-const COLS = ['leads', 'clients', 'tickets', 'campaigns', 'sends', 'suppress', 'tasks', 'events', 'people', 'stock', 'prep', 'batches', 'fbgroups'];
+const VIEWS = ['jarvis', 'deborah', 'today', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'email', 'groups', 'engine', 'inbox', 'clients', 'setup'];
+const COLS = ['leads', 'clients', 'tickets', 'campaigns', 'sends', 'suppress', 'tasks', 'events', 'people', 'stock', 'prep', 'batches', 'fbgroups', 'ledger', 'months', 'money'];
+const PRIVATE = new Set(['ledger', 'months', 'money']); // Deborah's records. The db rules only let the owner read them
 const NEWEST = { stock: 14, prep: 50 }; // batches kept on screen, newest first; a lead someone worked never drops out
 const PAGE = 50;
 
@@ -65,7 +66,7 @@ const emailOk = e => /^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(String(e || ''
 
 /* ---------- state ---------- */
 const S = {
-  leads: {}, clients: {}, tickets: {}, campaigns: {}, sends: {}, suppress: {}, tasks: {}, events: {}, people: {}, batches: {}, fbgroups: {}, memory: [],
+  leads: {}, clients: {}, tickets: {}, campaigns: {}, sends: {}, suppress: {}, tasks: {}, events: {}, people: {}, batches: {}, fbgroups: {}, ledger: {}, months: {}, money: {}, priv: false, memory: [],
   rev: 0, leadDocs: {}, stock: {}, prep: {}, books: [], auto: [], skipN: 0, // S.leads is built from these by mergeLeads
   settings: { ...DEF }, loaded: {}, dbErr: '', noDb: false, slow: false,
   me: lsGet('kbp.me') || '',
@@ -129,7 +130,7 @@ function subscribe() {
       if (!snap.metadata.fromCache) { S.loaded[c] = true; if (c === 'leads') { clearTimeout(timer); S.slow = false; } }
       hook(c); catchUp();
       refresh();
-    }, e => { S.dbErr = e?.code || 'error'; clearTimeout(timer); refresh(); });
+    }, e => { if (PRIVATE.has(c) && /denied|forbidden|unauth/i.test(e?.code || '')) { S.priv = true; refresh(); return; } S.dbErr = e?.code || 'error'; clearTimeout(timer); refresh(); });
   }
   cap.db.doc('meta/settings').onSnapshot(s => {
     S.settings = { ...DEF, ...(s.exists ? s.data() : {}) };
@@ -408,7 +409,7 @@ function flush() {
 document.addEventListener('focusout', () => setTimeout(() => { if ((pendMain || pendDrawer)) refresh(); }, 350));
 
 function renderNav() {
-  const cur = S.view === 'today' ? 'jarvis' : S.view === 'email' ? 'groups' : S.view; // two screens, one link
+  const cur = S.view === 'today' ? 'jarvis' : ['email', 'engine'].includes(S.view) ? 'groups' : S.view; // the tabs of Mass outreach share one link
   for (const a of $$('#nav a')) {
     const v = a.getAttribute('href').slice(1);
     if (v === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -439,7 +440,7 @@ function renderMain(force) {
   pendMain = false;
   const v = { today: vToday, find: vFind, leads: vLeads, audit: vAudit, inbox: vInbox, clients: vClients, setup: vSetup, ...K.views }[S.view] || vToday;
   let html;
-  try { html = (S.view === 'jarvis' ? '' : banner()) + v(); }
+  try { html = (S.view === 'jarvis' || S.view === 'deborah' ? '' : banner()) + v(); }
   catch (e) { console.error(e); html = `<div class="note bad"><b>This screen hit an error:</b> ${esc(e?.message || e)}. The other tabs still work.</div>`; }
   $('#main').innerHTML = html;
   if (S.view === 'leads') renderLeadRows();
@@ -1372,7 +1373,7 @@ function dClient(id) {
   <div class="kv">
     <label>Status<select data-cl="status" data-id="${esc(id)}">${CLIENT_ST.map(s => `<option ${s === c.status ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
     ${f('price', 'Price per month ($)', 'number', 'min="0"')}${f('start', 'Started', 'date')}${f('trialEnds', 'Trial ends', 'date')}${K.ads?.waits(c) ? f('goLive', 'Ads planned for', 'date') : ''}
-    ${f('name', 'Business name')}${f('trade', 'Trade')}${f('town', 'Town')}${f('contact', 'Contact name')}${f('phone', 'Phone', 'tel')}${f('email', 'Email', 'email')}${f('stripe', 'Stripe payment link', 'url')}
+    ${f('name', 'Business name')}${f('trade', 'Trade')}${f('town', 'Town')}${f('contact', 'Contact name')}${f('phone', 'Phone', 'tel')}${f('email', 'Email', 'email')}${f('stripe', 'Whop payment link', 'url')}
   </div>
   <label style="margin-top:10px">Notes<textarea data-cl="notes" data-id="${esc(id)}" placeholder="Which jobs they want more of, what they care about, what to avoid…">${esc(c.notes || '')}</textarea></label>
   <section class="sec"><h3>${esc(new Date().toLocaleDateString('en-US', { month: 'long' }))} checklist</h3><div class="grid" style="gap:6px;margin-top:8px">${dl.map((d, i) => `<label class="check"><input type="checkbox" data-ch="clientCheck" data-id="${esc(id)}" data-i="${i}" ${ch[i] ? 'checked' : ''}> ${esc(d)}</label>`).join('')}</div></section>
@@ -1562,7 +1563,7 @@ document.addEventListener('input', e => {
   if (el.dataset.in === 'q') { S.f.q = el.value; S.f.page = 0; renderLeadRows(); }
 });
 
-/* ---------- modules: what ads.js, jarvis.js, outbound.js, outreach.js, mailer.js, groups.js and dashboard.js may use and hook into ---------- */
+/* ---------- modules: what ads.js, jarvis.js, outbound.js, outreach.js, mailer.js, engine.js, groups.js and dashboard.js may use and hook into ---------- */
 const K = {
   S, LIB, cap, $, $$, esc, num, money, pad, ymd, today, monthKey, plural, fmtDate, fmtWhen, addDays, hash, rid, sum, lsGet, lsSet, emailOk, safeUrl,
   PEOPLE, STATUSES, GROUPS, CLIENT_ST, VIEWS,

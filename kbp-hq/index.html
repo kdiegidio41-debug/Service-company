@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KBP HQ</title>
-<meta name="claude:search" content="KBP HQ is an agency command center led by Jarvis, a chat and voice AI assistant that briefs the team, logs calls, tracks free trials, sets reminders and writes emails for approval. Outbound deals out the leads that are open for business right now across US time zones. Each client links to their Meta ads, which can be made, turned on and paused here. New leads from those ads are announced by name, and each client gets a weekly report. Also a dashboard with MRR and ARR, a lead finder and pipeline, outreach by email and in Facebook groups with follow-ups and results, client requests, ad plans and scripts.">
+<meta name="claude:search" content="KBP HQ is an agency command center led by two AI assistants. Jarvis briefs the team by chat or voice, logs calls, tracks free trials and writes emails for approval. Deborah keeps the money: payments, costs, tax estimates, due dates, and a check before any client is charged. Also a dashboard with MRR and ARR, a lead finder and pipeline, cold calls, outreach by email and in Facebook groups with results, and each client's Meta ads with weekly reports.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","menu-bar","shortcuts"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,7 +54,8 @@ nav a[aria-current=page]{opacity:1;background:var(--pink);color:#fff}
 nav b{background:#fff;color:var(--nav);border-radius:99px;font-size:12px;padding:0 7px;line-height:20px}
 .who{display:flex;align-items:center;gap:8px;margin-left:auto}
 .who select{background:#0f3a4d;border-color:#28566b;color:#fff;min-height:40px;padding:6px 10px;width:auto}
-@media(max-width:900px){.topin{gap:8px 14px}nav{order:3;flex-basis:100%}}
+@media(max-width:1120px){.topin{gap:8px 14px}nav{order:3;flex-basis:100%}}
+@media(min-width:901px){nav{gap:0}nav a{padding:10px 8px;font-size:14px}}
 claude-people,claude-share,claude-comment{--claude-color:#e4f3f8;--claude-background:#0f3a4d}
 main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,36px) max(16px,3vw) 80px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
@@ -536,6 +537,37 @@ button[data-act=gOn]{min-height:44px}
 .callink{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-weight:600;color:var(--info);text-decoration:underline}
 .calmore{margin:8px 0 0;font-size:14px;color:var(--mute)}
 .calbad{margin:8px 0 0;font-size:14px;color:var(--bad)}
+/* ---------- Mass outreach, results (engine.js) ---------- */
+.engpick{display:flex;width:fit-content;max-width:100%;margin:20px 0 12px;padding:3px;border-radius:12px;background:light-dark(#c5dfe9,#0c3242)}
+.engpick button{padding:8px 14px;font-size:15px;background:none;border-color:transparent}
+.engpick button[aria-pressed=true]{background:light-dark(#fff,#1f5469)}
+.engfig{margin:0;min-width:0}
+.engdots{position:relative}
+.engdots canvas{display:block;cursor:pointer}
+.engdots>i{position:absolute;pointer-events:none;border:2px solid #fff;border-radius:50%}
+.engdots>i[hidden]{display:none}
+.engkey{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;padding:0;font-size:14px;color:#cfe6ee}
+.engkey i{display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%}
+.engkey b{margin-left:3px;color:#fff;font-variant-numeric:tabular-nums}
+.engauto{display:grid;justify-items:start;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid rgb(255 255 255 / .16);font-size:15px;color:#cfe6ee}
+.engauto p{margin:0;max-width:50ch}
+.engauto a{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0;font-weight:600}
+.engnums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:16px;padding:0}
+.engnums>div{display:grid;gap:4px;align-content:start;padding:clamp(14px,2vw,20px)}
+.engnums>div+div{border-left:1px solid var(--line)}
+.engtr{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.engtr li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;font-size:15px}
+.engtr b{font-weight:600;font-variant-numeric:tabular-nums}
+.engbar{grid-column:1/-1;position:relative;height:12px}
+.engbar i{position:absolute;inset:0 auto 0 0;min-width:3px;border-radius:0 4px 4px 0;background:light-dark(#bcd3dc,#2f5a6d)}
+.engbar .on{background:light-dark(#257de0,#338ced)}
+.chart.eng{height:220px}
+.chart.eng .col path{fill:light-dark(#257de0,#338ced)}
+.chart.eng .col path.hit{opacity:.72}
+.feed.engfeed li{align-items:start}
+@media(max-width:900px){.engo1{order:1}.engo2{order:2}.engo3{order:3}.engfeed li:nth-child(n+7){display:none}}
+@media(max-width:820px){.engnums{grid-template-columns:repeat(2,minmax(0,1fr))}.engnums>div+div{border-top:1px solid var(--line)}.engnums>div:first-child{grid-column:1/-1}.engnums>div:nth-child(even){border-left:0}}
+@media(max-width:400px){.rctabs .btn{padding:8px 11px;gap:6px}.engpick button{padding:8px 11px}}
 /* ---------- Dashboard ---------- */
 .dbtop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr);gap:16px}
 @media(max-width:900px){.dbtop{grid-template-columns:minmax(0,1fr)}}
@@ -626,6 +658,82 @@ details.plain summary{font-size:14px;color:var(--mute)}
 .lnask .flab{margin:4px 0 -4px;font-size:15px;color:var(--ink)}
 .lntip{font-weight:400}
 .lnmath,.lnwatch{overflow-wrap:anywhere}
+
+/* ---------- Deborah ---------- */
+.dmband{background:radial-gradient(1100px 420px at 88% -12%,rgb(47 181 127 / .26),transparent 62%),radial-gradient(900px 520px at -5% 115%,rgb(95 182 214 / .16),transparent 60%),#06222e}
+.dmorb{--c1:#dcffee;--c2:#2fb57f;--c3:#0b4a33}
+.dmorb::after{border-color:rgb(47 181 127 / .6);border-left-color:transparent;border-top-color:transparent}
+.dmorb span{box-shadow:0 0 42px rgb(47 181 127 / .45),inset 0 -8px 18px rgb(0 0 0 / .35)}
+.dmband .chat{min-height:0;max-height:min(50vh,460px)}
+.dmband .chat[hidden]{display:none}
+.dmbar{display:flex;gap:3px;height:16px;margin:14px 0 12px}
+.dmbar i{min-width:4px;border-radius:4px}
+.dmbar .a,.dmleg .a{background:#5fb6d6}.dmbar .b,.dmleg .b{background:#ffbb5c}.dmbar .c,.dmleg .c{background:#58d6a0}.dmbar .d,.dmleg .d{background:#9dbfcb}
+.dmleg{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:15px}
+.dmleg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:baseline}
+.dmleg i{width:12px;height:12px;border-radius:4px}
+.dmleg b{color:#fff;font-variant-numeric:tabular-nums}
+.dmdate{font-size:26px}
+.dmwarn{margin:0;padding-left:1.1em;color:var(--warn);font-size:15px}
+.dmbody{padding-top:clamp(20px,3vw,30px)}
+.dmtabs{margin-bottom:18px}
+.dmcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.dmcols>div{display:grid;gap:18px}
+@media(max-width:900px){.dmcols{grid-template-columns:minmax(0,1fr)}}
+.dmbody .card>h2,.dmbody .card>.spread>h2{font-size:22px}
+.dmbody .card>h2,.dmbody .card>.spread{margin-bottom:12px}
+.dmbody h2+.dbneed,.dmbody h2+.dbrow,.dmbody .spread+.dbneed{border-top:0;padding-top:0}
+.dmbody .dbneed{align-items:start}
+.dmbody .dbneed>i{margin-top:8px}
+.dmsub{display:block;font-weight:400;white-space:normal}
+.dmclient+.dmclient{margin-top:18px;padding-top:18px;border-top:1.5px solid var(--line)}
+.dmclient h3{margin:0}
+.dmclient .lnsteps{margin-top:6px}
+.lnsteps .linkbtn{padding:4px 0;color:var(--info);text-decoration:underline;font-weight:600}
+.dmt{background:none;border-radius:0}
+.dmt th,.dmt td{padding:8px 0;background:none;font-size:15px;color:inherit;white-space:normal;vertical-align:top}
+.dmt th{font-weight:500;padding-right:12px}
+.dmt thead th{font-size:13px;color:var(--mute)}
+.dmt tfoot th,.dmt tfoot td{border-bottom:0;font-weight:700}
+.dmbody .r{text-align:right}
+.dmt .r,.dmbody .stack td.r b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dmt+.row,.dmt+.small{margin-top:12px}
+.dmt th,.dmbody td,.dmbody .dbneed>span,.dmband .hsm{overflow-wrap:anywhere}
+.dmbody .dmday{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:480px){.dmtabs{gap:5px}.dmtabs button{flex:1 1 auto;padding-inline:8px;font-size:14.5px}}
+.dmvoid td{opacity:.6}.dmvoid td b{text-decoration:line-through}
+.dmfind{margin-bottom:14px}
+.dmcard{margin-bottom:20px;border:2px solid var(--ok);display:grid;gap:16px}
+.dmcard>.spread{margin:0!important}
+.dmkind{align-items:center}
+.dmmore select{width:auto}
+.dmfields{align-items:start}
+.dmhint,.dmcard .note{margin:0}
+.dmcard .note+.note{margin-top:10px}
+.dmcard .note ul{margin:4px 0 0;padding-left:1.1em}
+.dmchecks{gap:22px}
+#dmchk:empty{display:none}
+.dmq{margin:0 0 14px;padding-left:1.25em;display:grid;gap:8px}
+.dmsrc{margin:8px 0 0;padding-left:1.1em;font-size:14px;display:grid;gap:4px}
+.dmfill{margin-top:16px;padding-top:16px;border-top:1.5px solid var(--line);display:grid;gap:14px}
+.dmfill p{margin:0}
+.dmfill fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0;padding:8px 14px 14px;display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.dmfill legend{font-weight:700;padding:0 6px}
+.dmfill fieldset p{grid-column:1/-1}
+@media(max-width:600px){.dmfill fieldset{grid-template-columns:1fr 1fr}.dmfill fieldset button{grid-column:1/-1}}
+.dmshare{display:flex;align-items:center;gap:6px;font-weight:500}
+.dmshare input{width:84px;min-height:40px;padding:6px 10px}
+#dmres{display:grid;gap:10px;margin-top:14px}
+#dmres:empty{display:none}
+#dmres button{justify-self:start}
+.note.ok{background:var(--oksoft)}
+.dmpaper h2{font-size:24px;margin-bottom:10px}
+.dmpaper h3{margin:22px 0 4px}
+.dmpaper ul{margin:4px 0 0;padding-left:1.2em}
+.dmpaper .dmt th,.dmpaper .dmt td{border-color:#d5e2e8}
+.dmline{padding:12px 16px;gap:0}
+.dmfoot{margin-top:22px}
+@media(max-width:600px){.dmkind{display:grid;grid-template-columns:1fr 1fr}.dmmore{grid-column:1/-1}.dmmore select{width:100%}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -635,6 +743,7 @@ details.plain summary{font-size:14px;color:var(--mute)}
     <a class="mark" href="#jarvis" aria-label="KBP HQ home"><span>KBP</span><i aria-hidden="true"></i><small>HQ</small></a>
     <nav id="nav" aria-label="Sections">
       <a href="#jarvis">Jarvis</a>
+      <a href="#deborah">Deborah</a>
       <a href="#dashboard">Dashboard</a>
       <a href="#outbound">Outbound</a>
       <a href="#leads">Leads</a>
@@ -658,14 +767,17 @@ details.plain summary{font-size:14px;color:var(--mute)}
 <div class="party" id="jvparty" hidden></div>
 <div id="toasts" aria-live="polite"></div>
 <script src="leadlib.js"></script>
+<script src="money.js"></script>
 <script src="jarvis.js"></script>
 <script src="google.js"></script>
 <script src="ads.js"></script>
 <script src="care.js"></script>
 <script src="launch.js"></script>
+<script src="deborah.js"></script>
 <script src="outbound.js"></script>
 <script src="outreach.js"></script>
 <script src="mailer.js"></script>
+<script src="engine.js"></script>
 <script src="groups.js"></script>
 <script src="dashboard.js"></script>
 <script src="app.js"></script>
