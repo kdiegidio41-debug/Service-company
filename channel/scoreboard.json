@@ -1,0 +1,40 @@
+{
+  "videos": {
+    "001-pool": {"kind": "home", "open": "day, cut open", "lines": 0, "len": 75.8, "voice": "George", "sound": false, "next": false},
+    "018-skyscraper": {"kind": "other", "open": "night", "lines": 2, "len": 66.4, "voice": "voice 1", "sound": false, "next": false},
+    "019-xmaslights": {"kind": "other", "open": "night", "lines": 3, "len": 41.0, "voice": "voice 1", "sound": false, "next": false},
+    "022-clawmachine": {"kind": "other", "open": "indoor, neon", "lines": 3, "len": 34.6, "voice": "voice 1", "sound": false, "next": false},
+    "013-chimney": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 53.8, "voice": "voice 1", "sound": false, "next": false},
+    "021-firesprinklers": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 35.8, "voice": "voice 3", "sound": true, "next": false},
+    "003-basement": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 57.8, "voice": "voice 3", "sound": true, "next": true}
+  },
+  "posts": [
+    {"id": "001-pool", "on": "instagram", "posted": "2026-12-22 13:41", "checks": [
+      {"at": "2026-12-25 10:05", "views": 1377, "reach": 1249, "skip": 34.7, "watch": 24, "likes": 33, "comments": 0, "shares": 2, "saves": 1}
+    ]},
+    {"id": "018-skyscraper", "on": "instagram", "posted": "2026-12-23 18:09", "checks": [
+      {"at": "2026-12-25 10:05", "views": 136, "reach": 120, "skip": 57.0, "watch": 12, "likes": 2, "comments": 0, "shares": 0, "saves": 0}
+    ]},
+    {"id": "019-xmaslights", "on": "instagram", "posted": "2026-12-23 21:04", "checks": [
+      {"at": "2026-12-25 10:05", "views": 144, "reach": 114, "skip": 54.3, "watch": 12, "likes": 2, "comments": 0, "shares": 0, "saves": 0}
+    ]},
+    {"id": "022-clawmachine", "on": "instagram", "posted": "2026-12-24 18:06", "checks": [
+      {"at": "2026-12-25 10:05", "views": 127, "reach": 116, "skip": 75.7, "watch": 5, "likes": 1, "comments": 0, "shares": 0, "saves": 0}
+    ]},
+    {"id": "013-chimney", "on": "instagram", "posted": "2026-12-24 21:04", "checks": [
+      {"at": "2026-12-25 10:05", "views": 1427, "reach": 1157, "skip": 28.3, "watch": 25, "likes": 37, "comments": 0, "shares": 1, "saves": 2}
+    ]},
+    {"id": "001-pool", "on": "tiktok", "posted": "2026-12-22 13:40", "checks": [
+      {"at": "2026-12-24 15:00", "views": 202, "watch": 15.0, "likes": 9, "comments": 1, "shares": 0}
+    ]},
+    {"id": "018-skyscraper", "on": "tiktok", "posted": "2026-12-23 16:05", "checks": [
+      {"at": "2026-12-24 15:00", "views": 208, "watch": 21.4, "likes": 11, "comments": 0, "shares": 0}
+    ]},
+    {"id": "019-xmaslights", "on": "tiktok", "posted": "2026-12-23 19:04", "checks": [
+      {"at": "2026-12-24 15:00", "views": 269, "watch": 14.5, "likes": 8, "comments": 0, "shares": 0}
+    ]}
+  ],
+  "followers": [
+    {"at": "2026-12-25 10:05", "instagram": 1}
+  ]
+}

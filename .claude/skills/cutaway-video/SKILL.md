@@ -25,38 +25,49 @@ and anything not pushed is lost. Never push to `main`.
 
 ## 1. Topic
 
-Take the first unchecked line in `channel/topics.md` (it's ranked for reach; seasonal ones jump the queue). If
-`videos/<id>/script.json` already exists, skip to step 3. Keep the list at least 15 deep.
+Run `python3 channel/tools/score.py` first. It shows what every post did and what the winners have in common; that picks the topic, not taste.
+
+**One home build and one other video every day** (since Dec 25, 2026). On Instagram the two home builds, pool and chimney, got about 1,400 views each, and 28 to 35% of people
+swiped away in the first seconds. The other three got 127 to 144 views, and 54 to 76% swiped away. On TikTok there's no difference yet. Five posts is a lead and not proof, so the other
+slot keeps testing.
+
+- **The home builds are one story: we're building a whole house, one part at a time.** About 2,400 people saw the first five posts and one followed, because nothing told them there was
+  more. So every home build names the next part in its last line, on the end card and in the caption, and they go out in the order they promise. The order is in `channel/topics.md`.
+- The other video comes from the second list in `channel/topics.md`. Its first frame follows the same rule as a home build's: "Frame 1 is the ad" below.
+
+If the video's folder already has a `sounds.json`, the script is new; skip to step 3. Keep each list at least two weeks deep.
 
 ## 2. Facts, then the script (`channel/videos/<id>/script.json`)
 
-**Search the web for every number and claim before writing.** Soften or cut what two sources don't agree on. A wrong
-fact in the comments costs more than the video gains. Keep the links for the owner.
+**Search the web for every number and claim before writing,** also for the old home scripts: the septic one said the greenest grass is a good sign, and the EPA lists it as a
+sign the system is failing. Soften or cut what two sources don't agree on. A wrong fact in the comments costs more than the video gains. Keep the links for the owner.
 
-Copy `videos/020-elevator/script.json` (it has all the settings and the newest script style) and follow the format:
+Copy `videos/003-basement/script.json` for a home build and `videos/020-elevator/script.json` for the rest, and follow the format:
 
-- **105–135 words, 30–35 seconds.** On the first two fast videos (41 s and 66 s) people left after 12 to 21 seconds on average, whatever the length. Set `tail` 0.4 and `minTotal` 20. Leave `voice`, `speed` and `gap` out: the channel's voice is set once, at the
-  top of `tools/voice.py`.
-- **`hook`: the headline on screen for the first 3 seconds.** Under about 40 characters, one `*word*` turns yellow. It's
-  what a muted viewer decides on: "What if the elevator cable *SNAPS*?", "Movies *lied* about fire sprinklers".
-- **The first line is the question or the claim, said in under 2.5 seconds.** No intro, no greeting.
-- **Hold the answer back** (since Dec 24, 2026). The second line must not answer the hook. It rules out the obvious answer or raises the stakes:
+- **Home build: 200 to 225 words, 50 to 58 seconds. Anything else: 105 to 150 words, 30 to 40 seconds.** Length hasn't decided anything so far: people watched the 54-second chimney for 25
+  seconds and the 35-second claw machine for 5. Leave `voice`, `speed` and `gap` out: the channel's voice is set once, at the top of `tools/voice.py`.
+- **`hook`: the headline on screen for the first 3 seconds, on two lines at most** (about 16 characters fit on a line). One `*word*` turns yellow. It's what a muted viewer decides on: "Why fireplace smoke
+  goes *UP*", "Why isn't your basement *a pool?*". Both three-line headlines did badly.
+- **The first line is about the viewer's own life, said in under 3 seconds.** Both winners start with "If you": "If you dig a basement, it fills with water." No intro, no greeting.
+- **Hold the answer back.** The second line must not answer the hook. It rules out the obvious answer or raises the stakes:
   "And what saved her wasn't the brakes", "but there's no computer in there, no sensor, not even a battery". The real answer lands around 60 to
-  75% of the way through, and every step before it has to feel like it's leading there. Test: if someone could swipe away after line two
-  knowing the answer, rewrite it. Examples: `020-elevator`, `022-clawmachine`, `026-gaspump`.
+  75% of the way through, and every step before it has to feel like it's leading there. In a home build each fix causes the next problem: walls, but water comes through them, so a coating, but
+  now the water piles up. Test: if someone could swipe away after line two knowing the answer, rewrite it.
 - **Still show something surprising by second 5**, just not the answer. Two or three jokes or gags per video; talk like a friend.
 - **Write one running chain, not a list of facts.** Every line hands over to the next: "but" (a new problem), "so" (the fix), "because",
   "and". End a line with a comma when the next one carries on. "The claw isn't broken. It's weak. It closes with a coil." makes any voice
   sound flat; "because the claw isn't broken, it's weak, and a lot of the time, that's on purpose" doesn't.
 - `voice.py` varies the pace and the pauses by itself: linked lines run together, and there's a beat before every "But". For the one line that
   should really land, set its own `"pace"` (0.9 is slower) or `"pause"` (seconds of silence after it).
-- **The last line runs back into the first**, so the loop feels seamless ("So when everybody's counting down, ask
-  them," → "How does the New Year's Eve ball actually drop?").
+- **The ending gives a reason to follow.** Home build: "And that's your *basement*, nice and dry. Next, why the house on top doesn't *sink*.", plus `"next": "why your house doesn't *sink*"` (the end
+  card, in the headline's place under "Follow for the next part:") and `"tail": 0.9`. Promise only what really comes next. Any other video: the last line runs back into the first, `"tail": 0.4`,
+  `"minTotal": 20`, and no "follow for more" in the voice. The end card is a test: the home builds from Dec 25 on have it, and followers per 1,000 people reached say if it works.
 - Name a part when it appears, and wrap the name in `*asterisks*` so its caption turns yellow.
-- Plain words a 12-year-old would follow. No "simply", no "basically", no "follow for more".
+- Plain words a 12-year-old would follow. No "simply", no "basically".
 - One beat per line. Beat ids are short, lowercase and unique.
 - `caption` (TikTok) and `captionIG`: the headline as a sentence with one emoji, then one line that makes the question bigger and **never
-  answers it** ("It was built to float with four rooms flooded. So what went wrong?"), with words people search for, then one question people can answer, then `#howitsbuilt`, three topic tags and `#learnontiktok` (TikTok) or a fourth topic tag (Instagram).
+  answers it** ("It was built to float with four rooms flooded. So what went wrong?"), with words people search for, then one question people can answer, then (home build) "Next: why your house doesn't
+  sink.", then `#howitsbuilt`, three topic tags and `#learnontiktok` (TikTok) or a fourth topic tag (Instagram).
 
 Then run `python3 channel/tools/voice.py <id>`. It writes the narration and the timeline, then `tools/align.py` pins every
 word to where a speech-to-text model hears it, so captions and pictures land on the voice. It names words that may sound blurred; add a clearer
@@ -64,7 +75,7 @@ pronunciation to `SAY` in `voice.py` if one really is wrong. Never run it while 
 
 ## 3. Build the scene (`channel/videos/<id>/scene.js`)
 
-Start from `videos/024-balldrop/scene.js` or `videos/026-gaspump/scene.js`. `build(ctx)` creates every object once and returns
+Start from `videos/003-basement/scene.js` (home build, one cutaway that grows) or `videos/024-balldrop/scene.js` (several sets). `build(ctx)` creates every object once and returns
 `t => {...}`, which must be a **pure function of time** (frames render out of order).
 
 - `const K = makeKit(ctx), W = K.word;` gives shapes (`box, rbox, cyl, ball, lathe, rect, flat, tube, rod`), `glow`, `tag`, `cross`,
@@ -73,7 +84,12 @@ Start from `videos/024-balldrop/scene.js` or `videos/026-gaspump/scene.js`. `bui
   "don't" is `'dont'`. `tl.start(b)`, `tl.end(b)`, `tl.duration` (a number; `tl.dur(b)` is one beat).
 - Make 2–4 sets as `K.group()`s at the origin and switch them with `.visible`. A hard cut is `blend: 0.01`.
 - **A new picture every 2–4 seconds.** Every noun and verb in the line should be on screen when it's said.
-- **Frame 1 is the ad.** It shows the most striking picture of the video, already moving, under the headline.
+- **Frame 1 is the ad, and it decides everything.** What the two winners share, and no loser had: broad daylight, the thing already cut open, big in the picture, and a small duck. Dark
+  scenes lost over half of the people in the first seconds, and a wall of toys lost three quarters. On top of that, something has to be going wrong, and moving, in the very first frame:
+  a flooding basement, a house tipping over, a duck going round in the toilet. Three ways to do it in `script.json`:
+  - nothing: the first 1.6 seconds show the finished build (the moment after the last line), moving, and then cut to the story;
+  - `"openAt": 1000`: the scene draws an opening picture of its own when `t >= 1000` (see `003-basement` and `007-pond`);
+  - `"coldOpen": 0`: the story itself starts with the disaster (see `005-foundation` and `002-septic`).
 - Cartoon physics sell the idea: fake crash then rewind, a giant X, a stamp, a duck reacting.
 
 Framing (9:16). Visible height and width at distance D: fov 34 → 0.61 D and 0.34 D; fov 36 → 0.65 D and 0.37 D; fov 40 → 0.73 D and 0.41 D.
@@ -83,7 +99,8 @@ Put the subject between 50% and 80%.
 ## 4. Sound effects (`channel/videos/<id>/sounds.json`)
 
 **No video goes out with only a voice.** Until Dec 25, 2026 ours did: between words there was close to silence, while the owner's reference clip has a
-sound effect under nearly every second. Write this file as soon as the scene's timing is settled; it uses the same word anchors as the scene.
+sound effect under nearly every second. Write this file as soon as the scene's timing is settled; it uses the same
+anchors as the scene: a word (`"hook:snaps+0.1"`), or a share of a line (`"pump@0.35"` is the moment `tl.p('pump', 0.35, ...)` starts).
 
 ```json
 [
@@ -97,7 +114,7 @@ sound effect under nearly every second. Write this file as soon as the scene's t
 `python3 channel/tools/sounds.py list` shows the 92 sounds in the library; the top of `tools/mix.py` explains every setting. Good examples: `020-elevator`,
 `027-igloo`, `024-balldrop`. What works:
 
-- **50 to 100 cues for 30–35 seconds.**
+- **About two cues a second:** 50 to 100 for 30 to 35 seconds, 110 to 130 for a home build.
 - **One or two backgrounds at every moment,** from frame 1 to `"finish"`. They tell people where they are: sea, wind, crowd, rain, a motor humming. Change them
   exactly on each hard cut (usually 0.17 to 0.2 s before the first word of a line; take it from the scene's code).
 - **Frame 1 is loud.** The first background starts with `"in": 0` and something hits within half a second.
@@ -120,8 +137,8 @@ After the first render, `python3 channel/tools/cuts.py <id>` lists every moment 
 
 ## 5. Check, then render
 
-First the stills (the third command below), until every picture is right. Then one command does all the rest in about two minutes, in the background:
-`bash channel/tools/finish.sh <id>`. It runs both checks, renders only if they're clean, encodes, mixes the sound, makes the picture sheet
+First the stills (the third command below), until every picture is right. Then one command does all the rest, in the background:
+`bash channel/tools/finish.sh <id>` (two minutes for a short video, four for a home build). It runs both checks, renders only if they're clean, encodes, mixes the sound, makes the picture sheet
 `out/<id>/sheet.jpg` (look at it), compares the captions with the voice and names what the effects sound like. Upload only after it says DONE, and never
 after a CHECK. A line with "WRONG?" is a question: is that sound what the picture shows? The steps, one by one:
 
@@ -155,19 +172,22 @@ render with `--resume 1` and run `mux.sh` again. Never edit a scene while it's r
    (expect HTTP 200; a link takes one file, so upload only what's finished), then `media_confirm` (type `video`). Hosted files are the permanent copies; `out/` disappears with the machine.
 2. **Buffer:** `upload_asset` with the hosted URL, then `create_post` (or `edit_post` to swap a queued post) on both channels. IDs, the
    exact settings and the current queue are in `channel/buffer-posts.md`. Two a day, America/New_York: slot 1 is
-   TikTok 4:00 PM and Instagram 6:00 PM, slot 2 is TikTok 7:00 PM and Instagram 9:00 PM. The same video goes in the same slot on both, with
-   the broader topic in slot 1. Up to 10 queued per channel on the free plan. Always keep the AI label on.
+   TikTok 4:00 PM and Instagram 6:00 PM, slot 2 is TikTok 7:00 PM and Instagram 9:00 PM. The same video goes in the same slot on both. The home build swaps slots
+   every day, so the times can be compared. Up to 10 queued per channel on the free plan. Always keep the AI label on.
 3. **Log:** `channel/log.md`, `channel/buffer-posts.md`, `channel/backlog-links.md`, tick `channel/topics.md`, commit and push.
-4. **Learn:** 48 hours after each post, note views and average watch time in `log.md`. After ten posts, re-order `topics.md`
-   toward what held viewers longest, make the one change the numbers point to, and tell the owner what you changed.
-   - Change one thing at a time, and judge it on about six videos, never on one. (Voice 3, held-back answers and sound effects all started on Dec 25, 2026, so
-     the numbers can't say which of the three did what.)
-   - People leave in the first seconds: change the opening shot and the headline. They leave halfway: shorten the script and cut the slow
-     part. They stay but few people see it: pick broader topics. Many shares or saves: make more like it.
-   - Buffer only has the average watch time, not the second people leave. Work from the share of the video people watch. If the owner sends a
-     screenshot of TikTok's retention graph, use it, but don't ask for one.
-   - Stay about three days ahead, no more: every change means redoing what's already built. Once two or three videos clearly beat the rest, make
-     a batch of that kind.
+4. **Learn from every post, every day.** All of it goes into `channel/scoreboard.json`:
+   - **Instagram** (free, with the numbers that matter most): Supermetrics `data_query`, `ds_id` IGI, `ds_accounts` 17841442493313153, fields `timestamp,media_permalink,media_views,media_reach,
+     media_reel_avg_watch_time,media_reels_skip_rate,media_like_count,media_comments_count,media_shares,media_saved`, `date_range_type` last_7_days_inc, settings `{"report_type": "AccountMediaVideo"}`, timezone
+     America/New_York, compress true. Followers: fields `username,followers_count`. The free allowance starts over at about 7 PM ET. No paid plan.
+   - **TikTok:** Buffer `list_posts` with `includeMetrics`, after about 3:40 PM ET. It has no skip rate, only views and average watch time.
+   - Enter them with `python3 channel/tools/score.py add <id> <instagram|tiktok> "<posted>" views=… skip=… watch=…`, and followers with `score.py followers instagram=… tiktok=…`.
+     Then run it with nothing behind it, and read the table and the comparisons.
+   - **What the numbers mean.** Over 55% skipped: the first second failed, so change the first frame and the headline of every coming video that opens that way. Under 35% skipped but few
+     views: give it two more days. Watched less than 40% of a home build: shorten it and cut the slow part. Many sends or saves: make more like it.
+   - **Act on it before the next post goes out.** 1,000 views or more: two more of that kind within three days. The same weakness twice in a row: fix it in everything that's still queued. Write
+     what changed, and why, at the top of `log.md`, and tell the owner.
+   - Say honestly what can't be known: voice 3, held-back answers, sound effects and end cards all started on Dec 25, 2026, so the numbers can't say which of them did what.
+   - Stay about three days ahead, no more: every change means redoing what's already built.
 
 ## Hard rules
 

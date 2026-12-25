@@ -3,14 +3,17 @@ import {
   THREE, smooth, lerp, clamp01, rng, easeOutBack, easeOutBounce, mixColor,
   makeDuck, makeLabel, instanced, extrude, shapeOf, xSpanAt,
 } from '../../engine/engine.js';
+import { makeKit } from '../../engine/kit.js';
 
 export function build(ctx) {
-  const { scene, tl, lib } = ctx;
+  const { scene, tl, lib } = ctx, W = makeKit(ctx).word;
   const R = rng(55);
   const D = 6;
   // two trenches joined by a shallow scrape across the middle
   const P = [[-3.7, 0], [-3.7, -1.8], [-2.2, -1.8], [-2.2, -0.3], [2.2, -0.3], [2.2, -1.8], [3.7, -1.8], [3.7, 0]];
   ctx.buildYard({ profile: P, depth: D, rockTop: -4.4 });
+  const nextDoor = scene.children.find(o => o.isGroup && o.position.z === -30);      // the neighbor's house; hidden in the wide shots, where two red roofs get confusing
+  const yardSoil = [...new Set(scene.children.filter(o => o.isMesh && o.material.map === lib.tex.soil).map(o => o.material))];
   const add = (m, cast = false, recv = true) => { m.castShadow = cast; m.receiveShadow = recv; scene.add(m); return m; };
   const basic = o => new THREE.MeshBasicMaterial(o);
   const WX = 2.95, FROST = -1.2, WALL_TOP = 0.4, SILL_TOP = 0.57;
@@ -25,6 +28,22 @@ export function build(ctx) {
   earthTop.rotation.x = -Math.PI / 2; earthTop.position.z = -D / 2;
   const lawnCover = add(new THREE.Mesh(new THREE.PlaneGeometry(7.4, D), lib.mat.grass), false, true);
   lawnCover.rotation.x = -Math.PI / 2; lawnCover.position.set(0, 0.024, -D / 2);
+
+  // In the hook the house sinks into the ground, so its shape is cut out of the soil and the lawn. The planes are the house's own, moved along with it.
+  const carveAt = [[0, -1, 0, 0], [1, 0, 0, -3.25], [-1, 0, 0, -3.25], [0, 0, -1, -D]].map(([x, y, z, c]) => new THREE.Plane(new THREE.Vector3(x, y, z), c));
+  const carve = carveAt.map(q => q.clone());
+  const hookEarth = add(new THREE.Mesh(extrude(P, D - 0.02), lib.soil({ side: THREE.DoubleSide, clippingPlanes: carve, clipIntersection: true })));
+  hookEarth.position.z = -D + 0.012;
+  const hookLawn = add(new THREE.Mesh(lawnCover.geometry, lib.mat.grass.clone()), false, true);
+  hookLawn.material.clippingPlanes = carve; hookLawn.material.clipIntersection = true;
+  hookLawn.rotation.x = -Math.PI / 2; hookLawn.position.copy(lawnCover.position);
+  yardSoil.forEach(m => { m.clipIntersection = true; });
+
+  // ---------------- arrows: the load spreading out, then squeezing and stretching the footing ----------------
+  const arrowGeo = (len, w) => new THREE.ShapeGeometry(shapeOf([[-w * 0.2, 0], [-w * 0.2, -len * 0.5], [-w / 2, -len * 0.5], [0, -len], [w / 2, -len * 0.5], [w * 0.2, -len * 0.5], [w * 0.2, 0]]));
+  const load = [-2, -1, 0, 1, 2].map(i => { const m = add(new THREE.Mesh(arrowGeo(0.75, 0.3), basic({ color: '#ffd23f' })), false, false); m.position.set(WX + i * 0.25, -0.62, 0.03); m.rotation.z = i * 0.27; return m; });
+  const pushMat = basic({ color: '#ffffff', side: THREE.DoubleSide });
+  const push = [0, 1].map(() => add(new THREE.Mesh(arrowGeo(1.35, 0.85).translate(0, 0.67, 0), pushMat), false, false));   // [near, far], lying on the footing
 
   // ---------------- footings: a shallow one that heaves, then deep ones with rebar ----------------
   const shallow = sides.map(s => add(new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.3, D), conc), true, true));
@@ -42,7 +61,8 @@ export function build(ctx) {
     });
     return halves;
   });
-  const bentCrack = add(new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.06), basic({ color: '#111111' })), false, false);
+  const zig = Array.from({ length: 13 }, (_, i) => [-0.6 + i * 0.1, (i % 2 ? 0.11 : -0.09) + (R() - 0.5) * 0.08]);
+  const bentCrack = add(new THREE.Mesh(new THREE.ShapeGeometry(shapeOf([...zig.map(([x, y]) => [x, y + 0.055]), ...zig.slice().reverse().map(([x, y]) => [x, y - 0.055])])), basic({ color: '#111111' })), false, false);
   bentCrack.rotation.x = -Math.PI / 2;
   const newFooting = sides.map(s => add(new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.3, D).translate(0, 0.15, 0), conc), true, true));
   newFooting.forEach((m, i) => m.position.set(sides[i] * WX, -1.8, -D / 2 + 0.006));
@@ -90,19 +110,19 @@ export function build(ctx) {
 
   // ---------------- anchor bolt (seen in the cut) ----------------
   const bolt = new THREE.Group();
-  const steel = basic({ color: '#c9ced4' });
+  const steel = basic({ color: '#44566a' });
   const shank = new THREE.Mesh(new THREE.PlaneGeometry(0.035, 0.95), steel); shank.position.set(0, -0.3, 0); bolt.add(shank);
   const hook = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.035), steel); hook.position.set(0.05, -0.76, 0); bolt.add(hook);
   const hookUp = new THREE.Mesh(new THREE.PlaneGeometry(0.035, 0.1), steel); hookUp.position.set(0.105, -0.71, 0); bolt.add(hookUp);
   const washer = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.025), steel); washer.position.set(0, 0.185, 0); bolt.add(washer);
-  const nut = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.06), basic({ color: '#8f969d' })); nut.position.set(0, 0.23, 0); bolt.add(nut);
+  const nut = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.06), basic({ color: '#2f3f50' })); nut.position.set(0, 0.23, 0); bolt.add(nut);
   bolt.position.set(WX, WALL_TOP, 0.02); scene.add(bolt);
 
   // ---------------- termites and the treated soil ----------------
   const tubeMat = basic({ color: '#6b4a2b' });
   const tube = add(new THREE.Mesh(new THREE.PlaneGeometry(0.07, 1).translate(0, 0.5, 0), tubeMat), false, false);
   tube.position.set(WX + 0.235, -0.9, 0.016);
-  const termI = instanced(ctx, new THREE.CapsuleGeometry(0.022, 0.05, 4, 6), basic({ color: '#f1e3c4' }), 16);
+  const termI = instanced(ctx, new THREE.CapsuleGeometry(0.034, 0.075, 4, 8), basic({ color: '#fff1d2' }), 16);
   const terms = Array.from({ length: 16 }, () => ({ ph: R(), wob: R() * 6 }));
   const treatMat = basic({ color: '#5fe07a', transparent: true, opacity: 0, depthWrite: false });
   [[3.2, 4.6], [1.0, 2.7]].forEach(([a, b]) => add(new THREE.Mesh(new THREE.PlaneGeometry(b - a, 1.0), treatMat), false, false).position.set((a + b) / 2, a > 3 ? -0.5 : -0.8, 0.005));
@@ -117,13 +137,15 @@ export function build(ctx) {
   const sid = lib.tex.siding.clone(); sid.repeat.set(3, 1.5); sid.needsUpdate = true;
   const sidMat = lib.std({ map: sid });
   hp(6.5, 0.2, D, 0, 0.1, -D / 2, lib.std({ color: '#b98b5a' }));
-  hp(6.5, 2.6, 0.15, 0, 1.5, -D + 0.075, lib.std({ color: '#e9dfcf' }));
+  hp(6.5, 2.6, 0.15, 0, 1.5, -D + 0.075, lib.std({ color: '#f0e4cf', emissive: '#f0e4cf', emissiveIntensity: 0.32 }));
   hp(0.15, 2.6, D, -3.18, 1.5, -D / 2, sidMat);
   hp(0.15, 2.6, D, 3.18, 1.5, -D / 2, sidMat);
   hp(1.6, 1.1, 0.06, 0.9, 1.6, -D + 0.18, lib.mat.trim);
   hp(1.4, 0.9, 0.07, 0.9, 1.6, -D + 0.2, lib.std({ color: '#30506f', roughness: 0.2 }));
-  hp(2.2, 0.45, 0.9, -1.0, 0.43, -D + 0.7, lib.std({ color: '#4a6fa5' }));
-  hp(2.2, 0.65, 0.25, -1.0, 0.75, -D + 0.3, lib.std({ color: '#4a6fa5' }));
+  const sofa = [hp(2.2, 0.45, 0.9, -1.0, 0.43, -D + 0.7, lib.std({ color: '#3f7fd0' })), hp(2.2, 0.65, 0.25, -1.0, 0.75, -D + 0.3, lib.std({ color: '#3f7fd0' }))];
+  const lamp = new THREE.Group(); lamp.position.set(-2.65, 0.2, -D + 1.1); house.add(lamp);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.5, 8), lib.std({ color: '#5a4632' })); pole.position.y = 0.75; lamp.add(pole);
+  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.36, 0.42, 20, 1, true), lib.std({ color: '#ffe2a0', emissive: '#ffc860', emissiveIntensity: 0.9, side: THREE.DoubleSide })); shade.position.y = 1.55; lamp.add(shade);
   const roofTex = lib.tex.shingles.clone(); roofTex.repeat.set(3, 2); roofTex.needsUpdate = true;
   const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf([[-3.75, 0], [3.75, 0], [0, 2.1]]), { depth: D + 0.4, bevelEnabled: false }), lib.std({ map: roofTex }));
   roof.position.set(0, 2.8, -D - 0.2); roof.castShadow = true; house.add(roof);
@@ -151,40 +173,52 @@ export function build(ctx) {
   const duck = makeDuck(ctx);
 
   // ---------------- camera ----------------
+  // the whole house fits in WIDE, and the opening and the ending share it: same view, one sinks, one doesn't
+  const WIDE = { pos: [0.35, 4.2, 22.5], look: [0.2, 2.15, -1] };
   ctx.shots([
-    { at: 0, offset: 0, pos: [0.4, 3.4, 16], look: [0.25, 1.0, -3], push: 0.07 },
-    { at: 'footing', offset: 0.6, pos: [2.7, 1.4, 9.5], look: [2.95, -0.5, -1], blend: 1.0 },
-    { at: 'frost', pos: [2.8, 0.8, 10], look: [3.0, -0.8, -1] },
-    { at: 'frostline', pos: [2.8, 0.4, 10.5], look: [3.0, -1.0, -1] },
-    { at: 'bend', pos: [2.95, 3.6, 5.5], look: [2.95, -1.6, -3.2] },
-    { at: tl.at('rebar', 0.55), offset: 0, pos: [2.8, 0.0, 8.5], look: [2.95, -1.3, -0.5], blend: 1.0 },
-    { at: 'forms', pos: [2.8, 0.8, 9.5], look: [2.95, -0.6, -1] },
-    { at: 'wick', pos: [2.8, 0.9, 6.0], look: [2.95, 0.0, -0.5] },
-    { at: 'frame', pos: [0.4, 4.2, 17], look: [0, 1.2, -3] },
-    { at: 'bolts', offset: 0.25, pos: [2.8, 0.9, 6.0], look: [2.95, 0.15, -0.5] },
-    { at: tl.at('bolts', 0.64), offset: 0, pos: [0.4, 4.0, 16], look: [0, 1.1, -3], blend: 0.7 },
-    { at: 'termites', pos: [3.2, 0.5, 7], look: [3.2, -0.4, -0.5] },
-    { at: 'end', pos: [0.6, 4.5, 18], look: [0.2, 1.0, -3], push: 0.08 },
+    { at: 0, offset: 0, ...WIDE, push: 0.08 },
+    { at: 'footing', offset: -0.1, pos: [2.95, 1.4, 9.5], look: [3.15, -0.5, -1], blend: 0.01 },
+    { at: 'frost', pos: [2.95, 0.8, 10], look: [3.15, -0.8, -1] },
+    { at: 'frostline', pos: [2.95, 0.4, 10.5], look: [3.15, -1.0, -1] },
+    { at: 'bend', pos: [2.9, 3.6, 5.5], look: [2.9, -1.6, -3.2] },
+    { at: tl.at('rebar', 0.55), offset: 0, pos: [3.0, 0.0, 8.5], look: [3.15, -1.3, -0.5], blend: 0.9 },
+    { at: 'forms', pos: [3.0, 0.8, 9.5], look: [3.15, -0.6, -1] },
+    { at: 'wick', pos: [2.9, 0.9, 6.0], look: [3.05, 0.0, -0.5] },
+    { at: 'frame', pos: [0.4, 4.2, 20.5], look: [0.1, 1.9, -1.5], blend: 0.01 },
+    { at: 'bolts', offset: -0.1, pos: [2.9, 0.9, 6.0], look: [3.05, 0.15, -0.5], blend: 0.01 },
+    { at: tl.at('bolts', 0.6), offset: 0, pos: [0.4, 4.2, 20.5], look: [0.1, 1.9, -1.5], blend: 0.6 },
+    { at: 'termites', pos: [3.2, 0.5, 7], look: [3.25, -0.4, -0.5], blend: 0.01 },
+    { at: 'end', pos: [0.35, 5.8, 22.5], look: [0.2, 4.2, -1], blend: 0.01, push: 0.05 },      // lower in the frame, so the duck stays clear of the end card
   ]);
 
-  const sunk = () => lerp(0.3, 1, tl.p('hook', 0, 0.75));
+  // the house goes down in three drops: it's already leaning in frame 1, then "sinks", then "crack"
+  const sinks = W('hook', 'sinks'), cracksAt = W('hook', 'crack'), CUT = tl.start('footing') - 0.1;
+  const drop = (t0, t) => easeOutBounce(clamp01((t - t0) / 0.55));
+  const sunk = t => 0.32 + 0.1 * tl.p('hook', 0, 0.6) + 0.3 * drop(sinks - 0.05, t) + 0.28 * drop(cracksAt - 0.12, t);
+  const roofY = x => 2.8 + 2.1 - 2.1 * Math.abs(x) / 3.75;
   return t => {
     ctx.shake = 0;
+    const inHook = t < CUT, wide = inHook || (tl.on('frame') && !tl.on('bolts')) || (tl.on('bolts') && t > tl.at('bolts', 0.6)) && !tl.on('termites') || tl.on('end');
+    nextDoor.visible = !wide;
     // ---- dig: shallow, then below the frost line, then backfill around the new walls
     let dig = 0.02;
-    if (tl.on('footing')) dig = lerp(0.02, -0.6, tl.p('footing', 0.25, 0.6));
+    if (tl.on('footing')) dig = lerp(0.02, -0.6, tl.p('footing', 0.0, 0.2));
     if (tl.on('frostline')) dig = lerp(-0.6, -1.8, tl.p('frostline', 0.15, 0.55));
     if (tl.on('forms')) dig = lerp(-1.8, 0.02, tl.p('forms', 0.85, 1));
     if (tl.on('wick')) dig = 0.02;
     digPlane.constant = dig;
-    earth.visible = dig > -1.78;
+    earth.visible = dig > -1.78 && !inHook;
+    hookEarth.visible = hookLawn.visible = inHook;
+    yardSoil.forEach(m => { m.clippingPlanes = inHook ? carve : null; });
     const sp = xSpanAt(P, Math.min(dig, -0.0001)) || [-3.7, 3.7];
-    earthTop.visible = dig > -1.78; earthTop.scale.x = sp[1] - sp[0]; earthTop.position.set((sp[0] + sp[1]) / 2, dig - 0.002, -D / 2);
-    lawnCover.visible = !tl.on('footing') || tl.p('footing', 0.25, 0.3) === 0;
+    earthTop.visible = dig > -1.78 && !inHook; earthTop.scale.x = sp[1] - sp[0]; earthTop.position.set((sp[0] + sp[1]) / 2, dig - 0.002, -D / 2);
+    lawnCover.visible = false;
     if (tl.on('wick')) { lawnCover.visible = true; lawnCover.position.y = 0.024; }
 
     // ---- shallow footing, and frost heaving it
-    const sK = tl.p('footing', 0.55, 0.85) * (1 - tl.p('frostline', 0.05, 0.25));
+    const poured = W('footing', 'pour'), spread = W('footing', 'spreads');
+    const sK = smooth(poured, W('footing', 'footing') + 0.1, t) * (1 - tl.p('frostline', 0.05, 0.25));
+    load.forEach((m, i) => { const k = easeOutBack(clamp01((t - spread - 0.07 * Math.abs(i - 2)) / 0.35)) * (tl.on('frost') ? 0 : 1); m.visible = k > 0.01; m.scale.setScalar(Math.max(0.001, k * (1 + 0.07 * Math.sin(t * 9)))); });
     const heave = tl.p('frost', 0.35, 0.85);
     shallow.forEach((m, i) => {
       m.visible = sK > 0.01;
@@ -205,7 +239,7 @@ export function build(ctx) {
     for (let i = 0; i < 40; i++) { if (lineK < 0.01) { dashI.hide(i); continue; } dashI.set(i, -1 + i * 0.36, FROST, 0.008, lineK); }
     dashI.done();
     frostLabel.set(lineK > 0.2 ? 'FROST LINE' : '');
-    frostLabel.sprite.position.set(1.95, FROST + 0.25, 0.2);
+    frostLabel.sprite.position.set(2.3, FROST + 0.25, 0.2);
     const snowK = tl.p('frost', 0, 0.2) * (1 - tl.p('bend', 0, 0.3));
     snow.forEach((s, i) => {
       if (snowK < 0.02) return snowI.hide(i);
@@ -216,17 +250,28 @@ export function build(ctx) {
     ctx.setNight(0.22 * snowK);
 
     // ---- deep footing, bending and cracking without steel
-    const deepK = tl.p('frostline', 0.55, 0.85) * (1 - tl.p('rebar', 0.0, 0.25));
-    const sag = tl.p('bend', 0.4, 0.9);
+    const deepK = tl.p('frostline', 0.55, 0.85) * (1 - tl.p('rebar', 0.0, 0.08));
+    const squeeze = W('bend', 'squeeze'), stretch = W('bend', 'stretch'), breaks = W('bend', 'cracks');
+    const sag = 0.35 * smooth(stretch, breaks, t) + 0.65 * drop(breaks - 0.05, t);
+    // two arrows on top of it: pushing in from both ends (nothing happens), then pulling out (it snaps)
+    const pulling = t > stretch - 0.12, ak = easeOutBack(clamp01((t - (pulling ? stretch - 0.12 : squeeze - 0.25)) / 0.3)) * (tl.on('rebar') || !tl.on('bend') ? 0 : 1);
+    pushMat.color.set(pulling ? '#ff4b3e' : '#2fd07a');
+    push.forEach((m, i) => {
+      const beat = pulling ? 0.35 * smooth(stretch, breaks, t) + 0.05 * Math.sin(t * 24) : 0.32 * Math.abs(Math.sin((t - squeeze) * 5));
+      m.visible = ak > 0.01; m.scale.setScalar(Math.max(0.001, ak));
+      m.rotation.set(-Math.PI / 2, 0, (i === 0) === pulling ? 0 : Math.PI);
+      m.position.set(WX, -1.8 + 0.3 + 0.02, (i ? -4.75 : -1.3) + (i ? -1 : 1) * (pulling ? beat : -beat));
+    });
     deepGroups.forEach((halves, si) => halves.forEach((pv, h) => {
       pv.visible = deepK > 0.01;
       pv.scale.y = Math.max(0.001, deepK);
-      const a = si === 1 ? 0.04 * sag : 0;
+      const a = si === 1 ? 0.045 * sag : 0;
       pv.rotation.x = h ? a : -a;
+      pv.position.z = h ? -D : 0.005 + 0.07 * (si === 1 ? sag : 0);
     }));
-    bentCrack.visible = sag > 0.3 && deepK > 0.01;
-    bentCrack.position.set(WX, -1.8 + 0.3 - 0.12 * sag + 0.004, -D / 2);
-    bentCrack.scale.set(1, 0.4 + 1.6 * sag, 1);
+    bentCrack.visible = t > breaks - 0.05 && deepK > 0.9;
+    bentCrack.position.set(WX, -1.8 + 0.3 - 0.135 * sag + 0.012, -D / 2 + 0.03);
+    bentCrack.scale.set(1, 1 + 0.9 * sag, 1);
 
     // ---- rebar, then the new footing poured around it
     rods.forEach((r, i) => {
@@ -272,29 +317,36 @@ export function build(ctx) {
 
     // ---- the house: sinks in the hook, gets lifted away, comes back, slides off in the quake, gets bolted down
     let hy = 0, hx = 0, hrz = 0, hVis = true;
-    if (!tl.on('footing') || tl.p('footing', 0, 0.25) < 1) {
-      const sink = sunk();
-      hrz = -0.17 * sink; hy = -0.56 - 3.25 * Math.sin(-hrz);        // turns about its left corner, so only the right side goes down
-      ctx.shake = 0.05 * tl.p('hook', 0.02, 0.1) * (1 - tl.p('hook', 0.6, 0.75));
-      hy += 10 * tl.p('footing', 0.0, 0.25) ** 2;
+    if (inHook) {
+      const k = sunk(t);
+      hrz = -0.25 * k; hy = -SILL_TOP - 3.25 * Math.sin(-hrz);        // turns about its left corner, so only the right side goes down
+      const jolt = t0 => clamp01(1 - (t - t0) / 0.45) * (t > t0 ? 1 : 0);
+      ctx.shake = 0.03 + 0.16 * Math.max(jolt(0), jolt(sinks + 0.1), jolt(cracksAt + 0.05));
     } else if (!tl.on('frame')) hVis = false;
     else {
       hy = 9 * (1 - easeOutBounce(tl.lin('frame', 0.0, 0.7)));
-      const slide = tl.p('quake', 0.35, 0.9) * (1 - tl.p('bolts', 0.0, 0.25));
+      const slide = tl.on('bolts') ? 0 : tl.p('quake', 0.35, 0.9);
       hx = 1.1 * slide; hy -= 0.5 * slide * slide; hrz = -0.12 * slide;
       const shaking = tl.on('quake') && !tl.on('bolts') ? tl.p('quake', 0.1, 0.25) : 0;
-      const shaking2 = tl.p('bolts', 0.72, 0.8) * (1 - tl.p('termites', 0, 0.1));
+      const shaking2 = tl.p('bolts', 0.7, 0.78) * (1 - tl.p('bolts', 0.95, 1));
       ctx.shake = 0.12 * Math.max(shaking, shaking2);
       hx += 0.04 * Math.sin(t * 45) * Math.max(shaking * (1 - slide), shaking2 * 0.3);
     }
     house.visible = hVis;
     house.position.set(hx, SILL_TOP + hy, 0);
     house.rotation.z = hrz;
-    const crackK = tl.on('footing') ? 0 : tl.p('hook', 0, 0.8);
-    cracks.forEach(m => { m.visible = crackK > 0 || !tl.on('footing'); m.geometry.setDrawRange(0, tl.on('footing') ? 0 : 6 * Math.round(m.userData.n / 6 * clamp01((0.3 + crackK - m.userData.from) / 0.55))); });
-    const boltK = tl.p('bolts', 0.3, 0.6);
+    if (inHook) { house.updateMatrixWorld(); carve.forEach((q, i) => q.copy(carveAt[i]).applyMatrix4(house.matrixWorld)); }
+    const tip = inHook ? smooth(sinks, sinks + 0.75, t) : tl.on('frame') && !tl.on('bolts') ? tl.p('quake', 0.5, 0.95) : 0;
+    sofa.forEach(m => { m.position.x = -1.0 + 3.05 * tip * tip; });
+    lamp.rotation.z = -1.35 * (inHook ? easeOutBounce(clamp01((t - sinks - 0.1) / 0.8)) : 0.8 * tip) - (inHook ? 0.25 * sunk(t) : 0);
+    const crackK = inHook ? 0.35 + 0.4 * tl.p('hook', 0, 0.6) + 0.5 * smooth(cracksAt - 0.1, cracksAt + 0.2, t) : 0;
+    cracks.forEach(m => { m.visible = inHook; m.geometry.setDrawRange(0, 6 * Math.round(m.userData.n / 6 * clamp01((crackK - m.userData.from) / 0.55))); });
+    // the bolt slides up through the concrete and the board, then the washer and nut come down on "lock"
+    const boltK = tl.p('bolts', 0.02, 0.22), nutK = tl.p('bolts', 0.42, 0.58);
     bolt.visible = boltK > 0.001;
-    bolt.scale.y = Math.max(0.001, boltK);
+    bolt.position.y = WALL_TOP - 0.75 * (1 - boltK);
+    washer.visible = nut.visible = nutK > 0.001;
+    washer.position.y = 0.185 + 0.5 * (1 - nutK); nut.position.y = 0.23 + 0.5 * (1 - nutK);
 
     // ---- termites climb a mud tube; treated soil stops them
     const tubeK = tl.p('termites', 0.1, 0.7) * (1 - tl.p('shield', 0.3, 0.9));
@@ -306,27 +358,41 @@ export function build(ctx) {
       termI.set(i, WX + 0.235 + 0.01 * Math.sin(t * 9 + m.wob), lerp(-1.1, top, q), 0.03, tK);
     });
     termI.done();
-    treatMat.opacity = 0.35 * tl.p('shield', 0.0, 0.3) * (1 - tl.p('end', 0.4, 1));
-    const gapK = tl.p('shield', 0.5, 0.7) * (1 - tl.p('end', 0.3, 0.6));
+    treatMat.opacity = 0.35 * tl.p('shield', 0.0, 0.3) * (tl.on('end') ? 0 : 1);
+    const gapK = tl.p('shield', 0.5, 0.7) * (tl.on('end') ? 0 : 1);
     gapArrow.visible = gapK > 0.01; gapArrow.scale.set(1, Math.max(0.001, gapK), 1);
 
-    // ---- the duck: slides off the sinking roof, shivers in the frost, gets bounced by the quake
+    // ---- the duck: slides down the tipping roof, watches the digging, rides the roof through the quake
     const dk = duck.group;
-    dk.scale.setScalar(0.85);
+    dk.scale.setScalar(0.85); dk.visible = true;
     duck.tint('#ffffff', 0);
-    const slide1 = tl.lin('hook', 0.2, 0.55), fall = tl.lin('hook', 0.55, 0.8);
-    if (!tl.on('footing') && fall < 1) {
-      // sits on the ridge, slides down the right side of the roof as it tips, drops off the edge
-      const c = Math.cos(hrz), n = Math.sin(hrz), at = (x, y) => [x * c - y * n, SILL_TOP + hy + x * n + y * c];
-      const e = slide1 * slide1, [rx, ry] = at(3.55 * e, 2.8 + 2.1 - 2.1 * 3.55 * e / 3.75);
-      if (fall <= 0) { dk.position.set(rx, ry, -1.1); dk.rotation.set(0, -0.5, hrz - 0.5 * Math.min(1, slide1 * 3)); }
-      else { dk.position.set(lerp(rx, 4.3, fall), lerp(ry, 0.02, fall * fall), lerp(-1.1, -1.2, fall)); dk.rotation.set(0, lerp(-0.5, -0.9, fall), lerp(-0.7, -Math.PI * 2, fall)); }
+    if (wide) {
+      let x = 0, up = 0, tilt = 0, turn = -0.7;
+      if (inHook) {
+        const s1 = clamp01(t / (sinks + 0.35));                                   // starts partway down the slope, stops at the gutter
+        x = lerp(0.9, 2.55, s1 * s1); turn = -0.45;
+        tilt = -0.51 + 0.16 * Math.sin(t * 13) * (0.35 + 0.65 * s1);
+        up = 0.35 * Math.max(0, Math.sin(clamp01((t - cracksAt) / 0.4) * Math.PI));
+      } else if (tl.on('end')) {
+        const hop = [0.25, 0.95].map(d => clamp01((t - tl.start('end') - d) / 0.62));    // jumps on the roof twice; the house doesn't care
+        up = 0.95 * Math.max(...hop.map(h => Math.sin(h * Math.PI)));
+        tilt = 0.12 * Math.sin(t * 3) * tl.p('end', 0.4, 0.5);
+      } else {
+        const b = tl.on('bolts') ? tl.p('bolts', 0.7, 0.78) * 0.5 : tl.p('quake', 0.1, 0.25);
+        up = 0.32 * Math.abs(Math.sin(t * 14)) * b; tilt = 0.4 * Math.sin(t * 11) * b;
+        x = 1.6 * tl.p('quake', 0.5, 0.95) * (tl.on('bolts') ? 0 : 1);
+        if (x > 0.05) tilt -= 0.4;
+      }
+      const c = Math.cos(hrz), n = Math.sin(hrz), y = roofY(x);
+      dk.position.set(hx + x * c - y * n, SILL_TOP + hy + x * n + y * c + up - 0.04, -1.0);
+      dk.rotation.set(0, turn, hrz + tilt);
     } else {
-      dk.position.set(4.3, 0.02, -1.2); dk.rotation.set(0, -0.9, 0);
-      const cold = tl.p('frost', 0.1, 0.4) * (1 - tl.p('bend', 0, 0.4));
+      const near = tl.on('wick') && !tl.on('termites');
+      dk.position.set(near ? 3.68 : tl.on('termites') ? 4.05 : 4.18, 0.02, -1.2); dk.rotation.set(0, near ? -2.2 : -2.4, 0);
+      if (tl.on('bend') && t < tl.at('rebar', 0.55)) { dk.position.set(1.95, -0.28, -2.3); dk.rotation.set(0, -0.5, 0); dk.position.y += 0.3 * Math.max(0, Math.sin(clamp01((t - breaks) / 0.35) * Math.PI)); }
+      if (tl.on('footing') && !tl.on('frost')) dk.rotation.z = 0.12 * Math.sin(t * 16) * (1 - tl.p('footing', 0.15, 0.25));
+      const cold = tl.p('frost', 0.1, 0.4) * (1 - tl.p('bend', 0, 0.01));
       if (cold > 0) { duck.body.color.lerp(new THREE.Color('#c4e8ff'), 0.6 * cold); dk.position.x += 0.02 * Math.sin(t * 70) * cold; }
-      const bounce = tl.on('quake') && !tl.on('bolts') ? tl.p('quake', 0.1, 0.25) : 0;
-      if (bounce > 0) { dk.position.y += 0.25 * Math.abs(Math.sin(t * 14)) * bounce; dk.rotation.z = 0.5 * Math.sin(t * 11) * bounce; }
     }
   };
 }

@@ -14,7 +14,7 @@ for id in "$@"; do
   node tools/render.js "$id" --flicker 1 --workers 1 > "$o/flicker.log" 2>&1 & b=$!
   wait $a; wait $b
   if ! grep -q "all readable" "$o/tags.log" || ! grep -q "no flicker" "$o/flicker.log"; then
-    echo "CHECK $id"; tail -6 "$o/tags.log" "$o/flicker.log"; fail=1
+    echo "CHECK $id"; tail -n 6 "$o/tags.log"; tail -n 6 "$o/flicker.log"; fail=1
     [ "${FORCE:-}" = 1 ] || continue
   fi
   if ! { node tools/render.js "$id" --workers 3 && bash tools/mux.sh "$id"; } > "$o/render.log" 2>&1; then
