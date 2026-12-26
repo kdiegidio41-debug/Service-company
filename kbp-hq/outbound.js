@@ -3,13 +3,13 @@
    open for business this minute, deals them out one at a time with something to say, logs each
    call in one tap, and maps the rest of the day by zone so the calling moves west as the country
    closes. It never dials or emails anyone by itself: automated and AI-voice calls to prospects
-   need their consent first (TCPA). */
+   need their consent first (TCPA). Somebody who says "text me" gets their text from texts.js. */
 (window.KBP_MODULES = window.KBP_MODULES || []).push(function outbound(K) {
 'use strict';
 const { REST, tries } = K.LIB;
 const { S, LIB, $, esc, num, money, plural, today, fmtDate, fmtWhen, toast } = K;
 
-const O = S.out = { zone: '', team: K.lsGet('kbp.out.team') === '1', part: '', cur: '', skip: {}, form: '', f: { date: '', time: '' }, note: '', dialed: null, last: null, finding: '' };
+const O = S.out = { zone: '', part: '', cur: '', skip: {}, form: '', f: { date: '', time: '' }, note: '', dialed: null, last: null, finding: '' };
 const me = () => S.me || '';
 const zname = k => LIB.ZONE[k]?.name || k;
 const HOURS = { am: [8, 9, 10, 11, 12, 13, 14], pm: [15, 16, 17, 18, 19, 20, 21, 22] };
@@ -25,7 +25,7 @@ const warm = l => LIB.isWarm(l) && CALLABLE.has(l.status);
 function callable(l, day, hm) {
   const st = l.status || 'Not called';
   if (!CALLABLE.has(st) || l.alive === 'closed' || K.digits(l.phone).length < 10) return false;
-  if (!O.team && me() && l.owner && l.owner !== me()) return false;
+  if (K.texts?.holds(l)) return false; // the next step with them is a text
   if (/^(Emailed|Messaged|Booking call)$/.test(st) && !l.next) return false; // give what we wrote a chance first
   if (l.next && (l.next > day || (l.next === day && hm && l.nextAt && l.nextAt > hm))) return false;
   return true;
@@ -36,14 +36,14 @@ const lastCall = l => (l.log || []).find(x => LIB.outcome(x.text)); // the histo
 
 /* they picked a time and it's here: call even if their listed hours say closed, 8 AM to 9 PM their time */
 const isDue = (l, day, t) => /^(Call back|Booking call)$/.test(l.status) && l.next === day && !!l.nextAt && l.nextAt <= t;
-/* The queue: people we're already talking with come first, on the day they're due, then owners from Facebook, spotted
-   lately or messaged and quiet, then leads the research run looked into this week, because knowing
+/* The queue: people we're already talking with come first, on the day they're due, then the ones who went quiet after
+   a text they said yes to, then owners from Facebook, spotted lately or messaged and quiet, then leads the research run looked into this week, because knowing
    something about them gets more yeses. Then whoever closes soonest, best fit for ads first. Then the
    ones listed as open 24 hours, who'll still be there later, then the ones where it's already past
    6 PM, and last anyone about to lock up. */
 let memo = { key: '' };
 function queue(at = new Date()) {
-  const day = K.ymd(at), key = [S.rev, Math.floor(at / 60000), O.team, me()].join('|');
+  const day = K.ymd(at), key = [S.rev, Math.floor(at / 60000)].join('|');
   if (memo.key === key) return memo.q;
   const off = LIB.noCalls(day), t = hm(at), all = [], zones = {};
   let later = 0;
@@ -52,9 +52,9 @@ function queue(at = new Date()) {
     const w = warm(l), c = LIB.callState(l, at), due = isDue(l, day, t) && c.min >= 480 && c.min < 1260;
     if (!due && (off || !c.open)) { if (!off && c.opensIn != null) later++; continue; }
     const n = tries(l), lastMin = n ? LIB.zoneClock(c.z, new Date(lastCall(l).at)).min : null;
-    const fb = !n && !!K.groups?.warm(l), studied = !n && !!l.prep?.opener && at - l.prep.at < 6 * 864e5 && c.left >= 15 && c.min < 1080;
+    const tx = l.status === 'Messaged' && !!l.txt?.sent && !l.txt.no, fb = !tx && !n && !!K.groups?.warm(l), studied = !n && !!l.prep?.opener && at - l.prep.at < 6 * 864e5 && c.left >= 15 && c.min < 1080;
     const bucket = studied ? -5 : c.left < 15 ? 6 : c.min >= 1080 ? 5 : c.any ? 4 : c.left <= 60 ? 0 : c.left <= 120 ? 1 : c.left <= 240 ? 2 : 3;
-    all.push({ l, c, n, warm: w, due, fb, studied, rank: due ? -10 : w ? -9 : fb ? (l.fbg.sent ? -6 : -7) : bucket + (n ? 0.3 : 0) + (lastMin != null && Math.abs(lastMin - c.min) < 90 ? 0.6 : 0), sc: K.score(l) });
+    all.push({ l, c, n, warm: w, due, tx, fb, studied, rank: due ? -10 : w ? -9 : tx ? -8 : fb ? (l.fbg.sent ? -6 : -7) : bucket + (n ? 0.3 : 0) + (lastMin != null && Math.abs(lastMin - c.min) < 90 ? 0.6 : 0), sc: K.score(l) });
     zones[c.z] = (zones[c.z] || 0) + 1;
   }
   all.sort((a, b) => a.rank - b.rank || b.sc - a.sc);
@@ -79,7 +79,7 @@ function gridDay(now = new Date()) {
 let gmemo = { key: '' };
 function grid(now = new Date()) {
   const { d, i } = gridDay(now), day = K.ymd(d), h0 = i ? -1 : now.getHours();
-  const key = [S.rev, day, h0, O.team, me()].join('|');
+  const key = [S.rev, day, h0].join('|');
   if (gmemo.key === key) return gmemo.g;
   const pool = K.leads().filter(l => callable(l, day, '')), rows = {};
   for (const z of LIB.ZONES) rows[z.k] = {};
@@ -141,7 +141,7 @@ function say(l) {
   const ads = l.adSt === 'none' ? 'I looked in Facebook\'s ad library and you\'ve got nothing running right now. Did you turn your ads off, or never try it?'
     : l.adSt === 'running' ? 'I saw you\'re running ads on Facebook. Are they bringing you calls, or mostly likes?'
     : 'Quick one: are you running any ads on Facebook or Instagram right now?';
-  const fb = /^(Call back|Booking call)$/.test(l.status) || (l.fbg?.sent && l.repliedAt) ? '' : K.groups?.opener(l); // an answer by email, or a talk, is the newer thing
+  const fb = /^(Call back|Booking call)$/.test(l.status) || (l.fbg?.sent && l.repliedAt) ? '' : K.texts?.opener(l) || K.groups?.opener(l); // an answer by email, or a talk, is the newer thing
   // somebody who already knows us never gets the cold opener
   const again = fb || !warm(l) ? '' : l.status === 'Replied' ? '. Thanks for getting back to me about Facebook ads. Is now a good time?'
     : l.status === 'Call back' ? '. I said I\'d call you back about Facebook ads. Is now a good time?'
@@ -151,8 +151,8 @@ function say(l) {
     opener: again ? `Hi${name ? ' ' + name : ''}, it's ${who} with ${st.agency}${again}` : fb ? `${hi} ${fb}` : l.adSt ? `${hi} ${ads}` : l.prep?.opener || (l.script?.kind === 'ads' && l.script.opener) || `${hi} ${ads}`,
     pitch: `We run Facebook and Instagram ads for local businesses. We make the ads, show them only to people ${l.town ? `around ${l.town}` : 'close enough to hire you'}, and the calls come straight to you. It's ${price} a month, and our work is free for the first ${free} days. The ad budget is separate and stays on your own card, so you control it.`,
     close: 'Can I show you two ads I\'d run for you? It takes 15 minutes. Is tomorrow at 4 good, or is the day after better?',
-    text: bookLink(l) && `Hi${name ? ' ' + name : ''}, it's ${who} from ${st.agency}. Here's what I mentioned: ${bookLink(l)} Pick a time that works and I'll show you two ads made for ${l.name}.`,
-    voicemail: `Hi${name ? ' ' + name : ''}, it's ${who} with ${st.agency}${again ? ` again. I'm calling about Facebook ads for ${l.name}.` : `. I've got two Facebook ads in mind for ${l.name} and I'd like to show you them.`} Call me back at ${back}. Again, ${who}, ${back}. Thanks.`
+    busy: 'No problem. Can I text you two times, and you just pick one? Is this the best number for a text?',
+    voicemail: `Hi${name ? ' ' + name : ''}, it's ${who} with ${st.agency}${again ? ` again. I'm calling about Facebook ads for ${l.name}.` : `. I've got two Facebook ads in mind for ${l.name} and I'd like to show you them.`} Call or text me back at ${back}. Again, ${who}, ${back}. Thanks.`
   };
 }
 
@@ -187,10 +187,13 @@ function log(id, kind) {
     p.status = kind === 'back' ? 'Call back' : 'Booking call'; p.next = date; p.nextAt = time || '';
     text = `${kind === 'back' ? 'Call back' : 'Booked a meeting for'} ${spoken(date, time).replace('today', fmtDate(date)).replace('tomorrow', fmtDate(date))}`;
     done = `${kind === 'back' ? 'Call back' : 'Meeting booked'} ${spoken(date, time)}.`;
+  } else if (kind === 'text') { // a yes to one text. A meeting that's already on the calendar stays where it is
+    delete p.nextAt; Object.assign(p, K.texts.turn(l), { txt: K.texts.start('call', note) });
+    text = 'Talked, they said to text them'; done = 'They said yes to a text, and it\'s ready below.';
   } else { p.status = kind === 'no' ? 'Not interested' : 'Wrong number'; p.next = ''; text = p.status; done = `${text}. Off your list for good.`; }
   if (note) p.notes = [l.notes, `${fmtDate(Date.now())}: ${note}`].filter(Boolean).join('\n');
   if (!l.owner && me()) p.owner = me();
-  const own = !l.packed, was = JSON.parse(JSON.stringify({ status: l.status || 'Not called', next: l.next || '', nextAt: l.nextAt || '', notes: l.notes || '', owner: l.owner || '', log: l.log || [] }));
+  const own = !l.packed, was = JSON.parse(JSON.stringify({ status: l.status || 'Not called', next: l.next || '', nextAt: l.nextAt || '', notes: l.notes || '', owner: l.owner || '', txt: l.txt || null, log: l.log || [] }));
   K.logLead(id, `Called: ${text}${note ? ' — ' + note : ''}`, p);
   let task = '';
   if (time && (kind === 'back' || kind === 'booked')) { // so Jarvis speaks up when it's time
@@ -275,7 +278,7 @@ function card(q) {
   if (!x) { x = play[0]; O.cur = x ? x.l.id : ''; if (x) { O.form = ''; O.note = ''; } }
   if (!x) return shut(q);
   const { l, c, n } = x, w = say(l), prev = n ? lastCall(l) : null;
-  const fb = l.repliedAt ? '' : K.groups?.why(l), why = [l.town && l.state ? `${l.town}, ${l.state}` : l.town || l.state, l.trade, l.reviews != null ? plural(num(l.reviews), 'review') : '', l.rating != null ? `${l.rating}★` : ''].filter(Boolean).join(' · ');
+  const fb = K.texts?.why(l) || (l.repliedAt ? '' : K.groups?.why(l)), why = [l.town && l.state ? `${l.town}, ${l.state}` : l.town || l.state, l.trade, l.reviews != null ? plural(num(l.reviews), 'review') : '', l.rating != null ? `${l.rating}★` : ''].filter(Boolean).join(' · ');
   const told = x.warm ? esc(String(l.notes || '').trim().split('\n').filter(Boolean).slice(-3).join('\n').slice(-400)).replace(/\n/g, '<br>') : '';
   const hours = !c.known ? 'I don\'t know their time zone, so check before you dial.' : c.guess ? 'No hours listed. I\'m assuming 8 to 5.' : c.any ? 'Listed as open 24 hours. Fine to call until 8 PM their time.' : c.min >= 1080 ? `It's ${LIB.fmtMin(c.min)} there, so you may reach them at home. Keep it short.` : '';
   return `<section class="obcard" aria-label="Call this one now">
@@ -286,13 +289,12 @@ function card(q) {
     <a class="obcall" data-dial="${esc(l.id)}" href="tel:+1${esc(K.digits(l.phone).slice(-10))}">Call ${esc(l.phone)}</a>
     <div class="row obtools"><button class="sm" data-act="obCopy" data-v="${esc(l.phone)}">Copy number</button><a class="btn sm" href="${esc(K.adLib(l.name))}" target="_blank" rel="noopener">See their ads</a><button class="sm" data-act="openLead" data-id="${esc(l.id)}">Full details</button><button class="sm" data-act="obSkip" data-id="${esc(l.id)}">Skip for now</button></div>
     ${K.adToggle(l)}
-    <div class="obsay"><p class="jclab">Say this</p><p>“${esc(w.opener)}”</p>${l.prep?.facts ? `<p class="small">${esc(l.prep.facts)}</p>` : ''}</div>
+    <div class="obsay"><p class="jclab">Say this</p><p>“${esc(w.opener)}”</p>${l.prep?.facts ? `<p class="small">${esc(l.prep.facts)}</p>` : ''}<p class="small"><b>If they're busy:</b> “${esc(w.busy)}”</p></div>
     ${hours ? `<p class="small obhint">${esc(hours)}</p>` : ''}
     <div class="obout"><p class="obhow">${O.dialed?.id === l.id ? 'How did it go?' : 'After the call, tap what happened'}</p>
       <label class="sr" for="obnote">Note about the call</label><input id="obnote" data-ob="note" placeholder="Note: what they said (optional)" autocomplete="off" value="${esc(O.note)}">
-      <div class="obbtns">${outBtn('none', 'No answer')}${outBtn('vm', 'Left voicemail')}${outBtn('back', 'Call back')}${outBtn('booked', 'Booked a meeting', 'go')}${outBtn('no', 'Not interested')}${outBtn('wrong', 'Wrong number')}</div>
-      ${O.form ? whenForm(c) : ''}
-      ${w.text ? `<div class="row obsend"><span class="small">Want it in writing first?</span><button class="sm" data-act="obText" data-id="${esc(l.id)}">Copy a text with your booking link</button></div>` : ''}</div>
+      <div class="obbtns">${outBtn('none', 'No answer')}${outBtn('vm', 'Left voicemail')}${outBtn('back', 'Call back')}${outBtn('text', 'They said “text me”')}${outBtn('no', 'Not interested')}${outBtn('wrong', 'Wrong number')}${outBtn('booked', 'Booked a meeting', 'go')}</div>
+      ${O.form ? whenForm(c) : ''}</div>
     <details><summary>Pitch, voicemail and answers to pushback</summary><p><b>If they say go ahead</b><br>${esc(w.pitch)}</p><p><b>Ask for the meeting</b><br>${esc(w.close)}</p><p><b>Voicemail</b><br>${esc(w.voicemail)}</p>${K.pushback().map(([a, b]) => `<p><b>“${esc(a)}”</b><br>${esc(b)}</p>`).join('')}</details>
   </section>`;
 }
@@ -312,7 +314,8 @@ const findBtn = (z, cls = '') => K.cap.web ? `<button class="${cls}" data-act="o
 function lastLine() {
   const x = O.last; if (!x) return '';
   const cal = x.kind === 'booked' ? (x.cal === 'done' ? '<span class="small">On your calendar.</span>' : `<button class="sm" data-act="obCal" ${x.cal ? 'disabled' : ''}>${x.cal ? '<span class="spin"></span> Adding…' : 'Add to Google Calendar'}</button><button class="sm" data-act="obAudit" data-id="${esc(x.id)}">Build their ad plan</button>`) : '';
-  return `<div class="oblast" role="status"><span><b>${esc(x.name)}</b>: ${esc(x.done)}</span><span class="row">${cal}<button class="sm" data-act="obUndo">Undo</button></span></div>`;
+  const l = x.kind === 'text' && S.leads[x.id], text = l?.txt && !l.txt.sent ? `<section class="card txnow" aria-label="Their text">${K.texts.card(l)}</section>` : '';
+  return `<div class="oblast" role="status"><span><b>${esc(x.name)}</b>: ${esc(x.done)}</span><span class="row">${cal}<button class="sm" data-act="obUndo">Undo</button></span></div>${text}`;
 }
 /* leads per time zone and hour, from now on. A zone with no leads offers to go find some */
 function heat() {
@@ -332,19 +335,19 @@ function upNext(q) {
   const a = inPlay(q).filter(x => x.l.id !== O.cur).slice(0, 5);
   if (!a.length) return '';
   return `<section class="card obnext"><div class="spread"><h3 style="margin:0">Up next</h3>${findBtn(O.zone, 'sm')}</div>
-    ${a.map(({ l, c, sc, due, fb, studied }) => `<div class="item"><span class="score ${K.scoreClass(sc)}" title="How well Meta ads fit them, 0 to 100">${sc}</span><div><div class="t">${esc(l.name)}</div><div class="s">${esc([l.town && l.state ? `${l.town}, ${l.state}` : l.town || l.state, l.trade].filter(Boolean).join(' · '))}</div><div class="s">${esc(LIB.fmtMin(c.min))} there · ${due ? 'they picked this time' : esc(LIB.closes(c))}${fb ? ' · from Facebook' : studied ? ' · researched' : ''}${l.owner && l.owner !== me() ? ` · ${esc(l.owner)}'s` : ''}</div></div><div class="acts"><button class="sm" data-act="obPick" data-id="${esc(l.id)}">Call this one</button></div></div>`).join('')}</section>`;
+    ${a.map(({ l, c, sc, due, tx, fb, studied }) => `<div class="item"><span class="score ${K.scoreClass(sc)}" title="How well Meta ads fit them, 0 to 100">${sc}</span><div><div class="t">${esc(l.name)}</div><div class="s">${esc([l.town && l.state ? `${l.town}, ${l.state}` : l.town || l.state, l.trade].filter(Boolean).join(' · '))}</div><div class="s">${esc(LIB.fmtMin(c.min))} there · ${due ? 'they picked this time' : esc(LIB.closes(c))}${tx ? ' · quiet since your text' : fb ? ' · from Facebook' : studied ? ' · researched' : ''}</div></div><div class="acts"><button class="sm" data-act="obPick" data-id="${esc(l.id)}">Call this one</button></div></div>`).join('')}</section>`;
 }
 /* what the scheduled runs do, from meta/auto, with the last thing each one left here */
 function autopilot() {
-  const newest = (o, f = x => x) => Object.values(o).filter(f).sort((a, b) => (num(b.at) || 0) - (num(a.at) || 0))[0], st = newest(S.stock), pr = newest(S.prep, p => p.leads), fb = newest(S.prep, p => p.owners && (!p.for || !me() || p.for === me()));
+  const newest = (o, f = x => x) => Object.values(o).filter(f).sort((a, b) => (num(b.at) || 0) - (num(a.at) || 0))[0], st = newest(S.stock), pr = newest(S.prep, p => p.leads), fb = newest(S.prep, p => p.owners);
   const last = {
     stock: st && `Last: ${st.label}, ${plural((st.leads || []).length, 'lead')}, saved ${fmtWhen(st.at)}.${String(st.day) < today() ? ' Nothing for today yet.' : ''}`,
     prep: pr && `Last: ${plural(pr.leads.length, 'lead')}, ${fmtWhen(pr.at)}.`,
     fb: fb && `Last: ${plural(fb.owners.length, 'owner')}, ${fmtWhen(fb.at)}.`
   };
-  const mail = K.leads().filter(l => K.emailOk(l.email) && !l.seq && !K.suppressed(l.email) && K.groupOf(l.status || 'Not called').key === 'call').length;
+  const mail = K.reach?.waiting().length || 0, on = !!K.mailer?.on();
   const rows = S.auto.map(a => `<div class="obauto"><b>${esc(a.name)}</b><span class="mute">${esc(a.when)}</span><p>${esc(a.what)}${last[a.k] ? ` <span class="mute">${esc(last[a.k])}</span>` : ''}</p></div>`);
-  rows.push(`<div class="obauto"><b>Mass outreach</b><span class="mute">${mail ? `${mail} ready` : 'when you say go'}</span><p>${mail ? `${plural(mail, 'lead')} to call ${mail === 1 ? 'has' : 'have'} an email address. <a href="#email">Pick who gets one</a>.` : 'Leads with an email address collect here for a campaign.'}${S.settings.address ? '' : ' Emails stay blocked until your <a href="#setup">mailing address</a> is in Setup. That\'s the law, and a PO box works.'}</p></div>`);
+  rows.push(`<div class="obauto"><b>Cold email</b><span class="mute">${on ? 'on' : 'not on yet'}</span><p>${on ? 'Jarvis sends these on workdays.' : 'Jarvis\'s job, once it has a mailbox to send from.'}${mail ? ` ${plural(mail, 'email')} ${mail === 1 ? 'is' : 'are'} written.` : ''} <a href="#email">${on ? 'See what goes out next' : 'See what\'s missing'}</a>.${S.settings.address ? '' : ' Emails stay blocked until your <a href="#setup">mailing address</a> is in Setup. That\'s the law, and a PO box works.'}</p></div>`);
   return `<section class="card obself"><h3>Working without you</h3>${rows.join('')}<p class="small mute" style="margin-bottom:0">The calls themselves are yours. Robocalls and AI voice calls to prospects are illegal without their OK, and a real person closes better.</p></section>`;
 }
 function working() {
@@ -359,7 +362,7 @@ function working() {
   return `<section class="card" style="margin-top:16px"><h3>What's working</h3><p>${esc(tip)}</p><div class="obthree">${tb('Time zone', z)}${tb('Their time', by(part))}${tb('Trade', by(x => x.l.trade))}</div></section>`;
 }
 function progress() {
-  const t = K.jv?.target?.() || 10, d = tally(calls().filter(x => x.at >= midnight() && (!me() || x.by === me())));
+  const t = K.jv?.target?.() || 10, d = tally(calls().filter(x => x.at >= midnight()));
   return `<div class="obprog"><div class="spread"><b>${d.calls} of ${t} calls today</b><span class="mute small">${d.calls ? `${d.answered} answered · ${d.booked} booked` : 'Tap Call to start'}</span></div><div class="meter" role="img" aria-label="${d.calls} of ${t} calls"><i style="width:${Math.min(100, d.calls / t * 100).toFixed(1)}%"></i></div></div>`;
 }
 function vOutbound() {
@@ -372,8 +375,7 @@ function vOutbound() {
     : n && q.all.filter(x => x.c.min >= 1080).length > n / 2 ? 'It\'s past 6 PM for most of these, so expect more voicemails.'
     : n ? `Open now: ${LIB.ZONES.filter(z => q.zones[z.k]).map(z => `${q.zones[z.k]} ${z.name}`).join(', ')}.`
     : rt ? `${g.ahead ? `${g.ahead === 1 ? 'Tomorrow' : longDay(g.day)} after 3` : 'Still to come'}: ${rt}.` : '';
-  return `<div class="spread obhead"><div><h1>${esc(h1)}</h1>${sub ? `<p class="mute">${esc(sub)}</p>` : ''}</div>
-      <div class="tabs" role="group" aria-label="Whose leads"><button aria-pressed="${!O.team}" data-act="obTeam" data-k="">${me() ? 'My leads' : 'Mine'}</button><button aria-pressed="${O.team}" data-act="obTeam" data-k="1">Whole team</button></div></div>
+  return `<div class="spread obhead"><div><h1>${esc(h1)}</h1>${sub ? `<p class="mute">${esc(sub)}</p>` : ''}</div></div>
     ${progress()}
     ${O.finding ? `<p class="note"><span class="spin"></span> ${esc(O.finding)}</p>` : n && n < THIN && !O.zone && K.cap.web ? `<div class="note warn spread"><span>Only ${n} on your list ${n === 1 ? 'is' : 'are'} still open.</span>${findBtn('')}</div>` : ''}
     <div class="obgrid"><div>${lastLine()}${card(q)}${autopilot()}</div><div>${heat()}${upNext(q)}</div></div>
@@ -390,9 +392,7 @@ Object.assign(K.acts, {
   obPick: d => { Object.assign(O, { cur: d.id, form: '', note: '', dialed: null }); delete O.skip[d.id]; K.refresh(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
   obZone: d => { O.zone = O.zone === d.k ? '' : d.k; if (!O.dialed) O.cur = ''; K.refresh(); },
   obPart: d => { O.part = d.k; K.refresh(); },
-  obTeam: d => { O.team = !!d.k; K.lsSet('kbp.out.team', d.k); if (!O.dialed) O.cur = ''; K.refresh(); },
   obCopy: async d => { try { await navigator.clipboard.writeText(d.v); toast('Number copied.'); } catch { toast(`Copying was blocked. The number is ${d.v}.`, true); } if (O.cur) O.dialed = { id: O.cur, at: Date.now() }; K.refresh(); },
-  obText: async d => { const l = S.leads[d.id], t = l && say(l).text; if (!t) return; try { await navigator.clipboard.writeText(t); toast(`Copied. Text it to ${l.phone}, then tap Call back.`); } catch { toast(`Copying was blocked. The link is ${bookLink(l)}`, true); } },
   obUndo: undo, obCal: addCal,
   obAudit: d => { S.audit = { ...S.audit, leadId: d.id, data: null, err: '' }; location.hash = '#audit'; },
   obFind: d => findMore(d.k)
@@ -416,5 +416,5 @@ K.setup.push(() => `<div class="card"><h3>Outbound</h3><label>Never call these<t
 K.hotMods.outbound = { save: () => ({ zone: O.zone, part: O.part, cur: O.cur, skip: O.skip, form: O.form, f: O.f, note: O.note, dialed: O.dialed, last: O.last }), load: d => { for (const k of ['zone', 'part', 'cur', 'skip', 'form', 'f', 'note', 'dialed', 'last']) if (d[k] != null) O[k] = d[k]; } };
 
 /* ---------- for Jarvis and the dashboard ---------- */
-K.out = { queue, grid, route, routeText, calls, tally, zname, hour12, spoken, nextSearch };
+K.out = { queue, grid, route, routeText, calls, tally, zname, hour12, spoken, nextSearch, bookLink };
 });

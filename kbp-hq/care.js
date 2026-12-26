@@ -144,7 +144,6 @@ async function look(id) {
 async function link(id) {
   const c = S.clients[id], u = ui(id), sid = sheetId(u.link); if (!c || u.busy) return;
   const twin = Object.values(S.clients).find(x => x.id !== id && x.sheet?.id === sid), no = t => { u.err = t; A.draw(); };
-  if (!S.me) return no('Pick your name at the top right first, so I know who to tell.');
   if (!sid) return no('That isn\'t a Google Sheets link. Open the sheet and copy the address from the top of the browser.');
   if (twin) return no(`${twin.name} already uses that sheet. Each client needs their own, or their leads get mixed up.`);
   u.busy = true; u.err = ''; A.draw();

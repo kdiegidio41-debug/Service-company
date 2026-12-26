@@ -9,20 +9,29 @@ const DAY = 864e5, week = () => Date.now() - 7 * DAY;
 /* ---------- numbers (also what Jarvis reads) ---------- */
 const clients = () => Object.values(S.clients);
 const startedAt = c => c.start ? new Date(c.start + 'T23:59:00').getTime() : num(c.createdAt) || 0;
-const messaged = () => (K.groups?.people() || []).filter(l => l.fbg.sent).map(l => ({ at: num(l.fbg.sent.at) || 0, by: l.fbg.sent.by || '' }));
+const first = (a, k) => (a || []).filter(l => l[k].sent).map(l => num(l[k].sent.at) || 0); // when the first message or text went out
+const messaged = () => first(K.groups?.people(), 'fbg'), texted = () => first(K.texts?.every(), 'txt');
+const wrote = (a, k, since) => (a || []).filter(l => (l[k].talk || []).some(x => !x.by && num(x.at) >= since)).length; // how many wrote back since then
+const who = by => !by || by === S.me ? 'You' : by;
 const mrrEvents = () => Object.values(S.events).filter(e => e.type === 'mrr' && num(e.at)).sort((a, b) => a.at - b.at);
 function numbers() {
   const wk = week(), m = V.mrr(), cs = clients(), fresh = cs.filter(c => startedAt(c) >= wk && c.status !== 'Cancelled');
   const mine = OB.calls().filter(x => x.at >= wk), paid = new Set(mrrEvents().filter(e => e.at >= wk && num(e.delta) > 0 && e.status === 'Active').map(e => e.clientId));
   const page = Object.values(S.leadDocs).filter(l => !l.gone && l.booked && num(l.booked.made) >= wk), from = {};
   for (const l of page) { const k = l.booked.from || 'no source given'; from[k] = (from[k] || 0) + 1; }
-  const mailed = K.reach?.bookedOn('email', wk) || [], onFb = K.reach?.bookedOn('group', wk) || [], fbMsgs = messaged().filter(x => x.at >= wk).length, sent = Object.values(S.sends).filter(x => x.mode === 'send' && num(x.at) >= wk).length;
+  const mailed = K.reach?.bookedOn('email', wk) || [], onFb = K.reach?.bookedOn('group', wk) || [], byText = K.reach?.bookedOn('text', wk) || [], fbMsgs = messaged().filter(at => at >= wk).length, texts = texted().filter(at => at >= wk).length;
+  const went = Object.values(S.sends).filter(x => x.mode === 'send'), sent = went.filter(x => num(x.at) >= wk).length, called = OB.tally(mine);
   return {
-    mailed, onFb, fbMsgs, sent, page, from: Object.entries(from).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n})`),
+    mailed, onFb, byText, fbMsgs, texts, sent, page, met: called.booked + mailed.length + onFb.length + byText.length, from: Object.entries(from).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n})`),
     mrr: m, arr: m * 12, goal: V.goal(), gain: V.weekGain(), need: V.plan().need,
     paying: cs.filter(c => c.status === 'Active'), trials: V.trials(), fresh,
-    week: OB.tally(mine), started: cs.filter(c => startedAt(c) >= wk).length, paid: paid.size,
-    by: K.PEOPLE.map(n => ({ n, today: V.callsOn(today(), n), target: V.target(undefined, n), ...OB.tally(mine.filter(x => x.by === n)) })),
+    week: called, started: cs.filter(c => startedAt(c) >= wk).length, paid: paid.size,
+    by: [ // one row for each way of reaching people. `of` is how many a day, where there is a number for it
+      { n: 'DMs', v: 'groups', today: K.groups?.sentOn(today()) || 0, of: K.groups?.CAP, week: fbMsgs, answered: wrote(K.groups?.people(), 'fbg', wk), booked: onFb.length },
+      { n: 'Texts', v: 'texts', today: K.texts?.sentOn(today()) || 0, week: texts, answered: wrote(K.texts?.every(), 'txt', wk), booked: byText.length },
+      { n: 'Calls', v: 'outbound', today: V.callsOn(today()), of: V.target(), week: called.calls, answered: called.answered, booked: called.booked },
+      { n: 'Email', v: 'email', today: went.filter(x => K.ymd(new Date(num(x.at) || 0)) === today()).length, week: sent, answered: Object.values(S.leadDocs).filter(l => !l.gone && num(l.repliedAt) >= wk).length, booked: mailed.length }
+    ],
     open: Object.values(S.tickets).filter(t => t.status !== 'Done')
   };
 }
@@ -36,29 +45,30 @@ function updates(max = 14) {
   for (const c of OB.calls()) {
     if (c.at < from) break;
     const k = K.ymd(new Date(c.at)) + c.by; (days[k] = days[k] || { at: c.at, by: c.by, a: [] }).a.push(c);
-    if (c.o === 'booked') add(c.at, `${c.by || 'Someone'} booked a meeting with ${c.l.name}`, c.l.id, 'lead');
+    if (c.o === 'booked') add(c.at, `${who(c.by)} booked a meeting with ${c.l.name}`, c.l.id, 'lead');
   }
-  for (const [how, words] of [['email', 'by email'], ['group', 'on Facebook']]) for (const { l, b } of K.reach?.bookedOn(how, from) || []) add(b.at, `${b.by || 'Someone'} booked a meeting with ${l.name} ${words}`, l.id, 'lead');
+  for (const [how, words] of [['email', 'by email'], ['text', 'by text'], ['group', 'on Facebook']]) for (const { l, b } of K.reach?.bookedOn(how, from) || []) add(b.at, `${who(b.by)} booked a meeting with ${l.name} ${words}`, l.id, 'lead');
   for (const l of Object.values(S.leadDocs)) if (l.booked && !l.gone) add(l.booked.made, `${l.askFor ? `${l.askFor} from ` : ''}${l.name} booked a call on your page`, l.id, 'lead');
-  for (const d of Object.values(days)) { const t = OB.tally(d.a); add(d.at, `${d.by || 'Someone'} made ${plural(t.calls, 'call')}${t.answered ? `, ${t.answered} answered` : ''}`); }
+  for (const d of Object.values(days)) { const t = OB.tally(d.a); add(d.at, `${who(d.by)} made ${plural(t.calls, 'call')}${t.answered ? `, ${t.answered} answered` : ''}`); }
   for (const e of mrrEvents()) { const d = num(e.delta); add(e.at, d > 0 ? `${e.name}: +${money(d)} a month. MRR is ${money(num(e.mrr))}` : `${e.name}: −${money(-d)} a month. MRR is ${money(num(e.mrr))}`, S.clients[e.clientId] ? e.clientId : '', 'client'); }
   for (const c of clients()) {
     if (c.trialEnds && !(c.start > K.today())) add(!c.start || c.start === K.ymd(new Date(num(c.createdAt) || 0)) ? c.createdAt : Math.min(Date.now(), +new Date(c.start + 'T12:00:00')), `${c.name} started a free trial, ending ${fmtDate(c.trialEnds)}`, c.id, 'client');
     for (const g of c.ads?.got || []) add(g.at, `${c.name}'s ads: ${came(g)}`, c.id, 'client');
-    for (const r of K.care?.sent(c) || []) add(r.at, `${r.by || 'Someone'} sent ${c.name} their ${r.kind === 'trial' ? 'trial results' : 'weekly report'}`, c.id, 'client');
+    for (const r of K.care?.sent(c) || []) add(r.at, `${who(r.by)} sent ${c.name} their ${r.kind === 'trial' ? 'trial results' : 'weekly report'}`, c.id, 'client');
   }
   for (const t of Object.values(S.tickets)) { const n = S.clients[t.clientId]?.name || 'A client'; if (/^Email: /.test(t.title || '')) continue; add(t.createdAt, `${n} asked for: ${t.title}`, t.clientId, 'client'); if (t.status === 'Done') add(t.updatedAt, `Done for ${n}: ${t.title}`, t.clientId, 'client'); }
   for (const p of Object.values(S.stock)) add(p.at, `${plural((p.leads || []).length, 'new lead')} came in (${p.label})`);
   for (const p of Object.values(S.prep)) {
     if ((p.leads || []).length) add(p.at, `${plural(p.leads.length, 'lead')} researched and ready to call`);
-    if ((p.owners || []).length) add(p.at, `${plural(p.owners.length, 'owner')} lined up on Facebook${p.for ? ` for ${p.for}` : ''}`);
+    if ((p.owners || []).length) add(p.at, `${plural(p.owners.length, 'owner')} lined up on Facebook`);
   }
   const mail = {};
-  for (const s of Object.values(S.sends)) { const k = K.ymd(new Date(num(s.at) || 0)) + s.by + s.mode; (mail[k] = mail[k] || { at: s.at, by: s.by, n: 0, d: s.mode === 'draft' }).n++; mail[k].at = Math.max(mail[k].at, s.at); }
-  for (const x of Object.values(mail)) add(x.at, `${x.by || 'Someone'} ${x.d ? 'drafted' : 'sent'} ${plural(x.n, 'cold email')}`);
-  const fb = {};
-  for (const x of messaged()) { const k = K.ymd(new Date(x.at)) + x.by; fb[k] = { at: Math.max(x.at, fb[k]?.at || 0), by: x.by, n: (fb[k]?.n || 0) + 1 }; }
-  for (const x of Object.values(fb)) add(x.at, `${x.by || 'Someone'} messaged ${plural(x.n, 'owner')} on Facebook`);
+  for (const s of Object.values(S.sends)) { const k = K.ymd(new Date(num(s.at) || 0)) + s.by + s.mode + (s.auto ? 'a' : ''); (mail[k] = mail[k] || { at: s.at, by: s.auto ? S.settings.jvName || 'Jarvis' : who(s.by), n: 0, d: s.mode === 'draft' }).n++; mail[k].at = Math.max(mail[k].at, s.at); }
+  for (const x of Object.values(mail)) add(x.at, `${x.by} ${x.d ? 'drafted' : 'sent'} ${plural(x.n, 'cold email')}`);
+  for (const [a, say] of [[messaged(), n => `You messaged ${plural(n, 'owner')} on Facebook`], [texted(), n => `You texted ${plural(n, 'owner')}`]]) {
+    const on = {}; for (const at of a) { const x = on[K.ymd(new Date(at))] = on[K.ymd(new Date(at))] || { at, n: 0 }; x.at = Math.max(x.at, at); x.n++; }
+    for (const x of Object.values(on)) add(x.at, say(x.n));
+  }
   return out.sort((a, b) => b.at - a.at).slice(0, max);
 }
 
@@ -72,6 +82,7 @@ function tip(x, y, value, label) {
 }
 const txt = (x, y, t, a = 'middle', cls = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" class="${cls}">${esc(t)}</text>`;
 function ticks(top) { const raw = top / 4, p = 10 ** Math.floor(Math.log10(raw || 1)), step = [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= raw && k % 1 === 0) || Math.max(1, Math.ceil(raw)); const a = []; for (let v = 0; v <= top; v += step) a.push(v); return a; }
+K.chart = { tip, txt, ticks };
 function mrrChart(el) {
   const ev = mrrEvents(); if (!ev.length) return;
   const now = Date.now(), goal = V.goal(), top = Math.max(goal, ...ev.map(e => num(e.mrr) || 0)) * 1.06;
@@ -96,26 +107,25 @@ function mrrChart(el) {
 }
 /* the last 10 weekdays, plus any weekend day someone worked */
 function callDays() {
-  const by = {}; for (const c of OB.calls()) { const d = K.ymd(new Date(c.at)); (by[d] = by[d] || {})[c.by] = (by[d][c.by] || 0) + 1; }
+  const by = {}; for (const c of OB.calls()) { const d = K.ymd(new Date(c.at)); by[d] = (by[d] || 0) + 1; }
   const out = []; let i = 0, wd = 0;
-  while (wd < 10 && i < 21) { const day = K.addDays(-i), dow = new Date(day + 'T12:00:00').getDay(), n = K.sum(Object.values(by[day] || {}), v => v); if (dow % 6) wd++; if (dow % 6 || n) out.push({ day, n, by: by[day] || {} }); i++; }
+  while (wd < 10 && i < 21) { const day = K.addDays(-i), dow = new Date(day + 'T12:00:00').getDay(), n = by[day] || 0; if (dow % 6) wd++; if (dow % 6 || n) out.push({ day, n }); i++; }
   return out.reverse();
 }
-const who = d => K.PEOPLE.filter(n => d.by[n]).map(n => `${n} ${d.by[n]}`).join(', ');
 function callChart(el) {
-  const a = callDays(), goal = K.sum(K.PEOPLE, n => V.target(undefined, n)), W = el.clientWidth, H = 230, L = 34, R = 8, T = 24, B = 40;
+  const a = callDays(), goal = V.target(), W = el.clientWidth, H = 230, L = 34, R = 8, T = 24, B = 40;
   const top = Math.max(goal, ...a.map(d => d.n)) * 1.08, slot = (W - L - R) / a.length, bw = Math.min(24, slot * 0.62), y = v => T + (1 - v / top) * (H - T - B), best = a.reduce((m, d, i) => d.n && d.n >= (a[m]?.n || 0) ? i : m, -1);
-  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Calls logged per day by the whole team">
+  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Calls logged per day">
     ${ticks(top).map(v => `<line class="gridl" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>${txt(L - 6, y(v) + 4, String(v), 'end')}`).join('')}
     ${a.map((d, i) => {
       const cx = L + slot * (i + 0.5), h = y(0) - y(d.n), r = Math.min(4, h), x0 = cx - bw / 2, now = d.day === today(), dt = new Date(d.day + 'T12:00:00');
-      return `<g class="col${now ? ' on' : ''}" tabindex="0" role="img" data-i="${i}" aria-label="${esc(`${dt.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}: ${plural(d.n, 'call')}${who(d) ? `, ${who(d)}` : ''}`)}"><rect x="${cx - slot / 2}" y="${T}" width="${slot}" height="${H - T}" fill="transparent"/>
+      return `<g class="col${now ? ' on' : ''}" tabindex="0" role="img" data-i="${i}" aria-label="${esc(`${dt.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}: ${plural(d.n, 'call')}`)}"><rect x="${cx - slot / 2}" y="${T}" width="${slot}" height="${H - T}" fill="transparent"/>
         ${d.n ? `<path d="M${x0} ${y(0)}V${y(d.n) + r}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}V${y(0)}Z"/>` : ''}
         ${d.n && (now || i === best) ? txt(cx, y(d.n) - 6, String(d.n), 'middle', 'strong') : ''}${txt(cx, H - 22, now && slot > 34 ? 'Today' : dt.toLocaleDateString('en-US', { weekday: slot < 30 ? 'narrow' : 'short' }), 'middle', now ? 'strong' : '')}${txt(cx, H - 7, String(dt.getDate()))}</g>`;
     }).join('')}
-    <line class="refl" x1="${L}" x2="${W - R}" y1="${y(goal)}" y2="${y(goal)}"/>${txt(L + 4, y(goal) - 7, `Team goal ${goal}`, 'start', 'strong')}</svg>`;
+    <line class="refl" x1="${L}" x2="${W - R}" y1="${y(goal)}" y2="${y(goal)}"/>${txt(L + 4, y(goal) - 7, `Goal ${goal}`, 'start', 'strong')}</svg>`;
   for (const g of el.querySelectorAll('.col')) {
-    const d = a[+g.dataset.i], show = () => { const r = g.getBoundingClientRect(), b = el.getBoundingClientRect(); tip(r.left + r.width / 2, b.top + y(d.n), plural(d.n, 'call'), `${fmtDate(d.day)}${who(d) ? ' · ' + who(d) : ''}`); };
+    const d = a[+g.dataset.i], show = () => { const r = g.getBoundingClientRect(), b = el.getBoundingClientRect(); tip(r.left + r.width / 2, b.top + y(d.n), plural(d.n, 'call'), fmtDate(d.day)); };
     g.addEventListener('pointerenter', show); g.addEventListener('focus', show); g.addEventListener('pointerleave', () => tip(0, 0, null)); g.addEventListener('blur', () => tip(0, 0, null));
   }
 }
@@ -144,18 +154,18 @@ function vDashboard() {
   if (K.cap.db && !(S.loaded.clients && S.loaded.events && S.loaded.leads)) return '<h1>Dashboard</h1><div class="empty" style="margin-top:16px"><h3><span class="spin"></span> Loading your numbers…</h3></div>';
   const n = numbers(), pct = Math.min(100, n.goal ? n.mrr / n.goal * 100 : 0), next = n.trials[0];
   const coming = K.sum(n.trials, t => num(t.c.price) || 0), ev = mrrEvents(), rate = n.week.calls ? Math.round(n.week.answered / n.week.calls * 100) : 0;
-  const fun = [['Calls made', n.week.calls], ['Answered', n.week.answered], ['Meetings booked', n.week.booked], ...(n.sent ? [['Emails sent', n.sent]] : []), ...(n.mailed.length ? [['Booked by email', n.mailed.length]] : []), ...(n.fbMsgs ? [['Messaged on Facebook', n.fbMsgs]] : []), ...(n.onFb.length ? [['Booked on Facebook', n.onFb.length]] : []), ...(n.page.length ? [['Booked on your page', n.page.length]] : []), ['Trials started', n.started], ['Started paying', n.paid]], fmax = Math.max(1, ...fun.map(f => f[1]));
+  const fun = [['DMs sent', n.fbMsgs], ['Texts sent', n.texts], ['Calls made', n.week.calls], ['Calls answered', n.week.answered], ...(n.sent ? [['Emails sent', n.sent]] : []), ['Meetings booked', n.met], ...(n.page.length ? [['Booked on your page', n.page.length]] : []), ['Trials started', n.started], ['Started paying', n.paid]], fmax = Math.max(1, ...fun.map(f => f[1]));
   const need = [...V.alerts().filter(a => a.tone !== 'info' || a.act !== 'openClient'), ...V.myTasks().filter(t => t.due <= today()).slice(0, 4).map(t => ({ tone: t.due < today() ? 'bad' : 'info', text: `${t.text}${t.time ? `, ${V.clock12(t.time)}` : ''}${t.due < today() ? ' (overdue)' : ''}`, act: 'jvGo', v: 'jarvis', label: 'Open' }))];
   const up = updates(), pipe = K.GROUPS.map(g => ({ l: g.label, n: K.leads().filter(l => g.st.includes(l.status || 'Not called')).length, hot: g.key === 'won' })), pmax = Math.max(1, ...pipe.map(p => p.n));
   const bars = (rows, max) => `<div class="hbars">${rows.map(r => `<div><span>${esc(r[0])}</span><span class="trk"><i style="width:${(r[1] / max * 100).toFixed(1)}%"${r[1] ? '' : ' hidden'}></i></span><b>${r[1].toLocaleString('en-US')}</b></div>`).join('')}</div>`;
-  return `<h1 class="sr">Dashboard</h1>
+  return `<h1 class="dbh1">Dashboard</h1>
   <section class="dbtop">
     <div class="card dbmrr"><p class="tlab">MRR, monthly recurring revenue</p><p class="dbbig">${esc(money(n.mrr))}</p>
       <p class="dbgain">${n.gain > 0 ? `<b class="pos">+${esc(money(n.gain))}</b> in the last 7 days` : n.gain < 0 ? `<b class="neg">−${esc(money(-n.gain))}</b> in the last 7 days` : 'No change in the last 7 days'}</p>
       <div class="meter" role="img" aria-label="${Math.round(pct)}% of the goal"><i style="width:${pct.toFixed(1)}%"></i></div>
       <p class="mute small" style="margin-bottom:0">${n.need ? `${Math.round(pct)}% of ${esc(money(n.goal))}. ${esc(plural(n.need, 'more client'))} to go.` : `Goal of ${esc(money(n.goal))} reached. Raise it in <a href="#setup">Setup</a>.`}</p></div>
     <div class="dbtiles">
-      ${tile('ARR, a year at this rate', money(n.arr), n.arr ? '12 × MRR' : 'Starts with your first paying client', '#clients')}
+      ${tile('ARR, a year at this rate', money(n.arr), n.arr ? '12 × MRR' : 'Starts with your first paying client', '#revenue')}
       ${tile('Clients this week', n.fresh.length, n.fresh.length ? names(n.fresh.map(c => c.name)) : 'None in the last 7 days', '#clients')}
       ${tile('Paying clients', n.paying.length, n.need ? `${n.paying.length + n.need} gets you to ${esc(money(n.goal))}` : 'Goal reached', '#clients')}
       ${tile('Free trials', n.trials.length, next ? `${next.c.trialEnds ? `Next one ends ${esc(fmtDate(next.c.trialEnds))}` : K.ads?.waits(next.c) ? `Starts when their ads go on${K.ads.day(next.c) ? `, planned for ${esc(K.ads.day(next.c))}` : ''}` : 'Add an end date'}` : 'None running', '#clients')}
@@ -163,15 +173,15 @@ function vDashboard() {
   </section>
   <div class="dbcols"><div>
     <section class="card dbo3"><h3>MRR over time</h3>${ev.length ? `<div class="chart" id="dbmrr"></div><details class="plain"><summary>See the numbers</summary><table class="obrates"><thead><tr><th scope="col">When</th><th scope="col">What</th><th scope="col">Change</th><th scope="col">MRR</th></tr></thead><tbody>${[...ev].reverse().slice(0, 40).map(e => `<tr><td>${esc(fmtDate(e.at))}</td><td>${esc(e.name)}</td><td>${num(e.delta) > 0 ? '+' : '−'}${esc(money(Math.abs(num(e.delta))))}</td><td>${esc(money(num(e.mrr)))}</td></tr>`).join('')}</tbody></table></details>` : `<div class="empty">Your line starts here the day a client pays. Mark a client Active and it draws itself.</div>`}</section>
-    <section class="card dbo4"><h3>Calls per day, whole team</h3><div class="chart" id="dbcalls"></div></section>
+    <section class="card dbo4"><h3>Calls per day</h3><div class="chart" id="dbcalls"></div></section>
     <section class="card dbo7"><h3>Latest updates</h3>${up.length ? feed(up) : '<p class="mute" style="margin:0">Calls, bookings, new clients and revenue changes show up here as they happen.</p>'}</section>
   </div><div>
     <section class="card dbo1"><h3>Needs you</h3>${need.length ? need.slice(0, 7).map(a => `<div class="dbneed ${a.tone}"><i aria-hidden="true"></i><span>${esc(a.text)}</span><button class="sm" data-act="${a.act}" data-id="${esc(a.id || '')}" data-v="${esc(a.v || '')}">${esc(a.label)}</button></div>`).join('') : '<p class="mute" style="margin:0">Nothing is waiting on you.</p>'}</section>
     <section class="card dbo2"><h3>Money on the way</h3>${n.trials.length ? `${n.trials.map(({ c, left }) => `<div class="dbrow"><div><button class="linkbtn" data-act="openClient" data-id="${esc(c.id)}">${esc(c.name)}</button><p class="small mute">${left == null ? K.ads?.waits(c) ? `Trial starts when their ads go on${K.ads.day(c) ? `, planned for ${esc(K.ads.day(c))}` : ''}` : 'No end date on the trial. Set one.' : left < 0 ? `Trial ended ${plural(-left, 'day')} ago. ${esc(K.deb?.hold(c) || 'Charge them or have the talk.')}` : left === 0 ? `Trial ends today. ${esc(K.deb?.hold(c) || 'Send the payment link.')}` : `Trial ends ${esc(fmtDate(c.trialEnds))}, ${plural(left, 'day')} left`}${c.stripe ? '' : ' · <b>no payment link saved</b>'}</p></div><b>+${esc(money(num(c.price)))}</b></div>`).join('')}<p style="margin-bottom:0">${n.trials.length > 1 ? 'If they all stay' : 'If they stay'}, MRR goes to <b>${esc(money(n.mrr + coming))}</b> and ARR to <b>${esc(money((n.mrr + coming) * 12))}</b>.</p>` : `<div class="empty">No free trials running. ${clients().length ? 'The next one comes out of the next meeting you book.' : 'If you have one going, add them on the <a href="#clients">Clients</a> tab so the countdown shows here.'}</div>`}</section>
     ${K.g?.dashCard() || ''}
     ${adsCard()}
-    <section class="card dbo5"><h3>Last 7 days, whole team</h3>${bars(fun, fmax)}<p class="small mute" style="margin-bottom:0">${n.week.calls ? `${rate}% of calls got answered.${n.week.booked ? ` One meeting per ${Math.round(n.week.calls / n.week.booked)} calls.` : ' No meetings booked yet.'}` : 'No calls logged. Every number on this page starts with a call you log on the <a href="#outbound">Outbound</a> tab.'}</p>${n.page.length ? `<p class="small mute" style="margin-bottom:0">Page bookings came from: ${esc(n.from.slice(0, 5).join(', '))}.</p>` : ''}</section>
-    <section class="card dbo6"><h3>By person</h3><table class="obrates"><thead><tr><th scope="col">Who</th><th scope="col">Today</th><th scope="col">7 days</th><th scope="col">Answered</th><th scope="col">Booked</th></tr></thead><tbody>${n.by.map(p => `<tr><th scope="row">${esc(p.n)}</th><td>${p.today} of ${p.target}</td><td>${p.calls}</td><td>${p.answered}</td><td>${p.booked}</td></tr>`).join('')}</tbody></table></section>
+    <section class="card dbo5"><h3>Last 7 days</h3>${bars(fun, fmax)}<p class="small mute" style="margin-bottom:0">${n.week.calls ? `${rate}% of calls got answered.${n.week.booked ? ` One meeting per ${Math.round(n.week.calls / n.week.booked)} calls.` : ' No meeting from a call yet.'}` : 'No calls logged in the last 7 days. Write to owners under <a href="#groups">DMs</a>, then <a href="#outbound">call</a> the ones who stay quiet.'}</p>${n.page.length ? `<p class="small mute" style="margin-bottom:0">Page bookings came from: ${esc(n.from.slice(0, 5).join(', '))}.</p>` : ''}</section>
+    <section class="card dbo6"><h3>What each one brings</h3><table class="obrates"><thead><tr><th scope="col"><span class="sr">Kind</span></th><th scope="col">Today</th><th scope="col">7 days</th><th scope="col">Answered</th><th scope="col">Booked</th></tr></thead><tbody>${n.by.map(p => `<tr><th scope="row"><a href="#${p.v}">${esc(p.n)}</a></th><td>${p.today}${p.of ? ` of ${p.of}` : ''}</td><td>${p.week}</td><td>${p.answered}</td><td>${p.booked}</td></tr>`).join('')}</tbody></table></section>
     <section class="card dbo8"><h3>Pipeline</h3>${bars(pipe.map(p => [p.l, p.n]), pmax)}</section>
   </div></div>`;
 }

@@ -1,7 +1,7 @@
 /* Results: the #engine tab of Mass outreach. One dot for every business on the list, what came of the ones we
    contacted, how much went out each day, which trades they are, and what happened last.
    A module for app.js. outreach.js does the counting (K.reach.records), so a number here is the same one the
-   other two tabs show. It only reads: nothing here sends anything or changes any data. */
+   other tabs show. It only reads: nothing here sends anything or changes any data. */
 (window.KBP_MODULES = window.KBP_MODULES || []).push(function engine(K) {
 'use strict';
 const { S, LIB, $, esc, num, money, fmtDate, fmtWhen } = K, RC = K.reach, WEEK = 7 * 864e5;
@@ -9,14 +9,15 @@ const E = { ch: 'all', focus: '', dots: [], cols: 1, cell: 1, tapped: -1 };
 const big = n => n.toLocaleString('en-US'), some = (n, w, p) => `${big(n)} ${n === 1 ? w : p || w + 's'}`, biz = n => some(n, 'business', 'businesses');
 const KIND = {
   all: { tab: 'Everything', did: 'Businesses contacted', out: 'Messages and calls' },
-  email: { tab: 'Email', did: 'Businesses emailed', out: 'Emails' },
+  group: { tab: 'DMs', did: 'Owners messaged on Facebook', out: 'Facebook messages' },
+  text: { tab: 'Texts', did: 'Owners texted', out: 'Texts' },
   call: { tab: 'Calls', did: 'Businesses called', out: 'Calls' },
-  group: { tab: 'Facebook', did: 'Owners messaged on Facebook', out: 'Facebook messages' }
+  email: { tab: 'Email', did: 'Businesses emailed', out: 'Emails' }
 };
-const ONE = { email: 'email', call: 'call', group: 'Facebook message' };
+const ONE = { group: 'Facebook message', text: 'text', call: 'call', email: 'email' };
 /* how far a business got, each one counted once. The three bright colors were checked for color blindness on the
    dark band, and the dots nobody has contacted are smaller too, so color is never the only sign */
-const STAGE = [['Not contacted yet', '#3f7186'], ['Has an address, not emailed yet', '#b9d7e2'], ['Contacted, no answer', '#338ced'], ['Answered, no meeting', '#d28e05'], ['Meeting booked', '#ff2e7e']];
+const STAGE = [['Not contacted yet', '#5a5a64'], ['Has an address, not emailed yet', '#cbcbd2'], ['Contacted, no answer', '#338ced'], ['Answered, no meeting', '#d28e05'], ['Meeting booked', '#ff2e7e']];
 const mine = x => E.ch === 'all' || x.ch === E.ch;
 
 /* ---------- numbers ---------- */
@@ -30,13 +31,14 @@ function reached() {
   }
   return m;
 }
-/* every single email, call and Facebook message that went out */
+/* every single Facebook message, text, call and email that went out */
 function went() {
   const out = [], put = (ch, id, at) => { if (num(at)) out.push({ ch, id, at: num(at) }); };
   for (const x of Object.values(S.sends)) if (x.mode === 'send') put('email', x.leadId, x.at);
   for (const b of Object.values(S.batches)) for (const [id, g] of Object.entries(b.got || {})) if (g?.s) put('email', id, b.at); // a sending tool only tells us who, not when or how often
   for (const x of K.out.calls()) put('call', x.l.id, x.at);
   for (const l of K.groups.people()) { put('group', l.id, l.fbg.sent?.at); put('group', l.id, l.fbg.nudge?.at); }
+  for (const l of K.texts.every()) { put('text', l.id, l.txt.sent?.at); put('text', l.id, l.txt.nudge?.at); }
   return out.filter(mine);
 }
 const stage = (x, l) => x ? (x.booked ? 4 : x.got ? 3 : 2) : E.ch === 'email' && LIB.emailOk(l.email) && !l.bounced ? 1 : 0;
@@ -71,6 +73,11 @@ function say(m, out, total) {
     if (!n) return `Nobody written to on Facebook yet.${w ? ` ${some(w, 'message')} ${w === 1 ? 'is' : 'are'} written and waiting for you to send.` : ''}`;
     return `${big(t('got'))} of ${big(n)} answered.${n < 50 ? ' Give it 50 before you judge it.' : ''}`;
   }
+  if (E.ch === 'text') {
+    const w = K.texts.fresh().length;
+    if (!n) return w ? `No texts sent yet. ${some(w, 'owner')} said yes to one, and ${w === 1 ? 'it\'s' : 'they\'re'} written.` : 'No texts sent yet. They start with a yes, on Messenger or on a call.';
+    return `${big(t('got'))} of ${big(n)} answered.${n < 20 ? ' Give it 20 before you judge it.' : ''}`;
+  }
   const left = total - n, first = {}; for (const x of out) first[x.id] = Math.min(first[x.id] || Infinity, x.at);
   const wk = Object.values(first).filter(at => at >= Date.now() - WEEK).length;
   if (!n) return `Nobody on your list of ${big(total)} has been contacted yet.`;
@@ -79,13 +86,16 @@ function say(m, out, total) {
 }
 
 /* ---------- what happened last, out of the history of each business ---------- */
-const QUIET = /^(Emailed|Follow-up|Messaged|Called, no answer)/; // it went out and nobody has answered
+const QUIET = /^(Emailed|Follow-up|Messaged|Texted$|Called, no answer)/; // it went out and nobody has answered
 const CALL = { none: 'Called, no answer', booked: 'Booked a meeting on the phone', back: 'Called, wants a call back', no: 'Called, not interested', wrong: 'Called, wrong number', talked: 'Called and talked' };
 const LOG = [
   [/^Sent (email 1:|an email from)/, 'email', 'Emailed'], [/^Sent email \d/, 'email', 'Follow-up emailed'], [/^Email bounced/, 'email', 'Email bounced'], [/^Email not sent/, 'email', 'Email not sent'],
   [/^Replied by email/, 'email', 'Answered by email'], [/^(Booked by email|Status set to Booking call from)/, 'email', 'Booked a meeting by email'], [/^Asked not to be emailed/, 'email', 'Asked for no more email'],
   [/^Messaged on Facebook/, 'group', 'Messaged on Facebook'], [/^Followed up on Facebook/, 'group', 'Follow-up on Facebook'], [/^Answered on Facebook/, 'group', 'Answered on Facebook'],
-  [/^Booked on Facebook/, 'group', 'Booked a meeting on Facebook'], [/^Not interested.*on Facebook$/, 'group', 'Not interested, on Facebook'], [/^Meeting set for/, 'call', 'Meeting set'], [/^Became a client/, '', 'Became a client']
+  [/^Booked on Facebook/, 'group', 'Booked a meeting on Facebook'], [/^Not interested.*on Facebook$/, 'group', 'Not interested, on Facebook'], [/^Meeting set for/, 'call', 'Meeting set'],
+  [/^Said yes to a text/, 'text', 'Said yes to a text'], [/^Texted them/, 'text', 'Texted'], [/^Followed up by text/, 'text', 'Follow-up by text'], [/^Texted you first/, 'text', 'Texted you first'], [/^Answered by text/, 'text', 'Answered by text'],
+  [/^Booked by text/, 'text', 'Booked a meeting by text'], [/^Not interested.*by text$/, 'text', 'Not interested, by text'], [/^Asked for no more texts/, 'text', 'Asked for no more texts'],
+  [/^Became a client/, '', 'Became a client']
 ];
 function event(text, l) {
   const o = LIB.outcome(text); if (o) return ['call', CALL[o]];
@@ -108,7 +118,7 @@ function lately(max = 12) {
 const rate = (a, n, w, p) => !a ? 'none yet' : n < 20 ? `of ${some(n, w, p)}` : a / n < 0.1 ? `one per ${some(Math.round(n / a), w, p)}` : `${Math.round(a / n * 100)}% of ${some(n, w, p)}`;
 /* the switch and what's missing are on the Email tab. This is the one line about it */
 function auto() {
-  const m = ['all', 'email'].includes(E.ch) && K.mailer?.numbers(); if (!m) return '';
+  const m = E.ch === 'email' && K.mailer?.numbers(); if (!m) return '';
   const st = m.status, w = /^(Off|On hold|Stopped)\. /.exec(st)?.[1] || 'On';
   return `<div class="engauto"><span class="pill ${w === 'On' ? 'ok' : m.on ? 'warn' : ''}">Automatic email: ${w === 'On' ? `on, ${m.sent_today} of ${m.limit_today} today` : w.toLowerCase()}</span><p>${esc(w === 'On' ? st : st.slice(w.length + 2))}</p><a href="#email">${w === 'On' ? 'See what\'s next' : w === 'Off' ? 'Set it up' : 'Fix it'}</a></div>`;
 }
@@ -136,11 +146,11 @@ function perDay(d) {
   return `<section class="card engo1"><h3>${KIND[E.ch].out} per day</h3>${on.length ? `<div class="chart eng" id="engday"></div>${table}` : '<div class="empty">Nothing in the last 30 days. Every day something goes out gets a bar here.</div>'}</section>`;
 }
 function feed(a) {
-  return `<section class="card engo2"><h3>What happened last</h3>${a.length ? `<ul class="feed engfeed">${a.map(x => x.more ? `<li class="mute"><span class="small">and ${some(x.more, `more ${ONE[x.ch]}`)}${x.ch === 'call' ? ' without an answer' : ''}</span><time class="small">${esc(fmtDate(x.at))}</time></li>` : `<li><span><button class="linkbtn" data-act="openLead" data-id="${esc(x.l.id)}">${esc(x.l.name || 'No name')}</button><br><span class="small">${esc(x.text)}</span></span><time class="mute small">${esc(fmtWhen(x.at))}</time></li>`).join('')}</ul>` : '<p class="mute" style="margin:0">Every email, call, answer and booking shows up here the moment it\'s saved.</p>'}</section>`;
+  return `<section class="card engo2"><h3>What happened last</h3>${a.length ? `<ul class="feed engfeed">${a.map(x => x.more ? `<li class="mute"><span class="small">and ${some(x.more, `more ${ONE[x.ch]}`)}${x.ch === 'call' ? ' without an answer' : ''}</span><time class="small">${esc(fmtDate(x.at))}</time></li>` : `<li><span><button class="linkbtn" data-act="openLead" data-id="${esc(x.l.id)}">${esc(x.l.name || 'No name')}</button><br><span class="small">${esc(x.text)}</span></span><time class="mute small">${esc(fmtWhen(x.at))}</time></li>`).join('')}</ul>` : '<p class="mute" style="margin:0">Every message, text, call, answer and booking shows up here the moment it\'s saved.</p>'}</section>`;
 }
 const rules = () => `<details class="sec"><summary>How this is counted</summary><ul>
   <li>The numbers count businesses, not messages. Three follow-ups to one owner are one business. Only the chart by day counts each message and call.</li>
-  <li>A meeting goes to whatever got it: the email, the call or Facebook.</li>
+  <li>A meeting goes to whatever got it: the DM, the text, the call or the email. If a DM came first, it keeps the meeting, even when they said yes on the phone or by text.</li>
   <li>Rates start at 20 businesses. Below that they would mislead you. The typical reply rate for cold email comes from Smartlead, out of 850 million emails.</li>${Object.keys(S.batches).length ? `
   <li>A business you handed to a sending tool counts as one email, on the day you handed it over.</li>` : ''}
   <li>Opened emails aren't here. Gmail can't count them, and Apple's Mail app reports opens that never happened.</li></ul></details>`;

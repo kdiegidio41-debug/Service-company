@@ -160,7 +160,6 @@ async function tick(now) {
 /* ---------- the switch ---------- */
 async function turnOn() {
   const w = RC.want(), n = RC.waiting().length;
-  if (!S.me) { toast('Pick your name at the top right first.', true); return; }
   if (!(await K.ask('Let KBP HQ send your cold emails?', `You get a test at ${w} first. Then they go out from there by themselves, while KBP HQ is open here.${n ? ` ${plural(n, 'written email')} ${n === 1 ? 'starts' : 'start'} going out ${say(after(Date.now()))}, so read ${n === 1 ? 'it' : 'them'} before that and skip what you don't like.` : ''} Is the mailbox new? Then give it two weeks of normal mail first, so fewer of these land in spam.`, 'Turn it on'))) return;
   const bad = await RC.wrongBox() || blocks(); if (bad) { toast(bad, true); return; }
   try { await K.tool('Gmail', 'send_message', { to: [w], subject: 'Test from KBP HQ', body: `It works. Your cold emails go out from this address by themselves now, on workdays from 9 to 4:30 where the business is.\n\nThis is what stands under every one of them:${K.footer()}` }); }
@@ -183,7 +182,7 @@ const say = d => d === today() ? 'today' : d === K.addDays(1) ? 'tomorrow' : day
 const when = t => `${say(ymd(t))} at ${LIB.fmtMin(t.getHours() * 60 + t.getMinutes())}`;
 /* one line on what it's doing, for the screen and for Jarvis */
 function status(p = plan()) {
-  const a = auto(); if (!on()) return 'Off. Nothing goes out until somebody presses send.';
+  const a = auto(); if (!on()) return 'Off. No email goes out by itself.';
   if (S.mailer?.pause) return `Stopped. ${S.mailer.pause.why}`;
   const b = blocks(); if (b) return `On hold. ${b}`;
   if (a.who !== S.me) return `On for ${a.who}. It sends while ${a.who} has KBP HQ open.`;
@@ -196,10 +195,10 @@ function status(p = plan()) {
 /* `todo` are the steps still open, as rows from outreach.js, and `find` the row for getting addresses */
 function card({ todo, find }) {
   const p = plan(), bad = on() && (S.mailer?.pause || blocks() || A.hold), cap = Math.min(num(S.settings.dailyCap) || 25, 25);
-  return `<section class="card rcready rcauto" aria-label="Sending on its own"><div class="spread"><h2>Sends on its own</h2><span class="pill ${!on() ? '' : bad ? 'warn' : 'ok'}">${!on() ? 'Off' : S.mailer?.pause ? 'Stopped' : bad ? 'On hold' : `On · ${p.n} of ${p.max} today`}</span></div>
+  return `<section class="card rcready rcauto" aria-label="Sending on its own"><div class="spread"><h2>Jarvis sends the email</h2><span class="pill ${!on() ? '' : bad ? 'warn' : 'ok'}">${!on() ? 'Off' : S.mailer?.pause ? 'Stopped' : bad ? 'On hold' : `On · ${p.n} of ${p.max} today`}</span></div>
     ${on() ? `<p class="${bad ? 'note warn' : ''}" aria-live="polite">${esc(status(p))}</p>
       <p class="small mute">It sends while KBP HQ is open here, on workdays from 9 to 4:30 where the business is. ${p.max < cap ? `${p.max} a day now, and 5 more after every 5 days of sending, up to ${cap}.` : `Up to ${cap} a day.`} An answer stops the follow-ups.</p>`
-    : `<p>Turn this on and your cold emails go out by themselves while KBP HQ is open. Workdays from 9 to 4:30 where the business is, a few minutes apart. 5 a day at first, then more each week, up to ${cap}.</p>`}
+    : `<p>Turn this on and Jarvis sends your cold emails while KBP HQ is open. Workdays from 9 to 4:30 where the business is, a few minutes apart. 5 a day at first, then more each week, up to ${cap}.</p>`}
     ${todo ? `<p class="small" style="margin:16px 0 8px"><b>${on() ? 'To get it going again' : 'Do this first'}</b></p>${todo}` : ''}
     <div class="row" style="margin:14px 0">${on() ? `${S.mailer?.pause || A.hold ? `<button class="go" data-act="maGo" ${A.busy ? 'disabled' : ''}>Start again</button>` : ''}<button data-act="maOff">Turn it off</button>` : `<button class="go" data-act="maOn" ${todo || !K.cap.mcp ? 'disabled' : ''}>Turn it on</button>`}</div>
     ${find || ''}</section>`;

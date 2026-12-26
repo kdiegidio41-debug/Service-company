@@ -2,8 +2,8 @@
    Runs as a Claude artifact: data lives in the artifact's shared db, AI comes from
    the `sample` capability, email from the viewer's Gmail connector.
    leadlib.js holds the lead, time zone and calling-hours logic. ads.js (Meta ads per client),
-   jarvis.js, outbound.js, outreach.js and groups.js (mass outreach: email and Facebook) and
-   dashboard.js add their screens through the K object below. */
+   jarvis.js, outbound.js, groups.js and texts.js (Facebook messages and texts), outreach.js (cold
+   email and what came of all of it) and dashboard.js add their screens through the K object below. */
 {
 'use strict';
 
@@ -36,7 +36,7 @@ const DEF = {
   skip: '' // never-call rules, one per line, like "PA: window, pressure wash"
 };
 const NUMS = ['price', 'goal', 'dailyCap', 'trialDays', 'callsPerMeeting', 'meetingsPerClient'];
-const VIEWS = ['jarvis', 'deborah', 'today', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'email', 'groups', 'engine', 'inbox', 'clients', 'setup'];
+const VIEWS = ['jarvis', 'deborah', 'today', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'email', 'groups', 'texts', 'engine', 'inbox', 'clients', 'revenue', 'setup'];
 const COLS = ['leads', 'clients', 'tickets', 'campaigns', 'sends', 'suppress', 'tasks', 'events', 'people', 'stock', 'prep', 'batches', 'fbgroups', 'ledger', 'months', 'money'];
 const PRIVATE = new Set(['ledger', 'months', 'money']); // Deborah's records. The db rules only let the owner read them
 const NEWEST = { stock: 14, prep: 50 }; // batches kept on screen, newest first; a lead someone worked never drops out
@@ -69,9 +69,9 @@ const S = {
   leads: {}, clients: {}, tickets: {}, campaigns: {}, sends: {}, suppress: {}, tasks: {}, events: {}, people: {}, batches: {}, fbgroups: {}, ledger: {}, months: {}, money: {}, priv: false, memory: [],
   rev: 0, leadDocs: {}, stock: {}, prep: {}, books: [], auto: [], skipN: 0, // S.leads is built from these by mergeLeads
   settings: { ...DEF }, loaded: {}, dbErr: '', noDb: false, slow: false,
-  me: lsGet('kbp.me') || '',
+  me: PEOPLE[0], // one person runs this, so everything is logged to them
   view: 'today',
-  f: { q: '', status: 'active', owner: 'all', trade: '', sort: 'score', page: 0, layout: 'list' },
+  f: { q: '', status: 'active', trade: '', sort: 'score', page: 0, layout: 'list' },
   open: null,
   find: { results: [], busy: false, err: '', sel: {} },
   imp: { sheets: null, busy: false, msg: '', csv: null },
@@ -251,7 +251,8 @@ function setStatus(id, st) {
   const next = miss ? miss.next : auto ? (kept ? was.next : auto) : /^(Not called|Not interested|Wrong number)$/.test(st) || (st === 'Replied' && LIB.onRetry(was)) ? '' : was.next || ''; // they got back to us, so they're on top now
   const extra = { status: miss ? miss.status : st, next, nextAt: next && next === was.next ? (miss || was).nextAt || '' : '' };
   if (!l.owner && S.me && (msg || LIB.outcome(text))) extra.owner = S.me;
-  if (K.groups) { if (msg) extra.fbg = K.groups.mark(was); else if (redo && l.log[0].text === 'Status: Messaged') extra.fbg = K.groups.unmark(l); }
+  if (msg && K.texts?.holds(l)) extra.txt = K.texts.mark(was); // they said yes to a text, so that's what went out
+  else if (K.groups) { if (msg) extra.fbg = K.groups.mark(was); else if (redo && l.log[0].text === 'Status: Messaged') Object.assign(extra, K.texts?.marked(l) ? { txt: K.texts.unmark(l) } : { fbg: K.groups.unmark(l) }); }
   if (miss) toast(stays(extra)); else if (st === 'Booking call') { if (!(kept && extra.nextAt)) toast('Now save the day and time on their page.'); } else if (auto) toast(`Back on your list ${fmtDate(next)}.`);
   return logLead(id, miss ? 'Called: No answer' : text, extra, redo);
 }
@@ -409,29 +410,28 @@ function flush() {
 document.addEventListener('focusout', () => setTimeout(() => { if ((pendMain || pendDrawer)) refresh(); }, 350));
 
 function renderNav() {
-  const cur = S.view === 'today' ? 'jarvis' : ['email', 'engine'].includes(S.view) ? 'groups' : S.view; // the tabs of Mass outreach share one link
-  for (const a of $$('#nav a')) {
+  const cur = S.view === 'today' ? 'jarvis' : ['email', 'texts', 'engine'].includes(S.view) ? 'groups' : S.view; // the tabs of Mass outreach share one link
+  for (const a of $$('#nav a, #tabbar a')) {
     const v = a.getAttribute('href').slice(1);
     if (v === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
-  const jl = $('#nav a[href="#jarvis"]'), nm = String(S.settings.jvName || '').trim().slice(0, 24) || 'Jarvis';
-  if (jl && jl.textContent !== nm) jl.textContent = nm;
-  const me = $('#me'); if (me && me.value !== S.me) me.value = S.me;
+  const nm = String(S.settings.jvName || '').trim().slice(0, 24) || 'Jarvis';
+  for (const el of $$('#nav a[href="#jarvis"] span, #tabbar a[href="#jarvis"] span')) if (el.textContent !== nm) el.textContent = nm;
+  const h = $('#shname'), on = $('#nav a[aria-current] span'); if (h && on && h.textContent !== on.textContent) h.textContent = on.textContent;
 }
 function route() {
   const h = location.hash.slice(1), home = K.views.jarvis ? 'jarvis' : 'today';
   S.view = h === 'today' || h === 'jarvis' ? home : VIEWS.includes(h) ? h : home;
   renderNav();
-  $('#nav a[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  K.shell?.menu(false);
   renderMain(true);
   window.scrollTo(0, 0);
 }
 function banner() {
   const out = [];
-  if (S.noDb) out.push(`<div class="note warn"><b>Saving is off in this view.</b> Open KBP HQ inside Claude, signed in, so leads and clients save and Brody, Joey and Kris all see the same data.</div>`);
+  if (S.noDb) out.push(`<div class="note warn"><b>Saving is off in this view.</b> Open KBP HQ inside Claude, signed in, so your leads and clients save.</div>`);
   else if (S.dbErr) out.push(`<div class="note bad"><b>Lost the connection to saved data</b> (${esc(S.dbErr)}). Reload the page.</div>`);
   else if (S.slow) out.push(`<div class="note warn">Saved data is taking a while to load. What you see may be out of date.</div>`);
-  if (!S.me) out.push(`<div class="note"><b>Who's using this?</b> Pick your name at the top right, so calls, emails and the daily email limit are logged to you.</div>`);
   return out.length ? `<div class="grid" style="margin-bottom:18px">${out.join('')}</div>` : '';
 }
 function renderMain(force) {
@@ -463,8 +463,8 @@ function vToday() {
 
   if (!all.length && !cl.length && cap.db && !S.loaded.leads) return loadingCard();
   if (!all.length && !cl.length) {
-    return `<div class="hero"><div><h1>Let's get your leads in here.</h1><p class="mute" style="font-size:18px;max-width:60ch">KBP HQ keeps every lead, call, email and client in one place that Kris, Brody and Joey all see. Start with the leads you already have, then let AI find more.</p></div></div>
-    <div class="grid g2"><div class="card"><h3>Bring in your leads sheet</h3><p class="mute">Pulls every lead from your “KBP Agency — leads” sheet: names, phones, reviews, ratings, who owns them and their call status.</p><a href="#find" class="pill pink" style="text-decoration:none;font-size:15px;padding:8px 14px">Go to Import →</a></div>
+    return `<div class="hero"><div><h1>Let's get your leads in here.</h1><p class="mute" style="font-size:18px;max-width:60ch">KBP HQ keeps every lead, call, message and client in one place. Start with the leads you already have, then let AI find more.</p></div></div>
+    <div class="grid g2"><div class="card"><h3>Bring in your leads sheet</h3><p class="mute">Pulls every lead from your “KBP Agency — leads” sheet: names, phones, reviews, ratings and their call status.</p><a href="#find" class="pill pink" style="text-decoration:none;font-size:15px;padding:8px 14px">Go to Import →</a></div>
     <div class="card"><h3>Find new businesses with AI</h3><p class="mute">Pick a trade and a town. AI searches the web for businesses that are open, well liked and worth running Facebook ads for.</p><a href="#find" class="pill pink" style="text-decoration:none;font-size:15px;padding:8px 14px">Find leads →</a></div></div>`;
   }
 
@@ -488,11 +488,8 @@ function todayBody() {
   const st = S.settings, cl = Object.values(S.clients), all = leads();
   if (!all.length && !cl.length) return cap.db && !S.loaded.leads ? loadingCard() : '';
   const callNext = (K.callQueue ? K.callQueue().list : all.filter(l => groupOf(l.status || 'Not called').key === 'call' && (!l.next || l.next <= today()))
-    .filter(l => !S.me || !l.owner || l.owner === S.me)
     .sort((a, b) => score(b) - score(a))).slice(0, 8);
-  const due = all.filter(l => l.next && l.next <= today() && !['won', 'lost'].includes(groupOf(l.status).key)).sort((a, b) => (a.next > b.next ? 1 : -1)).slice(0, 8);
-  const emailDue = Object.values(S.campaigns).reduce((t, c) => t + dueList(c).length, 0);
-  const sentToday = Object.values(S.sends).filter(x => x.by === S.me && ymd(new Date(x.at)) === today()).length;
+  const due = all.filter(l => l.next && l.next <= today() && !['won', 'lost'].includes(groupOf(l.status).key)).sort((a, b) => (a.next > b.next ? 1 : -1));
   const mk = monthKey(), dl = delivList();
   const clientWork = cl.filter(c => c.status === 'Active' || c.status === 'Trial').map(c => {
     const done = Object.values(c.checks?.[mk] || {}).filter(Boolean).length;
@@ -500,10 +497,10 @@ function todayBody() {
   });
   return `
   <div class="grid g4" style="margin-bottom:8px">
+    ${K.groups ? stat('DMs sent today', `${K.groups.sentOn(today())} / ${K.groups.CAP}`, '#groups') : ''}
+    ${K.texts ? stat('Texts to send', K.texts.fresh().length + K.texts.onUs().length, '#texts') : ''}
     ${stat('Calls to make', all.filter(l => groupOf(l.status || 'Not called').key === 'call' && (!l.next || l.next <= today())).length.toLocaleString('en-US'), '#leads')}
     ${stat('Follow-ups due', due.length, '#leads')}
-    ${stat('Emails ready to send', emailDue, '#email')}
-    ${stat(`Emails sent today${S.me ? ' by ' + S.me : ''}`, `${sentToday} / ${num(st.dailyCap) || 25}`, '#email')}
   </div>
   <div class="grid g2 sec">
     <div>
@@ -511,8 +508,8 @@ function todayBody() {
       ${callNext.length ? `<div class="list">${callNext.map(leadItem).join('')}</div>` : `<div class="empty"><h3>Nobody to call this minute</h3><p>${all.length ? 'Everyone left on your list is closed right now. The Outbound tab shows when the next ones open.' : 'Import leads or find new ones with AI.'}</p></div>`}
     </div>
     <div>
-      <div class="spread" style="margin-bottom:10px"><h2>Follow-ups due</h2></div>
-      ${due.length ? `<div class="list">${due.map(leadItem).join('')}</div>` : `<div class="empty"><h3>No follow-ups due</h3><p>Set a “Next follow-up” date on a lead and it shows up here on that day.</p></div>`}
+      <div class="spread" style="margin-bottom:10px"><h2>Follow-ups due</h2>${due.length > 8 ? `<a href="#leads" class="small">All ${due.length} →</a>` : ''}</div>
+      ${due.length ? `<div class="list">${due.slice(0, 8).map(leadItem).join('')}</div>` : `<div class="empty"><h3>No follow-ups due</h3><p>Set a “Next follow-up” date on a lead and it shows up here on that day.</p></div>`}
       <div class="spread" style="margin:22px 0 10px"><h2>Client work · ${esc(new Date().toLocaleDateString('en-US', { month: 'long' }))}</h2><a href="#clients" class="small">Clients →</a></div>
       ${clientWork.length ? `<div class="list">${clientWork.map(w => `<div class="item"><span class="score ${w.done >= w.of ? 'hi' : ''}">${w.done}/${w.of}</span><div><button class="linkbtn" data-act="openClient" data-id="${esc(w.c.id)}">${esc(w.c.name)}</button><div class="s">${esc(w.c.status)} · ${money(num(w.c.price))}/mo${w.open ? ` · <b style="color:var(--bad)">${plural(w.open, 'open request')}</b>` : ''}</div></div><span></span></div>`).join('')}</div>` : `<div class="empty"><h3>No clients yet</h3><p>When a lead says yes, open it and click “Make client”.</p></div>`}
     </div>
@@ -524,7 +521,7 @@ function leadItem(l) {
   const sc = score(l), ph = l.phone ? `<a href="tel:${esc(digits(l.phone))}">${esc(l.phone)}</a>` : '';
   return `<div class="item"><span class="score ${scoreClass(sc)}" title="How well Meta ads fit them, 0 to 100">${sc}</span>
     <div><button class="linkbtn" data-act="openLead" data-id="${esc(l.id)}">${esc(l.name)}</button>
-    <div class="s">${[esc(l.town), esc(l.trade), l.reviews != null ? esc(l.reviews) + ' reviews' : '', l.rating != null ? esc(l.rating) + '★' : ''].filter(Boolean).join(' · ')}${l.owner ? ' · ' + esc(l.owner) : ''}</div>
+    <div class="s">${[esc(l.town), esc(l.trade), l.reviews != null ? esc(l.reviews) + ' reviews' : '', l.rating != null ? esc(l.rating) + '★' : ''].filter(Boolean).join(' · ')}</div>
     <div class="s">${[ph, esc(when(l).text), l.next ? `next: ${esc(fmtDate(l.next))}` : ''].filter(Boolean).join(' · ')}</div></div>
     <div class="acts">${stPill(l.status || 'Not called')}</div></div>`;
 }
@@ -790,7 +787,6 @@ function filtered() {
   if (f.status === 'active') a = a.filter(l => !['won', 'lost'].includes(groupOf(l.status || 'Not called').key));
   else if (f.status.startsWith('g:')) { const g = GROUPS.find(x => x.key === f.status.slice(2)); a = a.filter(l => g.st.includes(l.status || 'Not called')); }
   else if (f.status !== 'all') a = a.filter(l => (l.status || 'Not called') === f.status);
-  if (f.owner === 'none') a = a.filter(l => !l.owner); else if (f.owner !== 'all') a = a.filter(l => l.owner === f.owner);
   if (f.trade) a = a.filter(l => (l.trade || '').toLowerCase() === f.trade.toLowerCase());
   if (q) a = a.filter(l => [l.name, l.town, l.trade, l.phone, l.email, l.notes].join(' ').toLowerCase().includes(q));
   const s = f.sort;
@@ -810,7 +806,6 @@ function vLeads() {
   <div class="grid g4" style="gap:10px;margin-bottom:14px">
     <label>Search<input id="lq" data-in="q" placeholder="Name, town, phone…" value="${esc(f.q)}"></label>
     <label>Status<select data-ch="fstatus"><option value="active">Open pipeline</option><option value="all">Everything</option>${GROUPS.map(g => `<option value="g:${g.key}">${esc(g.label)}</option>`).join('')}${STATUSES.map(s => `<option value="${esc(s)}">· ${esc(s)}</option>`).join('')}</select></label>
-    <label>Owner<select data-ch="fowner"><option value="all">Everyone</option>${PEOPLE.map(p => `<option>${p}</option>`).join('')}<option value="none">Unassigned</option></select></label>
     <label>Trade<select data-ch="ftrade"><option value="">All trades</option>${trades.map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
     <label>Sort<select data-ch="fsort"><option value="score">Best fit for ads</option><option value="reviews">Most reviews</option><option value="next">Next follow-up</option><option value="new">Newest</option><option value="name">Name</option></select></label>
   </div>
@@ -818,31 +813,30 @@ function vLeads() {
 }
 function renderLeadRows() {
   const box = $('#leadrows'); if (!box) return;
-  for (const [k, sel] of [['status', '[data-ch=fstatus]'], ['owner', '[data-ch=fowner]'], ['trade', '[data-ch=ftrade]'], ['sort', '[data-ch=fsort]']]) { const el = $(sel); if (el) el.value = S.f[k]; }
+  for (const [k, sel] of [['status', '[data-ch=fstatus]'], ['trade', '[data-ch=ftrade]'], ['sort', '[data-ch=fsort]']]) { const el = $(sel); if (el) el.value = S.f[k]; }
   const a = filtered(), f = S.f;
   if (!leads().length && cap.db && !S.loaded.leads) { box.innerHTML = loadingCard(); return; }
   if (!leads().length) { box.innerHTML = `<div class="empty"><h3>No leads yet</h3><p>Import your sheet or find new ones on the Find leads tab.</p><a href="#find">Find leads →</a></div>`; return; }
   if (f.layout === 'board') {
-    box.innerHTML = `<div class="board">${GROUPS.map(g => { const c = a.filter(l => g.st.includes(l.status || 'Not called')); return `<div class="col"><h3><span>${esc(g.label)}</span><span class="mute">${c.length}</span></h3>${c.slice(0, 25).map(l => `<button class="bcard" data-act="openLead" data-id="${esc(l.id)}"><span class="row" style="gap:8px;justify-content:space-between"><b>${esc(l.name)}</b><span class="score ${scoreClass(score(l))}" style="width:32px;height:32px;font-size:13px">${score(l)}</span></span><span class="small mute">${esc(l.town || '')}${l.reviews != null ? ' · ' + esc(l.reviews) + ' reviews' : ''}</span><span class="small">${esc(l.status || 'Not called')}${l.owner ? ' · ' + esc(l.owner) : ''}</span></button>`).join('')}${c.length > 25 ? `<p class="small mute">+${c.length - 25} more in List view</p>` : ''}</div>`; }).join('')}</div>`;
+    box.innerHTML = `<div class="board">${GROUPS.map(g => { const c = a.filter(l => g.st.includes(l.status || 'Not called')); return `<div class="col"><h3><span>${esc(g.label)}</span><span class="mute">${c.length}</span></h3>${c.slice(0, 25).map(l => `<button class="bcard" data-act="openLead" data-id="${esc(l.id)}"><span class="row" style="gap:8px;justify-content:space-between"><b>${esc(l.name)}</b><span class="score ${scoreClass(score(l))}" style="width:32px;height:32px;font-size:13px">${score(l)}</span></span><span class="small mute">${esc(l.town || '')}${l.reviews != null ? ' · ' + esc(l.reviews) + ' reviews' : ''}</span><span class="small">${esc(l.status || 'Not called')}</span></button>`).join('')}${c.length > 25 ? `<p class="small mute">+${c.length - 25} more in List view</p>` : ''}</div>`; }).join('')}</div>`;
     return;
   }
   const pages = Math.max(1, Math.ceil(a.length / PAGE)); f.page = Math.min(f.page, pages - 1);
   const rows = a.slice(f.page * PAGE, f.page * PAGE + PAGE);
   box.innerHTML = `<p class="small mute" style="margin:0 0 8px">${plural(a.length, 'lead')}${pages > 1 ? ` · page ${f.page + 1} of ${pages}` : ''}</p>
-  <div class="scroll"><table class="stack" id="leadtable"><thead><tr><th>Score</th><th>Business</th><th>Phone</th><th>Reviews</th><th>Status</th><th>Owner</th><th>Next</th></tr></thead><tbody>
+  <div class="scroll"><table class="stack" id="leadtable"><thead><tr><th>Score</th><th>Business</th><th>Phone</th><th>Reviews</th><th>Status</th><th>Next</th></tr></thead><tbody>
   ${rows.map(l => `<tr class="click"><td><span class="score ${scoreClass(score(l))}">${score(l)}</span></td>
     <td><button class="linkbtn" data-act="openLead" data-id="${esc(l.id)}">${esc(l.name)}</button><div class="small mute">${esc([l.town, l.trade].filter(Boolean).join(' · '))}</div></td>
     <td>${l.phone ? `<a href="tel:${esc(digits(l.phone))}">${esc(l.phone)}</a>` : ''}</td>
     <td>${l.reviews != null ? esc(l.reviews) : '–'}${l.rating != null ? ` · ${esc(l.rating)}★` : ''}</td>
     <td><select aria-label="Status for ${esc(l.name)}" data-ch="rowStatus" data-id="${esc(l.id)}">${STATUSES.map(s => `<option ${s === (l.status || 'Not called') ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></td>
-    <td><select aria-label="Owner for ${esc(l.name)}" data-ch="rowOwner" data-id="${esc(l.id)}"><option value="">–</option>${PEOPLE.map(p => `<option ${p === l.owner ? 'selected' : ''}>${p}</option>`).join('')}</select></td>
     <td>${l.next ? `<span class="${l.next <= today() ? 'pill pink' : ''}">${esc(fmtDate(l.next))}</span>` : ''}</td></tr>`).join('')}
   </tbody></table></div>
   ${pages > 1 ? `<div class="row" style="margin-top:12px"><button data-act="page" data-v="-1" ${f.page === 0 ? 'disabled' : ''}>← Previous</button><button data-act="page" data-v="1" ${f.page >= pages - 1 ? 'disabled' : ''}>Next →</button></div>` : ''}`;
 }
 addEventListener('claude:export', e => {
   if (S.view !== 'leads') return;
-  e.detail.setRows('#leadtable', filtered().map(l => ({ Score: String(score(l)), Business: l.name, Town: l.town || '', Trade: l.trade || '', Phone: l.phone || '', Email: l.email || '', Reviews: String(l.reviews ?? ''), Rating: String(l.rating ?? ''), Status: l.status || '', Owner: l.owner || '', Next: l.next || '', Notes: l.notes || '' })));
+  e.detail.setRows('#leadtable', filtered().map(l => ({ Score: String(score(l)), Business: l.name, Town: l.town || '', Trade: l.trade || '', Phone: l.phone || '', Email: l.email || '', Reviews: String(l.reviews ?? ''), Rating: String(l.rating ?? ''), Status: l.status || '', Next: l.next || '', Notes: l.notes || '' })));
 });
 
 /* ----- lead drawer ----- */
@@ -902,7 +896,6 @@ function dLead(id) {
   ${l.prep?.opener || l.prep?.facts ? `<div class="card flat" style="margin-bottom:14px"><b>Researched for you</b>${l.prep.facts ? `<p>${esc(l.prep.facts)}</p>` : ''}${l.prep.opener ? `<p style="margin-bottom:0"><b>Open with:</b> “${esc(l.prep.opener)}”</p>` : ''}</div>` : ''}
   <div class="kv" style="margin-bottom:14px">
     <label>Status<select data-lf="status" data-id="${esc(id)}">${STATUSES.map(s => `<option ${s === (l.status || 'Not called') ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
-    <label>Owner<select data-lf="owner" data-id="${esc(id)}"><option value="">Unassigned</option>${PEOPLE.map(p => `<option ${p === l.owner ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
     ${field('next', 'Next follow-up', 'date')}
   </div>
   <h3>Log a call</h3>
@@ -1004,11 +997,11 @@ function auditPaper(d) {
     <div class="grid g2" style="gap:16px;margin-bottom:24px">${li(d.ads, 2).map(a => adMock({ page: d.business, text: a.text, headline: a.headline, button: a.button, photo: a.photo })).join('')}</div>
     <div class="grid g2" style="gap:22px">
       <div><h3 style="margin-bottom:8px">Who sees them</h3><ul style="margin:0;padding-left:20px">${li(d.who_sees_them, 4).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-        <h3 style="margin:18px 0 8px">What it costs</h3>${cost.map(([k, v, t]) => `<div style="background:#f1f8fb;border-radius:10px;padding:10px 12px;margin-bottom:8px"><div class="spread"><span class="mute" style="font-weight:600">${esc(k)}</span><b style="font-size:18px">${esc(v)}</b></div><div class="mute" style="font-size:14px">${esc(t)}</div></div>`).join('')}</div>
+        <h3 style="margin:18px 0 8px">What it costs</h3>${cost.map(([k, v, t]) => `<div style="background:#f4f4f6;border-radius:10px;padding:10px 12px;margin-bottom:8px"><div class="spread"><span class="mute" style="font-weight:600">${esc(k)}</span><b style="font-size:18px">${esc(v)}</b></div><div class="mute" style="font-size:14px">${esc(t)}</div></div>`).join('')}</div>
       <div><h3 style="margin-bottom:8px">Your first ${free} days</h3><ol class="steps">${li(d.first_7_days, 6).map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ol>
         ${li(d.need_from_them, 5).length ? `<h3 style="margin:18px 0 8px">What we need from you</h3><ul style="margin:0;padding-left:20px">${li(d.need_from_them, 5).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>
     </div>
-    <div style="margin-top:22px;background:#06222e;color:#e4f3f8;border-radius:12px;padding:16px"><div style="font-family:var(--head);font-size:22px;font-weight:700">${esc(st.agency)}</div><p style="margin:6px 0 0;color:#cfe6ee">${esc([S.me, st.phone, st.website].filter(Boolean).join(' · '))}</p></div>
+    <div style="margin-top:22px;background:#0b0b0d;color:#f7f7f8;border-radius:12px;padding:16px"><div style="font-family:var(--head);font-size:22px;font-weight:700">${esc(st.agency)}</div><p style="margin:6px 0 0;color:#cbcbd2">${esc([S.me, st.phone, st.website].filter(Boolean).join(' · '))}</p></div>
     <p class="mute" style="font-size:13px;margin-top:16px">Nobody can promise how many leads ads will bring. You'll see every dollar spent and every lead that comes in.</p>
   </article>`;
 }
@@ -1110,7 +1103,7 @@ function dueList(c) {
   for (const l of leads()) {
     const q = l.seq;
     if (!q || q.campaignId !== c.id || q.stopped) continue;
-    if (!emailOk(l.email) || suppressed(l.email) || STOP.has(l.status) || l.status === 'Call back' || q.sending) continue; // somebody who asked for a call isn't "I haven't heard back"
+    if (!emailOk(l.email) || suppressed(l.email) || STOP.has(l.status) || l.status === 'Call back' || l.txt || l.fbg?.sent || q.sending) continue; // somebody who asked for a call, or who is getting messages or texts from a person, isn't "I haven't heard back"
     const next = (q.step ?? -1) + 1;
     if (next >= c.steps.length) continue;
     if (next === 0 || now - (q.lastAt || 0) >= (num(c.steps[next].wait) || 3) * 864e5) out.push({ l, step: next });
@@ -1295,7 +1288,7 @@ async function triage() {
     const r = await askJSON(`You help ${st.agency} (${st.offer}, ${money(num(st.price) || 300)}/month) answer email. This ${who?.kind === 'client' ? 'is a paying client' : 'is a sales lead we cold-emailed'}: ${rec?.name || ''} (${rec?.trade || ''}, ${rec?.town || ''}).
 Conversation, oldest first:
 ${convo}
-Classify the latest message from them and draft our reply from ${S.me || 'the team'}.
+Classify the latest message from them and draft the reply from ${S.me}.
 Categories: interested, question, not_now, not_interested, unsubscribe, out_of_office, client_request, other.
 Reply rules: short, warm, plain text, no hype, answer what they asked. If interested, offer ${(who?.kind === 'lead' && K.reach?.offer(rec)) || 'two specific times for a 15-minute call this week'}. If they say stop or not interested, a one-line polite sign-off and confirm we won't email again. The ad budget is separate and goes on their own card, paid to Meta. Never promise results or a number of leads.
 ${who?.kind === 'lead' ? 'suggested_status must be one of: ' + STATUSES.join(', ') + '.' : 'suggested_status: null.'}
@@ -1408,7 +1401,7 @@ Rules:
 ${AD_RULES}
 For each version give four lines: Headline, Text, Button (Call now or Get quote), Photo (what the picture should show). Label them Version 1 and Version 2.`; }
   else if (k === 'lead') { if (!v('ca_text')) { toast('Say what the lead asked for.', true); return; } prompt = `Write the text message the owner of ${who} should send right now to a new lead from their Facebook ad. The lead asked: "${v('ca_text')}". Rules: under 45 words, friendly, says who it's from, one question that moves it to a visit or a call, no invented prices or times, no emoji. Then write a second text for the next day if they don't answer, under 30 words. Label them First text and Next day.`; }
-  else prompt = `Write a short, friendly monthly report email from ${S.me || 'the team'} at ${S.settings.agency} to ${c.contact || 'the owner'} at ${c.name} for ${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}. Numbers this month from their Facebook and Instagram ads: ad spend ${v('ca_spend') ? '$' + v('ca_spend') : 'n/a'}, leads ${v('ca_leads') || 'n/a'}, calls ${v('ca_calls') || 'n/a'}, jobs booked ${v('ca_jobs') || 'n/a'}. Extra notes: ${v('ca_text') || 'none'}. Rules: plain text, under 160 words, start with the number the owner cares about most, give a cost per lead only if both spend and leads are given, say it plainly if a number is bad, say what we'll do next month, don't invent numbers or comparisons, include a subject line at the top.`;
+  else prompt = `Write a short, friendly monthly report email from ${S.me} at ${S.settings.agency} to ${c.contact || 'the owner'} at ${c.name} for ${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}. Numbers this month from their Facebook and Instagram ads: ad spend ${v('ca_spend') ? '$' + v('ca_spend') : 'n/a'}, leads ${v('ca_leads') || 'n/a'}, calls ${v('ca_calls') || 'n/a'}, jobs booked ${v('ca_jobs') || 'n/a'}. Extra notes: ${v('ca_text') || 'none'}. Rules: plain text, under 160 words, start with the number the owner cares about most, give a cost per lead only if both spend and leads are given, say it plainly if a number is bad, say what we'll do next month, don't invent numbers or comparisons, include a subject line at the top.`;
   S.ai['cbusy:' + id] = true; renderDrawer();
   try { S.ai['ct:' + id] = await askText(prompt); } catch (e) { toast(e.message, true); }
   S.ai['cbusy:' + id] = false; renderDrawer();
@@ -1416,7 +1409,7 @@ For each version give four lines: Headline, Text, Button (Call now or Get quote)
 async function aiTicket(tid) {
   const t = S.tickets[tid], c = S.clients[t?.clientId]; if (!t || !c) return;
   S.ai['ct:' + c.id] = 'Writing…'; renderDrawer();
-  try { S.ai['ct:' + c.id] = await askText(`Draft a short, friendly reply from ${S.me || 'the team'} at ${S.settings.agency} to our client ${c.contact || ''} at ${c.name}. They asked (by ${t.channel}): "${t.title}. ${t.detail || ''}". Say what we'll do and by when (suggest a realistic time, e.g. within 2 days). Plain text, under 90 words, no promises about results.`); } catch (e) { S.ai['ct:' + c.id] = e.message; }
+  try { S.ai['ct:' + c.id] = await askText(`Draft a short, friendly reply from ${S.me} at ${S.settings.agency} to our client ${c.contact || ''} at ${c.name}. They asked (by ${t.channel}): "${t.title}. ${t.detail || ''}". Say what we'll do and by when (suggest a realistic time, e.g. within 2 days). Plain text, under 90 words, no promises about results.`); } catch (e) { S.ai['ct:' + c.id] = e.message; }
   renderDrawer();
 }
 
@@ -1433,19 +1426,19 @@ function vSetup() {
       ${f('agency', 'Agency name')}
       <label>What you sell (AI uses this in every script and email)<textarea data-sf="offer" rows="3">${esc(s.offer)}</textarea></label>
       <div class="grid g2" style="gap:10px">${f('price', 'Price per client per month ($)', 'number', 'min="0"')}${f('goal', 'Monthly revenue goal ($)', 'number', 'min="0"')}</div>
-      ${f('phone', 'Agency phone (shown on ad plans and emails)', 'tel')}${f('website', 'Website or Instagram link')}
+      ${f('phone', 'Your business number (on ad plans, emails and texts)', 'tel')}${f('website', 'Website or Instagram link')}
       ${f('page', 'Your booking page', 'url', 'placeholder="https://"', 'Where people pick a time on your calendar. Once it\'s here, Outbound gives you a text with the link to send after a call.')}
       ${f('bizId', 'Your Meta business portfolio ID', 'text', 'inputmode="numeric" placeholder="Numbers only"', 'Clients need it to give you access to their Page and ads. It\'s in Meta Business Suite: Settings, then Business portfolio info.')}
     </div></div>
     <div class="card"><h3>Cold email</h3><div class="grid" style="gap:10px">
       ${f('address', 'Mailing address (required by law in every cold email)', 'text', 'placeholder="PO Box 123, Newtown, PA 18940"', 'A PO box or a virtual mailbox works, so you don\'t put a home address in hundreds of emails.')}
       ${f('fromEmail', 'Send cold email from', 'email', 'placeholder="you@yourdomain.com"', 'Use a mailbox on your own domain. Google doesn\'t allow cold email from a free Gmail and can close it. Sending stops if a different Gmail is connected.')}
-      ${f('dailyCap', 'Most emails per person per day', 'number', 'min="1" max="60"', '25 is plenty for one mailbox. When emails go out by themselves they start at 5 a day and work up to this.')}
+      ${f('dailyCap', 'Most emails a day', 'number', 'min="1" max="60"', '25 is plenty for one mailbox. When emails go out by themselves they start at 5 a day and work up to this.')}
       <label>Mode<select data-sf="mode"><option value="draft" ${s.mode !== 'send' ? 'selected' : ''}>Put them in Gmail Drafts (you press send)</option><option value="send" ${s.mode === 'send' ? 'selected' : ''}>Send right away</option></select></label>
-      <p class="small mute">Emails go out from whichever Gmail is connected to Claude for the person clicking. Connect a KBP Gmail, never an account somebody else manages.</p>
+      <p class="small mute">Emails go out from the Gmail that is connected to your Claude. Connect a KBP Gmail, never an account somebody else manages.</p>
     </div></div>
     <div class="card"><h3>Monthly client checklist</h3><label>One item per line<textarea data-sf="deliverables" rows="7">${esc(s.deliverables)}</textarea></label></div>
-    <div class="card"><h3>Your data</h3><p class="mute small">${plural(leads().length, 'lead')} · ${plural(Object.keys(S.clients).length, 'client')} · ${plural(Object.keys(S.sends).length, 'email')} logged. Everyone you share KBP HQ with sees the same data.</p>
+    <div class="card"><h3>Your data</h3><p class="mute small">${plural(leads().length, 'lead')} · ${plural(Object.keys(S.clients).length, 'client')} · ${plural(Object.keys(S.sends).length, 'email')} logged. Anybody you share KBP HQ with sees the same data.</p>
       <div class="row"><button data-act="exportCsv" ${cap.dl ? '' : 'disabled'}>Download leads as CSV</button></div>
       <h3 style="margin-top:18px">Do-not-email list (${sup.length})</h3>
       <div class="row" style="margin:8px 0"><input id="supadd" type="email" placeholder="name@business.com" style="flex:1 1 220px;width:auto"><button data-act="addSup">Add</button></div>
@@ -1456,9 +1449,9 @@ function vSetup() {
 }
 async function exportCsv() {
   if (!cap.dl) return;
-  const cols = ['name', 'phone', 'email', 'town', 'state', 'trade', 'reviews', 'rating', 'status', 'owner', 'next', 'askFor', 'website', 'notes'];
+  const cols = ['name', 'phone', 'email', 'town', 'state', 'trade', 'reviews', 'rating', 'status', 'next', 'askFor', 'website', 'notes'];
   const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  const csv = [['Business', 'Phone', 'Email', 'Town', 'State', 'Trade', 'Reviews', 'Rating', 'Status', 'Owner', 'Next', 'Ask for', 'Website', 'Notes', 'Score'].join(','), ...leads().map(l => [...cols.map(k => q(l[k])), score(l)].join(','))].join('\n');
+  const csv = [['Business', 'Phone', 'Email', 'Town', 'State', 'Trade', 'Reviews', 'Rating', 'Status', 'Next', 'Ask for', 'Website', 'Notes', 'Score'].join(','), ...leads().map(l => [...cols.map(k => q(l[k])), score(l)].join(','))].join('\n');
   try { await cap.dl.save({ filename: `kbp-leads-${today()}.csv`, data: csv }); } catch (e) { if (e?.code !== 'declined') toast('Couldn\'t save: ' + (e?.message || e?.code), true); }
 }
 
@@ -1523,11 +1516,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#m
 const showStatus = el => { el.value = S.leads[el.dataset.id]?.status || 'Not called'; }; // a missed call can leave the status as it was
 const CH = {
   fstatus: el => { S.f.status = el.value; S.f.page = 0; renderLeadRows(); },
-  fowner: el => { S.f.owner = el.value; S.f.page = 0; renderLeadRows(); },
   ftrade: el => { S.f.trade = el.value; S.f.page = 0; renderLeadRows(); },
   fsort: el => { S.f.sort = el.value; S.f.page = 0; renderLeadRows(); },
   rowStatus: el => { setStatus(el.dataset.id, el.value); showStatus(el); },
-  rowOwner: el => saveLead(el.dataset.id, { owner: el.value }),
   findSel: el => { S.find.sel[el.dataset.i] = el.checked; const b = $('[data-act=addFound]'); if (b) b.textContent = `Add ${Object.values(S.find.sel).filter(Boolean).length} to leads`; },
   impSheet: el => { S.imp.sheets[+el.dataset.i].on = el.checked; },
   clientCheck: el => { const c = S.clients[el.dataset.id]; if (!c) return; const mk = monthKey(); const checks = { ...(c.checks || {}) }; checks[mk] = { ...(checks[mk] || {}), [el.dataset.i]: el.checked }; saveDoc('clients', c.id, { checks }); },
@@ -1536,7 +1527,6 @@ const CH = {
 document.addEventListener('change', e => {
   const el = e.target;
   for (const f of K.change) { try { if (f(el)) return; } catch (err) { console.error(err); } }
-  if (el.id === 'me') { S.me = el.value; lsSet('kbp.me', S.me); refresh(); return; }
   if (el.id === 'csvfile') { onCsv(el.files?.[0]); el.value = ''; return; }
   if (el.id === 'a_lead') { pickAuditLead(); S.audit.data = null; renderMain(); return; }
   if (el.dataset.ch && CH[el.dataset.ch]) { CH[el.dataset.ch](el); return; }
@@ -1563,7 +1553,7 @@ document.addEventListener('input', e => {
   if (el.dataset.in === 'q') { S.f.q = el.value; S.f.page = 0; renderLeadRows(); }
 });
 
-/* ---------- modules: what ads.js, jarvis.js, outbound.js, outreach.js, mailer.js, engine.js, groups.js and dashboard.js may use and hook into ---------- */
+/* ---------- modules: what ads.js, jarvis.js, outbound.js, outreach.js, mailer.js, engine.js, groups.js, texts.js and dashboard.js may use and hook into ---------- */
 const K = {
   S, LIB, cap, $, $$, esc, num, money, pad, ymd, today, monthKey, plural, fmtDate, fmtWhen, addDays, hash, rid, sum, lsGet, lsSet, emailOk, safeUrl,
   PEOPLE, STATUSES, GROUPS, CLIENT_ST, VIEWS,

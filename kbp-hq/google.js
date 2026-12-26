@@ -222,7 +222,6 @@ Object.assign(K.acts, {
   /* one press connects whatever is missing. Each service asks for permission on its own first call */
   gOn: async () => {
     if (C.busy) return;
-    if (!S.me) { toast('Pick your name at the top right first.', true); return; }
     const done = [], fail = [], wantCal = !on(), wantMail = !mailOn();
     C.busy = 'both'; C.err = C.mailErr = ''; paint();
     if (wantCal) { if (await load(true)) { await V.saveProf({ cal: true }); seat(); done.push('Google Calendar'); } else fail.push(C.err); }

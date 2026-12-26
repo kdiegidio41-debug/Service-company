@@ -1,7 +1,7 @@
 /* KBP HQ: from "they said yes" to "the ads are on", for each client.
    What to ask the owner, what has to be done before a dollar is spent, and whether the ads can pay for
-   themselves at all. The answers go into the ad writer and Jarvis. So does the team's own game plan, from Setup.
-   Saved on the client as `launch`: { by, watch, a: {answers}, done: {step: when it was ticked} }. done.page holds
+   themselves at all. The answers go into the ad writer and Jarvis. So does the agency's own game plan, from Setup.
+   Saved on the client as `launch`: { watch, a: {answers}, done: {step: when it was ticked} }. done.page holds
    the Page somebody looked at, so linking another one asks again. Cleared things are written back as '' or 0,
    because a save merges into what is there.
    A module for app.js, loaded after ads.js. It shows the steps ads.js would show until the ads are on. */
@@ -13,7 +13,7 @@ const U = S.launchui = {}; // what this person has open, per client
 const ui = id => (U[id] = U[id] || { ask: false, told: false });
 
 /* ---------- what is saved ---------- */
-const of = c => ({ by: '', watch: '', ...(c?.launch || {}), a: { ...(c?.launch?.a || {}) }, done: { ...(c?.launch?.done || {}) } });
+const of = c => ({ watch: '', ...(c?.launch || {}), a: { ...(c?.launch?.a || {}) }, done: { ...(c?.launch?.done || {}) } });
 function save(id, p) {
   const c = S.clients[id]; if (!c) return null;
   const l = of(c);
@@ -82,12 +82,12 @@ const gamePlan = () => String(S.settings.adPlan || '').trim().slice(0, 6000);
 /* for whoever writes an ad: ads.js and app.js put this in their prompts */
 function facts(c) {
   const a = of(c).a, lines = QS.filter(q => q.ai && said(c, q.k)).map(q => `- ${q.ai}: ${String(a[q.k]).trim()}`), p = gamePlan();
-  return `${lines.length ? `\nWhat the owner told us. These are facts you may use:\n${lines.join('\n')}` : ''}${p ? `\nThe team's game plan for ads. Follow it wherever it doesn't break a rule below:\n${p}` : ''}`;
+  return `${lines.length ? `\nWhat the owner told us. These are facts you may use:\n${lines.join('\n')}` : ''}${p ? `\nThe agency's game plan for ads. Follow it wherever it doesn't break a rule below:\n${p}` : ''}`;
 }
 /* for Jarvis */
 function out(c) {
   const l = of(c), p = progress(c), a = Object.fromEntries(QS.filter(q => said(c, q.k)).map(q => [q.k, l.a[q.k]])), m = payback(c);
-  return { ...(l.by ? { runs_this_client: l.by } : {}), ...(l.watch ? { heads_up: l.watch } : {}), ...(before(c) ? { before_launch: { steps_done: `${p.done} of ${p.n}`, next_step: p.next, still_to_ask_the_owner: missing(c).map(q => q.q) } } : {}), ...(Object.keys(a).length ? { owner_told_us: a } : {}), ...(m ? { to_pay_for_itself: { new_customers_a_month: m.need, people_asking_for_a_price: m.leads, most_each_may_cost_in_ads: m.each } } : {}) };
+  return { ...(l.watch ? { heads_up: l.watch } : {}), ...(before(c) ? { before_launch: { steps_done: `${p.done} of ${p.n}`, next_step: p.next, still_to_ask_the_owner: missing(c).map(q => q.q) } } : {}), ...(Object.keys(a).length ? { owner_told_us: a } : {}), ...(m ? { to_pay_for_itself: { new_customers_a_month: m.need, people_asking_for_a_price: m.leads, most_each_may_cost_in_ads: m.each } } : {}) };
 }
 /* only what they haven't answered yet */
 function letter(c) {
@@ -113,7 +113,7 @@ const questions = c => `<div class="lnask" id="lnask">
     <p class="flab">Before you build an ad</p><div class="adtwo">${QS.filter(q => q.must).map(q => field(c, q)).join('')}</div>
     <p class="note lnmath" id="lnmath" aria-live="polite">${math(c)}</p>
     <p class="flab">Makes the ad better</p><div class="adtwo">${QS.filter(q => !q.must).map(q => field(c, q)).join('')}</div>
-    <label>Heads-up for the team<textarea rows="2" maxlength="600" data-ln="watch" data-id="${esc(c.id)}" placeholder="Anything Kris, Brody or Joey has to know before they touch this client">${esc(of(c).watch)}</textarea></label></div>`;
+    <label>Heads-up<textarea rows="2" maxlength="600" data-ln="watch" data-id="${esc(c.id)}" placeholder="Anything to know before you touch this client">${esc(of(c).watch)}</textarea></label></div>`;
 const askBtn = (c, open, label) => btn('lnAsk', c.id, open ? 'Hide the questions' : label, open ? 'ghost' : 'dark', `aria-expanded="${open}" aria-controls="lnask"`);
 function panel(c) {
   if (!before(c)) return '';
@@ -121,7 +121,6 @@ function panel(c) {
   return `<section class="adpanel" id="launch" aria-label="Before the ads go on">
     <div class="spread"><h3>Before the ads go on</h3><span class="pill ${p.done === p.n - 1 ? 'ok' : 'pink'}">${p.done} of ${p.n} done</span></div>
     ${l.watch ? `<p class="note bad lnwatch"><b>Heads-up:</b> ${esc(l.watch)}</p>` : ''}
-    <label class="lnby">Who runs this client<select data-ln="by" data-id="${esc(c.id)}"><option value="">Nobody yet</option>${K.PEOPLE.map(n => `<option ${n === l.by ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
     <ol class="lnsteps">${a.map((x, i) => step(c, x, i === next)).join('')}</ol>
     <div class="row">${askBtn(c, u.ask, left ? 'Go through the questions' : 'See the answers')}${btn('lnCopy', c.id, 'Copy them for the owner')}${c.ad && real(c) && said(c, 'job') ? btn('lnAd', c.id, 'Make the ad', 'go') : ''}</div>
     ${u.ask ? questions(c) : ''}</section>`;
@@ -164,7 +163,6 @@ document.addEventListener('input', e => {
 });
 K.change.push(el => {
   const { ln, id, v } = el.dataset; if (!ln) return false;
-  if (ln === 'by') { save(id, { by: el.value }); redraw(); }
   else if (ln === 'do') {
     const c = S.clients[id]; if (!c) return true;
     save(id, { done: { [v]: v === 'page' ? (el.checked ? c.page?.id || '' : '') : el.checked ? Date.now() : 0 } }); redraw();
