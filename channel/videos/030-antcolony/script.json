@@ -6,8 +6,11 @@
   "hook": "An ant hole filled with *CEMENT*",
   "coldOpen": 0,
   "hookUntil": 3.0,
-  "caption": "What happens if you pour ten tons of cement down an ant hole? 🐜 Scientists in Brazil really did it, after the ants had left. Guess how deep it goes before you watch. #howitsbuilt #ants #nature #underground #learnontiktok",
-  "captionIG": "What happens if you pour ten tons of cement down an ant hole? 🐜 Scientists in Brazil really did it, after the ants had left. Guess how deep it goes before you watch. #howitsbuilt #ants #nature #underground #science",
+  "caption": "What happens if you pour ten tons of cement down an ant hole? 🐜 Scientists in Brazil really did it, after the ants had left. Guess how deep it goes before you watch. Next: a pond that cleans itself. #howitsbuilt #ants #nature #underground #learnontiktok",
+  "captionIG": "What happens if you pour ten tons of cement down an ant hole? 🐜 Scientists in Brazil really did it, after the ants had left. Guess how deep it goes before you watch. Next: a pond that cleans itself. #howitsbuilt #ants #nature #underground #science",
+  "next": "a pond that cleans *itself*",
+  "nextLabel": "Follow for the next one:",
+  "nextAt": 0.0,
   "lines": [
     {
       "beat": "hook",

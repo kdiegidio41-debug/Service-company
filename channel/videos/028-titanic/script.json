@@ -6,18 +6,21 @@
   "hook": "A hole this small sank the *TITANIC*",
   "coldOpen": 0,
   "hookUntil": 3.0,
-  "caption": "How did a hole this small sink the Titanic? 🚢 The ship was built to float with four rooms flooded. So what went wrong? #howitsbuilt #titanic #history #engineering #learnontiktok",
-  "captionIG": "How did a hole this small sink the Titanic? 🚢 The ship was built to float with four rooms flooded. So what went wrong? #howitsbuilt #titanic #history #engineering #ships",
+  "caption": "How did a hole this small sink the Titanic? 🚢 The ship was built to float with four rooms flooded. So what went wrong? Next: what your toilet is hiding. #howitsbuilt #titanic #history #engineering #learnontiktok",
+  "captionIG": "How did a hole this small sink the Titanic? 🚢 The ship was built to float with four rooms flooded. So what went wrong? Next: what your toilet is hiding. #howitsbuilt #titanic #history #engineering #ships",
+  "next": "what your toilet is *hiding*",
+  "nextLabel": "Follow for the next one:",
+  "nextAt": -0.8,
   "lines": [
-    { "beat": "hook",  "text": "How did a hole this small sink the Titanic?" },
-    { "beat": "door",  "text": "Add up every gap the iceberg made, and it's smaller than your front door," },
-    { "beat": "rooms", "text": "but the ship was ready for holes, because it was split into sixteen *watertight rooms*," },
-    { "beat": "four",  "text": "so the first four could flood, and it would still float." },
-    { "beat": "five",  "text": "But the ice scraped along the side, and opened at least *five*," },
-    { "beat": "walls", "text": "so the front got heavy, and that's when the real problem showed up. The *walls* didn't go all the way up." },
-    { "beat": "spill", "text": "So the water spilled over the top, into the next room, and then the next, like filling an *ice cube tray*." },
-    { "beat": "time",  "pace": 0.9, "pause": 0.35, "text": "In two hours and forty minutes, the ship was gone, and about fifteen hundred people had died." },
-    { "beat": "after", "text": "So its sister ship got *taller walls*, and ships had to carry a lifeboat seat for every person," },
-    { "beat": "end",   "text": "because the whole world was asking," }
+    {"beat": "hook", "text": "How did a hole this small sink the Titanic?"},
+    {"beat": "door", "text": "Add up every gap the iceberg made, and it's smaller than your front door,"},
+    {"beat": "rooms", "text": "but the ship was ready for holes, because it was split into sixteen *watertight rooms*,"},
+    {"beat": "four", "text": "so the first four could flood, and it would still float."},
+    {"beat": "five", "text": "But the ice scraped along the side, and opened at least *five*,"},
+    {"beat": "walls", "text": "so the front got heavy, and that's when the real problem showed up. The *walls* didn't go all the way up."},
+    {"beat": "spill", "text": "So the water spilled over the top, into the next room, and then the next, like filling an *ice cube tray*."},
+    {"beat": "time", "pace": 0.9, "pause": 0.35, "text": "In two hours and forty minutes, the ship was gone, and about fifteen hundred people had died."},
+    {"beat": "after", "text": "So its sister ship got *taller walls*, and ships had to carry a lifeboat seat for every person,"},
+    {"beat": "end", "text": "because the whole world was asking,"}
   ]
 }

@@ -159,10 +159,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 025-bridge: How a bridge is built in the middle of a river
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/0fe06aaf-04a0-4464-89f9-4bc12a3691b3.mp4
-- Caption: `How do you build a bridge in the middle of a river? 🌉 These ducks are standing on the bottom of one, and the walls aren't the scary part. Would you go down there? #howitsbuilt #bridge #construction #engineering #learnontiktok`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/c4053d89-e597-4f2a-a36e-b7c2f07b0012.mp4
+- Caption: `How do you build a bridge in the middle of a river? 🌉 These ducks are standing on the bottom of one, and the walls aren't the scary part. Would you go down there? Next: the hole that sank the Titanic. #howitsbuilt #bridge #construction #engineering #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
-- Instagram caption: `How do you build a bridge in the middle of a river? 🌉 These ducks are standing on the bottom of one, and the walls aren't the scary part. Would you go down there? #howitsbuilt #bridge #construction #engineering #civilengineering`
+- Instagram caption: `How do you build a bridge in the middle of a river? 🌉 These ducks are standing on the bottom of one, and the walls aren't the scary part. Would you go down there? Next: the hole that sank the Titanic. #howitsbuilt #bridge #construction #engineering #civilengineering`
 
 ## 026-gaspump: How a gas pump knows your tank is full
 
@@ -184,13 +184,14 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 029-airplanetoilet: Can a plane toilet suck you in?
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/408c5700-61a4-4a12-919b-bbadd4358488.mp4
-- Caption: `What happens if you flush a plane toilet while you're sitting on it? ✈️ Send this to somebody flying home this weekend. #howitsbuilt #airplane #flying #myth #learnontiktok`
-- Instagram caption: `What happens if you flush a plane toilet while you're sitting on it? ✈️ Send this to somebody flying home this weekend. #howitsbuilt #airplane #flying #myth #travelfacts`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/cdfb501e-d80b-4fb6-a5b4-47ea4fd179af.mp4
+- Caption: `What happens if you flush a plane toilet while you're sitting on it? ✈️ Send this to somebody flying home this weekend. Next: the ant hole filled with cement. #howitsbuilt #airplane #flying #myth #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `What happens if you flush a plane toilet while you're sitting on it? ✈️ Send this to somebody flying home this weekend. Next: the ant hole filled with cement. #howitsbuilt #airplane #flying #myth #travelfacts`
 
 ## 030-antcolony: What's under an ant hole
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/f97dcd27-f124-4982-80c0-dca5fa9e1bf0.mp4
-- Caption: `What happens if you pour ten tons of cement down an ant hole? 🐜 Scientists in Brazil really did it, after the ants had left. Guess how deep it goes before you watch. #howitsbuilt #ants #nature #underground #learnontiktok`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/6322ecbd-c099-4d0c-96a8-894d408dbca1.mp4
+- Caption: `What happens if you pour ten tons of cement down an ant hole? 🐜 Scientists in Brazil really did it, after the ants had left. Guess how deep it goes before you watch. Next: a pond that cleans itself. #howitsbuilt #ants #nature #underground #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
-- Instagram caption: `What happens if you pour ten tons of cement down an ant hole? 🐜 Scientists in Brazil really did it, after the ants had left. Guess how deep it goes before you watch. #howitsbuilt #ants #nature #underground #science`
+- Instagram caption: `What happens if you pour ten tons of cement down an ant hole? 🐜 Scientists in Brazil really did it, after the ants had left. Guess how deep it goes before you watch. Next: a pond that cleans itself. #howitsbuilt #ants #nature #underground #science`

@@ -8,14 +8,14 @@
     "021-firesprinklers": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 35.8, "voice": "voice 3", "sound": true, "next": false},
     "003-basement": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 57.8, "voice": "voice 3", "sound": true, "next": true},
     "005-foundation": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 54.4, "voice": "voice 3", "sound": true, "next": true},
-    "029-airplanetoilet": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 33.6, "voice": "voice 3", "sound": true, "next": false},
-    "030-antcolony": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 34.3, "voice": "voice 3", "sound": true, "next": false},
+    "029-airplanetoilet": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 33.6, "voice": "voice 3", "sound": true, "next": true},
+    "030-antcolony": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 34.3, "voice": "voice 3", "sound": true, "next": true},
     "007-pond": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 58.4, "voice": "voice 3", "sound": true, "next": true},
     "002-septic": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 55.8, "voice": "voice 3", "sound": true, "next": true},
-    "025-bridge": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 33.7, "voice": "voice 3", "sound": true, "next": false},
-    "028-titanic": {"kind": "other", "open": "night", "lines": 2, "len": 38.5, "voice": "voice 3", "sound": true, "next": false},
-    "024-balldrop": {"kind": "other", "open": "night", "lines": 2, "len": 35.5, "voice": "voice 3", "sound": true, "next": false},
-    "023-fireworks": {"kind": "other", "open": "night", "lines": 2, "len": 29.2, "voice": "voice 3", "sound": true, "next": false}
+    "025-bridge": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 33.7, "voice": "voice 3", "sound": true, "next": true},
+    "028-titanic": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 38.5, "voice": "voice 3", "sound": true, "next": true},
+    "024-balldrop": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 35.5, "voice": "voice 3", "sound": true, "next": true},
+    "023-fireworks": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 29.2, "voice": "voice 3", "sound": true, "next": true}
   },
   "posts": [
     {"id": "001-pool", "on": "instagram", "posted": "2026-12-22 13:41", "checks": [
@@ -28,10 +28,12 @@
       {"at": "2026-12-25 10:05", "views": 144, "reach": 114, "skip": 54.3, "watch": 12, "likes": 2, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "022-clawmachine", "on": "instagram", "posted": "2026-12-24 18:06", "checks": [
-      {"at": "2026-12-25 10:05", "views": 127, "reach": 116, "skip": 75.7, "watch": 5, "likes": 1, "comments": 0, "shares": 0, "saves": 0}
+      {"at": "2026-12-25 10:05", "views": 127, "reach": 116, "skip": 75.7, "watch": 5, "likes": 1, "comments": 0, "shares": 0, "saves": 0},
+      {"at": "2026-12-25 19:46", "views": 127, "reach": 116, "skip": 75.7, "watch": 5, "likes": 1, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "013-chimney", "on": "instagram", "posted": "2026-12-24 21:04", "checks": [
-      {"at": "2026-12-25 10:05", "views": 1427, "reach": 1157, "skip": 28.3, "watch": 25, "likes": 37, "comments": 0, "shares": 1, "saves": 2}
+      {"at": "2026-12-25 10:05", "views": 1427, "reach": 1157, "skip": 28.3, "watch": 25, "likes": 37, "comments": 0, "shares": 1, "saves": 2},
+      {"at": "2026-12-25 19:46", "views": 1433, "reach": 1161, "skip": 28.3, "watch": 25, "likes": 37, "comments": 0, "shares": 1, "saves": 2}
     ]},
     {"id": "001-pool", "on": "tiktok", "posted": "2026-12-22 13:40", "checks": [
       {"at": "2026-12-24 15:00", "views": 202, "watch": 15.0, "likes": 9, "comments": 1, "shares": 0},
@@ -50,9 +52,13 @@
     ]},
     {"id": "013-chimney", "on": "tiktok", "posted": "2026-12-24 19:03", "checks": [
       {"at": "2026-12-25 13:39", "views": 276, "watch": 23.2, "likes": 15, "comments": 0, "shares": 0}
+    ]},
+    {"id": "021-firesprinklers", "on": "instagram", "posted": "2026-12-25 18:06", "checks": [
+      {"at": "2026-12-25 19:46", "views": 1792, "reach": 1290, "skip": 33.9, "watch": 19, "likes": 8, "comments": 0, "shares": 0, "saves": 0}
     ]}
   ],
   "followers": [
-    {"at": "2026-12-25 10:05", "instagram": 1}
+    {"at": "2026-12-25 10:05", "instagram": 1},
+    {"at": "2026-12-25 19:46", "instagram": 1}
   ]
 }

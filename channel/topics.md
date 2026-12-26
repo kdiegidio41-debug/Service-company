@@ -2,8 +2,9 @@
 
 One home build and one other video go out every day. Work each list from the top. When a video is finished, tick it here and add it to `log.md` and `scoreboard.json`.
 
-**Why two lists (Dec 25, 2026).** On Instagram the two home builds, pool and chimney, got 1,377 and 1,427 views. The other three posts got 127 to 144. On TikTok there's no
-difference yet (202 to 269 views each). That's five posts, so it's a strong lead and not proof: the home builds are the core now, and the other slot keeps testing.
+**Why two lists (Dec 25, 2026).** On Instagram the pool, the chimney and the fire sprinklers got 1,377 to 1,792 views and the other three posts 127 to 144. The three winners open bright, on a building that's
+cut open with something already going wrong. The losers open dark or cluttered. The sprinklers aren't a home build and did best of all, so **the first frame decides, not the topic**. The home builds stay because one
+can promise the next. On TikTok there's no difference yet (203 to 280 views each). Six posts is a strong lead and not proof.
 `python3 tools/score.py` shows the latest numbers; move topics up or down after every ten posts, or sooner when something clearly wins.
 
 Still open: does it take a "dream home" part (pool, fireplace, pond, deck, ice rink), or do useful ones (basement, foundation, septic) do just as well? The first week of home builds answers that.
@@ -15,7 +16,7 @@ Rules for picking a topic:
   building. If a claim can't be verified, cut it.
 - For the other list, a topic goes to the top when it opens with "what happens if...", "they found...", "you've been told wrong", or a danger people have wondered about, and when it's something
   everybody has used, something huge or hidden that only a cutaway can show, or something in season.
-- It has to be possible to open on it in daylight, cut open, with something going wrong. If the first frame would be dark or cluttered, pick another topic.
+- **The first test for any topic: can the first frame be bright, with the subject cut open and something going wrong in it?** If it would be dark or cluttered, pick another topic.
 
 ## Home builds: the house we're building, in this order
 

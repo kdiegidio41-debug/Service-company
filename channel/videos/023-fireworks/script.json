@@ -6,8 +6,11 @@
   "hook": "How fireworks make *SHAPES*",
   "coldOpen": 0,
   "hookUntil": 3.0,
-  "caption": "How does a firework know what shape to make? 🎆 Inside a firework: the gunpowder under it, the slow fuse, and the trick that puts a heart in the sky. What shape would you make? #howitsbuilt #fireworks #newyearseve #howitworks #learnontiktok",
-  "captionIG": "How does a firework know what shape to make? 🎆 Inside a firework: the gunpowder under it, the slow fuse, and the trick that puts a heart in the sky. What shape would you make? #howitsbuilt #fireworks #newyearseve #howitworks #science",
+  "caption": "How does a firework know what shape to make? 🎆 Inside a firework: the gunpowder under it, the slow fuse, and the trick that puts a heart in the sky. What shape would you make? Next: why ice rinks need hot water. #howitsbuilt #fireworks #newyearseve #howitworks #learnontiktok",
+  "captionIG": "How does a firework know what shape to make? 🎆 Inside a firework: the gunpowder under it, the slow fuse, and the trick that puts a heart in the sky. What shape would you make? Next: why ice rinks need hot water. #howitsbuilt #fireworks #newyearseve #howitworks #science",
+  "next": "why ice rinks need *hot* water",
+  "nextLabel": "Follow for the next one:",
+  "nextAt": 0.1,
   "lines": [
     {
       "beat": "hook",

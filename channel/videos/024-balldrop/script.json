@@ -6,8 +6,11 @@
   "hook": "Why drop a *BALL* on New Year's?",
   "coldOpen": 0,
   "hookUntil": 3.0,
-  "caption": "Why do we drop a ball on New Year's Eve? 🎉 The Times Square ball drop only exists because fireworks got banned. But why a ball? Would you stand there all night to see it? #howitsbuilt #newyearseve #timessquare #balldrop #learnontiktok",
-  "captionIG": "Why do we drop a ball on New Year's Eve? 🎉 The Times Square ball drop only exists because fireworks got banned. But why a ball? Would you stand there all night to see it? #howitsbuilt #newyearseve #timessquare #balldrop #nyc",
+  "caption": "Why do we drop a ball on New Year's Eve? 🎉 The Times Square ball drop only exists because fireworks got banned. But why a ball? Would you stand there all night to see it? Next: how fireworks make shapes. #howitsbuilt #newyearseve #timessquare #balldrop #learnontiktok",
+  "captionIG": "Why do we drop a ball on New Year's Eve? 🎉 The Times Square ball drop only exists because fireworks got banned. But why a ball? Would you stand there all night to see it? Next: how fireworks make shapes. #howitsbuilt #newyearseve #timessquare #balldrop #nyc",
+  "next": "how fireworks make *shapes*",
+  "nextLabel": "Follow for the next one:",
+  "nextAt": 0.1,
   "lines": [
     {
       "beat": "hook",

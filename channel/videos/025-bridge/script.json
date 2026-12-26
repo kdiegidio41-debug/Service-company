@@ -6,8 +6,11 @@
   "hook": "Building a bridge *IN* a river",
   "coldOpen": 0,
   "hookUntil": 3.0,
-  "caption": "How do you build a bridge in the middle of a river? 🌉 These ducks are standing on the bottom of one, and the walls aren't the scary part. Would you go down there? #howitsbuilt #bridge #construction #engineering #learnontiktok",
-  "captionIG": "How do you build a bridge in the middle of a river? 🌉 These ducks are standing on the bottom of one, and the walls aren't the scary part. Would you go down there? #howitsbuilt #bridge #construction #engineering #civilengineering",
+  "caption": "How do you build a bridge in the middle of a river? 🌉 These ducks are standing on the bottom of one, and the walls aren't the scary part. Would you go down there? Next: the hole that sank the Titanic. #howitsbuilt #bridge #construction #engineering #learnontiktok",
+  "captionIG": "How do you build a bridge in the middle of a river? 🌉 These ducks are standing on the bottom of one, and the walls aren't the scary part. Would you go down there? Next: the hole that sank the Titanic. #howitsbuilt #bridge #construction #engineering #civilengineering",
+  "next": "the hole that sank the *Titanic*",
+  "nextLabel": "Follow for the next one:",
+  "nextAt": 0.1,
   "lines": [
     {
       "beat": "hook",

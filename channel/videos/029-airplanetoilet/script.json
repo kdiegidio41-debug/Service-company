@@ -6,8 +6,11 @@
   "hook": "Can a plane toilet suck you *IN*?",
   "coldOpen": 0,
   "hookUntil": 3.0,
-  "caption": "What happens if you flush a plane toilet while you're sitting on it? ✈️ Send this to somebody flying home this weekend. #howitsbuilt #airplane #flying #myth #learnontiktok",
-  "captionIG": "What happens if you flush a plane toilet while you're sitting on it? ✈️ Send this to somebody flying home this weekend. #howitsbuilt #airplane #flying #myth #travelfacts",
+  "caption": "What happens if you flush a plane toilet while you're sitting on it? ✈️ Send this to somebody flying home this weekend. Next: the ant hole filled with cement. #howitsbuilt #airplane #flying #myth #learnontiktok",
+  "captionIG": "What happens if you flush a plane toilet while you're sitting on it? ✈️ Send this to somebody flying home this weekend. Next: the ant hole filled with cement. #howitsbuilt #airplane #flying #myth #travelfacts",
+  "next": "an ant hole filled with *cement*",
+  "nextLabel": "Follow for the next one:",
+  "nextAt": 0.0,
   "lines": [
     {
       "beat": "hook",

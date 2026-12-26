@@ -8,8 +8,8 @@ import { makeKit } from '../../engine/kit.js';
 export function build(ctx) {
   const { scene, tl, lib } = ctx, K = makeKit(ctx), W = K.word, basic = K.basic, V = (x, y, z) => new THREE.Vector3(x, y, z);
   scene.background = new THREE.Color('#0c1236');
-  K.studio('#0d1444', '#6b2f86', scene, { w: 220, h: 110, y: 6, z: -50 });
-  { const R = rng(2), s = instanced(ctx, new THREE.PlaneGeometry(1, 1), basic({ color: '#dfe6ff', transparent: true, opacity: 0.7, fog: false }), 260); for (let i = 0; i < 260; i++) s.set(i, (R() - 0.5) * 100, 8 + R() * 48, -49, 0.1 + R() * 0.16, 0, 0, 0.78); s.done(); }
+  const skyNight = K.studio('#0d1444', '#6b2f86', scene, { w: 220, h: 110, y: 6, z: -50 }), skyDusk = K.studio('#2f8df5', '#ffb3a0', scene, { w: 220, h: 60, y: 4, z: -49.5 }); // the opening is at sunset: dark first frames were scrolled past
+  const dots = instanced(ctx, new THREE.PlaneGeometry(1, 1), basic({ color: '#dfe6ff', transparent: true, opacity: 0.7, fog: false }), 260); { const R = rng(2), s = dots; for (let i = 0; i < 260; i++) s.set(i, (R() - 0.5) * 100, 8 + R() * 48, -49, 0.1 + R() * 0.16, 0, 0, 0.78); s.done(); }
 
   // ---------- the ball: a dark core, a light in every spot, and a crystal over every light ----------
   const makeBall = (R, n, parent) => {
@@ -31,7 +31,7 @@ export function build(ctx) {
   };
 
   // ---------- skyline: dark blocks and a lot of little windows that can go dark ----------
-  const sky = K.group(), wins = []; { const R = rng(7); for (let L = 0; L < 2; L++) for (let i = 0; i < 15; i++) { const w = 3.2 + R() * 2.2, x = (i - 7) * 4.1 + (R() - 0.5) * 1.4 + L * 2, h = 15 + R() * 13 - L * 5, z = -24 + L * 7; K.rect(w, h + 14, basic({ color: L ? '#141b4a' : '#222c70', fog: false }), x, -26, z, sky, 'bottom'); if (R() > 0.55) K.rect(0.16, 3, basic({ color: '#222c70', fog: false }), x, h - 12, z, sky, 'bottom'); for (let a = -w / 2 + 0.55; a < w / 2 - 0.3; a += 0.72) for (let b = -25; b < h - 13; b += 1.0) if (R() > 0.42) wins.push([x + a, b, z + 0.05, R(), R()]); } }
+  const sky = K.group(), wins = [], blocks = []; { const R = rng(7); for (let L = 0; L < 2; L++) for (let i = 0; i < 15; i++) { const w = 3.2 + R() * 2.2, x = (i - 7) * 4.1 + (R() - 0.5) * 1.4 + L * 2, h = 15 + R() * 13 - L * 5, z = -24 + L * 7; blocks.push([K.rect(w, h + 14, basic({ color: L ? '#141b4a' : '#222c70', fog: false }), x, -26, z, sky, 'bottom'), L]); if (R() > 0.55) K.rect(0.16, 3, basic({ color: '#222c70', fog: false }), x, h - 12, z, sky, 'bottom'); for (let a = -w / 2 + 0.55; a < w / 2 - 0.3; a += 0.72) for (let b = -25; b < h - 13; b += 1.0) if (R() > 0.42) wins.push([x + a, b, z + 0.05, R(), R()]); } }
   const winI = instanced(ctx, new THREE.PlaneGeometry(0.36, 0.52), basic({ color: '#ffffff', fog: false }), wins.length); sky.add(winI.mesh); { const cs = ['#ffd98a', '#ffe9b8', '#9fd0ff', '#ffb36b'].map(x => new THREE.Color(x)); wins.forEach((w, i) => winI.mesh.setColorAt(i, cs[Math.floor(w[4] * 4)])); } let litNow = -1; const cityLit = k => { if (Math.abs(k - litNow) < 0.004) return; litNow = k; wins.forEach((w, i) => { if (w[3] < k) winI.set(i, w[0], w[1], w[2]); else winI.hide(i); }); winI.done(); };
 
   // =============== N: the top of the tower ===============
@@ -98,7 +98,7 @@ export function build(ctx) {
   // =============== timing and camera ===============
   const HI = 8.45, LO = 3.1, tFall = W('hook', 'drop') - 0.05, tHit = W('hook', 'ball') + 0.08, tBan = W('banned', 'banned') - 0.1, S1 = tl.start('today') - 0.2, tTon = W('today', 'ton') + 0.04, tCry = W('today', 'covered') - 0.1, tCount = W('today', 'five') - 0.1, tLift = W('today', 'crystals') - 0.05, tLow = W('today', 'and') - 0.08, tGo = W('today', 'lowers') - 0.05, tSec = W('today', 'seconds') + 0.2;
   const F0 = tl.start('fire') - 0.2, tAsh = W('fire', 'and') - 0.1, tCity = W('fire', 'so') - 0.1, tBan2 = W('fire', 'banned') - 0.1, tSail = W('need', 'they', 1) - 0.1, tDay = W('ship', 'so') - 0.1, tDrop = W('ship', 'dropped') - 0.08, tCap = W('ship', 'and') - 0.1, tSet = W('ship', 'set') - 0.05, tCov = W('bulbs', 'covered') - 0.2, tBulb = W('bulbs', 'bulbs') + 0.05, tDn = W('bulbs', 'and') - 0.05, tMid = W('bulbs', 'midnight') + 0.02, E0 = tl.start('end') - 0.2, tHat = W('end', 'watching') - 0.1, tShip = W('end', 'ships') - 0.05, tLoop = tl.duration - 0.36;
-  const hookCam = { pos: [0.9, 8.5, 14.6], look: [0, 9.35, 0], fov: 36 }, tall = { pos: [0.9, 2.6, 25], look: [0, 2.1, 0], fov: 36 };
+  const HOOK_Y = 4.75, hookCam = { pos: [0.9, 3.5, 20.6], look: [0, 3.1, 0], fov: 36 }, tall = { pos: [0.9, 2.6, 25], look: [0, 2.1, 0], fov: 36 };
   ctx.shots([
     { at: 0, offset: 0, ...hookCam, blend: 0.01, push: 0.05 },
     { at: tFall + 0.1, offset: 0, pos: [0.9, 2.8, 17.5], look: [0, 3.0, 0], fov: 36, blend: 0.35, push: 0 },
@@ -125,13 +125,14 @@ export function build(ctx) {
     if (t > tLoop) t -= tl.duration;                                               // the last frames are the opening again
     const beat = tl.lines.reduce((b, l) => (t >= l.start - 0.2 ? l.beat : b), 'hook'), is = q => beat === q;
     B.visible = is('today') && t < tCry; C.visible = is('today') && t >= tCry && t < tLow; D.visible = is('ship') || (is('need') && t >= tSail); N.visible = !B.visible && !C.visible && !D.visible; sky.visible = N.visible; ctx.shake = 0;
-    ctx.setNight(B.visible ? 0.1 : C.visible ? 0.3 : D.visible ? 0 : 0.35);
+    const dusk = is('hook'); skyDusk.visible = dusk; skyNight.visible = dots.mesh.visible = !dusk; blocks.forEach(([m, L]) => m.material.color.set(dusk ? (L ? '#3f5fc4' : '#7b93ea') : L ? '#141b4a' : '#222c70'));
+    ctx.setNight(dusk ? 0 : B.visible ? 0.1 : C.visible ? 0.3 : D.visible ? 0 : 0.35);
 
     if (N.visible) {
       const old04 = is('banned') || is('fire') || is('need'), old07 = is('bulbs'), past = old04 || old07; cityLit(past ? 0.45 : 1); screens.forEach(s => { s.visible = !past; });
       // where the ball is
       let y = HI, tilt = 0;
-      if (is('hook')) { const q = clamp01((t - tFall) / (tHit - tFall)); y = lerp(HI, 1.55, q * q); if (t < tFall) tilt = 0.05 * Math.sin(t * 34) * smooth(tFall - 0.8, tFall, t); if (t > tHit) y = 1.42 + 0.35 * K.hop(tHit, tHit + 0.22, t); }
+      if (is('hook')) { const q = clamp01((t - tFall) / (tHit - tFall)); y = lerp(HOOK_Y, 1.55, q * q); if (t < tFall) tilt = 0.05 * Math.sin(t * 34) * smooth(tFall - 0.8, tFall, t); if (t > tHit) y = 1.42 + 0.35 * K.hop(tHit, tHit + 0.22, t); }
       if (is('today')) y = lerp(HI - 0.3, LO, clamp01((t - tGo) / (tSec - tGo)));
       if (old07) y = t < tDn ? 6.3 : lerp(6.3, LO + 0.25, clamp01((t - tDn) / (tMid - tDn)));
       if (is('end')) y = t < tHat ? HI - 0.3 : lerp(HI - 0.3, 5.5, smooth(tHat, tHat + 0.45, t));
@@ -149,7 +150,7 @@ export function build(ctx) {
       const raining = is('fire') && t >= tAsh && t < tCity; ash.mesh.visible = ashC.mesh.visible = raining; if (raining) { aP.forEach((p, i) => { const yy = 7 - ((p[1] + (t - tAsh + 3) * p[4]) % 8.6), x = p[0] + 0.25 * Math.sin(t * 2 + p[3]); ash.set(i, x, yy, p[2], 0.5 * (0.75 + 0.25 * Math.sin(t * 15 + p[3] * 3))); ashC.set(i, x, yy, p[2], 1, t * 3 + p[3], p[3], t * 2); }); ash.done(); ashC.done(); }
       yr.set(is('fire') && t < tAsh ? '1904' : old07 && t > tDn + 0.1 ? '1907' : ''); yr.sprite.position.set(0, is('fire') ? 2.0 : 0.95, 3.5); { const yh = old07 ? 1.6 : 2.3; yr.sprite.scale.set(yh * 3.2, yh, 1); } tagWhat.show(is('need') ? smooth(W('need', 'something') - 0.1, W('need', 'something') + 0.12, t) : 0, 0, 2.5 + 0.12 * Math.sin(t * 5), 1.5);
       // the sign, the board and the parties
-      const midn = old07 && t >= tMid, q = t - tMid, board = is('today'); sOn.visible = false; sOff.visible = is('hook') && crash < 0; sGl.k(0); bd.visible = board; bulbs.forEach((b, i) => { b.visible = (i + Math.floor(t * 8)) % 3 !== 0; }); if (board) clock.set(`${Math.round(60 * clamp01((t - tGo) / (tSec - tGo)))} sec`);
+      const midn = old07 && t >= tMid, q = t - tMid, board = is('today'); sOn.visible = is('hook') && crash < 0; sOff.visible = false; sGl.k(0); bd.visible = board; bulbs.forEach((b, i) => { b.visible = (i + Math.floor(t * 8)) % 3 !== 0; }); if (board) clock.set(`${Math.round(60 * clamp01((t - tGo) / (tSec - tGo)))} sec`);
       conf.forEach((b, i) => b.at(midn ? q : -1, [-3.2, -1.2, 1.2, 3.2][i], 1.4, 2.6)); pops.forEach(b => b.at(-1, 0, 0, 0));
       const fall = is('hook') || is('end') || midn; snow.mesh.visible = fall; if (fall) { sP.forEach((p, i) => snow.set(i, p[0] + 0.4 * Math.sin(t * 1.5 + p[3]), 15.5 - ((p[1] + (t + 20) * 2.2) % 16), p[2] + 1, 1, t * 3 + p[3], t * 2 + p[3], p[3], 1, 1)); snow.done(); }
       const jump = i => (crash > 0 && crash < 0.5 ? 0.9 * K.hop(0, 0.5, crash) : midn || (is('banned') && t < tBan) || (is('fire') && t < tAsh) ? 0.6 * Math.abs(Math.sin(t * 9 + i)) : 0.06 * Math.abs(Math.sin(t * 4 + i))); [[-3.05, 1.0], [3.05, 1.0], [-2.5, -0.9], [2.6, -0.8]].forEach((p, i) => roofD.set(i, p[0], 0.06 + jump(i), p[1], 0.78, i % 2 ? Math.PI + 0.7 : -0.7, 0)); roofD.done(); roofD.show(true);

@@ -27,12 +27,14 @@ and anything not pushed is lost. Never push to `main`.
 
 Run `python3 channel/tools/score.py` first. It shows what every post did and what the winners have in common; that picks the topic, not taste.
 
-**One home build and one other video every day** (since Dec 25, 2026). On Instagram the two home builds, pool and chimney, got about 1,400 views each, and 28 to 35% of people
-swiped away in the first seconds. The other three got 127 to 144 views, and 54 to 76% swiped away. On TikTok there's no difference yet. Five posts is a lead and not proof, so the other
-slot keeps testing.
+**One home build and one other video every day** (since Dec 25, 2026). **The first frame matters more than the topic.** On Instagram all three videos that open bright on a building that's cut
+open, with something already going wrong, got 1,377 to 1,792 views, and 28 to 35% of people swiped away: pool, chimney and fire sprinklers. The three that open dark or cluttered got 127 to 144
+views, and 54 to 76% swiped away. The sprinklers aren't a home build and are the best of all, so "home builds win" was too narrow. Six posts is a lead and not proof.
 
-- **The home builds are one story: we're building a whole house, one part at a time.** Added up, the first five posts reached about 2,750 people on Instagram and one followed. The likely reason: nothing told them there was
-  more. So every home build names the next part in its last line, on the end card and in the caption, and they go out in the order they promise. The order is in `channel/topics.md`.
+- **The home builds are one story: we're building a whole house, one part at a time.** Added up, the first six posts reached about 4,050 people on Instagram and one followed. The likely reason: nothing told them there was
+  more. So every home build names the next part in its last line, on the end card and in the caption, and they go out in the order they promise. The order is in `channel/topics.md`. Every other video names the
+  video that goes out right after it, on the end card and in the caption.
+- **Before writing, picture the first frame.** Can it be bright, with the subject cut open and something going wrong in it? If not, take another topic.
 - The other video comes from the second list in `channel/topics.md`. Its first frame follows the same rule as a home build's: "Frame 1 is the ad" below.
 
 If the video's folder already has a `sounds.json`, the script is new; skip to step 3. Keep each list at least two weeks deep.
@@ -61,12 +63,15 @@ Copy `videos/003-basement/script.json` for a home build and `videos/030-antcolon
   should really land, set its own `"pace"` (0.9 is slower) or `"pause"` (seconds of silence after it).
 - **The ending gives a reason to follow.** Home build: "And that's your *basement*, nice and dry. Next, why the house on top doesn't *sink*.", plus `"next": "why your house doesn't *sink*"` (the end
   card, in the headline's place under "Follow for the next part:") and `"tail": 0.9`. Promise only what really comes next. Any other video: the last line runs back into the first, `"tail": 0.4`,
-  `"minTotal": 20`, and no "follow for more" in the voice. The end card is a test: the home builds from Dec 25 on have it, and followers per 1,000 people reached say if it works.
+  `"minTotal": 20`, no "follow for more" in the voice, and an end card too: `"next": "an ant hole filled with *cement*"` with `"nextLabel": "Follow for the next one:"`, naming the video in the very next slot (two lines
+  at most). If the last line is under two seconds, a negative `"nextAt"` starts the card earlier (`028-titanic`). When the order of the queue changes, change the card and the caption of the video before it. An end card
+  needs no new voice: add it, delete the frames from there on, then `render.js <id> --resume 1 --workers 3` and `mux.sh`. The end card is a test: every video from the evening of Dec 25 on has it, and followers per 1,000
+  people reached say if it works.
 - Name a part when it appears, and wrap the name in `*asterisks*` so its caption turns yellow.
 - Plain words a 12-year-old would follow. No "simply", no "basically".
 - One beat per line. Beat ids are short, lowercase and unique.
 - `caption` (TikTok) and `captionIG`: the headline as a sentence with one emoji, then one line that makes the question bigger and **never
-  answers it** ("It was built to float with four rooms flooded. So what went wrong?"), with words people search for, then one question people can answer, then (home build) "Next: why your house doesn't
+  answers it** ("It was built to float with four rooms flooded. So what went wrong?"), with words people search for, then one question people can answer, then "Next: why your house doesn't
   sink.", then `#howitsbuilt`, three topic tags and `#learnontiktok` (TikTok) or a fourth topic tag (Instagram).
 
 Then run `python3 channel/tools/voice.py <id>`. It writes the narration and the timeline, then `tools/align.py` pins every
@@ -87,9 +92,10 @@ Start from `videos/003-basement/scene.js` (home build, one cutaway that grows) o
 - **Nothing in the background may switch on or off inside a shot** (a neighbor's house blinked in and out of the pond). If something doesn't belong in one shot, leave it out of the whole
   video. A layer or a sheet of water that appears fades or grows in.
 - **A new picture every 2–4 seconds.** Every noun and verb in the line should be on screen when it's said.
-- **Frame 1 is the ad, and it decides everything.** What the two winners share, and no loser had: broad daylight, the thing already cut open, big in the picture, and a small duck. Dark
+- **Frame 1 is the ad, and it decides everything.** What the three winners share, and no loser had: a bright background, the thing already cut open, big in the picture, and a small duck. Dark
   scenes lost over half of the people in the first seconds, and a wall of toys lost three quarters. On top of that, something has to be going wrong, and moving, in the very first frame:
-  a flooding basement, a house tipping over, a duck going round in the toilet. Three ways to do it in `script.json`:
+  a flooding basement, a house tipping over, a duck going round in the toilet. A subject that belongs to the night still opens bright: the Titanic in daylight, the ball drop at sunset, the firework as a cut-open shell
+  on blue with its fuse burning, and only then the night sky. Three ways to do it in `script.json`:
   - nothing: the first 1.6 seconds show the finished build (the moment after the last line), moving, and then cut to the story;
   - `"openAt": 1000`: the scene draws an opening picture of its own when `t >= 1000` (see `003-basement` and `007-pond`);
   - `"coldOpen": 0`: the story itself starts with the disaster (see `005-foundation` and `002-septic`).
