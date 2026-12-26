@@ -970,7 +970,7 @@ function vAudit() {
   <div class="card" style="margin-bottom:20px"><div class="grid g3" style="gap:10px;align-items:end">
     <label>Pick a lead<input id="a_lead" list="leadnames" placeholder="Start typing a business…" value="${esc(l ? `${l.name} — ${l.town || ''}` : '')}"></label>
     <label>Or business name<input id="a_name" value="${esc(l ? '' : A.name)}" placeholder="Miller Painting"></label>
-    <label>Town<input id="a_town" value="${esc(l ? '' : A.town)}" placeholder="Warminster, PA"></label>
+    <label>Town<input id="a_town" value="${esc(l ? '' : A.town)}" placeholder="Springfield, OH"></label>
   </div>
   <datalist id="leadnames">${leads().slice(0, 1200).map(x => `<option value="${esc(`${x.name} — ${x.town || ''}`)}">`).join('')}</datalist>
   <div class="row" style="margin-top:12px"><button class="go" data-act="runAudit" ${A.busy || !cap.sample || !cap.web ? 'disabled' : ''}>${A.busy ? '<span class="spin"></span> Writing the ads… (about a minute)' : d ? 'Write it again' : 'Build the ad plan'}</button>
