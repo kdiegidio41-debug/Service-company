@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pick your voice</title>
+<meta name="claude:search" content="A listening page with fifteen numbered AI voices that all read the same lines about pouring an ice rink. You tap a voice to hear it, star the ones you like, and play only your stars again. Yellow page, black sound waves that turn red as they play. Also called: voice samples, voice audition, narrator picker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd21f,#1c1705);--ink:light-dark(#17130a,#fff1bd);--soft:light-dark(#5b4600,#d9c274);--card:light-dark(#ffe26b,#2c2509);--on:light-dark(#fff,#443808);--wave:light-dark(#17130a,#ffd21f);--red:light-dark(#d9200f,#ff6a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:0 16px}
+header{padding-top:26px;padding-bottom:16px}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:0 0 8px;font-weight:700;letter-spacing:-.02em}
+header p{margin:0;max-width:60ch;color:var(--soft)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:start}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tools button{min-height:44px;padding:0 18px;border-radius:22px;background:var(--ink);color:var(--bg);font-weight:700}
+.tools button+button{background:var(--card);color:var(--ink)}
+.tools button[aria-pressed=true]{background:var(--red);color:var(--bg)}
+ol{list-style:none;margin:0;padding:0 0 110px;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+li{display:grid;grid-template-columns:minmax(0,1fr) 56px;background:var(--card);border-radius:14px;overflow:hidden}
+li.on{background:var(--on)}
+li[hidden]{display:none}
+.play{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 6px;padding:12px 0 12px 14px;align-items:center}
+.num{font-size:44px;line-height:1;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+li.on .num{color:var(--red)}
+.name{font-weight:700;font-size:18px;line-height:1.2}
+.like{display:block;font-size:15px;line-height:1.3;color:var(--soft)}
+.wave{grid-column:1/-1;display:flex;align-items:center;gap:2px;height:38px;margin-top:8px}
+.wave i{flex:1;background:var(--wave);border-radius:2px}
+.wave i.done{background:var(--red)}
+.star{display:grid;place-items:center;min-height:56px}
+.star svg{width:28px;height:28px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.star[aria-pressed=true] svg{fill:var(--red);stroke:var(--red)}
+.empty{grid-column:1/-1;margin:0}
+footer{position:fixed;inset:auto 0 0;background:var(--ink);color:var(--bg);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+footer p{max-width:1208px;margin:auto;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+<h1>Pick your voice</h1>
+<p>Fifteen voices reading the same lines. Tap one to hear it, tap it again to stop. Star the ones you like, then play just your stars.</p>
+<div class="tools"><button id="all" type="button">Play them all</button><button id="only" type="button" aria-pressed="false">Show my stars</button></div>
+</header>
+<main><ol id="list"></ol></main>
+<footer><p id="foot" aria-live="polite">Tell Claude the number you want.</p></footer>
+<script>
+{
+const V=[{"n":1,"name":"The app demo guy","who":"Man, 30s","like":"Warm and relaxed, like a good software video","file":"voice-01.mp3","sec":15.2,"bars":[37,52,49,42,71,15,96,21,17,91,90,19,7,84,88,83,28,60,79,14,6,36,59,32,80,45,100,94,34,61,69,69,77,6,33,82,27,93,6,33,65,74,88,63,30,87,6,52,65,87,6,56,70,100,51,94,74,70,6,59,70,88,41,6]},
+{"n":2,"name":"The YouTuber","who":"Man, early 20s","like":"Quick and curious","file":"voice-02.mp3","sec":12.6,"bars":[63,52,63,35,75,68,76,37,90,79,79,6,6,88,58,94,100,56,89,69,28,43,61,73,51,88,90,77,96,17,77,79,78,72,65,69,95,67,24,74,79,100,63,60,92,81,6,20,70,96,35,75,69,79,65,59,65,72,6,76,70,42,53,6]},
+{"n":3,"name":"The hype guy","who":"Man, 20s","like":"Loud and excited","file":"voice-03.mp3","sec":14.9,"bars":[58,71,61,49,79,40,91,39,56,100,85,79,6,48,86,88,98,34,100,86,38,6,50,59,72,40,88,78,85,92,21,60,76,75,62,6,48,77,96,52,6,65,69,93,68,59,75,83,26,68,88,13,79,63,83,68,76,74,60,63,57,96,67,20]},
+{"n":4,"name":"The punchy one","who":"Man, 20s","like":"Crisp and upbeat, cuts through sound effects","file":"voice-04.mp3","sec":12.7,"bars":[63,58,72,58,71,77,37,71,67,33,6,57,85,80,92,67,59,52,17,6,54,58,71,85,75,68,100,55,60,93,76,39,6,45,92,48,59,6,48,85,90,86,68,64,74,14,6,75,94,49,63,92,67,69,67,46,70,40,6,68,72,45,43,6]},
+{"n":5,"name":"The movie trailer guy","who":"Man, 50s","like":"Deep and dramatic","file":"voice-05.mp3","sec":13.5,"bars":[36,42,54,44,52,37,54,37,35,55,55,35,6,19,48,58,68,50,55,27,6,11,62,41,64,51,65,49,75,58,65,60,58,52,59,11,60,48,66,58,6,41,52,58,78,56,44,70,63,54,74,62,89,62,80,47,75,45,69,100,71,68,71,74]},
+{"n":6,"name":"The deadpan guy","who":"Man, 20s","like":"Says wild things calmly","file":"voice-06.mp3","sec":18.4,"bars":[31,64,85,74,85,69,19,35,72,45,50,71,76,83,10,49,50,27,6,59,65,72,97,89,95,100,15,64,60,67,26,6,74,48,84,27,19,61,91,73,80,53,68,58,6,59,98,44,7,52,46,50,85,41,64,36,54,22,6,28,16,45,22,6]},
+{"n":7,"name":"The fast talker","who":"Man, 30s","like":"The quickest of all","file":"voice-07.mp3","sec":11.6,"bars":[63,74,64,76,66,84,67,71,81,57,6,6,78,40,66,74,61,68,65,42,6,78,94,82,75,81,89,71,70,95,85,97,67,76,71,84,14,46,94,86,92,92,71,85,87,53,6,46,85,78,100,95,85,58,74,52,76,52,57,56,51,46,34,6]},
+{"n":8,"name":"The British guy","who":"Man, 40s","like":"Confident, like a TV presenter","file":"voice-08.mp3","sec":14.0,"bars":[43,58,54,64,52,55,36,33,54,40,30,6,58,71,8,63,57,55,49,36,27,6,42,52,63,82,78,54,84,43,34,72,61,42,6,34,60,53,10,6,65,92,100,59,36,63,27,6,57,77,83,29,73,58,67,44,40,70,32,37,60,48,38,6]},
+{"n":9,"name":"The Southern grandpa","who":"Man, 60s","like":"Warm and gravelly, a storyteller","file":"voice-09.mp3","sec":21.1,"bars":[37,60,34,92,46,54,34,32,100,56,20,33,51,22,69,89,51,48,76,42,16,23,76,77,60,88,64,76,40,61,92,70,72,40,22,88,79,62,48,6,45,82,92,71,71,67,18,56,88,33,68,78,16,58,82,36,63,56,48,42,67,80,40,15]},
+{"n":10,"name":"The best friend","who":"Woman, 20s","like":"Fast, playful, can't believe it","file":"voice-10.mp3","sec":13.3,"bars":[56,58,64,52,58,67,45,60,33,100,50,84,35,6,71,33,85,91,72,72,25,6,6,64,61,25,67,71,61,66,44,67,69,61,6,54,69,50,88,6,37,57,74,86,60,44,82,27,6,56,64,38,63,49,79,44,67,51,69,25,61,72,44,32]},
+{"n":11,"name":"The app demo woman","who":"Woman, late 20s","like":"Bright, warm and clear","file":"voice-11.mp3","sec":17.4,"bars":[41,62,40,47,41,73,28,6,47,76,88,82,31,9,79,6,100,94,41,86,49,10,51,42,68,16,65,82,73,43,21,37,54,70,58,6,54,47,76,15,46,52,80,48,57,91,13,18,60,68,6,33,55,59,49,78,40,60,44,6,49,76,42,20]},
+{"n":12,"name":"Zoey","who":"Woman, early 20s","like":"Young and cheeky","file":"voice-12.mp3","sec":13.2,"bars":[63,65,67,64,60,76,41,78,64,30,6,70,84,100,96,81,61,38,23,8,16,75,77,60,80,72,72,70,64,80,63,21,6,51,91,44,26,6,52,84,87,97,60,52,69,30,6,14,69,91,27,78,73,76,61,46,52,47,25,44,69,25,23,6]},
+{"n":13,"name":"The British girl","who":"Woman, 20s","like":"Sparky and quick","file":"voice-13.mp3","sec":14.0,"bars":[55,66,62,86,59,80,48,69,63,54,51,6,85,62,79,77,79,71,57,26,6,52,63,56,78,64,80,100,65,75,79,73,56,6,38,72,74,52,6,46,86,99,88,67,84,61,54,6,83,94,53,78,67,92,59,47,81,64,40,76,85,60,48,6]},
+{"n":14,"name":"The pirate","who":"Man, 60","like":"Gravelly and over the top","file":"voice-14.mp3","sec":14.9,"bars":[20,57,31,60,52,55,84,43,48,6,29,84,97,73,81,20,52,40,8,6,45,63,77,60,74,100,72,6,62,64,45,20,6,37,65,40,6,27,75,57,89,45,29,56,18,6,37,85,50,6,49,60,80,68,65,22,64,18,6,37,59,42,28,6]},
+{"n":15,"name":"Our voice now, relaxed","who":"Man, 20s","like":"The same guy as in today's videos, but not pushed and not sped up","file":"voice-15.mp3","sec":13.6,"bars":[39,79,40,63,54,58,40,53,39,61,12,6,94,96,99,48,69,40,6,14,54,54,32,72,52,34,45,16,6,79,89,69,43,6,89,78,74,82,65,6,33,82,78,88,71,49,91,27,6,50,100,36,26,85,63,60,51,44,41,52,31,48,48,29]}];
+const $=i=>document.getElementById(i),list=$('list'),au=new Audio(),url={};
+let cur=0,run=false,only=false,stars=[];
+try{stars=JSON.parse(localStorage.getItem('voice-stars')||'[]').filter(n=>V.some(v=>v.n===n))}catch{}
+list.innerHTML=V.map(v=>`<li id="v${v.n}"><button class="play" type="button" data-n="${v.n}" aria-label="Play voice ${v.n}, ${v.name}"><span class="num">${v.n}</span><span><span class="name">${v.name}</span><span class="like">${v.who}. ${v.like}</span></span><span class="wave" aria-hidden="true">${v.bars.map(h=>`<i style="height:${h}%"></i>`).join('')}</span></button><button class="star" type="button" data-s="${v.n}" aria-label="Star voice ${v.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg></button></li>`).join('')+'<li class="empty" id="none" hidden><span style="padding:16px">No stars yet. Tap the star next to a voice you like.</span></li>';
+const shown=()=>V.filter(v=>!only||stars.includes(v.n));
+// the sound files come in as whole files first, because some phones refuse to stream them
+const get=async v=>url[v.n]||=await fetch(v.file).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))).catch(()=>v.file);
+const ready=(async()=>{for(const v of V)await get(v)})();
+function paint(){
+  for(const v of V){
+    const li=$('v'+v.n),on=v.n===cur,part=on&&au.duration?au.currentTime/au.duration:0;
+    li.classList.toggle('on',on&&!au.paused); li.hidden=!shown().includes(v);
+    li.querySelector('.play').setAttribute('aria-label',`${on&&!au.paused?'Stop':'Play'} voice ${v.n}, ${v.name}`);
+    li.querySelectorAll('.wave i').forEach((b,i)=>b.classList.toggle('done',on&&i<part*v.bars.length));
+    li.querySelector('.star').setAttribute('aria-pressed',stars.includes(v.n));
+  }
+  $('none').hidden=!only||stars.length>0;
+  $('all').textContent=run&&!au.paused?'Stop':only?'Play my stars':'Play them all';
+  $('only').textContent=only?'Show all 15':'Show my stars'; $('only').setAttribute('aria-pressed',only);
+  $('foot').textContent=stars.length?`Your stars: ${[...stars].sort((a,b)=>a-b).join(', ')}. Tell Claude the number you want.`:'Tell Claude the number you want.';
+}
+function play(n){
+  const v=V.find(x=>x.n===n); cur=n; au.src=url[n]||v.file;
+  au.play().catch(async()=>{au.src=await get(v);au.play().catch(()=>{$('foot').textContent="This sound didn't load. Reload the page, or use the video in the chat."})}); paint();
+}
+const stop=()=>{run=false;au.pause();cur=0;paint()};
+list.addEventListener('click',e=>{
+  const p=e.target.closest('.play'),s=e.target.closest('.star');
+  if(p){const n=+p.dataset.n;run=false;n===cur&&!au.paused?stop():play(n)}
+  if(s){const n=+s.dataset.s;stars=stars.includes(n)?stars.filter(x=>x!==n):[...stars,n];try{localStorage.setItem('voice-stars',JSON.stringify(stars))}catch{}paint()}
+});
+$('all').addEventListener('click',()=>{if(run&&!au.paused)return stop();const f=shown()[0];if(f){run=true;play(f.n);$('v'+f.n).scrollIntoView({block:'center'})}});
+$('only').addEventListener('click',()=>{only=!only;if(cur&&!shown().some(v=>v.n===cur))stop();paint()});
+au.addEventListener('ended',()=>{
+  const s=shown(),i=s.findIndex(v=>v.n===cur);
+  if(run&&s[i+1]){setTimeout(()=>{if(run){play(s[i+1].n);$('v'+s[i+1].n).scrollIntoView({block:'center'})}},500)}else stop();
+});
+for(const e of['timeupdate','play','pause'])au.addEventListener(e,paint);
+paint();
+}
+</script>
+</body>
+</html>
