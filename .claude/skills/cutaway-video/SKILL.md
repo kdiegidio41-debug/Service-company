@@ -132,6 +132,8 @@ anchors as the scene: a word (`"hook:snaps+0.1"`), or a share of a line (`"pump@
   whooshes, the big X gets `gavel` plus `buzzer`, a duck squeaks. Use the scene's own times, not the word next to it.
 - **Build up to the reveal:** a background that grows (`rise`, `bend`) for a second or two, then the hit.
 - **Close the loop:** end on the sounds the video opens with, `"until": "finish", "out": 0`.
+- **Keep the last line quiet:** at most two backgrounds, and no hit on the words that name the next video. The roof's first mix covered "skating rink", the only reason to follow. The same goes for the
+  key word of any line: put the hit 0.3 s behind it (`"hot:glass+0.32"`). `heard.py` names the words that got lost.
 - Real deaths get wind and sea, never a comic sound. No sirens: people watch in cars.
 - Missing a sound? `sounds.py find "cement mixer"` searches 19,873 recordings nobody has to be paid or credited for, `look` draws them, `add` cuts one in. Only add from
   that search. Then run `python3 channel/tools/ears.py <name>`: you can't hear it, and one "creak" turned out to sound like a fart.
@@ -163,11 +165,14 @@ node channel/tools/render.js <id> --times 0.02,1.2,3.1,… --workers 1     # sti
 The first must come back "all readable": it finds labels that are cut off, too low, or covering the caption, the headline or each
 other, including halfway through a camera move, which stills miss. The second must say "no flicker"; if not, it names the two surfaces:
 move them apart, hide the covered one, or set `ctx.camera.near = 2` in a scene with only wide shots. The third marks what changes RIGHT AFTER A CUT, and that stops the render: give
-the cut `offset: 0`. If the pair in question is a real explosion or a label, run `FORCE=1 bash channel/tools/finish.sh <id>`. Then tile the stills (include the
+the cut `offset: 0`. If the pair in question is a real explosion or a label, or the camera shake of a crash, run `FORCE=1 bash channel/tools/finish.sh <id>`. Then tile the stills (include the
 last moment of every line, where a fast read cuts animations short) and look at every one.
 Fix anything on this list before the full render:
 
 - A label that covers a face or the part it names. Labels are wider than they look; keep them near the middle.
+- Arrows, water and snow that blink out in one frame: let them pull back or fade over 0.2 s (`* (1 - smooth(end - 0.2, end, t))`).
+- Water that keeps waving under ice, a lid or a floor: it pokes through several times a second, and stills don't show it. Stop the wave once something solid lies on top.
+- After any fix that moves a surface, run all three checks and look at the whole sheet again: the roof's flicker fix pushed a beam through the shingles.
 - Black edges or gaps at the sides (make backdrops wide, set `scene.background`, use `fog: false` for far scenery).
 - Pale things on a pale background, thin things that vanish on a phone, dark rooms (add a lamp or `ctx.setNight(0.3)`).
 - Empty seconds: a line with no picture, or a picture that doesn't change for more than 4 s.

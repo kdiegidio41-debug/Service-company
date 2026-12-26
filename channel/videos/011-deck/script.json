@@ -1,69 +1,60 @@
 {
-  "title": "How a deck is built",
-  "voice": "am_michael",
-  "speed": 1.2,
-  "gap": 0.15,
-  "tail": 1.4,
-  "cover": 62.5,
-  "caption": "What stops a deck from ripping off the house 🪵 How a deck is built: ledger, flashing, footings, beams and joists. Who's building one this spring? #howitsbuilt #deck #construction #howitworks #learnontiktok",
-  "captionIG": "What stops a deck from ripping off the house 🪵 How a deck is built: ledger, flashing, footings, beams and joists. Who's building one this spring? #howitsbuilt #deck #construction #howitworks #diy",
-  "hook": "What stops a deck *ripping off* the house",
+  "title": "Why decks fall off houses",
+  "tail": 0.9,
+  "coldOpen": 0,
+  "hook": "Why decks *FALL OFF* houses",
+  "next": "falling 75 floors in an *elevator*",
+  "nextLabel": "Follow for the next one:",
+  "caption": "Why do decks fall off houses? 🪵 Go look under yours: if you only see nails, that's bad. Is yours bolted on? Next: a woman falls 75 floors in an elevator, and lives. #howitsbuilt #deck #homeowner #backyard #learnontiktok",
+  "captionIG": "Why do decks fall off houses? 🪵 Go look under yours: if you only see nails, that's bad. Is yours bolted on? Next: a woman falls 75 floors in an elevator, and lives. #howitsbuilt #deck #homeowner #backyard #diy",
   "lines": [
     {
       "beat": "hook",
-      "text": "If you just nailed a deck to the back of your house, it could pull right off and crash into the yard, with everyone on it."
+      "text": "If your deck is only nailed to your house, it can rip right off, with everyone on it."
+    },
+    {
+      "beat": "tease",
+      "text": "And the scary part is, from the top it looks totally fine."
     },
     {
       "beat": "ledger",
-      "text": "So you bolt a thick board called a *ledger* straight into the house's frame."
+      "text": "See, one board holds up that whole side. It's called the *ledger*."
     },
     {
-      "beat": "wet",
-      "text": "But rain runs down the wall, gets behind that board, and rots the house."
+      "beat": "nails",
+      "text": "And nails slide right back out when the deck pulls on them. So you need bolts, straight into the house's frame."
+    },
+    {
+      "beat": "rain",
+      "text": "But now rain runs down the wall, gets behind that board, and rots it from the back, where you can't see."
     },
     {
       "beat": "flash",
-      "text": "So metal *flashing* tucks under the siding and laps over the ledger, so water runs off."
+      "text": "So you tuck a strip of metal under the siding and over the board. That's *flashing*, and the water just runs off."
     },
     {
-      "beat": "far",
-      "text": "The far end still needs something to stand on."
+      "beat": "frost",
+      "text": "Then the other end. Put the posts on the dirt, and in winter the ground freezes, swells, and shoves your deck up."
     },
     {
       "beat": "footing",
-      "text": "So you pour concrete *footings*, dug deeper than the ground freezes, so frost can't push them up."
+      "text": "So you dig below where it freezes, and pour concrete."
     },
     {
       "beat": "posts",
-      "text": "But wood sitting on wet concrete soaks up water and rots."
-    },
-    {
-      "beat": "bases",
-      "text": "So the *posts* stand in metal bases that hold them up off the concrete, so they stay dry."
-    },
-    {
-      "beat": "beam",
-      "text": "Then a *beam* goes across the tops of the posts."
-    },
-    {
-      "beat": "joists",
-      "text": "And *joists* run from the ledger to the beam, hung in metal hangers, usually sixteen inches apart."
-    },
-    {
-      "beat": "boards",
-      "text": "Then deck boards go across the joists, with small gaps so the rain drains through."
-    },
-    {
-      "beat": "fall",
-      "text": "But the deck is way off the ground, and someone could fall."
+      "text": "And don't set the wood on the concrete, because it drinks water like a sponge. Metal feet keep it dry."
     },
     {
       "beat": "rail",
-      "text": "So you add a *railing* at least three feet tall, with the bars so close a small child can't slip through."
+      "text": "Last, the railing, with bars so close a little kid can't squeeze through."
+    },
+    {
+      "beat": "check",
+      "text": "So go look under yours. If you only see nails, that's bad."
     },
     {
       "beat": "end",
-      "text": "Congratulations, you just built a *deck*."
+      "text": "Next, how a woman fell 75 floors in an *elevator*, and lived."
     }
   ]
 }

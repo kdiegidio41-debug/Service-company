@@ -1,30 +1,27 @@
 # Picture plan for the roof (008), for Wed Dec 30, 2026
 
-The script is new (Dec 25) and fact-checked. The old `scene.js` belongs to the old script; its rafters, shingles and gutter can be reused.
+Built Dec 26: 48 seconds, 194 words, two sets. `H` is the house from the front with the bedroom cut open (hook, tease, end); `X` is the same house cut open from the side at z = 0.
 
 **Facts:** heat leaking into the attic melts the snow, it refreezes at the cold edge, and the water behind the ice backs up under the shingles; the lasting fix is sealing the attic floor and
 insulating it ([University of Minnesota Extension](https://extension.umn.edu/protecting-home-rain-and-ice/dealing-and-preventing-ice-dams),
 [PNNL](https://basc.pnnl.gov/information/attic-air-sealing-insulating-and-ventilating-ice-dam-prevention)). Chipping at the ice cracks shingles, and a roof rake is used from the ground
 ([Travelers](https://www.travelers.com/resources/weather/winter-storms/how-to-prevent-and-remove-ice-dams), [Bob Vila](https://www.bobvila.com/articles/ice-dams/)). Say "might": big icicles are often a sign, not always.
 
-**Look:** a bright winter day, blue sky, snow. The house is cut open from the side: bedroom with a duck in bed below, attic with a pink-orange warm glow above it, snowy roof, and the edge with the icicles
-sticking out on the right. The roof edge sits between 45 and 75% down, big. Heat is always orange, water blue, ice white-blue.
+**Look:** bright winter day. Heat is always orange, water blue, ice pale blue, so the picture explains itself with the sound off.
 
 | Beat | Picture |
 | --- | --- |
-| hook | Frame 1: huge icicles along the edge, water already dripping from the ceiling onto the duck in bed. On "leaking" the duck gets it in the face. |
-| tease | A big green check mark on the roof, the duck looks up, confused. A "?" over the drip. |
-| heat | Orange wavy arrows rise out of the room through a lamp hole and a pipe hole into the attic; the attic glows and the underside of the roof turns orange. |
-| melt | A thermometer outside says 20°F. The bottom layer of the snow turns to water, and blue dots run down under the snow. |
-| edge | Camera slides to the edge. A dotted line marks where the house wall stops. The dots pass it, turn white and freeze. |
-| dam | Ice stacks up in thumps, thump, thump, icicles shoot out. Label ICE DAM. |
-| pond | Blue dots hit the ice and stop; the level rises; the duck floats on it in a swim ring. |
-| under | Very close on the shingles: arrow down, fine; then the water climbs, slides under, runs along the board, drips. Cut to the duck in bed with an umbrella. |
-| smash | The duck swings a hammer at the ice: shingles fly, the ice is still there. Red X. |
-| rake | The duck on the ground pulls with a long rake, the snow slides off in one piece and buries the duck. |
-| fix | Into the attic: foam closes the holes, pop, pop; a thick pink blanket rolls out over the floor; the orange arrows bounce back down. |
-| cold | The roof turns from orange to blue, the snow stays put, the icicles shrink and fall. |
-| end | Wide: the snowy house; the backyard next to it freezes over into a rink and the duck slides across it. End card. |
+| hook | Frame 1: a row of big icicles across the picture, water already pouring from the ceiling onto the duck in bed. Cut in; on "leaking" the ceiling gives way. |
+| tease | The snow lifts off like a blanket, perfect shingles under it. The duck checks with a magnifying glass: green check mark. |
+| heat | Side cut. Orange arrows sneak through the holes for the lamp and the pipe; the attic and the underside of the roof turn orange. |
+| melt | The lowest snow turns to water, "20°F", and runs down in drops. |
+| edge | Camera slides to the edge. A dashed line at the wall, "no heat", the edge turns blue and the drops freeze. |
+| dam | Three thumps, the ice stacks up, icicles shoot out. ICE DAM. |
+| pond | Drops hit the wall, the water rises, the duck drops in with a swim ring. |
+| under | Very close: water runs down fine; then it backs up, lifts a shingle and slides under. Cut to the duck in bed with an umbrella. |
+| smash | Two swings with a hammer, red X. The dam is still there, the shingles are broken. |
+| fix | Foam closes both holes, a thick pink blanket rolls out, the orange arrows bounce back into the room. |
+| cold | Orange turns to blue, the snow stays, the icicles crack and fall. |
+| end | The front again: a rink freezes in the yard and the duck skates. End card. |
 
-Hard cuts get `offset: 0`. Nothing in the background switches on or off.
-Sounds: drips, ice cracking, thumps, a hammer, sliding snow, foam pops, a whoosh for the heat.
+Reusable: the side cut of a warm house (`X`), `arrow`, the rising pond with its level top, the pond's way in under a shingle.

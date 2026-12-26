@@ -51,11 +51,12 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `How a backyard pond cleans itself 🐟 Fill a hole with water and it's a green swamp within weeks. So what keeps this one clear? Would you build one? Next: where your flush really goes. #howitsbuilt #pond #backyard #howitworks #diy`
 
-## 008-roof: How a roof keeps water out
+## 008-roof: Why big icicles mean trouble
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/8066dfa0-cf56-451d-99bd-7bab45eef739.mp4
-- Caption: `Every layer on your roof has one job 🏠🌧️ #howitsbuilt #roofing #homeowner #construction #howitworks`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/b3d8bc0d-bbae-4ce8-a604-a8cc4d230a9b.mp4
+- Caption: `Big icicles look pretty. They can also mean your roof is about to leak ❄️ And the real fix isn't even on the roof. Does your house grow them? Next: a skating rink in your backyard. #howitsbuilt #roof #winter #homeowner #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `Big icicles look pretty. They can also mean your roof is about to leak ❄️ And the real fix isn't even on the roof. Does your house grow them? Next: a skating rink in your backyard. #howitsbuilt #roof #winter #homeowner #diy`
 
 ## 009-waterheater: How a water heater works
 
@@ -101,11 +102,12 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Caption: `Every flush takes a trip across town 🚽🏙️ #howitsbuilt #sewer #civilengineering #infrastructure #howitworks`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
-## 016-icerink: How a backyard ice rink is built
+## 016-icerink: Why ice rinks need hot water
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/a4f98945-afce-4741-8c04-0ab6a3933a3f.mp4
-- Caption: `Turn your lawn into a hockey rink ⛸️🏒 #howitsbuilt #backyardrink #hockey #winter #howitworks`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/3b137eff-4c28-4a0d-9f51-f9353f4ec2f9.mp4
+- Caption: `Why do ice rinks need HOT water? ⛸️ Flood your backyard in January and you don't get a rink, you get a swamp. Would you build one? Next: why decks fall off houses. #howitsbuilt #icerink #hockey #backyard #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `Why do ice rinks need HOT water? ⛸️ Flood your backyard in January and you don't get a rink, you get a swamp. Would you build one? Next: why decks fall off houses. #howitsbuilt #icerink #hockey #backyard #diy`
 
 ## 017-frenchdrain: How a French drain fixes a soggy yard
 

@@ -47,10 +47,17 @@ in its caption, so **swapping two slots means changing the card and the caption 
 | Sun Dec 27 | ant nest | **pond** | |
 | Mon Dec 28 | **septic** | bridge | |
 | Tue Dec 29 | Titanic (daylight opening since Dec 25) | **toilet** (006), 47 s: the first shorter home build | |
-| Wed Dec 30 | **roof and ice dams** (008), about 48 s | ball drop (sunset opening) | queue it once Saturday's posts are out (10 a channel) |
-| Thu Dec 31 | fireworks (opens on the cut-open shell) | **ice rink** (016) | build it: script and `videos/016-icerink/plan.md` are ready |
-| Fri Jan 1 | **deck** (011), promised as "why decks fall off houses" | elevator (020) | deck: script and video. Elevator: a new first frame |
+| Wed Dec 30 | **roof and ice dams** (008), 48 s | ball drop (sunset opening) | roof: finished, only create_post is left (below) |
+| Thu Dec 31 | fireworks (opens on the cut-open shell) | **ice rink** (016), 49 s | rink: finished, only create_post is left (below) |
+| Fri Jan 1 | **deck** (011), promised as "why decks fall off houses" | elevator (020) | deck: voice and scene (script and `videos/011-deck/plan.md` are ready). Elevator: a new first frame |
 | Sat Jan 2 on | next home build in `topics.md` | igloo (027), gas pump (026), then the second list | igloo and gas pump: a new first frame each |
+
+**Finished and already stored in Buffer, but not scheduled yet:** both channels hold their 10 posts, and Saturday's four posts make room. Queue these two first in Saturday night's run, before anything else. Captions are in each `script.json`.
+
+| Video | Asset in Buffer | Size (must match) | TikTok dueAt | Instagram dueAt |
+| --- | --- | --- | --- | --- |
+| 008-roof (b3d8bc0d) | 6b2f508c065091f2aaffcd79 | 25,081,776 | 2026-12-30T21:00:00Z | 2026-12-30T23:00:00Z |
+| 016-icerink (3b137eff) | 6b2f5277514d5c2662e43cc7 | 26,858,707 | 2027-01-01T00:00:00Z | 2027-01-01T02:00:00Z |
 
 The ball drop goes out the evening before New Year's Eve so it has a day to spread; the fireworks video says "at midnight", so it stays on Dec 31. The elevator, the igloo and the gas pump
 are finished (hosted files 38be2689, 85706c21, 63a298a8), but they open dark or without anything going wrong, the way the videos that lost over half of their viewers did. So they wait until

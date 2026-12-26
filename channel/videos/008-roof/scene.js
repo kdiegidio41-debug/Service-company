@@ -1,434 +1,190 @@
-// 008 - How a roof keeps water out.
-// Each roof half is built in "roof coordinates": x runs down the slope from the ridge (0) to the
-// eave (L) and y points out of the roof. The left half is the right half mirrored.
+// 008 - Why big icicles mean trouble (ice dams). H: the house from the front, its bedroom cut open, icicles along the edge.
+// X: the same house cut open from the side at z = 0: the roof's edge on the left, the warm room and the attic to the right. Keyed to script.json.
 import {
-  THREE, lerp, clamp01, rng, easeOutBack, easeOutBounce, mixColor, makeDuck, instanced, shapeOf, extrude,
+  THREE, lerp, clamp01, smooth, rng, shapeOf, makeDuck, instanced, easeOutBack,
 } from '../../engine/engine.js';
+import { makeKit } from '../../engine/kit.js';
 
 export function build(ctx) {
-  const { scene, tl, lib } = ctx;
-  const R = rng(88);
-  const before = scene.children.length;
-  ctx.buildYard({ profile: [[-0.01, 0], [-0.01, -0.01], [0.01, -0.01], [0.01, 0]], depth: 0.02, rockTop: -4.6 });
-  // the neighbours' houses sit right behind the roof and read as the subject, so leave them out
-  scene.children.slice(before).forEach(o => { if (o.isGroup && o.children.length > 9 && o.position.z < -25) o.visible = false; });
-  const add = (m, cast = true, recv = true) => { m.castShadow = cast; m.receiveShadow = recv; scene.add(m); return m; };
-  const box = (w, h, d, mat) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  const basic = o => new THREE.MeshBasicMaterial(o);
-  const canvasTex = (w, h, draw, repeat = [1, 1]) => {
-    const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(...repeat); t.anisotropy = 4; return t;
-  };
+  const { scene, tl, lib } = ctx, K = makeKit(ctx), W = K.word, basic = K.basic, PI = Math.PI, S = b => tl.start(b), E = b => tl.end(b);
+  ctx.camera.near = 0.5;
+  scene.background = new THREE.Color('#9fd8f7');
+  const V = p => new THREE.Vector3(p[0], p[1], p[2] ?? 0);
+  const keys = ks => t => { if (t <= ks[0][0]) return ks[0][1]; for (let i = 1; i < ks.length; i++) if (t < ks[i][0]) return lerp(ks[i - 1][1], ks[i][1], smooth(ks[i - 1][0], ks[i][0], t)); return ks[ks.length - 1][1]; };
+  const inOut = (a, b, t) => smooth(a, a + 0.18, t) * (1 - smooth(b - 0.1, b, t)), pop = (a, t) => (t < a ? 0 : easeOutBack(clamp01((t - a) / 0.32))), hit = (a, t) => (t < a ? 0 : Math.exp(-(t - a) * 9) * Math.sin((t - a) * 32));
 
-  const D = 6, EAVE_X = 3.6, EAVE_Y = 2.75, RIDGE_Y = 5.35, FLAT_Y = 3.05, WALL_X = 3.04, WALL_TOP = 2.8, CEIL = 2.9;
-  const TH = Math.atan2(RIDGE_Y - EAVE_Y, EAVE_X), L = Math.hypot(EAVE_X, RIDGE_Y - EAVE_Y);
-  // layers in roof coordinates (thicker than life so they read): deck 0..DECK, underlayment DECK..Y0,
-  // then shingles two layers thick
-  const DECK = 0.1, Y0 = 0.135, H = 0.065, TOP = Y0 + 2 * H, E = 0.26, SL = 2 * E, N = 16, SHIELD = 1.25, STEP = 0.05;
-  const CH0 = 1.35, CH1 = 1.95;                    // the chimney's sides (world x)
+  // =============== when things happen ===============
+  const tGrow = W('hook', 'grows'), tBed1 = W('hook', 'your', 1) - 0.04, tLeak = W('hook', 'leaking') - 0.05, tWeird = W('tease', 'weird'), tNoth = W('tease', 'nothing');
+  const tSneak = W('heat', 'sneaks') - 0.1, tAttic = W('heat', 'into') - 0.25, tWarm = W('heat', 'warms') - 0.1, tMelt = W('melt', 'melts') - 0.15, tFrz = W('melt', 'freezing') - 0.1, tRun = W('melt', 'water') - 0.15;
+  const tPast = W('edge', 'past') - 0.15, tNoH = W('edge', 'no') - 0.1, tIce = W('edge', 'freezes') - 0.1, tPile = W('dam', 'piling'), tUp = W('dam', 'up'), tWall = W('dam', 'wall'), tDam = W('dam', 'ice') - 0.1;
+  const tHit = W('pond', 'hits') - 0.1, tSits = W('pond', 'sits'), tPond = W('pond', 'pond') - 0.35, tDown = W('under', 'runs') - 0.1, tBack = W('under', 'backs') - 0.1, tSlide = W('under', 'slides') - 0.1, tBed2 = W('under', 'now') - 0.04, tBed3 = W('under', 'bed') - 0.25;
+  const h1 = W('smash', 'grab') + 0.1, h2 = W('smash', 'hammer') + 0.12, tNo = W('smash', 'no'), tBrk = W('smash', 'broken'), tF1 = W('fix', 'lights') - 0.05, tF2 = W('fix', 'pipes') - 0.05, tIns = W('fix', 'pile') - 0.1, tStay = W('fix', 'heat') - 0.15;
+  const tCold = W('cold', 'cold') - 0.3, tDropI = W('cold', 'icicles') - 0.1, tSk = W('end', 'cold') - 0.1, tRink = W('end', 'skating') - 0.1;
 
-  const waterMat = lib.std({ color: '#4fa6e6', transparent: true, opacity: 0.82, roughness: 0.05 });
-  const metal = lib.std({ color: '#c6cdd4', metalness: 0.55, roughness: 0.3 });
-  const copper = lib.std({ color: '#e0915c', metalness: 0.5, roughness: 0.3, emissive: '#3a1a08' });
+  // =============== shared looks ===============
+  const iceM = o => lib.std({ color: '#9adcff', roughness: 0.08, emissive: '#3fb0ff', emissiveIntensity: 0.34, transparent: true, opacity: 0.93, ...o }), snowM = lib.std({ color: '#ffffff', roughness: 0.9, emissive: '#ffffff', emissiveIntensity: 0.42 });
+  const blueM = basic({ color: '#1f9bff', toneMapped: false }), wood = '#d9a868', cone = () => new THREE.ConeGeometry(1, 1, 14).rotateX(PI).translate(0, -0.5, 0), dropM = basic({ color: '#7cc8ff', toneMapped: false });
+  const slab = (pts, d, z, mat, parent) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf(pts), { depth: d, bevelEnabled: false }), mat); m.position.z = z; m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const dR = rng(4), dS = Array.from({ length: 50 }, () => [dR(), dR() * 2 - 1, 1.6 + 2.2 * dR(), dR() - 0.5, 0.03 + 0.045 * dR()]), splI = instanced(ctx, new THREE.SphereGeometry(1, 8, 6), dropM, 50);
+  const splash = (t, x, y, z, on, w = 1) => { splI.mesh.visible = on > 0.02; if (on <= 0.02) return; dS.forEach((d, i) => { const u = (t / 0.55 + d[0]) % 1, s = u * 0.55; splI.set(i, x + d[1] * 1.7 * w * s, y + d[2] * s - 6 * s * s, z + d[3] * 1.6 * s, d[4] * Math.min(1, on) * (1 - 0.4 * u)); }); splI.done(); };
+  const dripI = instanced(ctx, new THREE.SphereGeometry(1, 10, 8), dropM, 9), drips = (t, x, y0, y1, z, on, n = 5, r = 0.05) => { dripI.mesh.visible = on > 0.02; if (on <= 0.02) return; const T = Math.sqrt((y0 - y1) / 5.5); for (let i = 0; i < 9; i++) { const u = ((t / (T + 0.12) + i / n) % 1) * (T + 0.12); if (i >= n || u > T) dripI.hide(i); else dripI.set(i, x, y0 - 5.5 * u * u, z, r * on, 0, 0, 0, r * on * 1.5, r * on); } dripI.done(); };
+  const fR = rng(31), FL = Array.from({ length: 70 }, () => [fR(), fR(), fR(), 0.03 + 0.035 * fR(), fR() * 6]), flk = instanced(ctx, new THREE.SphereGeometry(1, 6, 5), basic({ color: '#ffffff' }), 70);
+  const flakes = (t, z0, z1) => { FL.forEach((f, i) => flk.set(i, -8 + 16 * f[0] + 0.3 * Math.sin(t * 1.3 + f[4]), 9 - ((f[1] * 11 + t * 1.1) % 11), lerp(z0, z1, f[2]), f[3])); flk.done(); };
+  const orange = basic({ color: '#ff8a1f', toneMapped: false }), yel = basic({ color: '#ffe14d', toneMapped: false });
+  const arrow = (pts, r, m, parent) => { const g = K.group(0, 0, 0, parent), c = new THREE.CatmullRomCurve3(pts.map(V), false, 'catmullrom', 0.5), b = K.tube(pts, r, m, g, { segs: 90 }), h = new THREE.Mesh(new THREE.ConeGeometry(r * 2.7, r * 4.6, 20), m); b.castShadow = false; g.add(h); g.visible = false; return k => { g.visible = k > 0.03; if (!g.visible) return; const u = clamp01(k), p = c.getPointAt(u), q = c.getTangentAt(u); b.grow(u); h.position.copy(p); h.rotation.z = Math.atan2(q.y, q.x) - PI / 2; }; };
 
-  // ---------------- the house ----------------
-  const wallMat = lib.std({ color: '#e9dcc4' });
-  add(box(2 * WALL_X + 0.1, 0.15, D, lib.std({ color: '#b98b5a' }))).position.set(0, 0.075, -D / 2);
-  add(box(2 * WALL_X, WALL_TOP, 0.15, wallMat)).position.set(0, WALL_TOP / 2, -D + 0.075);
-  for (const s of [-1, 1]) add(box(0.18, WALL_TOP, D, wallMat)).position.set(s * (WALL_X - 0.09), WALL_TOP / 2, -D / 2);
-  add(box(1.4, 1.0, 0.06, lib.mat.trim), false).position.set(-1.4, 1.55, -D + 0.18);
-  add(box(1.2, 0.8, 0.07, lib.std({ color: '#30506f', roughness: 0.2 })), false).position.set(-1.4, 1.55, -D + 0.2);
-  const wood = lib.std({ color: '#8a5a32' });
-  add(box(2.0, 0.3, 1.5, wood)).position.set(1.3, 0.3, -1.6);
-  add(box(0.08, 0.85, 1.5, wood)).position.set(0.28, 0.575, -1.6);
-  add(box(1.9, 0.2, 1.4, lib.std({ color: '#f4f1ea' }))).position.set(1.3, 0.55, -1.6);
-  add(box(1.4, 0.06, 1.46, lib.std({ color: '#3d6fb6' }))).position.set(1.55, 0.68, -1.6);
-  add(box(0.4, 0.1, 0.9, lib.std({ color: '#ffffff' }))).position.set(0.55, 0.7, -1.6);
-  const wetMat = basic({ color: '#2f5f9e', transparent: true, opacity: 0.8 });
-  const wetSpots = [[0.95, 0.713, -1.0, 0.22], [-0.7, 0.152, -1.1, 0.35]].map(([x, y, z, r]) => {
-    const m = add(new THREE.Mesh(new THREE.CircleGeometry(r, 24), wetMat), false, false); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); return m;
-  });
-  const ceiling = add(box(2 * WALL_X, 0.1, D, lib.std({ color: '#f2eee6' })));
-  ceiling.position.set(0, WALL_TOP + 0.05, -D / 2);
-  const stainMat = basic({ color: '#9a8158' });
-  const stain = add(new THREE.Mesh(new THREE.CircleGeometry(0.3, 24).rotateX(-Math.PI / 2), stainMat), false, false);
-  stain.position.set(2.35, CEIL + 0.003, -0.35);
-  const stainFace = add(new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.1), stainMat), false, false);
-  stainFace.position.set(2.35, WALL_TOP + 0.05, 0.003);
-  const gable = add(new THREE.Mesh(extrude([[-2.96, 0], [2.96, 0], [0, 2.1]], 0.15), lib.std({ color: '#d9c29a' })), false, true);
-  gable.position.set(0, CEIL, -D);
-  const heat = add(new THREE.Mesh(new THREE.ShapeGeometry(shapeOf([[-2.86, CEIL], [2.86, CEIL], [0, 4.95]])),
-    basic({ color: '#ff6a1f', transparent: true, opacity: 0, depthWrite: false })), false, false);
-  heat.position.z = 0.012;
-  const soffits = [-1, 1].map(() => add(box(EAVE_X - WALL_X + 0.06, 0.04, D, lib.std({ color: '#f2eee6' }))));
-  const soffitVents = [-1, 1].map(() => add(box(0.3, 0.046, 0.012, basic({ color: '#161616' })), false, false));
-  const fasciaMat = lib.std({ color: '#f2eee6' });
-  const fascias = [-1, 1].map(() => add(box(0.04, 0.3, D, fasciaMat)));
-  const dripV = [-1, 1].map(() => add(box(0.018, 0.15, D + 0.006, metal)));
-  const gutterMat = lib.std({ color: '#eceff1', side: THREE.DoubleSide, roughness: 0.4 });
-  const gutters = [-1, 1].map(() => {
-    const g = new THREE.Group();
-    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, D, 18, 1, true, Math.PI / 2, Math.PI), gutterMat);
-    pipe.rotation.x = -Math.PI / 2; pipe.position.z = -D / 2; pipe.castShadow = true;
-    const lip = new THREE.Mesh(new THREE.RingGeometry(0.112, 0.13, 18, 1, Math.PI, Math.PI), gutterMat); lip.position.z = 0.002;
-    g.add(pipe, lip); scene.add(g); return g;
-  });
+  // =============== H: the front ===============
+  const H = K.group(); K.studio('#1787e0', '#bfe8ff', H, { w: 80, h: 46, y: 7, z: -16 }); K.box(80, 0.4, 30, snowM, 0, -0.2, -3, H);
+  const sid = lib.std({ map: lib.tex.siding, color: '#ffd98a' }), cut = lib.std({ color: wood });
+  for (const [w, h, x, y] of [[0.5, 3.1, -2.4, 1.55], [0.5, 3.1, 2.4, 1.55], [4.3, 0.36, 0, 2.93], [4.3, 0.34, 0, 0.17]]) K.box(w, h, 0.24, sid, x, y, -0.12, H);
+  for (const [w, h, x, y] of [[0.1, 2.52, -2.12, 1.55], [0.1, 2.52, 2.12, 1.55], [4.34, 0.1, 0, 2.77], [4.34, 0.1, 0, 0.33]]) K.box(w, h, 0.27, cut, x, y, -0.11, H);
+  K.rect(4.3, 2.5, '#ffcf9f', 0, 1.55, -2.5, H); K.box(4.3, 0.08, 2.4, '#c98f57', 0, 0.32, -1.3, H); K.box(4.3, 0.08, 2.4, '#fff6e8', 0, 2.72, -1.3, H); for (const s of [-1, 1]) K.box(0.08, 2.5, 2.4, '#ffdcb5', s * 2.13, 1.55, -1.3, H);
+  const roof = K.group(0, 3.2, 0.42, H); roof.rotation.x = 0.44; { const st = lib.tex.shingles.clone(); st.repeat.set(3, 1.4); st.needsUpdate = true; K.box(6, 0.2, 2.9, lib.std({ map: st }), 0, 0, -1.45, roof); }
+  const snowH = K.group(0, 0, 0, roof); K.rbox(6.1, 0.46, 2.9, 0.2, snowM, 0, 0.3, -1.42, snowH); for (let i = 0; i < 9; i++) K.ball(0.3, snowM, -2.7 + i * 0.675, 0.26, -0.06 - 0.05 * (i % 2), snowH).scale.set(1.4, 0.72 + 0.2 * (i % 3), 0.8);
+  K.box(6, 0.24, 0.1, '#ffffff', 0, 3.1, 0.45, H);
+  const iR = rng(12), ICE = Array.from({ length: 21 }, (_, i) => { const x = -2.8 + i * 0.28, f = Math.abs(x) / 2.8; return [x, (f < 0.27 ? 0.5 : 0.85 + 1.85 * f) * (0.72 + 0.5 * iR()), 0.12 + 0.045 * iR() + 0.07 * f]; }), iceH = instanced(ctx, cone(), iceM(), ICE.length), iceL = instanced(ctx, cone(), basic({ color: '#f4fcff', toneMapped: false }), ICE.length); H.add(iceH.mesh); H.add(iceL.mesh); iceL.mesh.castShadow = false;
+  // the bed, seen from its foot
+  const bedH = K.group(0, 0, 0, H); K.box(1.9, 1.35, 0.12, '#8a5a34', 0, 1.02, -2.3, bedH); K.box(1.8, 0.3, 1.9, '#8a5a34', 0, 0.52, -1.3, bedH); K.rbox(1.74, 0.3, 1.86, 0.08, '#ffffff', 0, 0.76, -1.3, bedH); K.rbox(1.3, 0.6, 0.3, 0.13, '#ffffff', 0, 1.18, -2.02, bedH); const blk = K.rbox(1.86, 0.46, 1.15, 0.16, '#ff5145', 0, 0.86, -0.92, bedH);
+  const stain = K.group(0, 2.67, -1.35, H); K.cyl(0.62, 0.62, 0.012, '#c79a62', 0, 0, 0, stain, 30); K.cyl(0.4, 0.4, 0.02, '#a87a45', 0.05, -0.004, 0, stain, 30); const strH = K.tube([[0, 2.68, -1.35], [0.01, 2.3, -1.35], [0, 1.9, -1.35], [0, 1.5, -1.35]], 0.085, dropM, H);
+  const chunk = K.burst({ n: 16, color: '#fff6e8', size: 0.11, speed: 2.2, g: 10, up: 0.2, life: 0.8, seed: 3, parent: H });
+  const lens = K.group(0, 0, 0, H); { const t = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.065, 12, 36), lib.std({ color: '#2b3a52', roughness: 0.3 })); lens.add(t); const g = new THREE.Mesh(new THREE.CircleGeometry(0.4, 32), basic({ color: '#dff6ff', transparent: true, opacity: 0.35, depthWrite: false })); lens.add(g); const h = K.cyl(0.07, 0.07, 0.62, '#2b3a52', 0.52, -0.52, 0, lens); h.rotation.z = PI / 4; }
+  const chk = K.group(0.72, 4.6, 1.1, H); { const m = basic({ color: '#22c55e', toneMapped: false }), w = basic({ color: '#ffffff', toneMapped: false }), pts = [[-0.72, 0.05], [-0.45, 0.32], [-0.12, -0.02], [0.62, 0.78], [0.9, 0.5], [-0.12, -0.58]], c = pts.reduce((a, p) => [a[0] + p[0] / 6, a[1] + p[1] / 6], [0, 0]); K.flat(pts.map(p => [c[0] + (p[0] - c[0]) * 1.22, c[1] + (p[1] - c[1]) * 1.28]), w, 0, 0, 0, chk); K.flat(pts, m, 0, 0, 0.02, chk); }
+  // the rink for the last line
+  const rink = K.group(0, 0.02, 2.5, H); K.rbox(4.7, 0.05, 2.7, 0.02, iceM({ color: '#c9efff', opacity: 1 }), 0, 0.01, 0, rink); const shineR = [[-1.2, 0.3], [0.5, -0.4], [1.3, 0.5]].map(([x, z]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.09).rotateX(-PI / 2).rotateY(0.6), basic({ color: '#ffffff' })); m.position.set(x, 0.045, z); rink.add(m); return m; });
+  const boards = [[4.9, 0.12, 0, 1.4], [4.9, 0.12, 0, -1.4], [0.12, 2.9, -2.42, 0], [0.12, 2.9, 2.42, 0]].map(([w, d, x, z]) => K.box(w, 0.34, d, '#e2b36f', x, 0.15, z, rink));
 
-  // ---------------- the roof halves ----------------
-  const deckMat = lib.std({ color: '#c89b62', roughness: 0.85 });
-  const underMat = lib.std({ color: '#3f86b5', roughness: 0.6 });
-  const shieldMat = lib.std({ color: '#6c4fa8', roughness: 0.45 });
-  const rafterMat = lib.std({ color: '#b07a45' });
-  const granules = shade => canvasTex(256, 256, (g, w, h) => {
-    g.fillStyle = shade; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${R() < 0.5 ? '28,30,36' : '170,176,186'},${0.22 + R() * 0.3})`; g.fillRect(R() * w, R() * h, 2 + R() * 2, 2 + R() * 2); }
-    g.fillStyle = 'rgba(12,13,16,0.95)'; g.fillRect(0, h / 2 - 3, w, 6);          // the slot between two tabs
-  }, [1, 1 / 0.65]);
-  const texB = granules('#737b8a'); texB.offset.set(0, 0.5);
-  const shingleMats = [lib.std({ map: granules('#4f5664') }), lib.std({ map: texB })];
-  const rotMat = basic({ color: '#3d4524' }), moldMat = basic({ color: '#2d3a1c' });
-  const courseShape = k => {
-    const a = L + 0.02 - k * E - SL, m = a + E, b = a + SL;
-    return [[a, Y0], [m, Y0], [m + STEP, Y0 + H], [b, Y0 + H], [b, Y0 + 2 * H - 0.025], [b - 0.035, Y0 + 2 * H],
-      [m + STEP, Y0 + 2 * H], [m, Y0 + H], [a + STEP, Y0 + H]];
-  };
-  const a15 = L + 0.02 - (N - 1) * E - SL, m15 = a15 + E;
-  const capShape = [[0, Y0], [a15, Y0], [a15 + STEP, Y0 + H], [m15, Y0 + H], [m15, Y0 + 2 * H - 0.025], [m15 - 0.035, Y0 + 2 * H], [0, Y0 + 2 * H]];
-  const halves = [];
-  const makeHalf = side => {
-    const outer = new THREE.Group(); outer.scale.x = side; scene.add(outer);
-    const g = new THREE.Group(); outer.add(g);
-    const part = (geo, mat, x = 0, y = 0, z = 0, cast = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; g.add(m); return m; };
-    for (let z = -0.45; z > -D; z -= 1.2) part(new THREE.BoxGeometry(L - 0.05, 0.25, 0.12), rafterMat, (L - 0.05) / 2, -0.125, z);
-    part(new THREE.BoxGeometry(L, DECK, D), deckMat, L / 2, DECK / 2, -D / 2);
-    const under = part(new THREE.BoxGeometry(L + 0.02, Y0 - DECK, D).translate(-(L + 0.02) / 2, 0, 0), underMat, L + 0.02, (DECK + Y0) / 2, -D / 2, false);
-    const shield = part(new THREE.BoxGeometry(SHIELD + 0.02, Y0 - DECK + 0.004, D + 0.004).translate(-(SHIELD + 0.02) / 2, 0, 0), shieldMat, L + 0.02, (DECK + Y0) / 2, -D / 2 + 0.002, false);
-    const dripH = part(new THREE.BoxGeometry(0.2, 0.014, D + 0.006), metal, L - 0.04, DECK, -D / 2 + 0.003, false);
-    const starter = part(extrude([[L + 0.02 - E, Y0], [L + 0.02, Y0], [L + 0.02, Y0 + H], [L + 0.02 - E + STEP, Y0 + H]], D), shingleMats[1], 0, 0, -D);
-    const courses = Array.from({ length: N }, (_, k) => part(extrude(courseShape(k), D), shingleMats[k % 2], 0, 0, -D));
-    const cap = part(extrude(capShape, D), shingleMats[N % 2], 0, 0, -D);
-    const nailMat = basic({ color: '#25272b' });
-    const nails = courses.map((_, k) => {
-      const x = L + 0.02 - k * E - SL + E - 0.07;
-      const grp = new THREE.Group(); g.add(grp);
-      const shank = new THREE.Mesh(new THREE.PlaneGeometry(0.014, Y0 + H + 0.02), nailMat); shank.position.set(x, (Y0 + H - 0.02) / 2, 0.006);
-      const head = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.012), nailMat); head.position.set(x, Y0 + H, 0.006);
-      grp.add(shank, head);
-      const ring = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.12, 32), basic({ color: '#ffd23f', transparent: true, opacity: 0, depthTest: false }));
-      ring.position.set(x, (Y0 + H) / 2, 0.02); ring.renderOrder = 5; g.add(ring);
-      return { grp, ring };
-    });
-    const rot = Array.from({ length: 14 }, () => part(new THREE.CircleGeometry(0.08 + R() * 0.1, 14).rotateX(-Math.PI / 2), rotMat, 0.3 + R() * (L - 0.6), DECK + 0.0006, -0.2 - R() * 5.4, false));
-    const rotFace = Array.from({ length: 5 }, (_, i) => part(new THREE.PlaneGeometry(0.16 + R() * 0.12, 0.07), rotMat, 0.5 + i * 0.75 + R() * 0.3, DECK / 2, 0.002, false));
-    const mold = Array.from({ length: 12 }, () => part(new THREE.CircleGeometry(0.02 + R() * 0.025, 10), moldMat, 0.4 + R() * (L - 1.0), 0.02 + R() * 0.06, 0.004, false));
-    const puddle = part(new THREE.BoxGeometry(L - 0.5, 0.09, D - 0.4).translate(-(L - 0.5) / 2, 0.045, 0), waterMat, L - 0.15, DECK, -D / 2 - 0.1, false);
-    const h = { outer, g, under, shield, dripH, starter, courses, cap, nails, rot, rotFace, mold, puddle };
-    halves.push(h); return h;
-  };
-  const right = makeHalf(1); makeHalf(-1);
-  const rpart = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; right.g.add(m); return m; };
-  const snow = rpart(extrude([[0.12, 0], [L - 1.25, 0], [L - 1.25, 0.1], [L - 1.6, 0.15], [0.12, 0.17]], D), lib.std({ color: '#eef4fa', roughness: 0.9 }), 0, TOP, -D);
-  const iceMat = lib.std({ color: '#cdeeff', roughness: 0.12, transparent: true, opacity: 0.92 });
-  const dam = rpart(extrude([[L - 0.62, 0], [L + 0.04, 0], [L + 0.07, 0.08], [L - 0.06, 0.22], [L - 0.42, 0.25], [L - 0.62, 0.12]], D), iceMat, 0, TOP, -D);
-  const pool = rpart(new THREE.BoxGeometry(0.63, 0.055, D).translate(0, 0.0275, 0), waterMat, L - 0.935, TOP, -D / 2);
-  const flapMat = lib.std({ color: '#3f86b5', side: THREE.DoubleSide });
-  const flap = rpart(new THREE.PlaneGeometry(0.5, 0.4).rotateX(-Math.PI / 2).translate(-0.25, 0, 0), flapMat, 2.6, Y0 + 0.003, -0.5);
-  const eaveStain = rpart(new THREE.PlaneGeometry(0.34, DECK + 0.002), basic({ color: '#4d3820', transparent: true, opacity: 0 }), L - 0.17, DECK / 2, 0.004);
-  const upS = (CH0 - Y0 * Math.sin(TH)) / Math.cos(TH), dnS = (CH1 - TOP * Math.sin(TH)) / Math.cos(TH);
-  const flashUpLeg = rpart(new THREE.BoxGeometry(0.5, 0.035, 0.66), copper, upS - 0.25, Y0 + 0.017, -0.29);
-  const flashDnLeg = rpart(new THREE.BoxGeometry(0.46, 0.035, 0.66), copper, dnS + 0.23, TOP + 0.017, -0.29);
+  // =============== X: cut open from the side ===============
+  const X = K.group(), D = 3, m = 0.36, A = Math.atan(m), cA = Math.cos(A), sA = Math.sin(A), EX = -1.95, WO = -1.1, WI = -0.82, yb = x => 2.72 + (x - WO) * m, un = (u, n) => [EX + u * cA - n * sA, yb(EX) + u * sA + n * cA], uw = (WO - EX) / cA;
+  K.studio('#1787e0', '#bfe8ff', X, { w: 80, h: 46, y: 7, z: -16 }); K.box(30, 0.5, 15, snowM, -16.1, -0.2, -7.2, X); { const s = new THREE.Mesh(new THREE.PlaneGeometry(40, 5), lib.soil()); s.position.set(0, -2.7, -0.03); X.add(s); }
+  for (const [x, z, h] of [[-3.6, -8, 2.7], [-5.2, -9, 3.4], [-2.4, -10.5, 2.2]]) { K.cyl(0.12, 0.16, 0.6, '#7a5230', x, 0.3, z, X); for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.95 - i * 0.24, h * 0.42, 14), lib.std({ color: '#2f8f5b' })); c.position.set(x, 0.75 + i * h * 0.25, z); X.add(c); const w = new THREE.Mesh(new THREE.ConeGeometry(0.6 - i * 0.15, h * 0.2, 14), snowM); w.position.set(x, 0.75 + i * h * 0.25 + h * 0.13, z); X.add(w); } }
+  K.box(12, 0.24, D, '#c98f57', 6 + WO, -0.12, -D / 2, X); K.rect(10, 2.55, '#ffcf9f', 5 + WI, 1.25, -D + 0.02, X); K.box(WI - WO, 2.96, D, lib.std({ color: '#ffe0a8' }), (WO + WI) / 2, 1.24, -D / 2 + 0.012, X); K.box(0.07, 2.96, D, '#ffc95c', WO - 0.02, 1.24, -D / 2 - 0.02, X); K.box(WI - WO + 0.05, 0.12, D, wood, (WO + WI) / 2, 2.66, -D / 2 + 0.016, X);
+  K.box(10, 0.12, D, '#ffffff', 5 + WI, 2.56, -D / 2, X); const atticB = K.flat([[WI, 2.6], [9, 2.6], [9, yb(9)], [WI, yb(WI)]], '#a8753f', 0, 0, -D + 0.03, X); atticB.receiveShadow = true;
+  const atG = basic({ color: '#ff7a1a', transparent: true, opacity: 0, depthWrite: false, toneMapped: false }), atF = basic({ color: '#ff8a2a', transparent: true, opacity: 0, depthWrite: false, toneMapped: false }); K.flat([[WI, 2.62], [9, 2.62], [9, yb(9)], [WI, yb(WI)]], atG, 0, 0, -D + 0.05, X); K.flat([[WI, 2.62], [9, 2.62], [9, yb(9)], [WI, yb(WI)]], atF, 0, 0, -0.35, X);
+  const thin = K.box(9.5, 0.1, D - 0.1, lib.std({ color: '#f5a9bd', roughness: 1 }), 5.05, 2.67, -D / 2, X); thin.position.x = 5.05;
+  // the light and the pipe: two holes in the ceiling
+  const LX = 0.62, PX = 1.8, hole = basic({ color: '#ffb35c', toneMapped: false }); K.cyl(0.2, 0.2, 0.4, '#c9d2da', LX, 2.78, -0.35, X); K.cyl(0.26, 0.26, 0.05, '#ffffff', LX, 2.49, -0.35, X); K.ball(0.13, basic({ color: '#fff3b0' }), LX, 2.44, -0.35, X); K.glow('#ffd27a', 1.5, LX, 2.3, -0.3, X); K.cyl(0.1, 0.1, 4.2, '#f2f5f8', PX, 1.9, -0.4, X);
+  const rings = [[LX, 0.35, 0.29], [PX, 0.4, 0.2]].map(([x, z, r]) => K.cyl(r, r, 0.135, hole, x, 2.56, -z, X, 26));
+  // the bed, from the side
+  K.box(0.1, 1.25, 1.4, '#8a5a34', -0.42, 0.62, -1.0, X); K.box(2.2, 0.28, 1.3, '#8a5a34', 0.7, 0.36, -1.0, X); K.rbox(2.15, 0.3, 1.26, 0.08, '#ffffff', 0.7, 0.6, -1.0, X); K.rbox(0.42, 0.3, 1.0, 0.12, '#ffffff', -0.1, 0.86, -1.05, X); K.rbox(1.35, 0.4, 1.38, 0.14, '#ff5145', 1.15, 0.76, -1.0, X);
 
-  // ---------------- chimney, flashing, ridge vent ----------------
-  const brick = canvasTex(128, 256, (g, w, h) => {
-    g.fillStyle = '#d9cfc2'; g.fillRect(0, 0, w, h);
-    for (let r = 0; r < 16; r++) for (let k = -1; k < 4; k++) { g.fillStyle = `hsl(${8 + R() * 10},55%,${34 + R() * 10}%)`; g.fillRect(k * 32 + (r % 2) * 16 + 1, r * 16 + 1, 30, 14); }
-  }, [1, 2.6]);
-  const chimney = add(new THREE.Mesh(new THREE.BoxGeometry(CH1 - CH0, 5.45, 0.62).translate(0, 2.725, 0), lib.std({ map: brick })));
-  chimney.position.set((CH0 + CH1) / 2, 0.15, -0.29);
-  const flue = add(new THREE.Mesh(new THREE.PlaneGeometry(0.24, 5.35).translate(0, 2.675, 0), basic({ color: '#3b2a24' })), false, false);
-  flue.position.set((CH0 + CH1) / 2, 0.2, 0.022);
-  const flashUpV = add(box(0.05, 0.5, 0.66, copper)), flashDnV = add(box(0.05, 0.44, 0.66, copper));
-  const ridgeVent = add(new THREE.Mesh(extrude([[-0.46, -0.33], [0, 0], [0.46, -0.33], [0.46, -0.25], [0, 0.08], [-0.46, -0.25]], D + 0.004), lib.std({ color: '#3b3e44' })));
-  const ridgeGap = add(new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.32), basic({ color: '#121212' })), false, false);
+  // the roof, laid out along the slope: u goes up from the edge, n stands off the boards
+  const R = K.group(EX, yb(EX), 0, X); R.rotation.z = A; const LEN = 12;
+  for (const z of [-0.08, -1.0, -1.9, -2.8]) K.box(LEN, 0.24, 0.13, wood, LEN / 2, -0.12, z, R); K.box(LEN, 0.12, D, '#edc88f', LEN / 2, 0.06, -D / 2, R); K.box(0.07, 0.42, D + 0.05, '#ffffff', -0.035, -0.06, -D / 2, R);
+  const SH = Array.from({ length: 26 }, (_, i) => slab([[0, 0.07], [0, 0.145], [0.66, 0.075], [0.66, 0]], D, -D, lib.std({ color: i % 2 ? '#d9603f' : '#b9462b', roughness: 0.85 }), K.group(i * 0.46 - 0.08, 0.12, i % 2 ? 0.008 : 0, R)).parent);
+  const tint = (a, b, c) => { const mt = basic({ color: c, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }); K.rect(b - a, 0.4, mt, (a + b) / 2, -0.04, 0.02, R); return mt; }, warmM = tint(uw, LEN, '#ff6a00'), coldM = tint(0, uw, '#2f8dff'), coldA = tint(uw, LEN, '#2f8dff');
+  const snowX = K.group(0, 0.25, 0, R); slab([[0, 0], [-0.1, 0.18], [-0.07, 0.5], [0.14, 0.72], [0.5, 0.78], [LEN, 0.78], [LEN, 0]], D - 0.04, -D, snowM, snowX);
+  const meltW = K.box(LEN, 0.1, D - 0.02, blueM, LEN / 2, 0.29, -D / 2, R); meltW.castShadow = false;
+  const run = K.dots(new THREE.CatmullRomCurve3([[7, 0.3, 0.05], [5, 0.3, 0.05], [3, 0.3, 0.05], [1, 0.3, 0.05], [0.05, 0.3, 0.05]].map(V)), 46, { r: 0.062, color: '#8fd4ff', parent: R });
+  const bead = instanced(ctx, new THREE.SphereGeometry(1, 10, 8), iceM({ opacity: 1 }), 16); R.add(bead.mesh);
+  const dam = K.group(0.45, 0.2, 0, R); slab([[-0.5, -0.12], [-0.6, 0.2], [-0.5, 0.62], [-0.26, 0.84], [0.02, 0.86], [0.24, 0.7], [0.4, 0.42], [0.54, 0.06], [0.54, 0]], D + 0.04, -D, iceM(), dam);
+  const coneM = iceM(), icX = [[-0.02, 0.0, 1.55, 0.16], [0.17, 0.02, 0.95, 0.12], [0.34, 0.02, 0.6, 0.1], [-0.02, -0.38, 1.2, 0.14], [0, -0.74, 1.7, 0.15], [-0.02, -1.1, 1.1, 0.13], [0, -1.46, 1.5, 0.14], [-0.02, -1.82, 1.2, 0.13], [0, -2.2, 1.65, 0.14], [0, -2.6, 1.2, 0.13]], cones = instanced(ctx, cone(), coneM, icX.length); X.add(cones.mesh);
+  const pl = new THREE.Plane(new THREE.Vector3(0, -1, 0), 2.9), pondM = basic({ color: '#1f9bff', toneMapped: false, transparent: true, opacity: 0.74, side: THREE.DoubleSide, depthWrite: false, clippingPlanes: [pl] }), topM = basic({ color: '#a5dcff', toneMapped: false, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false });
+  K.flat([[0.5, 0.2], [0.5, 1.6], [6, 1.6], [6, 0.2]], pondM, 0, 0, -0.015, R); const pondT = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), topM); X.add(pondT);
+  // the way in: under a shingle, over the boards, through a seam, onto the ceiling
+  const cy = basic({ color: '#c9f3ff', toneMapped: false }), wayIn = K.tube([[1.5, 0.36, 0.03], [1.74, 0.245, 0.03], [1.88, 0.19, 0.03], [2.02, 0.15, 0.03], [2.12, 0.13, 0.03]], 0.045, cy, R), seam = un(2.13, 0), fall = K.tube([[seam[0] - 0.045, seam[1] + 0.11, 0.03], [seam[0], seam[1], 0.03], [seam[0] + 0.01, seam[1] - 0.2, 0.03], [seam[0] + 0.02, 2.66, 0.03]], 0.045, cy, X); K.rect(0.035, 0.13, '#5a3a1c', 2.13, 0.06, 0.012, R);
+  const wet = K.group(seam[0] + 0.12, 2.545, 0.012, X); K.rect(0.95, 0.15, cy, 0, 0.02, 0, wet); for (const g of [wayIn, fall]) g.castShadow = false;
+  const heat = [arrow([[LX - 0.35, 1.3, 0.1], [LX + 0.12, 1.65, 0.1], [LX - 0.1, 2.05, 0.1], [LX, 2.5, 0.1], [LX + 0.06, 2.85, 0.1], [LX - 0.12, 3.1, 0.1]], 0.055, orange, X), arrow([[PX + 0.35, 1.2, 0.1], [PX - 0.12, 1.65, 0.1], [PX + 0.12, 2.05, 0.1], [PX + 0.0, 2.5, 0.1], [PX - 0.06, 2.95, 0.1], [PX + 0.12, 3.35, 0.1]], 0.055, orange, X)];
+  const bounce = [arrow([[LX - 0.45, 1.25, 0.15], [LX - 0.32, 1.8, 0.15], [LX - 0.05, 2.3, 0.15], [LX + 0.25, 1.9, 0.15], [LX + 0.32, 1.45, 0.15]], 0.06, orange, X), arrow([[PX - 0.38, 1.35, 0.15], [PX - 0.28, 1.85, 0.15], [PX, 2.32, 0.15], [PX + 0.3, 1.9, 0.15], [PX + 0.38, 1.45, 0.15]], 0.06, orange, X)], warmS = K.smoke({ n: 26, color: '#ffa24a', opacity: 0.5, seed: 9, parent: X });
+  const aDown = arrow([[3.1, 0.62, 0.25], [2.6, 0.62, 0.25], [2.1, 0.62, 0.25], [1.62, 0.62, 0.25]], 0.05, yel, R), aUp = arrow([[0.95, 0.8, 0.25], [1.2, 0.86, 0.25], [1.45, 0.72, 0.25], [1.66, 0.42, 0.25]], 0.05, yel, R);
+  const dash = K.group(WO, 0, 0.3, X); for (let i = 0; i < 9; i++) K.rect(0.05, 0.2, basic({ color: '#ffffff', toneMapped: false }), 0, 1.75 + i * 0.36, 0, dash);
+  // the fix: foam in the holes, a thick blanket on top
+  const foam = [[LX, -0.33, 0.3], [PX, -0.38, 0.24]].map(([x, z, r]) => { const g = K.group(x, 2.62, z, X), f = lib.std({ color: '#ffd45e', roughness: 0.7, emissive: '#ffb020', emissiveIntensity: 0.25 }); for (let i = 0; i < 9; i++) K.ball(0.155, f, r * Math.cos(i * 0.7), 0.05 + 0.05 * (i % 2), r * Math.sin(i * 0.7), g, 14); return g; });
+  const pI = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0), insM = lib.std({ color: '#ff8fb3', roughness: 1, emissive: '#ff6f9c', emissiveIntensity: 0.18, clippingPlanes: [pI] }), top = []; for (let i = 0; i <= 60; i++) { const x = -0.45 + i * 0.12; top.push([x, 2.62 + Math.min(0.62, Math.max(0.04, yb(x) - 0.3 - 2.62)) + 0.045 * Math.sin(i * 1.55)]); }
+  const ins = slab([[-0.45, 2.6], ...top, [6.75, 2.6]], D - 0.4, -D, insM, X), insF = slab([[-0.45, 2.6], ...top, [6.75, 2.6]], 0.14, -0.2, insM, X), roll = K.cyl(0.4, 0.4, D - 0.3, lib.std({ color: '#ff8fb3', roughness: 1, emissive: '#ff6f9c', emissiveIntensity: 0.18 }), 0, 3, -D / 2, X, 30); roll.rotation.x = PI / 2; const curl = K.group(0, 3, 0.02, X); { const pts = []; for (let i = 0; i < 40; i++) pts.push([(0.36 - i * 0.0085) * Math.cos(i * 0.45), (0.36 - i * 0.0085) * Math.sin(i * 0.45), 0]); K.tube(pts, 0.022, basic({ color: '#d95f86' }), curl); }
 
-  // ---------------- particles ----------------
-  const rainI = instanced(ctx, new THREE.BoxGeometry(0.014, 0.32, 0.014), basic({ color: '#d9efff', transparent: true, opacity: 0.7 }), 150);
-  const rain = Array.from({ length: 150 }, () => ({ x: -4.3 + R() * 8.6, z: -6 + R() * 6.3, o: R() }));
-  const snowI = instanced(ctx, new THREE.SphereGeometry(0.035, 6, 5), basic({ color: '#ffffff' }), 110);
-  const flakes = Array.from({ length: 110 }, () => ({ x: -4 + R() * 8.5, z: -6 + R() * 6.2, o: R() * 6.5, w: R() * 6 }));
-  const drop = basic({ color: '#5fc6ff' });
-  const flowI = instanced(ctx, new THREE.SphereGeometry(0.035, 8, 6), drop, 40);
-  const dripI = instanced(ctx, new THREE.SphereGeometry(0.04, 8, 6), drop, 16);
-  const roomDripI = instanced(ctx, new THREE.SphereGeometry(0.035, 8, 6), drop, 4);
-  const leakI = instanced(ctx, new THREE.SphereGeometry(0.03, 8, 6), drop, 18);
-  const chLeakI = instanced(ctx, new THREE.SphereGeometry(0.035, 8, 6), drop, 16);
-  const heatI = instanced(ctx, new THREE.SphereGeometry(0.03, 6, 5), basic({ color: '#d6efff' }), 20);
-  const icicleI = instanced(ctx, new THREE.ConeGeometry(0.03, 1, 8).rotateX(Math.PI).translate(0, -0.5, 0), iceMat, 6);
-  const windI = instanced(ctx, new THREE.PlaneGeometry(0.6, 0.02), basic({ color: '#ffffff', transparent: true, opacity: 0.75 }), 12);
-  const arrowI = instanced(ctx, new THREE.ConeGeometry(0.055, 0.17, 10), basic({ color: '#ffffff' }), 24);
-  for (let i = 0; i < 24; i++) arrowI.mesh.setColorAt(i, new THREE.Color('#6fd0ff'));
-  const sun = new THREE.Group();
-  const core = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16), basic({ color: '#ffe066', fog: false, transparent: true }));
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: lib.tex.glow, color: '#ffcf40', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-  halo.scale.set(3.6, 3.6, 1); sun.add(core, halo); scene.add(sun);
-  const duck = makeDuck(ctx);
-  const cool = new THREE.Color('#6fd0ff'), warm = new THREE.Color('#ff9a4a'), tmpC = new THREE.Color();
+  // things the duck uses
+  const ring = K.group(0, 0, 0, X); { const a = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.13, 14, 34), lib.std({ color: '#ff4a36', roughness: 0.4 })); a.rotation.x = PI / 2; ring.add(a); for (let i = 0; i < 4; i++) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.135, 14, 10, 0.55), lib.std({ color: '#ffffff', roughness: 0.4 })); w.rotation.x = PI / 2; w.rotation.z = i * PI / 2; ring.add(w); } }
+  const ham = K.group(0, 0, 0, X); K.cyl(0.05, 0.055, 1.0, '#c98f57', -0.45, 0, 0, ham).rotation.z = PI / 2; K.rbox(0.28, 0.56, 0.28, 0.05, '#55606d', -0.95, 0, 0, ham);
+  const umb = K.group(0, 0, 0, X); K.lathe([[0, 0.42], [0.3, 0.36], [0.62, 0.16], [0.74, 0], [0.7, 0], [0.58, 0.12], [0.28, 0.31], [0, 0.37]], lib.std({ color: '#2f6bff', roughness: 0.5, side: THREE.DoubleSide }), 0, 0, 0, umb); K.cyl(0.028, 0.028, 1.0, '#33302e', 0, -0.1, 0, umb);
+  const shard = K.burst({ n: 26, color: '#d9603f', size: 0.13, speed: 4.6, g: 10, up: 0.9, life: 0.95, seed: 6, parent: X }), chip = K.burst({ n: 22, color: '#dff5ff', size: 0.075, speed: 3.6, g: 9, up: 0.8, life: 0.6, seed: 8, parent: X }), chip2 = K.burst({ n: 22, color: '#dff5ff', size: 0.075, speed: 3.6, g: 9, up: 0.8, life: 0.6, seed: 18, parent: X }), plop = K.burst({ n: 30, color: '#bfe6ff', size: 0.06, speed: 3.2, g: 10, up: 0.9, life: 0.7, seed: 12, parent: X }), xNo = K.cross(1.35, -1.0, 4.2, 0.9, X);
+  const bits = [[1.0, 0.35, 0.4], [1.42, 0.42, -0.5], [1.75, 0.36, 0.9]].map(([u, n, r]) => { const b = K.box(0.34, 0.05, 0.5, '#d9603f', u, n, -0.35, R); b.rotation.z = r; return b; });
+  const cold20 = K.tag('20°F', { h: 0.55, color: '#7fd4ff', parent: X }), damT = K.tag('ICE DAM', { h: 0.44, color: '#7fd4ff', parent: X }), noHeat = K.tag('no heat', { h: 0.36, color: '#7fd4ff', parent: X }), q1 = K.tag('?', { h: 0.95, color: '#ffe14d', parent: H });
 
-  // ---------------- camera ----------------
+  const duck = makeDuck(ctx), put = (x, y, z, s, ry = 0, rz = 0, sy = 1) => { duck.group.visible = s > 0.02; duck.group.position.set(x, y, z); duck.group.scale.set(Math.max(s, 1e-3), Math.max(s * sy, 1e-3), Math.max(s, 1e-3)); duck.group.rotation.set(0, ry, rz); };
+
+  // =============== camera ===============
   ctx.shots([
-    { at: 0, offset: 0, pos: [1.2, 4.6, 11.5], look: [1.0, 1.9, -2], push: 0.05 },
-    { at: 'pitch', pos: [0.3, 4.8, 23], look: [0.2, 3.0, -2.5] },
-    { at: 'rot', pos: [2.1, 6.9, 10.5], look: [1.9, 3.9, -2.5] },
-    { at: 'runs', pos: [2.4, 6.4, 9.5], look: [2.2, 3.7, -1.5] },
-    { at: 'nails', pos: [3.0, 3.75, 4.4], look: [2.9, 3.3, -0.3] },
-    { at: 'edge', pos: [3.3, 3.9, 3.9], look: [3.5, 2.95, -0.3] },
-    { at: 'icedam', pos: [2.95, 4.5, 8.4], look: [2.8, 3.2, -1.0] },
-    { at: 'chimney', pos: [1.8, 4.9, 7.0], look: [1.65, 4.25, -0.6] },
-    { at: 'attic', pos: [1.4, 4.5, 13], look: [1.4, 3.9, -2.5] },
-    { at: 'end', pos: [0.3, 5.0, 23], look: [0.2, 3.2, -2.5], push: 0.08 },
+    { at: 0, offset: 0, pos: [0.25, 3.0, 12.2], look: [0, 2.6, -0.5], push: 0.05 },
+    { at: tBed1, offset: 0, blend: 0.01, pos: [0.35, 2.7, 7.6], look: [0, 2.0, -1.0], push: 0.08 },
+    { at: 'tease', offset: 0, blend: 0.01, pos: [0.2, 6.7, 11], look: [0, 4.4, -0.6], push: 0.05 },
+    { at: 'heat', offset: 0, blend: 0.01, pos: [-0.5, 3.4, 12.2], look: [0.5, 2.85, -0.8], push: 0.04 },
+    { at: tAttic, offset: 0, blend: 1.0, pos: [-0.4, 4.2, 9.6], look: [0.6, 3.7, -0.8], push: 0.05 },
+    { at: 'melt', offset: 0, blend: 0.01, pos: [-0.3, 4.9, 7.6], look: [0.25, 3.95, -0.4], push: 0.05 },
+    { at: 'edge', offset: 0, blend: 0.9, pos: [-2.3, 4.1, 7.8], look: [-0.95, 3.35, -0.4], push: 0.05 },
+    { at: 'dam', offset: 0, blend: 0.7, pos: [-2.8, 3.9, 7.4], look: [-1.2, 3.12, -0.5], push: 0.04 },
+    { at: 'pond', offset: 0, blend: 0.8, pos: [-1.9, 4.8, 7.3], look: [-0.7, 3.9, -0.5], push: 0.05 },
+    { at: 'under', offset: 0, blend: 0.01, pos: [-0.55, 4.1, 5.3], look: [-0.15, 3.62, -0.2], push: 0.05 },
+    { at: tBed2, offset: 0, blend: 0.01, pos: [-0.1, 2.5, 8.0], look: [0.35, 1.95, -0.8], push: 0.06 },
+    { at: 'smash', offset: 0, blend: 0.01, pos: [-1.8, 4.7, 8.0], look: [-0.85, 4.0, -0.4], push: 0.04 },
+    { at: W('smash', 'now') - 0.1, offset: 0, blend: 0.6, pos: [-1.5, 4.7, 6.0], look: [-0.9, 3.68, -0.3], push: 0.06 },
+    { at: 'fix', offset: 0, blend: 0.01, pos: [0.4, 3.9, 8.0], look: [1.15, 3.25, -0.8], push: 0.04 },
+    { at: tStay, offset: 0, blend: 0.9, pos: [-0.1, 3.3, 10.4], look: [0.75, 2.6, -0.8], push: 0.04 },
+    { at: 'cold', offset: 0, blend: 0.01, pos: [-1.3, 4.3, 11.6], look: [-0.15, 3.6, -0.8], push: 0.05 },
+    { at: W('cold', 'and') - 0.2, offset: 0, blend: 0.7, pos: [-2.9, 3.3, 7.4], look: [-1.35, 2.55, -0.6], push: 0.05 },
+    { at: 'end', offset: 0, blend: 0.01, pos: [0.3, 5.6, 15.5], look: [0, 1.7, 0.6], push: 0.04 },
   ]);
 
-  // a point and direction a fraction q of the way along a polyline
-  const along = (P, q) => {
-    const seg = []; let total = 0;
-    for (let i = 1; i < P.length; i++) { const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); seg.push(l); total += l; }
-    let d = clamp01(q) * total;
-    for (let i = 0; i < seg.length; i++) {
-      if (d <= seg[i] || i === seg.length - 1) { const k = clamp01(d / seg[i]), a = P[i], b = P[i + 1]; return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), (b[0] - a[0]) / seg[i], (b[1] - a[1]) / seg[i]]; }
-      d -= seg[i];
-    }
-  };
+  // =============== how far things are ===============
+  const edge = keys([[S('edge') + 0.3, 0], [tIce + 0.3, 0.98], [tHit, 1.0], [tSits + 0.3, 2.35], [S('cold') - 0.0005, 2.35], [S('cold'), 0]]), thick = keys([[tMelt, 1], [E('melt'), 0.86], [S('pond'), 0.8], [S('cold') - 0.0005, 0.72], [S('cold'), 1]]);
+  const wl = keys([[tMelt, 0], [tMelt + 0.7, 1], [S('cold') - 0.0005, 1], [S('cold'), 0]]), lvl = keys([[tHit, 2.95], [tSits + 0.45, 3.4], [S('under') - 0.0005, 3.4], [S('under'), 2.9], [tBack, 2.95], [tBack + 0.75, 3.44], [tNo + 0.1, 3.4], [W('smash', 'got'), 2.9]]);
+  const damK = t => (t >= S('cold') ? 0 : 0.34 * pop(tPile, t) + 0.33 * pop(tUp, t) + 0.33 * pop(tWall, t)), icL = keys([[tIce, 0.05], [tPile, 0.3], [tUp + 0.1, 0.55], [tWall + 0.35, 1], [S('cold') - 0.0005, 1], [S('cold'), 0.8]]);
 
   return t => {
-    // ---- the roof's shape: flat boards first, then the ridge rises
-    const pK = tl.p('pitch', 0.05, 0.7);
-    const ridgeY = lerp(FLAT_Y, RIDGE_Y, pK), eaveY = lerp(FLAT_Y, EAVE_Y, pK);
-    const th = Math.atan2(ridgeY - eaveY, EAVE_X), sx = Math.hypot(EAVE_X, ridgeY - eaveY) / L;
-    const c = Math.cos(th), sn = Math.sin(th), tn = Math.tan(th);
-    halves.forEach(h => { h.g.position.set(0, ridgeY, 0); h.g.rotation.z = -th; h.g.scale.x = sx; });
-    const surfY = (x, v) => ridgeY - Math.abs(x) * tn + v / c;                     // world height of layer v at world x
-    const toW = (x, v, side = 1) => [side * (x * sx * c + v * sn), ridgeY - x * sx * sn + v * c];
-    const underY = x => surfY(x, -0.25) - 0.12;                                     // just under the rafters
+    const inX = t >= S('heat') && t < S('end'); X.visible = inX; H.visible = !inX; const end = t >= S('end'), hk = t < S('tease'), ts = t >= S('tease') && t < S('heat');
+    flakes(t, inX ? -9 : 1.2, inX ? -4 : 5); splI.mesh.visible = dripI.mesh.visible = false;
 
-    ceiling.visible = pK > 0.5;
-    const gx = (ridgeY - 0.25 / c - CEIL) / Math.max(tn, 1e-3);
-    gable.visible = pK > 0.5; gable.scale.set(Math.min(gx, WALL_X) / 2.96, Math.max(0.001, (ridgeY - 0.25 / c - 0.03 - CEIL) / 2.1), 1);
-    soffits.forEach((m, i) => m.position.set((i ? 1 : -1) * (WALL_X + EAVE_X) / 2, eaveY - 0.25, -D / 2));
-    fascias.forEach((m, i) => m.position.set((i ? 1 : -1) * (EAVE_X + 0.06), eaveY - 0.12, -D / 2));
-
-    // ---- rain, the flat roof's puddles and the drips onto the bed
-    const rainK = Math.max(
-      tl.p('hook', 0, 0.1) * (1 - tl.p('pitch', 0.6, 0.95)),
-      tl.p('rot', 0, 0.15) * (1 - tl.p('underlay', 0.6, 0.9)),
-      tl.p('runs', 0, 0.15) * (1 - tl.p('drip', 0.85, 1)),
-      tl.p('chimney', 0, 0.15) * (1 - tl.p('flashing', 0.75, 1)));
-    rain.forEach((r, i) => {
-      if (rainK < 0.02) return rainI.hide(i);
-      const bottom = Math.abs(r.x) < EAVE_X + 0.05 ? surfY(r.x, TOP) : 0.02, top = 8.6;
-      rainI.set(i, r.x, top - ((t * 9 + r.o * 20) % (top - bottom)), r.z, rainK);
-    });
-    rainI.done();
-    const fill = tl.p('hook', 0.12, 0.5), drain = tl.p('pitch', 0.25, 0.75);
-    halves.forEach(h => { h.puddle.visible = fill * (1 - drain) > 0.01; h.puddle.scale.set(Math.max(0.001, 1 - drain), Math.max(0.001, fill), 1); });
-    const dripsK = tl.p('hook', 0.3, 0.42) * (1 - tl.p('pitch', 0.0, 0.3));
-    [[0.95, -1.0, 0.72], [1.57, -1.5, 1.24], [2.0, -1.9, 0.72], [-0.7, -1.1, 0.15]].forEach(([x, z, yEnd], li) => {
-      for (let p = 0; p < 4; p++) {
-        const i = li * 4 + p;
-        if (dripsK < 0.02) { dripI.hide(i); continue; }
-        const q = (t * 0.9 + p / 4 + li * 0.13) % 1;
-        dripI.set(i, x, lerp(FLAT_Y - 0.03, yEnd, q * q), z, dripsK);
-      }
-    });
-    dripI.done();
-    const wetK = tl.p('hook', 0.42, 0.75) * (1 - tl.p('pitch', 0.3, 0.9));
-    wetSpots.forEach(m => { m.visible = wetK > 0.01; m.scale.setScalar(Math.max(0.001, wetK)); });
-
-    // ---- the deck soaks and rots, then the underlayment covers it
-    const wet = Math.max(tl.p('hook', 0.1, 0.5) * (1 - tl.p('pitch', 0.3, 0.9)), tl.p('rot', 0.1, 0.6) * (1 - tl.p('underlay', 0.3, 0.9)));
-    deckMat.color.copy(mixColor('#c89b62', '#7b5a36', wet));
-    const rotK = tl.p('rot', 0.35, 0.95) * (tl.on('sun') ? 0 : 1);
-    const roll = tl.p('underlay', 0.08, 0.7);
-    const bleach = tl.p('sun', 0.15, 0.8) * (1 - tl.p('shingles', 0.0, 0.3));
-    underMat.color.copy(mixColor('#3f86b5', '#b9c2c4', bleach)); flapMat.color.copy(underMat.color);
-    const seq = tl.lin('shingles', 0.06, 0.92) * (N + 3.5);
-    const fall = j => easeOutBounce(clamp01((seq - j) / 1.5));
-    const place = (m, j) => { const s = fall(j); m.visible = s > 0; m.position.y = (1 - s) * 0.9; };
-    const ringK = tl.p('nails', 0.08, 0.3) * (1 - tl.p('nails', 0.85, 1));
-    const dripK = tl.p('drip', 0.0, 0.3), shieldK = tl.p('shield', 0.1, 0.55);
-    const moldK = tl.p('attic', 0.5, 0.85) * (1 - tl.p('vent', 0.6, 1));
-    halves.forEach(h => {
-      h.rot.forEach((m, i) => { m.visible = rotK > i / 14 + 0.02; });
-      h.rotFace.forEach((m, i) => { m.visible = rotK > i / 5 + 0.05; });
-      h.under.visible = roll > 0.002; h.under.scale.x = Math.max(0.002, roll);
-      place(h.starter, 0); h.courses.forEach((m, k) => place(m, k + 1)); place(h.cap, N + 1);
-      h.nails.forEach(({ grp, ring }, k) => {
-        grp.visible = fall(k + 1) >= 1;
-        ring.material.opacity = 0.95 * ringK * (0.75 + 0.25 * Math.sin(t * 7 + k));
-        ring.visible = grp.visible && ringK > 0.01;
-      });
-      h.dripH.visible = dripK > 0.01; h.dripH.position.x = L - 0.04 + (1 - dripK) * 0.6;
-      h.shield.visible = shieldK > 0.01; h.shield.scale.x = Math.max(0.001, shieldK);
-      h.mold.forEach((m, i) => { m.visible = moldK > i / 12 + 0.03; });
-    });
-    const pulse = (0.5 + 0.5 * Math.sin(t * 7)) * tl.p('shield', 0.6, 0.72) * (1 - tl.p('chimney', 0, 0.3));
-    shieldMat.color.copy(mixColor('#6c4fa8', '#b494ff', pulse));
-
-    // ---- sun and wind on the bare underlayment
-    const sunV = tl.p('sun', 0.0, 0.25) * (1 - tl.p('shingles', 0.0, 0.3));
-    sun.visible = sunV > 0.01; sun.position.set(3.2, 6.9 + (1 - sunV) * 1.5, -4);
-    core.material.opacity = halo.material.opacity = sunV;
-    const windK = tl.p('sun', 0.4, 0.6) * (1 - tl.p('shingles', 0.0, 0.2));
-    for (let i = 0; i < 12; i++) {
-      if (windK < 0.02) { windI.hide(i); continue; }
-      const q = (t * 1.3 + i / 12) % 1;
-      windI.set(i, lerp(-1, 5, q), 4.1 + (i % 4) * 0.35, -0.4 - (i % 3), windK);
+    // ---- the front of the house
+    if (!inX) {
+      const g = end ? 0.16 : lerp(0.8, 1, smooth(tGrow - 0.1, tGrow + 0.9, t)); ICE.forEach(([x, l, r], i) => { const q = r * lerp(0.75, 1, g); iceH.set(i, x, 3.0, 0.5, q, 0, 0, 0, l * g, q); iceL.set(i, x - 0.34 * q, 2.97, 0.5 + 0.86 * q, 0.13 * q, 0, 0, 0, 0.72 * l * g, 0.13 * q); }); iceH.done(); iceL.done();
+      snowH.position.set(0, ts ? 7 * smooth(S('tease') + 0.15, S('tease') + 0.75, t) : 0, 0); snowH.visible = snowH.position.y < 6.9;
+      const wetH = !end, big = smooth(tLeak, tLeak + 0.12, t); stain.visible = strH.visible = wetH; strH.scale.x = strH.scale.z = 1; if (wetH) { const w = 1 + 0.9 * big; strH.scale.set(w, 1, 1); strH.position.x = 0.012 * Math.sin(t * 40); }
+      if (hk) { splash(t, 0, 2.02 - 0.16 * big, -1.25, 0.8 + 0.6 * big, 1 + 0.5 * big); put(0, 0.82 + 0.02 * Math.sin(t * 23), -1.42, 1.2, -PI / 2 + 0.25 * Math.sin(t * 9), 0.1 * Math.sin(t * 17), 1 - 0.22 * big + 0.12 * hit(tLeak, t)); }
+      chunk.at(hk ? t - tLeak : -1, 0, 2.6, -1.3); q1.show(ts ? inOut(tWeird + 0.1, tNoth, t) : 0, 0.75, 5.0, 0.6, 1 + 0.06 * Math.sin(t * 9));
+      lens.visible = ts; if (ts) { const u = smooth(S('tease') + 0.6, tNoth - 0.1, t), x = lerp(-2.3, -1.3, u); put(x, 3.72 + 0.06 * Math.abs(Math.sin(t * 9)) * (u < 1 ? 1 : 0), -0.5, 1.15 * pop(S('tease') + 0.45, t), -0.25, 0.05 * Math.sin(t * 9)); lens.position.set(x + 0.75, 4.1, 0.25); lens.scale.setScalar(Math.max(0.01, pop(S('tease') + 0.5, t))); lens.rotation.z = 0.12 * Math.sin(t * 5); }
+      const ck = ts ? smooth(tNoth, tNoth + 0.1, t) : 0; chk.visible = ck > 0.01; chk.scale.setScalar(lerp(1.8, 0.85, ck));
+      const rk = end ? easeOutBack(clamp01((t - tSk) / 0.55)) : 0; rink.visible = rk > 0.01; rink.scale.set(Math.max(0.01, rk), 1, Math.max(0.01, rk)); boards.forEach((b, i) => { const k = pop(tSk + 0.35 + i * 0.07, t); b.visible = k > 0.01; b.scale.y = Math.max(0.01, k); b.position.y = 0.17 * k; }); shineR.forEach((s, i) => { s.scale.x = 0.7 + 0.3 * Math.sin(t * 3 + i * 2); });
+      if (end) { const u = clamp01((t - S('end')) / Math.max(0.5, tl.duration - S('end'))), a = tRink; if (t < a) put(-1.75, 0.02 + 0.5 * K.hop(tSk, tSk + 0.4, t), 2.7, 1.15, 0.1); else { const v = (t - a) * 1.75; put(-1.75 + Math.min(3.3, v), 0.07, 2.6 + 0.35 * Math.sin(v * 1.6), 1.15, -v * 2.6 + 0.1, 0.12 * Math.sin(v * 3)); } }
+      ctx.shake = 0; return;
     }
-    windI.done();
-    flap.visible = windK > 0.02;
-    flap.rotation.z = -(0.35 + 0.55 * Math.abs(Math.sin(t * 8))) * windK;
 
-    // ---- water running off the shingles: off the edge, curling under it, then into the gutter
-    const runOn = Math.max(tl.p('pitch', 0.45, 0.7) * (1 - tl.p('rot', 0, 0.15)), tl.p('runs', 0.0, 0.2) * (1 - tl.p('icedam', 0, 0.1)));
-    const curl = tl.on('edge') && !tl.on('drip'), intoGutter = tl.on('drip') && tl.p('drip', 0.35, 0.4) > 0;
-    const v0 = tl.on('rot') ? TOP + 0.025 : 0.085;
-    for (let i = 0; i < 40; i++) {
-      if (runOn < 0.02) { flowI.hide(i); continue; }
-      const side = (i % 2 && !tl.on('rot')) ? -1 : 1;
-      const q = (t * 0.5 + i / 40 + (i % 5) * 0.13) % 1, z = -0.15 - (i % 5) * 1.15;
-      let x, y;
-      if (q < 0.75) [x, y] = toW(lerp(0.25, L + 0.02, q / 0.75), v0, side);
-      else {
-        const k = (q - 0.75) / 0.25, [ex, ey] = toW(L + 0.03, v0, 1);
-        if (curl) [x, y] = along([[ex, ey], [ex + 0.02, ey - 0.13], [3.69, eaveY + 0.02], [3.69, eaveY - 0.29]], k);
-        else if (intoGutter) [x, y] = along([[ex, ey], [ex + 0.04, eaveY - 0.02], [3.84, eaveY - 0.27]], k);
-        else { x = ex + 0.5 * k; y = ey - 2.8 * k * k; }
-        x *= side;
-      }
-      flowI.set(i, x, y, z, runOn);
-    }
-    flowI.done();
-    const soak = tl.p('edge', 0.35, 0.9) * (1 - tl.p('drip', 0.3, 0.8));
-    fasciaMat.color.copy(mixColor('#f2eee6', '#8d7a5c', soak));
-    eaveStain.material.opacity = 0.85 * soak; eaveStain.visible = soak > 0.01;
-    dripV.forEach((m, i) => { const s = i ? 1 : -1; m.visible = dripK > 0.01; m.position.set(s * (EAVE_X + 0.1 + (1 - dripK) * 0.5), eaveY - 0.03, -D / 2 + 0.003); });
-    const gK = easeOutBack(tl.lin('drip', 0.28, 0.5));
-    gutters.forEach((g, i) => { g.visible = gK > 0; g.scale.setScalar(Math.max(0.001, gK)); g.position.set((i ? 1 : -1) * 3.84, eaveY - 0.17, 0); });
+    // ---- warm or cold
+    const fixd = smooth(tIns + 0.5, tStay + 0.6, t), cl = t >= S('cold') ? smooth(tCold, tCold + 0.6, t) : 0, w = t >= S('cold') ? 1 - cl : smooth(tWarm, tWarm + 0.8, t), at = (t >= S('cold') ? 0 : smooth(tAttic + 0.5, tWarm + 0.5, t) * (1 - 0.92 * (t >= S('fix') ? fixd : 0)));
+    warmM.opacity = 0.62 * w * (0.88 + 0.12 * Math.sin(t * 6)) * (t >= S('fix') && t < S('cold') ? 1 - 0.7 * fixd : 1); atG.opacity = 0.6 * at; atF.opacity = 0.2 * at; coldM.opacity = t >= S('edge') && t < S('fix') ? 0.6 * smooth(tNoH - 0.2, tNoH + 0.3, t) : 0.6 * cl; coldA.opacity = 0.6 * cl;
+    const hOn = t < S('melt') ? [smooth(tSneak, tSneak + 1.0, t), smooth(tSneak + 0.25, tSneak + 1.25, t)] : [0, 0]; heat.forEach((a, i) => a(hOn[i])); const bn = t >= tStay && t < S('cold') ? 1 : 0; bounce.forEach((a, i) => a(bn * smooth(tStay + 0.2 + i * 0.15, tStay + 0.95 + i * 0.15, t)));
+    const leakK = t < S('melt') ? smooth(tSneak + 0.7, tSneak + 1.3, t) : t >= S('fix') && t < tF2 ? 1 : 0; rings.forEach((r, i) => { r.visible = t < S('cold') && !(t >= S('fix') && t > (i ? tF2 : tF1)); });
+    if (leakK > 0.01) warmS.at(t, t >= tF1 && t < S('cold') ? PX : t % 2 < 1 ? LX : LX, 2.65, -0.5, { on: leakK * 0.8, rise: 0.75, spread: 0.5, size: 0.17, life: 1.2, drift: 0.5 }); else warmS.mesh.visible = false;
 
-    // ---- winter: snow, an ice dam at the cold edge, water backing up under the shingles
-    const winter = tl.p('icedam', 0.0, 0.15) * (1 - tl.p('chimney', 0.0, 0.3));
-    ctx.setNight(0.25 * winter);
-    flakes.forEach((f, i) => {
-      if (winter < 0.02) return snowI.hide(i);
-      snowI.set(i, f.x + 0.3 * Math.sin(t + f.w), 7.6 - ((t * 1.0 + f.o) % 7.4), f.z, winter);
-    });
-    snowI.done();
-    const spring = 1 - tl.p('chimney', 0.0, 0.35);
-    const snowK = tl.p('icedam', 0.0, 0.25) * spring, damK = tl.p('icedam', 0.18, 0.38) * spring, poolK = tl.p('icedam', 0.3, 0.5) * spring;
-    snow.visible = snowK > 0.01; snow.scale.y = Math.max(0.001, snowK);
-    dam.visible = damK > 0.01; dam.scale.y = Math.max(0.001, damK);
-    pool.visible = poolK > 0.01; pool.scale.y = Math.max(0.001, poolK);
-    [0.6, 0.85, 0.5, 0.75, 0.4, 0.65].forEach((len, i) => {
-      if (damK < 0.02 || gK <= 0) return icicleI.hide(i);
-      icicleI.set(i, 3.96, eaveY - 0.17, -0.15 - i * 0.65, 1, 0, 0, 0, len * damK * 0.5);
-    });
-    icicleI.done();
-    const backup = tl.p('icedam', 0.7, 0.85) * (1 - tl.p('shield', 0.4, 0.7));
-    for (let i = 0; i < 18; i++) {
-      if (backup < 0.02) { leakI.hide(i); continue; }
-      const q = (t * 0.45 + i / 18) % 1;
-      let x, y;
-      if (q < 0.4) [x, y] = toW(lerp(L - 0.62, L - 1.35, q / 0.4), Y0 + 0.006);
-      else if (q < 0.5) [x, y] = toW(L - 1.35, lerp(Y0, -0.04, (q - 0.4) / 0.1));
-      else { [x, y] = toW(L - 1.35, -0.04); y = lerp(y, CEIL + 0.02, (q - 0.5) / 0.5); }
-      leakI.set(i, x, y, 0.012, backup);
-    }
-    leakI.done();
-    for (let i = 0; i < 4; i++) {
-      if (backup < 0.3) { roomDripI.hide(i); continue; }
-      const q = (t * 0.8 + i / 4) % 1;
-      roomDripI.set(i, 2.35, lerp(WALL_TOP - 0.02, 0.16, q * q), -0.3, backup);
-    }
-    roomDripI.done();
-    stain.visible = stainFace.visible = backup > 0.02; stain.scale.set(Math.max(0.001, backup), 1, Math.max(0.001, backup)); stainFace.scale.x = Math.max(0.001, backup);
+    // ---- snow, meltwater, ice, pond
+    const eu = edge(t), th = thick(t), L = lvl(t), wt = wl(t); snowX.position.x = eu; snowX.scale.y = th; snowX.position.y = 0.25 + 0.075 * wt; meltW.visible = wt > 0.01 && t < S('cold'); meltW.position.set(LEN / 2 + Math.max(eu - 0.02, 0.02), 0.25 + 0.0375 * wt, -D / 2); meltW.scale.y = Math.max(0.01, 0.75 * wt);
+    const rn = t >= tRun && t < S('smash') && !(t >= tBed2) ? smooth(tRun, tRun + 0.5, t) : 0, stop = t < S('edge') ? 1 : t < S('pond') ? (7 - uw) / 6.95 : t < S('under') ? (7 - lerp(1.0, 1.9, smooth(tHit, tSits + 0.4, t))) / 6.95 : t < tBack ? (7 - 1.05) / 6.95 : (7 - 2.1) / 6.95; run.flow(t * 2.3, 0.02, lerp(0.99, stop, t < S('edge') ? 0 : smooth(S('edge') + 0.2, S('edge') + 0.9, t)), rn);
+    const bk = t >= S('edge') && t < S('cold') ? 1 : 0; bead.mesh.visible = bk > 0; if (bk) { for (let i = 0; i < 16; i++) { const a = tIce - 0.35 + i * 0.05, k = pop(a, t) * (1 - smooth(tPile, tUp, t)); bead.set(i, 0.06 + 0.88 * ((i * 0.618) % 1), 0.27, 0.0 - 0.1 * (i % 3), 0.085 * k); } bead.done(); }
+    ctx.shake = 0.05 * [tPile, tUp, tWall, h1, h2].reduce((q, b) => q + (t >= b && t < b + 0.3 ? 1 - (t - b) / 0.3 : 0), 0);
+    const dk = damK(t); dam.visible = dk > 0.01; const db = 1 + 0.12 * Math.max(0, hit(W('smash', 'dam'), t)); dam.scale.set(lerp(0.82, 1, clamp01(dk)) * db, Math.max(0.01, dk) * db, 1);
+    const il = icL(t), dr = t >= S('cold') ? smooth(tDropI, tDropI + 0.45, t) : 0; cones.mesh.visible = t >= tIce && dr < 1; if (cones.mesh.visible) { icX.forEach(([u, z, l, r], i) => { const p = un(u, -0.2), f = t >= S('cold') ? 0.5 * 18 * Math.max(0, t - tDropI - i * 0.03) ** 2 : 0; if (p[1] - f < -0.1) cones.hide(i); else cones.set(i, p[0], p[1] + 0.06 - f, z - 0.03, r * lerp(0.45, 1, il), 0, 0, 0, l * il, r * lerp(0.45, 1, il)); }); cones.done(); }
+    pl.constant = L + 0.008 * Math.sin(t * 8); const xe = WO + (L - 2.72 - 0.28) / m, hasP = L > 2.96 && dk > 0.5; pondM.visible = hasP; pondT.visible = hasP && xe > -1.5; if (pondT.visible) { pondT.position.set((xe - 1.55) / 2, pl.constant, -D / 2 - 0.01); pondT.scale.set(xe + 1.55, 1, D - 0.04); }
 
-    // ---- the chimney: a gap that leaks, then flashing tucked under the shingles
-    const chK = easeOutBack(tl.lin('chimney', 0.3, 0.55));
-    chimney.visible = flue.visible = chK > 0; chimney.scale.y = flue.scale.y = Math.max(0.001, chK);
-    const fK = tl.p('flashing', 0.2, 0.45), lift = (1 - fK) * 1.0;
-    [flashUpV, flashDnV, flashUpLeg, flashDnLeg].forEach(m => { m.visible = fK > 0.01; });
-    flashUpV.position.set(CH0 - 0.025, surfY(CH0, Y0) + 0.25 + lift, -0.29);
-    flashDnV.position.set(CH1 + 0.025, surfY(CH1, TOP) + 0.22 + lift, -0.29);
-    flashUpLeg.position.y = Y0 + 0.017 + lift; flashDnLeg.position.y = TOP + 0.017 + lift;
-    const gapK = tl.p('chimney', 0.72, 0.85) * (1 - tl.p('flashing', 0.4, 0.6));
-    for (let i = 0; i < 16; i++) {
-      if (gapK < 0.02) { chLeakI.hide(i); continue; }
-      const q = (t * 0.6 + (i % 8) / 8) % 1, z = -0.05 - (i % 3) * 0.2;
-      if (i < 8) { const [x, y] = toW(lerp(0.3, upS - 0.03, q), TOP + 0.025); chLeakI.set(i, x, y, z, gapK); }
-      else chLeakI.set(i, CH0 - 0.04, lerp(surfY(CH0, 0) - 0.05, CEIL + 0.02, q), 0.03, gapK);
-    }
-    chLeakI.done();
+    // ---- under the shingles, through the ceiling
+    const inU = t >= S('under') && t < S('smash'); wayIn.visible = inU && t > tSlide; if (wayIn.visible) wayIn.grow(smooth(tSlide, tSlide + 0.6, t)); const fk = inU ? smooth(tSlide + 0.55, tSlide + 0.95, t) : 0; fall.visible = fk > 0.02; if (fall.visible) fall.grow(fk); wet.visible = fk > 0.9; wet.scale.x = Math.max(0.01, smooth(tSlide + 0.9, tBed2 + 0.4, t));
+    const lf = inU ? smooth(tBack + 0.5, tSlide + 0.25, t) : 0; SH[4].position.y = 0.12 + 0.085 * lf; SH[4].rotation.z = -0.125 * lf;
+    aDown(inU && t < tBack ? smooth(tDown, tDown + 0.5, t) : 0); aUp(inU && t < tBed2 ? smooth(tBack + 0.45, tSlide + 0.45, t) : 0);
+    if (inU && t >= tBed2) { const uk = pop(tBed3, t), ty = uk > 0.5 ? 2.3 : 1.72; drips(t, 0.22, 2.5, ty, -0.85, 1, 5, 0.065); splash(t, 0.22, ty, -0.85, 0.75, 0.8); }
 
-    // ---- the attic: hot and damp, then soffit and ridge vents let it breathe
-    const hot = tl.p('attic', 0.15, 0.4) * (1 - tl.p('vent', 0.7, 1));
-    heat.material.opacity = 0.3 * hot;
-    for (let i = 0; i < 20; i++) {
-      if (hot < 0.05) { heatI.hide(i); continue; }
-      const x = -2.3 + (i / 19) * 4.6, q = (t * 0.3 + i * 0.37) % 1;
-      heatI.set(i, x, lerp(CEIL + 0.15, underY(x) + 0.02, q), 0.02, hot * Math.sin(Math.PI * q));
-    }
-    heatI.done();
-    const slotK = tl.p('vent', 0.05, 0.25), ventK = tl.p('vent', 0.35, 0.55);
-    soffitVents.forEach((m, i) => { m.visible = slotK > 0.01; m.scale.x = Math.max(0.001, slotK); m.position.set((i ? 1 : -1) * 3.32, eaveY - 0.25, 0.006); });
-    ridgeGap.visible = slotK > 0.01; ridgeGap.scale.x = Math.max(0.001, slotK); ridgeGap.position.set(0, ridgeY + 0.04, 0.006);
-    ridgeVent.visible = ventK > 0.01; ridgeVent.position.set(0, ridgeY + TOP / c + (1 - ventK) * 0.8, -D);
-    const airK = tl.p('vent', 0.6, 0.75) * (1 - tl.p('end', 0.5, 0.9));
-    const path = [[3.32, eaveY - 0.6], [3.32, eaveY - 0.22], [2.7, CEIL + 0.12], [0.4, underY(0.4)], [0, ridgeY - 0.1], [0, ridgeY + 1.1]];
-    for (let i = 0; i < 24; i++) {
-      if (airK < 0.02) { arrowI.hide(i); continue; }
-      const side = i < 12 ? 1 : -1, q = (t * 0.2 + (i % 12) / 12) % 1;
-      const [x, y, dx, dy] = along(path, q);
-      arrowI.set(i, side * x, y, 0.06, airK, 0, 0, Math.atan2(-side * dx, dy));
-      arrowI.mesh.setColorAt(i, tmpC.copy(cool).lerp(warm, clamp01((q - 0.55) / 0.25)));
-    }
-    arrowI.done(); arrowI.mesh.instanceColor.needsUpdate = true;
+    // ---- the labels and the line where the house ends
+    cold20.show(inOut(tFrz, S('edge') + 0.1, t), -0.45, 5.0, 0.3); dash.visible = t >= tPast && t < S('dam') + 0.3; dash.scale.y = Math.max(0.01, smooth(tPast, tPast + 0.35, t) * (1 - smooth(S('dam'), S('dam') + 0.3, t))); dash.position.y = 0; noHeat.show(inOut(tNoH, S('dam') + 0.05, t), -1.62, 4.1, 0.4); damT.show(inOut(tDam, S('pond') + 0.15, t), -1.3, 4.2, 0.6);
 
-    // ---- the duck: wet in bed, slides down the new shingles, lands in the gutter, sweats in the attic
-    const dk = duck.group, T = id => tl.start(id);
-    duck.tint('#ffd21f', 0);
-    dk.visible = true;
-    if (t < T('runs') + 0.3) {
-      const wetD = tl.p('hook', 0.38, 0.55) * (1 - tl.p('pitch', 0.2, 0.8));
-      dk.scale.setScalar(0.5 * (1 - clamp01((t - T('runs')) / 0.3)));
-      dk.position.set(1.45, 0.71, -1.5);
-      dk.rotation.set(0, -0.5, 0.06 * Math.sin(t * 28) * wetD + 0.3 * tl.p('pitch', 0.3, 0.6) * (1 - tl.p('rot', 0, 0.3)));
-      duck.tint('#6fa8ff', 0.5 * wetD);
-      dk.visible = dk.scale.x > 0.001;
-    } else if (t < tl.at('drip', 0.5)) {
-      const slide = tl.lin('runs', 0.15, 0.6), fly = tl.lin('runs', 0.6, 0.85);
-      dk.scale.setScalar(0.45 * easeOutBack(clamp01((t - T('runs') - 0.3) / 0.35)));
-      if (fly <= 0) {
-        const [x, y] = toW(lerp(0.4, L + 0.05, slide * slide), TOP);
-        dk.position.set(x, y, -1.0); dk.rotation.set(0, 0, -th);
-      } else {
-        const [x, y] = toW(L + 0.05, TOP);
-        dk.position.set(x + 1.6 * fly, y + 0.3 * fly - 3.2 * fly * fly, -1.0); dk.rotation.set(0, 0, -th - 3 * fly);
-        dk.visible = fly < 1;
-      }
-    } else if (t < T('attic')) {
-      const k = easeOutBack(tl.lin('drip', 0.5, 0.7));
-      dk.visible = k > 0; dk.scale.setScalar(0.3 * Math.max(0.001, k));
-      dk.position.set(3.84, eaveY - 0.27 + 0.015 * Math.sin(t * 3), -0.8); dk.rotation.set(0, -0.7, 0.05 * Math.sin(t * 2));
-      duck.tint('#cdeeff', 0.65 * winter);
-    } else if (t < T('end')) {
-      const k = easeOutBack(tl.lin('attic', 0.0, 0.12));
-      dk.visible = k > 0; dk.scale.setScalar(0.5 * Math.max(0.001, k));
-      dk.position.set(0.75, CEIL, -1.1); dk.rotation.set(0, -0.6, 0.04 * Math.sin(t * 5) * hot);
-      duck.tint('#ff6a4a', 0.55 * hot);
-    } else {
-      const k = easeOutBack(tl.lin('end', 0.0, 0.25));
-      dk.visible = k > 0; dk.scale.setScalar(0.6 * Math.max(0.001, k));
-      dk.position.set(0, ridgeY + 0.26 + 0.12 * Math.abs(Math.sin(t * 4)) * tl.p('end', 0.3, 0.4), -1.2); dk.rotation.set(0, -0.5, 0);
-    }
+    // ---- the hammer
+    const sm = t >= S('smash') && t < S('fix'), broke = sm && t >= h2; SH[2].visible = SH[3].visible = !broke; bits.forEach((b, i) => { b.visible = broke; b.rotation.z = [0.4, -0.5, 0.9][i] + 0.35 * hit(tBrk + i * 0.05, t); }); ham.visible = sm; if (sm) { const sw = (a, q) => (q < a ? smooth(a - 0.16, a, q) : 1 - smooth(a + 0.12, a + 0.4, q)), k = Math.max(sw(h1, t), sw(h2, t)); ham.position.set(-0.72, 3.98 + 0.05 * k, 0.05); ham.rotation.z = lerp(-1.25, 0.16, k); const d = t - W('smash', 'now') + 0.15; if (d > 0) { ham.position.x -= 0.1 * Math.min(1, d * 4); ham.position.y -= 7 * d * d; ham.rotation.z -= 3 * d; } ham.visible = d < 0.8; }
+    chip.at(sm ? t - h1 : -1, -1.75, 3.6, 0.1); chip2.at(sm ? t - h2 : -1, -1.75, 3.6, 0.1); shard.at(sm ? t - h2 : -1, -0.95, 3.35, 0.1); const xk = sm ? smooth(tNo, tNo + 0.1, t) * (t < tBrk + 0.6 ? 1 : 0) : 0; xNo.visible = xk > 0.01 && t < W('smash', 'now') - 0.1; xNo.scale.setScalar(lerp(2.2, 1, xk));
+
+    // ---- the fix
+    foam.forEach((g, i) => { const k = t >= S('fix') ? pop(i ? tF2 : tF1, t) : 0; g.visible = k > 0.01; g.scale.setScalar(Math.max(0.01, k)); }); const ik = t >= S('cold') ? 1 : t >= S('fix') ? smooth(tIns, tIns + 1.15, t) : 0, ix = lerp(-0.45, 5.2, ik); ins.visible = insF.visible = ik > 0.005; pI.constant = ix; const rr = lerp(1, 0.45, ik); roll.visible = curl.visible = ik > 0.005 && ik < 0.99; const ry = Math.max(3.0, 2.62 + 0.4 * rr + 0.25); roll.position.set(ix, ry, -D / 2); roll.scale.set(rr, 1, rr); curl.position.set(ix, ry, 0.02); curl.scale.setScalar(rr); curl.rotation.z = -ix * 2.6;
+
+    // ---- the duck
+    ring.visible = umb.visible = false;
+    if (t >= tPond && t < S('under')) { const f = clamp01((t - tPond) / 0.4), y = lerp(6.4, L - 0.02, f * f) + (f >= 1 ? 0.035 * Math.sin(t * 5) + 0.12 * hit(tPond + 0.4, t) : 0); put(-0.72, y - 0.16, -0.55, 0.78, PI - 0.5 + 0.5 * Math.sin(t * 1.4), 0.07 * Math.sin(t * 4)); ring.visible = true; ring.position.set(-0.72, y, -0.55); ring.scale.setScalar(0.92); }
+    else if (sm) { const k = Math.max(0, Math.sin((t - h1) * 6)); const lo = smooth(W('smash', 'got'), W('smash', 'dam'), t); put(-0.38, 3.34, -0.35, 0.95, PI + 0.35, 0.1 * k * (1 - lo) + 0.3 * lo + 0.08 * hit(h1, t) + 0.08 * hit(h2, t) + 0.1 * hit(tBrk, t)); }
+    else if (t >= S('pond') && t < tPond || t >= S('under') && t < tBed2 || t >= S('melt') && t < S('pond')) put(0, -50, 0, 0);
+    else { const wetD = inU && t >= tBed2, uk = wetD ? pop(tBed3, t) : 0, cold = t < S('melt') || wetD; put(0.22, 0.74, -0.95, 0.98, -0.45 + (wetD && uk < 0.5 ? 0.3 * Math.sin(t * 20) : 0.05 * Math.sin(t * 2)), cold ? 0.05 * Math.sin(t * 15) : 0.04 * Math.sin(t * 2.4)); if (uk > 0.02) { umb.visible = true; umb.position.set(0.24, 1.88, -0.72); umb.scale.setScalar(uk); umb.rotation.z = 0.06 * Math.sin(t * 5); } }
+    plop.at(t >= tPond && t < S('under') ? t - tPond - 0.4 : -1, -0.72, 3.4, -0.4);
   };
 }
