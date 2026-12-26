@@ -145,17 +145,17 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 023-fireworks: How a firework makes a shape
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/f14ac01d-1884-4847-b8e7-03678c131e96.mp4
-- Caption: `How does a firework know what shape to make? 🎆 Inside a firework: the gunpowder under it, the slow fuse, and the trick that puts a heart in the sky. What shape would you make? #howitsbuilt #fireworks #newyearseve #howitworks #learnontiktok`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/aa05ba7f-ef2f-4117-8312-a2013e92f3ce.mp4
+- Caption: `How does a firework know what shape to make? 🎆 Inside a firework: the gunpowder under it, the slow fuse, and the trick that puts a heart in the sky. What shape would you make? Next: why ice rinks need hot water. #howitsbuilt #fireworks #newyearseve #howitworks #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
-- Instagram caption: `How does a firework know what shape to make? 🎆 Inside a firework: the gunpowder under it, the slow fuse, and the trick that puts a heart in the sky. What shape would you make? #howitsbuilt #fireworks #newyearseve #howitworks #science`
+- Instagram caption: `How does a firework know what shape to make? 🎆 Inside a firework: the gunpowder under it, the slow fuse, and the trick that puts a heart in the sky. What shape would you make? Next: why ice rinks need hot water. #howitsbuilt #fireworks #newyearseve #howitworks #science`
 
 ## 024-balldrop: Why we drop a ball on New Year's Eve
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/119e1aee-7559-4454-8c1b-4639b8bd1282.mp4
-- Caption: `Why do we drop a ball on New Year's Eve? 🎉 The Times Square ball drop only exists because fireworks got banned. But why a ball? Would you stand there all night to see it? #howitsbuilt #newyearseve #timessquare #balldrop #learnontiktok`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/43f58549-5db8-4b8c-8633-2243522521a0.mp4
+- Caption: `Why do we drop a ball on New Year's Eve? 🎉 The Times Square ball drop only exists because fireworks got banned. But why a ball? Would you stand there all night to see it? Next: how fireworks make shapes. #howitsbuilt #newyearseve #timessquare #balldrop #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
-- Instagram caption: `Why do we drop a ball on New Year's Eve? 🎉 The Times Square ball drop only exists because fireworks got banned. But why a ball? Would you stand there all night to see it? #howitsbuilt #newyearseve #timessquare #balldrop #nyc`
+- Instagram caption: `Why do we drop a ball on New Year's Eve? 🎉 The Times Square ball drop only exists because fireworks got banned. But why a ball? Would you stand there all night to see it? Next: how fireworks make shapes. #howitsbuilt #newyearseve #timessquare #balldrop #nyc`
 
 ## 025-bridge: How a bridge is built in the middle of a river
 
@@ -178,9 +178,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 028-titanic: Why the Titanic really sank
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/127c53f5-9ca8-4469-bcae-7f34bd497f7b.mp4
-- Caption: `How did a hole this small sink the Titanic? 🚢 The ship was built to float with four rooms flooded. So what went wrong? #howitsbuilt #titanic #history #engineering #learnontiktok`
-- Instagram caption: `How did a hole this small sink the Titanic? 🚢 The ship was built to float with four rooms flooded. So what went wrong? #howitsbuilt #titanic #history #engineering #ships`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/41f8cc72-8d70-41da-aece-d9c29bc66bd2.mp4
+- Caption: `How did a hole this small sink the Titanic? 🚢 The ship was built to float with four rooms flooded. So what went wrong? Next: what your toilet is hiding. #howitsbuilt #titanic #history #engineering #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `How did a hole this small sink the Titanic? 🚢 The ship was built to float with four rooms flooded. So what went wrong? Next: what your toilet is hiding. #howitsbuilt #titanic #history #engineering #ships`
 
 ## 029-airplanetoilet: Can a plane toilet suck you in?
 

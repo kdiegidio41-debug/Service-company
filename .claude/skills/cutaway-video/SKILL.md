@@ -191,7 +191,8 @@ render with `--resume 1` and run `mux.sh` again. Never edit a scene while it's r
 4. **Learn from every post, every day.** All of it goes into `channel/scoreboard.json`:
    - **Instagram** (free, with the numbers that matter most): Supermetrics `data_query`, `ds_id` IGI, `ds_accounts` 17841442493313153, fields `timestamp,media_permalink,media_views,media_reach,
      media_reel_avg_watch_time,media_reels_skip_rate,media_like_count,media_comments_count,media_shares,media_saved`, `date_range_type` last_7_days_inc, settings `{"report_type": "AccountMediaVideo"}`, timezone
-     America/New_York, compress true. Followers: fields `username,followers_count`. The free allowance starts over at about 7 PM ET. No paid plan.
+     America/New_York, compress true. Followers: fields `username,followers_count`. The free allowance starts over at about 7 PM ET. No paid plan. Profile visits
+     and follows per post come back empty for Reels, so don't spend the allowance on them: followers per 1,000 people reached is the measure.
    - **TikTok:** Buffer `list_posts` with `includeMetrics`, after about 3:40 PM ET. It has no skip rate, only views and average watch time.
    - Enter them with `python3 channel/tools/score.py add <id> <instagram|tiktok> "<posted>" views=… skip=… watch=…`, and followers with `score.py followers instagram=… tiktok=…`.
      Then run it with nothing behind it, and read the table and the comparisons.

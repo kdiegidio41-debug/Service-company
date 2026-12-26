@@ -30,9 +30,9 @@ Every video uses voice 3 (set in `tools/voice.py`), a script that holds the answ
 | 007-pond (home) | 2026-12-27 | 2 | 6b29ad00cc5be11480f77a09 | 6b29ad4e14f5e292b14e773a | 55e3bf71 |
 | 002-septic (home) | 2026-12-28 | 1 | 6b2efa589150bd720a71227d | 6b2efa582b0a87107403bf22 | 66c48d86 |
 | 025-bridge | 2026-12-28 | 2 | 6b29acfe14f5e292b14e5097 | 6b29ad4da5fa4d02e3a8ce57 | c4053d89 |
-| 028-titanic | 2026-12-29 | 1 | 6b2c8c30a67e7d5caa68e0dc | 6b2c8c3019ced2050a8aa368 | 127c53f5 |
-| 024-balldrop | 2026-12-30 | 2 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | 119e1aee |
-| 023-fireworks | 2026-12-31 | 1 | 6b29ad29cb590a9c24eb2f63 | 6b29ad51d0a54c3fadb3dc71 | f14ac01d |
+| 028-titanic | 2026-12-29 | 1 | 6b2c8c30a67e7d5caa68e0dc | 6b2c8c3019ced2050a8aa368 | 41f8cc72 |
+| 024-balldrop | 2026-12-30 | 2 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | 43f58549 |
+| 023-fireworks | 2026-12-31 | 1 | 6b29ad29cb590a9c24eb2f63 | 6b29ad51d0a54c3fadb3dc71 | aa05ba7f |
 
 ## The plan for the coming days
 
