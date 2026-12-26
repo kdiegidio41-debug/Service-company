@@ -55,6 +55,12 @@
     ]},
     {"id": "021-firesprinklers", "on": "instagram", "posted": "2026-12-25 18:06", "checks": [
       {"at": "2026-12-25 19:46", "views": 1792, "reach": 1290, "skip": 33.9, "watch": 19, "likes": 8, "comments": 0, "shares": 0, "saves": 0}
+    ]},
+    {"id": "021-firesprinklers", "on": "tiktok", "posted": "2026-12-25 16:04", "checks": [
+      {"at": "2026-12-25 21:47", "views": 287, "watch": 18.71, "likes": 15, "comments": 0, "shares": 0}
+    ]},
+    {"id": "003-basement", "on": "tiktok", "posted": "2026-12-25 19:04", "checks": [
+      {"at": "2026-12-25 21:47", "views": 160, "watch": 13.23, "likes": 2, "comments": 0, "shares": 0}
     ]}
   ],
   "followers": [

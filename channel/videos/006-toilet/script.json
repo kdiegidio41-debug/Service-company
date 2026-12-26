@@ -7,57 +7,16 @@
  "caption": "Your toilet is hiding something 🚽 Dump in a bucket of water and it flushes itself, no handle. So what's doing the work? Does yours ever run all night? Next: why big icicles mean trouble. #howitsbuilt #toilet #plumbing #homeowner #learnontiktok",
  "captionIG": "Your toilet is hiding something 🚽 Dump in a bucket of water and it flushes itself, no handle. So what's doing the work? Does yours ever run all night? Next: why big icicles mean trouble. #howitsbuilt #toilet #plumbing #homeowner #diy",
  "lines": [
-  {
-   "beat": "hook",
-   "text": "If you dump a bucket of water in your toilet, it flushes itself."
-  },
-  {
-   "beat": "tease",
-   "text": "Nobody touched the handle, and there's no motor, so what just sucked it all down?"
-  },
-  {
-   "beat": "hole",
-   "text": "Well, if your toilet was just a bowl with a hole, your whole house would smell like the *sewer*."
-  },
-  {
-   "beat": "trap",
-   "text": "So the pipe bends up and over, and the water that stays in that bend blocks the smell."
-  },
-  {
-   "beat": "stuck",
-   "text": "But now nothing can get out either."
-  },
-  {
-   "beat": "cup",
-   "text": "Pour in one cup, and it just trickles over the top, and everything else stays right there, looking at you."
-  },
-  {
-   "beat": "rush",
-   "text": "But pour in a whole *bucket*, fast, and it fills the entire bend and pushes out the air,"
-  },
-  {
-   "beat": "siphon",
-   "text": "and now the water falling down the back *pulls* the rest over the top behind it. That's a *siphon*, and it sucks the bowl dry."
-  },
-  {
-   "beat": "gurgle",
-   "text": "It only stops when it swallows some air, and that's the gurgle you hear."
-  },
-  {
-   "beat": "tank",
-   "text": "But the pipe in your wall is way too slow to do that, so the *tank* saves up a bucket's worth, and the handle lets it go all at once."
-  },
-  {
-   "beat": "run",
-   "text": "And if yours never stops running, it's usually the *flapper*, the rubber plug at the bottom."
-  },
-  {
-   "beat": "dye",
-   "text": "Put food coloring in the tank, wait ten minutes, and if the bowl turns pink, it's leaking."
-  },
-  {
-   "beat": "end",
-   "text": "So that's your *toilet*. Next, why big *icicles* mean your roof's in trouble."
-  }
+  {"beat": "hook", "text": "If you dump a bucket of water in your toilet, it flushes itself."},
+  {"beat": "tease", "text": "Nobody touched the handle, and there's no motor, so what just sucked it all down?"},
+  {"beat": "hole", "text": "Well, if it was just a bowl with a hole, your whole house would smell like the *sewer*."},
+  {"beat": "trap", "text": "So the pipe bends up and over, and the water sitting in that bend blocks the smell."},
+  {"beat": "stuck", "text": "But now nothing can get out either."},
+  {"beat": "cup", "text": "Pour in one cup, and it just trickles over the top, and everything else stays right there, looking at you."},
+  {"beat": "rush", "text": "But pour in a whole *bucket*, fast, and it fills the entire bend,"},
+  {"beat": "siphon", "text": "and the water falling down the back *pulls* the rest over behind it. That's a *siphon*, and it sucks the bowl dry."},
+  {"beat": "tank", "text": "Now, the pipe in your wall is way too slow for that, so the *tank* saves up a bucket's worth, and the handle drops it all at once."},
+  {"beat": "dye", "text": "And if yours never stops running, put food coloring in the tank and wait. If the bowl turns *pink*, it's leaking."},
+  {"beat": "end", "text": "Next, why big *icicles* mean your roof's in trouble."}
  ]
 }

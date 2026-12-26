@@ -39,10 +39,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 006-toilet: How a toilet flushes
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/e06bbb3f-80ce-45a5-a73c-10d74dc6d4e5.mp4
-- Caption: `Your toilet is secretly a siphon 🚽 How a toilet flushes, from the tank to the vent pipe. What should we explain next? #howitsbuilt #toilet #plumbing #howitworks #learnontiktok`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/44678329-7a63-40a6-b120-ccb33eccdd0c.mp4
+- Caption: `Your toilet is hiding something 🚽 Dump in a bucket of water and it flushes itself, no handle. So what's doing the work? Does yours ever run all night? Next: why big icicles mean trouble. #howitsbuilt #toilet #plumbing #homeowner #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
-- Instagram caption: `Your toilet is secretly a siphon 🚽 How a toilet flushes, from the tank to the vent pipe. What should we explain next? #howitsbuilt #toilet #plumbing #howitworks #diy`
+- Instagram caption: `Your toilet is hiding something 🚽 Dump in a bucket of water and it flushes itself, no handle. So what's doing the work? Does yours ever run all night? Next: why big icicles mean trouble. #howitsbuilt #toilet #plumbing #homeowner #diy`
 
 ## 007-pond: How a backyard pond is built
 

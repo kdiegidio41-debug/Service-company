@@ -46,7 +46,8 @@ sign the system is failing. Soften or cut what two sources don't agree on. A wro
 
 Copy `videos/003-basement/script.json` for a home build and `videos/030-antcolony/script.json` for the rest, and follow the format:
 
-- **Home build: 200 to 225 words, 50 to 58 seconds. Anything else: 105 to 150 words, 30 to 40 seconds.** Length hasn't decided anything so far: people watched the 54-second chimney for 25
+- **Home build: 180 to 195 words, 45 to 49 seconds, as a test from the toilet (Dec 29, 2026) on; before that 200 to 225 words.** The basement (58 s) held TikTok viewers for only 13 seconds. Compare the share watched on Jan 6
+  and keep the better length. **Anything else: 105 to 150 words, 30 to 40 seconds.** Length hasn't decided anything so far: people watched the 54-second chimney for 25
   seconds and the 35-second claw machine for 5. Leave `voice`, `speed` and `gap` out: the channel's voice is set once, at the top of `tools/voice.py`.
 - **`hook`: the headline on screen for the first 3 seconds, on two lines at most** (about 16 characters fit on a line). One `*word*` turns yellow. It's what a muted viewer decides on: "Why fireplace smoke
   goes *UP*", "Why isn't your basement *a pool?*". Both three-line headlines did badly, and a third line covers the picture. Look at the first still: wide words wrap sooner than you think.

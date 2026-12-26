@@ -25,15 +25,15 @@
   },
   {
    "beat": "edge",
-   "text": "But the edge of your roof hangs out past the house, where there's no heat, so there it freezes again."
+   "text": "But the edge hangs out past the house, where there's no heat, so there it freezes again."
   },
   {
    "beat": "dam",
-   "text": "And it keeps piling up, until it's a wall. That's an *ice dam*."
+   "text": "And it keeps piling up until it's a wall. That's an *ice dam*."
   },
   {
    "beat": "pond",
-   "text": "Now the next water hits that wall and just sits there, like a little pond on your roof."
+   "text": "Now the next water hits that wall and just sits there, like a pond on your roof."
   },
   {
    "beat": "under",
@@ -41,23 +41,19 @@
   },
   {
    "beat": "smash",
-   "text": "So you grab a hammer, right? No, now you've got a dam and broken shingles."
-  },
-  {
-   "beat": "rake",
-   "text": "What helps today is a *roof rake*: you pull the snow down from the ground, so there's nothing left to melt."
+   "text": "So you grab a hammer, right? No. Now you've got a dam and broken shingles."
   },
   {
    "beat": "fix",
-   "text": "But the real fix is in the attic. Seal the holes around the lights and pipes, pile on insulation, and the heat stays in your rooms."
+   "text": "The real fix is in the attic. Seal the holes around the lights and pipes, pile on insulation, and the heat stays in your rooms."
   },
   {
    "beat": "cold",
-   "text": "Then the whole roof stays cold, the snow just sits there, and the big icicles stop."
+   "text": "Then the roof stays cold, the snow just sits there, and the big icicles stop."
   },
   {
    "beat": "end",
-   "text": "So that's your *roof*. Next, how to turn all that cold into a skating *rink*."
+   "text": "Next, how to turn all that cold into a skating *rink*."
   }
  ]
 }

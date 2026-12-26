@@ -23,7 +23,7 @@ Every video uses voice 3 (set in `tools/voice.py`), a script that holds the answ
 | 022-clawmachine | 2026-12-24 (sent) | 1 | 6b29acf7a5fa4d02e3a8bbbb | 6b29ad4514f5e292b14e7137 | voice 1 (e9a43909) |
 | 013-chimney | 2026-12-24 (sent) | 2 | 6b2ac45b203a5e256673c04e | 6b2ac45c411dac8c342e99b8 | voice 1 (54c9994b) |
 | 021-firesprinklers | 2026-12-25 (sent) | 1 | 6b29acfccc5be11480f779da | 6b29ad4ba5fa4d02e3a8cd29 | 277a6ea2 |
-| 003-basement (home) | 2026-12-25 (TikTok sent) | 2 | 6b29acf80c4260396de01b3c | 6b29ad4914f5e292b14e71be | ff70309e |
+| 003-basement (home) | 2026-12-25 (sent) | 2 | 6b29acf80c4260396de01b3c | 6b29ad4914f5e292b14e71be | ff70309e |
 | 005-foundation (home) | 2026-12-26 | 1 | 6b2c8c102880381f192e2a6d | 6b2c8c1103970872cc97c5bb | d6e889bb |
 | 029-airplanetoilet | 2026-12-26 | 2 | 6b2df2229150bd720a1a3beb | 6b2df2229150bd720a1a3bff | cdfb501e |
 | 030-antcolony | 2026-12-27 | 1 | 6b2df2231190b2fe8471a9c5 | 6b2df2246a8dfd2bf7a0c284 | 6322ecbd |
@@ -31,6 +31,7 @@ Every video uses voice 3 (set in `tools/voice.py`), a script that holds the answ
 | 002-septic (home) | 2026-12-28 | 1 | 6b2efa589150bd720a71227d | 6b2efa582b0a87107403bf22 | 66c48d86 |
 | 025-bridge | 2026-12-28 | 2 | 6b29acfe14f5e292b14e5097 | 6b29ad4da5fa4d02e3a8ce57 | c4053d89 |
 | 028-titanic | 2026-12-29 | 1 | 6b2c8c30a67e7d5caa68e0dc | 6b2c8c3019ced2050a8aa368 | 41f8cc72 |
+| 006-toilet (home) | 2026-12-29 | 2 | 6b2f49b86a8dfd2bf711cbc4 | 6b2f49b9b240e18b87caeb85 | 44678329 |
 | 024-balldrop | 2026-12-30 | 2 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | 43f58549 |
 | 023-fireworks | 2026-12-31 | 1 | 6b29ad29cb590a9c24eb2f63 | 6b29ad51d0a54c3fadb3dc71 | aa05ba7f |
 
@@ -45,8 +46,8 @@ in its caption, so **swapping two slots means changing the card and the caption 
 | Sat Dec 26 | **foundation** | plane toilet | |
 | Sun Dec 27 | ant nest | **pond** | |
 | Mon Dec 28 | **septic** | bridge | |
-| Tue Dec 29 | Titanic (daylight opening since Dec 25) | **toilet** (006) | build it: the script is new and fact-checked, the picture plan is in `videos/006-toilet/plan.md` |
-| Wed Dec 30 | **roof and ice dams** (008) | ball drop (sunset opening) | build it: script and `videos/008-roof/plan.md` are ready |
+| Tue Dec 29 | Titanic (daylight opening since Dec 25) | **toilet** (006), 47 s: the first shorter home build | |
+| Wed Dec 30 | **roof and ice dams** (008), about 48 s | ball drop (sunset opening) | queue it once Saturday's posts are out (10 a channel) |
 | Thu Dec 31 | fireworks (opens on the cut-open shell) | **ice rink** (016) | build it: script and `videos/016-icerink/plan.md` are ready |
 | Fri Jan 1 | **deck** (011), promised as "why decks fall off houses" | elevator (020) | deck: script and video. Elevator: a new first frame |
 | Sat Jan 2 on | next home build in `topics.md` | igloo (027), gas pump (026), then the second list | igloo and gas pump: a new first frame each |
