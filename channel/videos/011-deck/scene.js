@@ -1,355 +1,174 @@
-// 011 - How a deck is built. A side cutaway at z = 0 through the house wall and the deck:
-// ledger bolted to the rim joist, flashing, footings below the frost line, post bases, beam,
-// joists in hangers, deck boards (seen end-on) and the railing. The deck runs back along -z.
+// 011 - Why decks fall off houses. One house and its deck cut open at z = 0, seen from the side: the wall on the left with the ledger on it, the posts on the right.
+// DK is everything that moves with the deck (it turns around a point), PG the posts. Ledger, nails and bolt are about twice life size so they read on a phone. Keyed to script.json.
 import {
-  THREE, lerp, clamp01, rng, easeOutBack, easeOutBounce, mixColor, makeDuck, makeLabel, instanced, shapeOf,
+  THREE, lerp, clamp01, smooth, rng, shapeOf, makeDuck, instanced, easeOutBack, mixColor,
 } from '../../engine/engine.js';
+import { makeKit } from '../../engine/kit.js';
 
 export function build(ctx) {
-  const { scene, tl, lib } = ctx;
-  const R = rng(1111);
-  const add = (m, cast = false, recv = true) => { m.castShadow = cast; m.receiveShadow = recv; scene.add(m); return m; };
-  const basic = o => new THREE.MeshBasicMaterial(o);
-  const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-  const flat = (pts, mat, z, parent = scene) => { const m = new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(pts)), mat); m.position.z = z; parent.add(m); return m; };
-  // a box given by its x/y/z extents
-  const slab = (x0, x1, y0, y1, z0, z1, mat, parent = scene, cast = true) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z0 - z1), mat);
-    m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m;
-  };
-  const ribbon = (P, w) => {
-    const L = [], Rr = [];
-    for (let i = 0; i < P.length; i++) {
-      const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)];
-      const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l;
-      L.push([P[i][0] + nx * w / 2, P[i][1] + ny * w / 2]); Rr.push([P[i][0] - nx * w / 2, P[i][1] - ny * w / 2]);
-    }
-    return [...L, ...Rr.reverse()];
-  };
+  const { scene, tl, lib } = ctx, K = makeKit(ctx), W = K.word, basic = K.basic, PI = Math.PI, S = b => tl.start(b), E = b => tl.end(b);
+  ctx.camera.near = 0.5;
+  scene.background = new THREE.Color('#9fd8f7');
+  const V = p => new THREE.Vector3(p[0], p[1], p[2] ?? 0);
+  const keys = ks => t => { if (t <= ks[0][0]) return ks[0][1]; for (let i = 1; i < ks.length; i++) if (t < ks[i][0]) return lerp(ks[i - 1][1], ks[i][1], smooth(ks[i - 1][0], ks[i][0], t)); return ks[ks.length - 1][1]; };
+  const inOut = (a, b, t) => smooth(a, a + 0.18, t) * (1 - smooth(b - 0.14, b, t)), pop = (a, t) => (t < a ? 0 : easeOutBack(clamp01((t - a) / 0.32))), hit = (a, t) => (t < a ? 0 : Math.exp(-(t - a) * 9) * Math.sin((t - a) * 32));
 
-  const D = 7, HOUSE_D = 14;
-  const WALL = 2.93;                                   // outside face of the siding
-  const LED0 = 2.905, LED1 = 2.965, LY0 = 2.04, LY1 = 2.42;  // ledger
-  const JT = 2.42, JB = 2.12, BY0 = 1.74;               // joist top/bottom, beam bottom
-  const BX0 = -1.02, BX1 = -0.895, RX0 = -1.12, RX1 = -1.06;
-  const PX0 = -1.07, PX1 = -0.84, FX0 = -1.2, FX1 = -0.7, FTOP = 0.12, FBOT = -1.95, FROST = -1.6;
-  const DECK = 2.48, RAIL = DECK + 1.5;
-  const postZ = [0, -3.0, -6.0];
+  // =============== when things happen ===============
+  const tRip = 0.5, tCrash = 0.92, tFine = W('tease', 'totally') - 0.05;
+  const tOne = W('ledger', 'one') - 0.1, tHold = W('ledger', 'holds') - 0.1, tName = W('ledger', 'ledger') - 0.1;
+  const tGreat = W('nails', 'great') - 0.1, tPull = W('nails', 'pulls') - 0.1, tSlide = W('nails', 'slide') - 0.1, tOut = W('nails', 'out') - 0.05;
+  const tBolt = W('bolts', 'bolts') - 0.35, tFrame = W('bolts', 'frame') - 0.12, tBehind = W('rain', 'behind') - 0.25, tRot = W('rain', 'rots') - 0.1, tSee = W('rain', 'see');
+  const tTuck = W('flash', 'tuck') - 0.1, tStrip = W('flash', 'metal') - 0.05, tRuns = W('flash', 'runs') - 0.3;
+  const tWin = W('frost', 'winter') - 0.15, tFrz = W('frost', 'freezes') - 0.15, tSwell = W('frost', 'swells') - 0.1, tShove = W('frost', 'shove') - 0.1, tAir = W('frost', 'air');
+  const tDig = W('footing', 'dig') - 0.1, tPour = W('footing', 'pour') - 0.1, tLook = W('check', 'look') - 0.2, tNail = W('check', 'nails') - 0.1, tHow = W('check', 'thats') - 0.12, END = tl.duration;
 
-  // ---------------- yard, soil and sky ----------------
-  const sky = new THREE.Mesh(new THREE.PlaneGeometry(260, 110), basic({ map: lib.tex.skyDay, fog: false, depthWrite: false }));
-  sky.position.set(0, 26, -90); scene.add(sky);
-  const grassTex = lib.tex.grass.clone(); grassTex.repeat.set(1 / 4, 1 / 4); grassTex.needsUpdate = true;
-  add(new THREE.Mesh(new THREE.PlaneGeometry(17, 42).rotateX(-Math.PI / 2), lib.std({ map: grassTex })), false, true).position.set(WALL - 8.5, 0, -19);
-  flat(rect(-14, -3.2, 3.0, 0), lib.soil(), 0);
-  flat(rect(-14, -0.08, 3.0, 0), lib.mat.grassDark, 0.001);
-  flat(rect(-14, -3.25, 3.0, -3.2), basic({ color: '#e8dcc8' }), 0.001);
-  const fence = add(new THREE.Mesh(new THREE.BoxGeometry(40, 1.6, 0.12), lib.std({ map: lib.tex.planks.clone() })), true, true);
-  fence.material.map.repeat.set(40 / 3.2, 1); fence.material.map.needsUpdate = true; fence.position.set(-6, 0.8, -16);
-  [[-7, -11, 1.3], [-11, -20, 1.5], [-3, -24, 1.6]].forEach(([x, z, s]) => {
-    const g = new THREE.Group();
-    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * s, 0.26 * s, 3.2 * s, 8), lib.mat.bark); tr.position.y = 1.6 * s; g.add(tr);
-    for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry((0.85 + R() * 0.6) * s, 1), i % 2 ? lib.mat.leafA : lib.mat.leafB); b.position.set((R() - 0.5) * 2 * s, (3.1 + R() * 1.5) * s, (R() - 0.5) * 2 * s); g.add(b); }
-    g.position.set(x, 0, z); scene.add(g);
-  });
+  // =============== shared looks ===============
+  const wood = '#e0a866', dark = '#b97f45', dropM = basic({ color: '#4fb4ff', toneMapped: false }), red = basic({ color: '#ff3b30', toneMapped: false }), yel = basic({ color: '#ffd91f', toneMapped: false }), blu = basic({ color: '#2f8dff', toneMapped: false });
+  const slab = (pts, d, z, mat, parent) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf(pts), { depth: d, bevelEnabled: false }), mat); m.position.z = z; m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+  const arrow = (pts, r, m, parent) => { const g = K.group(0, 0, 0, parent), c = new THREE.CatmullRomCurve3(pts.map(V), false, 'catmullrom', 0.5), b = K.tube(pts, r, m, g, { segs: 60 }), h = new THREE.Mesh(new THREE.ConeGeometry(r * 2.7, r * 4.6, 20), m); b.castShadow = false; g.add(h); g.visible = false; return k => { g.visible = k > 0.03; if (!g.visible) return; const u = clamp01(k), p = c.getPointAt(u), q = c.getTangentAt(u); b.grow(u); h.position.copy(p); h.rotation.z = Math.atan2(q.y, q.x) - PI / 2; }; };
+  const check = (size, parent) => { const g = K.group(0, 0, 0, parent), pts = [[-0.72, 0.05], [-0.45, 0.32], [-0.12, -0.02], [0.62, 0.78], [0.9, 0.5], [-0.12, -0.58]], m = (c, k, z) => { const a = K.flat(pts.map(p => [p[0] * k, p[1] * k]), basic({ color: c, toneMapped: false, depthTest: false, transparent: true }), 0, 0, z, g); a.renderOrder = 11 + (z > 0 ? 1 : 0); }; m('#ffffff', 1.22, 0); m('#22c55e', 1, 0.01); g.userData.size = size; return g; };
 
-  // ---------------- the house wall, in section ----------------
-  const conc = lib.std({ color: '#b3aea6', roughness: 0.9 });
-  const wood = lib.std({ color: '#d9b27a' }), woodEnd = basic({ color: '#c08f52' });
-  const sidTex = lib.tex.siding.clone(); sidTex.repeat.set(HOUSE_D / 2, 2); sidTex.needsUpdate = true;
-  slab(3.0, 3.6, -1.9, 2.0, 0, -HOUSE_D, conc);
-  slab(WALL, 3.21, 2.62, 6.2, 0, -HOUSE_D, lib.std({ map: sidTex }));
-  const lowSiding = slab(WALL, 2.97, 2.05, 2.62, 0, -HOUSE_D, lib.std({ map: sidTex }));
-  slab(2.965, 3.06, 2.05, 2.62, 0, -HOUSE_D, lib.std({ color: '#cdb48a' }));
-  slab(2.6, 3.4, 6.2, 6.45, 0.3, -HOUSE_D, lib.std({ color: '#5b4c44' }));
-  const doorZ0 = -1.6, doorZ1 = -3.6;
-  slab(2.9, WALL, 2.52, 5.7, doorZ0, doorZ1, lib.mat.trim);
-  slab(2.89, 2.91, 2.6, 5.6, doorZ0 - 0.08, doorZ1 + 0.08, lib.std({ color: '#7fb5d6', roughness: 0.1, metalness: 0.2 }));
-  const faces = [
-    [rect(3.0, -1.9, 3.6, 2.0), basic({ color: '#a19c94' })],
-    [rect(3.0, 2.0, 3.6, 2.05), woodEnd],
-    [rect(3.0, 2.05, 3.06, 2.43), woodEnd],
-    [rect(3.06, 2.05, 6.5, 2.43), basic({ color: '#e2bf8a' })],
-    [rect(3.0, 2.43, 6.5, 2.48), basic({ color: '#c8a46e' })],
-    [rect(2.972, 2.05, 3.0, 6.2), basic({ color: '#d2b07a' })],
-    [rect(3.0, 2.48, 3.18, 2.54), woodEnd],
-    [rect(3.0, 2.54, 3.18, 6.0), basic({ color: '#f2a7b8' })],
-    [rect(3.18, 2.48, 3.21, 6.0), basic({ color: '#f4f1ea' })],
-    [rect(3.0, 6.0, 3.18, 6.12), woodEnd],
-    [rect(2.965, 2.05, 2.972, 6.2), basic({ color: '#f7f7f7' })],
-    [rect(WALL, 2.62, 2.965, 6.2), basic({ color: '#d8ccb6' })],
-    [rect(3.21, 2.48, 7, 6.0), basic({ color: '#efe6d6' })],
-  ];
-  const faceMeshes = faces.map(([p, m], i) => flat(p, m, 0.001 + i * 0.0001));
-  const rimFace = faceMeshes[2], rimMat = faces[2][1] = basic({ color: '#c08f52' }); rimFace.material = rimMat;
-  const lowSidingFace = flat(rect(WALL, 2.05, 2.965, 2.62), basic({ color: '#d8ccb6' }), 0.0025);
-  const interior = add(new THREE.Mesh(new THREE.PlaneGeometry(4, 3.5), basic({ color: '#e9dfcf' })), false, false); interior.position.set(5.2, 4.25, -3);
+  // =============== the backyard ===============
+  K.studio('#1787e0', '#bfe8ff', scene, { w: 80, h: 46, y: 7, z: -16 });
+  const grassM = lib.std({ color: '#7fc84e', roughness: 1 }), snowM = lib.std({ color: '#ffffff', roughness: 0.9, emissive: '#ffffff', emissiveIntensity: 0.4 });
+  K.box(34, 0.2, 16, grassM, 15.7, -0.1, -8.02);
+  for (const [x, z, a, b, c] of [[-4, -14, 7, 2.2, '#6fbf5a'], [6, -14.5, 9, 2.7, '#7ecb62']]) K.ball(1, c, x, -0.3, z).scale.set(a, b, 2);
+  { const f = instanced(ctx, new THREE.BoxGeometry(0.44, 1.5, 0.08), lib.std({ color: '#f6f8fb' }), 40); for (let i = 0; i < 40; i++) f.set(i, -6 + i * 0.5, 0.75 + 0.05 * (i % 2), -7); f.done(); for (const y of [0.45, 1.15]) K.box(20, 0.1, 0.08, '#dfe6ee', 3.75, y, -6.92); }
+  for (const [x, z, s] of [[2.6, -8.6, 1.25], [4.9, -9.4, 1.5], [0.2, -9.8, 1.15]]) { K.cyl(0.16 * s, 0.22 * s, 2.4 * s, '#7a5230', x, 1.2 * s, z); for (const [a, b, c, r] of [[0, 2.7, 0, 1.0], [-0.62, 2.3, 0.2, 0.7], [0.66, 2.35, 0.1, 0.72]]) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r * s, 1), a ? lib.mat.leafA : lib.mat.leafB); m.position.set(x + a * s, b * s, z + c * s); m.castShadow = true; scene.add(m); } }
+  { const s = new THREE.Mesh(new THREE.PlaneGeometry(40, 8), lib.soil()); s.position.set(0, -4.2, -0.03); scene.add(s); }
 
-  // ---------------- ledger, bolts, flashing ----------------
-  const ledgerMat = lib.std({ color: '#b98e55' });
-  const ledger = slab(LED0, LED1, LY0, LY1, 0, -D, ledgerMat);
-  const ledgerFace = flat(rect(LED0, LY0, LED1, LY1), basic({ color: '#a97d45' }), 0.003);
-  const bolts = new THREE.Group(); scene.add(bolts);
-  for (const y of [2.13, 2.33]) {
-    flat(rect(2.885, y - 0.011, 3.075, y + 0.011), basic({ color: '#3a3d42' }), 0.004, bolts);
-    flat(rect(2.885, y - 0.045, 2.9, y + 0.045), basic({ color: '#9aa1a8' }), 0.0042, bolts);
-    flat(rect(3.06, y - 0.03, 3.08, y + 0.03), basic({ color: '#6c7178' }), 0.0042, bolts);
-  }
-  const boltHeads = instanced(ctx, new THREE.CylinderGeometry(0.03, 0.03, 0.02, 10).rotateZ(Math.PI / 2), lib.std({ color: '#9aa1a8', metalness: 0.6 }), 20);
-  const flashPts = [[2.968, 2.7], [2.968, 2.427], [2.898, 2.427], [2.898, 2.36]];
-  const flashing = new THREE.Group(); scene.add(flashing);
-  flat(ribbon(flashPts, 0.022), basic({ color: '#eef3f6' }), 0.005, flashing);
-  slab(2.898, 2.968, 2.42, 2.434, 0, -D, lib.std({ color: '#c9d0d6', metalness: 0.5, roughness: 0.3 }), flashing, false);
-  const rotMat = basic({ color: '#3f3420', transparent: true, opacity: 0, depthWrite: false });
-  const rot = flat(rect(2.9, 2.04, 3.06, 2.43), rotMat, 0.0045);
+  // =============== the house: foundation, frame, siding ===============
+  const HD = 2.9, frameM = lib.std({ color: wood, emissive: '#ffb300', emissiveIntensity: 0 });
+  K.box(0.36, 4.2, HD, lib.mat.concrete, -1.46, -0.74, -HD / 2); K.box(0.36, 0.09, HD, '#a9b86a', -1.46, 1.405, -HD / 2 + 0.004); K.box(0.22, 0.5, HD, frameM, -1.41, 1.7, -HD / 2 + 0.008);
+  K.box(4, 0.44, 0.16, frameM, -3.52, 1.68, -0.08); K.box(4.24, 0.08, HD, '#edc88f', -3.42, 1.99, -HD / 2 + 0.006); K.box(0.22, 5, 0.16, frameM, -1.41, 4.53, -0.08); K.box(0.05, 5, HD, '#ffffff', -1.55, 4.53, -HD / 2);
+  K.rect(4, 5.2, '#ffd9ad', -3.55, 4.6, -HD + 0.02); K.rect(4, 3.4, '#8f98a1', -3.6, -0.2, -HD + 0.02); K.box(0.05, 4.6, HD, '#efd19b', -1.285, 3.74, -HD / 2 + 0.002);
+  const sidM = [lib.std({ color: '#a9cdea' }), lib.std({ color: '#b9d9f2' })], clap = Array.from({ length: 13 }, (_, i) => { const g = K.group(-1.26, 2.36 + i * 0.36, 0); slab([[0, -0.36], [0.085, -0.36], [0.03, 0.02], [0, 0.02]], HD, -HD + 0.004, sidM[i % 2], g); return g; });
+  const hole = [1.8, 1.58].map(y => K.rect(0.4, 0.05, '#2a1608', -1.45, y, 0.018));
 
-  // ---------------- footings, frost, posts, bases, beam ----------------
-  const hole = flat(rect(FX0, FBOT, FX1, 0), basic({ color: '#3b2a1c' }), 0.0012);
-  const holeClip = new THREE.Plane(new THREE.Vector3(0, 1, 0), 10); hole.material.clippingPlanes = [holeClip];
-  const pourClip = new THREE.Plane(new THREE.Vector3(0, -1, 0), -10);
-  const footFaceMat = basic({ color: '#bdb8b0', clippingPlanes: [pourClip] });
-  const footFace = flat(rect(FX0, FBOT, FX1, FTOP), footFaceMat, 0.0016);
-  const footings = postZ.map(z => slab(FX0, FX1, FBOT, FTOP, Math.min(0, z + 0.135), z - 0.365, lib.std({ color: '#bdb8b0', clippingPlanes: [pourClip] })));
-  const frost = flat(rect(-14, FROST, 3.0, -0.08), basic({ color: '#a8dcff', transparent: true, opacity: 0, depthWrite: false }), 0.0014);
-  const frostLine = new THREE.Group(); scene.add(frostLine);
-  for (let x = -6; x < 3; x += 0.25) flat(rect(x, FROST - 0.012, x + 0.14, FROST + 0.012), basic({ color: '#ffffff' }), 0.0018, frostLine);
-  const frostLabel = makeLabel(ctx, { height: 0.3 }); frostLabel.sprite.position.set(-2.4, FROST + 0.22, 0.2);
-  const crystalI = instanced(ctx, new THREE.PlaneGeometry(0.05, 0.05).rotateZ(Math.PI / 4), basic({ color: '#ffffff' }), 30);
-  const crystals = Array.from({ length: 30 }, () => ({ x: -4.5 + R() * 6.8, y: FROST + 0.1 + R() * 1.35 }));
-  const postMat = lib.std({ color: '#9b7a52' });
-  const posts = postZ.map(z => slab(PX0, PX1, 0, 1.54, z, z - 0.23, postMat));
-  const wick = postZ.map(z => slab(PX0 - 0.004, PX1 + 0.004, 0, 0.45, z + 0.004, z - 0.234, new THREE.MeshBasicMaterial({ color: '#3a2a16', transparent: true, opacity: 0, depthWrite: false }), scene, false));
-  const steel = lib.std({ color: '#b7bec5', metalness: 0.6, roughness: 0.3 });
-  const bases = postZ.map(z => {
-    const g = new THREE.Group(); scene.add(g);
-    slab(PX0 - 0.02, PX1 + 0.02, FTOP, FTOP + 0.02, z + 0.01, z - 0.24, steel, g);
-    slab(PX0 - 0.02, PX0, FTOP, FTOP + 0.18, z + 0.01, z - 0.24, steel, g);
-    slab(PX1, PX1 + 0.02, FTOP, FTOP + 0.18, z + 0.01, z - 0.24, steel, g);
-    return g;
-  });
-  const beam = slab(BX0, BX1, BY0, JB, 0, -D, lib.std({ color: '#c59a5e' }));
-  const beamSeam = flat(rect(-0.96, BY0, -0.955, JB), basic({ color: '#6e5232' }), 0.002);
-  const rim = slab(RX0, RX1, JB, JT, 0, -D, lib.std({ color: '#c59a5e' }));
+  // =============== the deck ===============
+  const DK = K.group(), DD = 2.5, ledM = lib.std({ color: '#d9954f', emissive: '#ffb300', emissiveIntensity: 0 });
+  const setDeck = (th, px, py, dx = 0, dy = 0) => { const c = Math.cos(th), s = Math.sin(th); DK.rotation.z = th; DK.position.set(px - (c * px - s * py) + dx, py - (s * px + c * py) + dy, 0); };
+  K.box(0.2, 0.46, DD, ledM, -1.15, 1.69, -DD / 2, DK);
+  for (const z of [-0.075, -0.86, -1.65, -2.42]) K.box(3.1, 0.36, 0.14, wood, 0.5, 1.7, z, DK); K.box(0.12, 0.38, DD, dark, 2.1, 1.7, -DD / 2 + 0.003, DK);
+  for (let i = 0; i < 12; i++) K.box(0.258, 0.09, DD + 0.08, i % 2 ? '#d99f5f' : '#ecbb80', -0.9 + i * 0.27, 1.93, -DD / 2 - 0.03, DK);
+  for (const x of [-0.9, 0, 0.9, 1.8]) { K.box(0.1, 0.95, 0.1, '#ffffff', x, 2.44, -2.46, DK); } K.box(3.1, 0.1, 0.12, '#ffffff', 0.55, 2.93, -2.46, DK); for (let i = 0; i < 13; i++) K.box(0.04, 0.8, 0.04, '#ffffff', -0.72 + i * 0.22, 2.42, -2.46, DK); K.box(0.1, 0.95, 0.1, '#ffffff', 2.1, 2.44, -2.46, DK); K.box(0.1, 0.1, 2.4, '#ffffff', 2.1, 2.93, -1.28, DK); for (let i = 0; i < 9; i++) K.box(0.04, 0.82, 0.04, '#ffffff', 2.1, 2.42, -0.2 - i * 0.26, DK); K.box(0.1, 0.95, 0.1, '#ffffff', 2.1, 2.44, -0.09, DK);
+  const nailM = lib.std({ color: '#cfd8e0', roughness: 0.35, metalness: 0.3 }), nails = K.group(0, 0, 0, DK); for (const [y, z] of [[1.8, 0.03], [1.58, 0.03], [1.8, -0.8], [1.6, -1.5], [1.8, -2.2]]) { const n = K.group(0, y, z, nails); const a = K.cyl(0.026, 0.026, 0.52, nailM, -1.36, 0, 0, n, 12); a.rotation.z = PI / 2; const tip = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.07, 12), nailM); tip.rotation.z = PI / 2; tip.position.set(-1.655, 0, 0); n.add(tip); const h = K.cyl(0.07, 0.07, 0.035, nailM, -1.035, 0, 0, n, 16); h.rotation.z = PI / 2; }
+  const boltM = lib.std({ color: '#ffffff', roughness: 0.25, metalness: 0.35, emissive: '#9fc4e8', emissiveIntensity: 0.3 }), bolt = K.group(0, 1.69, 0.05, DK); { const a = K.cyl(0.055, 0.055, 0.78, boltM, -1.33, 0, 0, bolt, 18); a.rotation.z = PI / 2; const w = K.cyl(0.15, 0.15, 0.035, '#9aa7b4', -1.03, 0, 0, bolt, 24); w.rotation.z = PI / 2; const h = K.cyl(0.12, 0.12, 0.1, boltM, -0.965, 0, 0, bolt, 6); h.rotation.z = PI / 2; for (let i = 0; i < 7; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.009, 6, 18), nailM); r.rotation.y = PI / 2; r.position.x = -1.69 + i * 0.035; bolt.add(r); } }
+  const nut = K.group(-1.6, 1.69, 0.05); { const w = K.cyl(0.15, 0.15, 0.035, '#9aa7b4', 0.05, 0, 0, nut, 24); w.rotation.z = PI / 2; const h = K.cyl(0.12, 0.12, 0.1, boltM, -0.02, 0, 0, nut, 6); h.rotation.z = PI / 2; }
+  // rot at the back of the ledger, and the strip of metal over it
+  const rotM = basic({ color: '#2e1a0c' }), rot = K.group(-1.25, 1.69, 0.012, DK); K.flat([[0, -0.23], [0.13, -0.23], [0.09, -0.14], [0.16, -0.07], [0.1, 0.01], [0.17, 0.09], [0.11, 0.16], [0.15, 0.23], [0, 0.23]], rotM, 0, 0, 0, rot); const rotW = K.group(-1.3, 1.69, 0.016); K.flat([[0, -0.24], [-0.1, -0.24], [-0.06, -0.12], [-0.14, -0.03], [-0.07, 0.08], [-0.12, 0.16], [-0.05, 0.24], [0, 0.24]], rotM, 0, 0, 0, rotW);
+  const mush = K.group(0, 0, 0, DK); for (const [x, y, s] of [[-1.13, 1.5, 1], [-1.02, 1.62, 0.8], [-1.08, 1.8, 0.65]]) { const g = K.group(x, y, 0.05, mush); g.scale.setScalar(s); K.cyl(0.022, 0.028, 0.09, '#fff3da', 0, 0.02, 0, g, 10); const c = K.ball(0.07, '#ff6a4d', 0, 0.07, 0, g, 16); c.scale.y = 0.6; }
+  const metM = lib.std({ color: '#f4faff', roughness: 0.2, emissive: '#7fc4ff', emissiveIntensity: 0.35 }), strip = K.group(); K.box(0.035, 0.42, DD, metM, -1.235, 2.13, -DD / 2 + 0.02, strip); K.box(0.31, 0.035, DD, metM, -1.1, 1.94, -DD / 2 + 0.022, strip); K.box(0.035, 0.17, DD, metM, -0.96, 1.87, -DD / 2 + 0.024, strip); const kick = K.box(0.1, 0.03, DD, metM, -0.925, 1.775, -DD / 2 + 0.026, strip); kick.rotation.z = -0.6;
 
-  // ---------------- joists, hangers, boards ----------------
-  const JN = Math.floor(D / 0.667) + 1;
-  const joistI = instanced(ctx, new THREE.BoxGeometry(LED0 - RX1, JT - JB, 0.06), lib.std({ color: '#d6ad72' }), JN);
-  const hangerI = instanced(ctx, new THREE.BoxGeometry(0.12, JT - JB - 0.02, 0.075), steel, JN);
-  const spacing = makeLabel(ctx, { height: 0.3 });
-  const boardW = 0.23, gap = 0.028, BN = 15, bx0 = RX0 - 0.03;
-  const boardI = instanced(ctx, new THREE.BoxGeometry(boardW, 0.06, D), lib.std({ color: '#b98252' }), BN);
-  for (let i = 0; i < BN; i++) boardI.mesh.setColorAt(i, new THREE.Color(['#b98252', '#c48e5c', '#ad7948'][i % 3]));
+  // on the deck: chair, grill, snow, the guests
+  const chair = K.group(1.25, 1.98, -0.75, DK); for (let i = 0; i < 4; i++) K.box(0.17, 0.04, 0.62, i % 2 ? '#ffffff' : '#ff4d6d', -0.2 + i * 0.18, 0.26, 0, chair); for (let i = 0; i < 4; i++) { const b = K.box(0.04, 0.17, 0.62, i % 2 ? '#ffffff' : '#ff4d6d', -0.32 - i * 0.05, 0.36 + i * 0.16, 0, chair); b.rotation.z = 0.3; } for (const x of [-0.26, 0.38]) for (const z of [-0.27, 0.27]) K.box(0.04, 0.28, 0.04, '#dfe6ee', x, 0.13, z, chair);
+  const grill = K.group(0, 0, 0, DK); K.lathe([[0, 0], [0.22, 0.05], [0.33, 0.2], [0.35, 0.32], [0, 0.32]], '#23262b', 0, 0.42, 0, grill); K.ball(0.35, '#e5322d', 0, 0.75, 0, grill).scale.y = 0.55; for (const a of [0, 2.1, 4.2]) K.cyl(0.025, 0.025, 0.45, '#8d99a6', 0.2 * Math.cos(a), 0.22, 0.2 * Math.sin(a), grill);
+  const smk = K.smoke({ n: 14, color: '#ffffff', opacity: 0.5, parent: DK }), crowd = K.ducks(4, { hat: 'party', parent: DK }); ['#ff4d6d', '#2f8dff', '#22c55e', '#ff8a1f'].forEach((c, i) => crowd.hatColor(i, c));
+  const snowD = K.group(0.55, 1.98, -DD / 2, DK); K.rbox(3.2, 0.09, DD, 0.04, snowM, 0, 0.04, 0, snowD);
 
-  // ---------------- railing ----------------
-  const railMat = lib.std({ color: '#f2efe8' });
-  const railGroup = new THREE.Group(); scene.add(railGroup);
-  [-0.08, -2.4, -4.7, -6.92].forEach(z => slab(-1.27, -1.12, 1.95, RAIL, z + 0.075, z - 0.075, railMat, railGroup));
-  slab(-1.31, -1.08, RAIL, RAIL + 0.06, 0, -D, railMat, railGroup);
-  slab(-1.24, -1.15, 2.56, 2.63, 0, -D, railMat, railGroup);
-  for (let z = -0.25; z > -D + 0.1; z -= 0.21) slab(-1.225, -1.165, 2.63, RAIL, z + 0.03, z - 0.03, railMat, railGroup);
-  slab(-1.2, 2.88, RAIL, RAIL + 0.06, -6.86, -7.0, railMat, railGroup);
-  slab(-1.2, 2.88, 2.56, 2.63, -6.9, -6.96, railMat, railGroup);
-  for (let x = -1.0; x < 2.85; x += 0.21) slab(x - 0.03, x + 0.03, 2.63, RAIL, -6.9, -6.96, railMat, railGroup);
-  slab(2.75, 2.88, 2.4, RAIL, -6.86, -7.0, railMat, railGroup);
+  // =============== the other end: posts, frost, footing ===============
+  const PG = K.group(), PX = 1.8; for (const z of [-0.13, -2.32]) K.box(0.2, 1.34, 0.2, dark, PX, 0.75, z, PG); K.box(0.24, 0.2, DD, '#a86f3a', PX, 1.42, -DD / 2 + 0.01, PG); const paver = K.group(0, 0, 0, PG); for (const z of [-0.13, -2.32]) K.box(0.44, 0.1, 0.4, '#c3cad1', PX, 0.05, z, paver); const foot = K.group(0, 0, 0, PG); for (const z of [-0.13, -2.32]) { K.box(0.3, 0.04, 0.26, '#eef4fa', PX, 0.06, z, foot); for (const s of [-1, 1]) K.box(0.035, 0.24, 0.22, '#eef4fa', PX + 0.12 * s, 0.17, z, foot); }
+  const FD = 0.85, frM = basic({ color: '#4fb8ff', transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }), frost = K.rect(34, FD, frM, 15.7, 0, 0.004, scene, 'top'), frLine = K.box(34, 0.045, 0.02, basic({ color: '#e8fbff', toneMapped: false }), 15.7, -FD, 0.02), frR = rng(8), FC = Array.from({ length: 70 }, () => [-1.2 + 5.4 * frR(), -0.06 - 0.74 * frR(), 0.03 + 0.035 * frR(), frR() * 3]), cry = instanced(ctx, new THREE.OctahedronGeometry(1, 0), basic({ color: '#f2fdff', toneMapped: false }), 70);
+  const snowL = K.box(34, 0.06, 15.9, snowM, 15.72, 0.02, -8.01);
+  const N = 24, hump = Array.from({ length: N + 1 }, (_, i) => { const u = i / N * 2 - 1; return [u * 1.05, 0.5 + 0.5 * Math.cos(u * PI)]; }), bulge = K.group(PX, 0, 0); slab([[-1.05, -0.02], ...hump, [1.05, -0.02]], 2.9, -2.9, lib.std({ color: '#5b7f9f' }), bulge); const bulgeT = K.group(PX, 0.045, 0); slab([...hump, ...[...hump].reverse().map(p => [p[0], p[1] - 0.12])], 2.92, -2.91, snowM, bulgeT);
+  const flR = rng(31), FL = Array.from({ length: 60 }, () => [flR(), flR(), flR(), 0.03 + 0.03 * flR(), flR() * 6]), flk = instanced(ctx, new THREE.SphereGeometry(1, 6, 5), basic({ color: '#ffffff' }), 60);
+  const HB = -1.38, pit = K.rect(0.6, 1, '#2a1608', PX, 0.0, 0.012, scene, 'top'), pitF = K.rect(0.96, 0.32, '#2a1608', PX, HB, 0.013, scene, 'bottom'), conM = lib.std({ color: '#d3d9df', roughness: 0.8, emissive: '#ffffff', emissiveIntensity: 0.12 }), con = K.group(PX, HB, 0.02); { const a = new THREE.Mesh(new THREE.BoxGeometry(0.52, 1, 0.04).translate(0, 0.5, 0), conM); con.add(a); con.userData.a = a; const b = new THREE.Mesh(new THREE.BoxGeometry(0.88, 1, 0.045).translate(0, 0.5, 0), conM); con.add(b); con.userData.b = b; }
+  const chute = K.group(PX + 0.78, 1.0, 0.25); { const c = K.box(0.9, 0.05, 0.34, '#ff8a1f', 0.2, 0.12, 0, chute); c.rotation.z = 0.55; const s1 = K.box(0.9, 0.14, 0.04, '#e8791a', 0.2, 0.18, 0.17, chute); s1.rotation.z = 0.55; } const stream = K.tube([[PX + 0.55, 0.92, 0.2], [PX + 0.25, 0.75, 0.16], [PX + 0.06, 0.3, 0.12], [PX, -0.5, 0.1], [PX, HB + 0.1, 0.1]], 0.07, conM);
 
-  // ---------------- the hook: a deck just nailed to the siding ----------------
-  const hook = new THREE.Group(); scene.add(hook);
-  const hookPivot = new THREE.Group(); hookPivot.position.set(-0.955, JB, 0); hook.add(hookPivot);
-  const hk = new THREE.Group(); hk.position.set(0.955, -JB, 0); hookPivot.add(hk);
-  for (let k = 0; k < JN; k++) slab(RX1, WALL - 0.01, JB, JT, -0.03 - k * 0.667 + 0.03, -0.03 - k * 0.667 - 0.03, lib.std({ color: '#d6ad72' }), hk);
-  for (let i = 0; i < BN; i++) { const x = bx0 + i * (boardW + gap); slab(x, x + boardW, JT, JT + 0.06, 0, -D, lib.std({ color: ['#b98252', '#c48e5c', '#ad7948'][i % 3] }), hk); }
-  slab(BX0, BX1, BY0, JB, 0, -D, lib.std({ color: '#c59a5e' }), hk);
-  slab(RX0, RX1, JB, JT, 0, -D, lib.std({ color: '#c59a5e' }), hk);
-  const hookPosts = postZ.map(z => slab(PX0, PX1, 0, BY0, z, z - 0.23, postMat, hook));
-  const nailI = instanced(ctx, new THREE.SphereGeometry(0.02, 8, 6), basic({ color: '#2b2b2b' }), 12);
+  // =============== water ===============
+  const rR = rng(5), RN = Array.from({ length: 90 }, () => [rR(), rR(), rR(), 0.8 + 0.5 * rR()]), rain = instanced(ctx, new THREE.BoxGeometry(0.018, 0.34, 0.018), basic({ color: '#a8dcff', transparent: true, opacity: 0.85 }), 90);
+  const path = pts => new THREE.CatmullRomCurve3(pts.map(V), false, 'catmullrom', 0.1), badW = K.dots(path([[-1.17, 5.4, 0.06], [-1.17, 3.2, 0.06], [-1.165, 2.03, 0.06], [-1.25, 1.94, 0.06], [-1.25, 1.44, 0.06], [-1.25, 0.2, 0.06]]), 54, { r: 0.045, color: '#3aa8ff' }), goodW = K.dots(path([[-1.17, 5.4, 0.06], [-1.17, 3.2, 0.06], [-1.165, 2.02, 0.07], [-1.12, 1.99, 0.07], [-0.95, 1.98, 0.07], [-0.9, 1.75, 0.07], [-0.86, 0.9, 0.07], [-0.85, 0.05, 0.07]]), 54, { r: 0.045, color: '#3aa8ff' });
+  const film = K.rect(0.035, 0.5, basic({ color: '#3aa8ff', toneMapped: false }), -1.252, 1.94, 0.05, scene, 'top');
 
-  // ghost of the deck for "the far end"
-  const ghost = add(new THREE.Mesh(new THREE.BoxGeometry(LED0 - RX0, DECK - JB, D).translate(-(LED0 - RX0) / 2, (DECK - JB) / 2, -D / 2), basic({ color: '#bfe2ff', transparent: true, opacity: 0, depthWrite: false })), false, false);
-  ghost.position.set(LED0, JB, 0);
-  const ghostEdges = new THREE.LineSegments(new THREE.EdgesGeometry(ghost.geometry), new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 })); ghost.add(ghostEdges);
-  const askLabel = makeLabel(ctx, { height: 0.5 });
-  askLabel.sprite.position.set(-0.6, 1.35, 0.4);
+  // =============== ducks, arrows, words ===============
+  const hero = makeDuck(ctx), insp = makeDuck(ctx), put = (d, x, y, z, s, ry = 0, rz = 0, sy = 1) => { const g = d.group; g.visible = s > 0.02; g.position.set(x, y, z); g.scale.set(Math.max(s, 1e-3), Math.max(s, 1e-3) * sy, Math.max(s, 1e-3)); g.rotation.set(0, ry, rz); };
+  DK.add(hero.group); const shades = K.group(0, 0, 0, hero.group); K.rbox(0.07, 0.12, 0.42, 0.03, '#15171c', 0.43, 0.77, 0, shades); const cup = K.group(0.42, 0.3, 0.32, hero.group); K.cyl(0.08, 0.06, 0.2, '#ff8a1f', 0, 0, 0, cup, 14); K.cyl(0.012, 0.012, 0.24, '#ffffff', 0.02, 0.16, 0, cup, 8).rotation.z = -0.3;
+  const torch = K.group(0.42, 0.36, 0.3, insp.group); { const b = K.cyl(0.06, 0.06, 0.3, '#23262b', 0, 0, 0, torch, 14); b.rotation.z = PI / 2; const h = K.cyl(0.1, 0.065, 0.12, '#e5322d', 0.2, 0, 0, torch, 16); h.rotation.z = -PI / 2; } const beamM = basic({ color: '#ffe95a', transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }), beam = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1, 26, 1, true).translate(0, -0.5, 0), beamM); scene.add(beam);
+  const aW = [-0.45, 0.45, 1.35].map(x => arrow([[x, 3.9, 0.3], [x, 3.4, 0.3], [x, 3.05, 0.3]], 0.075, red, scene)), aOut = arrow([[-0.75, 2.5, 0.35], [-0.4, 2.5, 0.35], [0.0, 2.5, 0.35]], 0.06, red, scene), aDown = arrow([[-0.62, 2.95, 0.35], [-0.62, 2.7, 0.35], [-0.62, 2.35, 0.35]], 0.055, red, scene), aBolt = arrow([[-0.75, 2.42, 0.35], [-0.5, 2.42, 0.35], [-0.2, 2.42, 0.35]], 0.055, red, scene), aUp = [1.12, 2.48].map(x => arrow([[x, -0.75, 0.2], [x, -0.4, 0.2], [x, 0.12, 0.2]], 0.075, blu, scene));
+  const tLed = K.tag('LEDGER', { h: 0.42, color: '#ffd91f' }), tFr = K.tag('FROZEN', { h: 0.4, color: '#7fd4ff' }), ok1 = check(0.34, scene), ok2 = check(0.2, scene), xNo = K.cross(0.9, -1.15, 1.7, 0.6);
+  const dust = K.burst({ n: 34, color: '#f0d9b0', size: 0.13, speed: 3.0, g: 4, up: 0.5, life: 0.9, seed: 3 }), chips = K.burst({ n: 18, color: '#8a5a34', size: 0.05, speed: 2.2, g: 7, up: 0.4, life: 0.7, seed: 7 }), ping = K.burst({ n: 16, color: '#ffe14d', size: 0.035, speed: 2.0, g: 5, up: 0.3, life: 0.5, seed: 11 });
 
-  // ---------------- weather and water ----------------
-  const rainI = instanced(ctx, new THREE.BoxGeometry(0.012, 0.28, 0.012), basic({ color: '#d9efff', transparent: true, opacity: 0.7 }), 140);
-  const rain = Array.from({ length: 140 }, () => ({ x: -3.0 + R() * 5.9, z: -4.5 + R() * 5.2, o: R() }));
-  const wallWaterI = instanced(ctx, new THREE.CircleGeometry(0.018, 8), basic({ color: '#5fc6ff' }), 16);
-  const wetDrop = instanced(ctx, new THREE.SphereGeometry(0.03, 8, 6), basic({ color: '#5fc6ff' }), 24);
-  const sprayI = instanced(ctx, new THREE.SphereGeometry(0.025, 6, 5), basic({ color: '#5fc6ff' }), 10);
-
-  const duck = makeDuck(ctx);
-
-  // ---------------- camera ----------------
+  // =============== camera ===============
+  const P0 = [0.55, 3.55, 12.4], L0 = [0.36, 2.3, -0.8], PU = 0.015, back = P0.map((v, i) => L0[i] + (v - L0[i]) / (1 - PU));      // the last shot ends exactly where the first one starts
   ctx.shots([
-    { at: 0, offset: 0, pos: [-3.0, 3.6, 8.4], look: [0.9, 1.5, -1.0], push: 0.05 },
-    { at: 'ledger', pos: [2.05, 2.8, 2.7], look: [2.93, 2.35, 0] },
-    { at: 'far', pos: [-2.2, 3.4, 8.6], look: [0.8, 1.5, -0.6] },
-    { at: 'footing', pos: [-2.3, 0.4, 5.4], look: [-0.95, -0.7, 0] },
-    { at: 'posts', pos: [-2.6, 1.1, 4.4], look: [-0.95, 0.45, -0.6] },
-    { at: 'beam', pos: [-2.6, 2.6, 5.0], look: [-0.95, 1.75, -0.6] },
-    { at: 'joists', pos: [-0.4, 8.6, 4.2], look: [0.9, 2.2, -3.0] },
-    { at: 'boards', pos: [-0.6, 7.6, 5.4], look: [0.9, 2.3, -2.6] },
-    { at: 'fall', pos: [-3.3, 3.3, 5.4], look: [-0.9, 2.7, -1.0] },
-    { at: 'end', pos: [-3.8, 4.6, 11.2], look: [0.6, 2.0, -2.5], push: 0.06 },
+    { at: 0, offset: 0, pos: P0, look: L0, push: 0.05 },
+    { at: 'tease', offset: 0, blend: 0.01, pos: [0.75, 7.1, 9.4], look: [0.5, 2.55, -1.1], push: 0.06 },
+    { at: 'ledger', offset: 0, blend: 0.01, pos: [-0.2, 2.9, 8.8], look: [-0.35, 2.2, -0.4], push: 0.05 },
+    { at: tHold, offset: 0, blend: 0.5, pos: [0.3, 3.3, 10.6], look: [0.2, 2.45, -0.5], push: 0.03 },
+    { at: tName - 0.15, offset: 0, blend: 0.45, pos: [-0.8, 2.6, 5.9], look: [-0.9, 2.08, -0.2], push: 0.04 },
+    { at: 'nails', offset: 0, blend: 0.01, pos: [-0.85, 2.6, 5.5], look: [-0.92, 2.1, -0.1], push: 0.06 },
+    { at: 'bolts', offset: 0, blend: 0.01, pos: [-1.05, 2.55, 5.3], look: [-1.1, 2.05, -0.1], push: 0.06 },
+    { at: 'rain', offset: 0, blend: 0.01, pos: [-0.7, 2.75, 6.0], look: [-0.82, 2.15, -0.1], push: 0.08 },
+    { at: 'flash', offset: 0, blend: 0.01, pos: [-0.8, 2.75, 5.5], look: [-0.88, 2.2, -0.1], push: 0.05 },
+    { at: 'frost', offset: 0, blend: 0.01, pos: [0.95, 2.1, 11.6], look: [0.75, 0.92, -0.7], push: 0.05 },
+    { at: 'footing', offset: 0, blend: 0.01, pos: [1.35, 1.9, 10.4], look: [1.25, 0.72, -0.6], push: 0.05 },
+    { at: 'check', offset: 0, blend: 0.01, pos: [0.1, 1.5, 8.7], look: [-0.2, 1.02, -0.7], push: 0.06 },
+    { at: tHow, offset: 0, blend: 0.01, pos: back, look: L0, push: PU },
   ]);
 
+  const G4 = [[-0.35, -1.7, 0.62, 0.3], [0.2, -0.75, 0.66, -0.2], [0.55, -1.75, 0.6, 0.2], [-0.55, -0.7, 0.58, 0.1]];      // the four guests: x, z, size, turn
+  const PILE = [[-0.62, -1.5, 2.3], [-0.2, -0.7, -1.9], [0.28, -1.6, 2.7], [-0.9, -0.75, 1.5]];                             // and where they land: x, z, roll
   return t => {
-    ctx.shake = 0;
-    // ---- hook: the nailed-on deck rips off the house and drops
-    const rip = tl.lin('hook', 0.5, 0.78), drop = -0.5 * rip * rip, gone = 1 - tl.p('ledger', 0.0, 0.12);
-    hook.visible = gone > 0.01; hook.scale.setScalar(Math.max(0.001, gone));
-    hookPivot.rotation.z = drop;
-    hookPosts.forEach(p => { p.rotation.z = 0.25 * rip * rip; });
-    for (let i = 0; i < 12; i++) {
-      const z = -0.3 - i * 0.55, pop = tl.p('hook', 0.42, 0.55);
-      if (!hook.visible || pop > 0.98) { nailI.hide(i); continue; }
-      nailI.set(i, WALL - 0.01 - 0.25 * pop * (1 + (i % 3) * 0.3), 2.3 + 0.3 * pop * pop, z, 1);
-    }
-    nailI.done();
-    if (tl.on('hook') && !tl.on('ledger')) ctx.shake = 0.03 * tl.p('hook', 0.74, 0.78) * (1 - tl.p('hook', 0.85, 0.95));
+    const inn = b => t >= S(b) && t < E(b), last = t >= tHow, hk = t < S('tease'), te = inn('tease'), le = inn('ledger'), na = inn('nails'), bo = inn('bolts'), ra = inn('rain'), fl = inn('flash'), fr = inn('frost'), fo = inn('footing'), ck = t >= S('check') && !last;
+    const wide = hk || last, winter = fr || fo;
+    // ---- how the deck stands
+    let th = 0, px = PX, py = 1.53, dx = 0, dy = 0, shake = 0; const crashed = hk && t >= tCrash;
+    if (last) th = 0.13 * clamp01((t - tHow) / (END - tHow)) ** 1.5;
+    if (hk) { th = t < tRip ? 0.13 + 0.09 * (t / tRip) : t < tCrash ? 0.22 + 0.265 * ((t - tRip) / (tCrash - tRip)) ** 2 : 0.485 + 0.05 * hit(tCrash, t); shake = t < tRip ? 0.012 : crashed ? 0.13 * Math.exp(-(t - tCrash) * 6) : 0.02; }
+    if (le) dy = -0.02 * hit(tHold + 0.35, t);
+    if (na) { dx = 0.09 * smooth(tPull, tPull + 0.3, t) + 0.015 * Math.sin(t * 40) * inOut(tPull, tSlide + 0.1, t) + 0.44 * smooth(tSlide, tOut + 0.05, t); px = PX; th = 0.055 * smooth(tOut, tOut + 0.22, t) + 0.02 * hit(tOut + 0.2, t); dy = -0.02 * Math.abs(hit(tGreat + 0.2, t)); shake = 0.03 * Math.abs(hit(tOut + 0.05, t)); }
+    if (bo) dx = 0.03 * hit(tFrame + 0.35, t) * 0.5;
+    const up = fr ? 0.16 * smooth(tSwell, tSwell + 0.4, t) + 0.5 * smooth(tShove, tAir + 0.15, t) + 0.03 * hit(tAir + 0.1, t) : 0;
+    if (fr) { px = -1.15; py = 1.7; th = Math.asin(up / 2.95); shake = 0.05 * Math.abs(hit(tAir + 0.05, t)); }
+    setDeck(th, px, py, dx, dy); PG.position.y = up; ctx.shake = shake;
 
-    // ---- the ledger goes on: siding comes off, board, bolts
-    const sidOff = tl.p('ledger', 0.05, 0.25);
-    lowSiding.visible = lowSidingFace.visible = sidOff < 0.99;
-    lowSiding.scale.y = lowSidingFace.scale.y = 1;
-    lowSiding.position.x = (WALL + 2.97) / 2 - sidOff * 0.6; lowSidingFace.position.x = -sidOff * 0.6;
-    const ledK = easeOutBack(tl.lin('ledger', 0.25, 0.5));
-    [ledger, ledgerFace].forEach(m => { m.visible = ledK > 0; });
-    ledger.position.x = (LED0 + LED1) / 2 - (1 - Math.min(1, ledK)) * 0.8; ledgerFace.position.x = -(1 - Math.min(1, ledK)) * 0.8;
-    const boltK = tl.p('ledger', 0.55, 0.8);
-    bolts.visible = boltK > 0.01; bolts.position.x = -(1 - boltK) * 0.4;
-    for (let i = 0; i < 20; i++) {
-      const z = -0.5 - (i >> 1) * 0.7, y = i % 2 ? 2.33 : 2.13;
-      if (boltK < 0.01 || z < -D) { boltHeads.hide(i); continue; }
-      boltHeads.set(i, LED0 - 0.01 - (1 - boltK) * 0.4, y, z, 1);
-    }
-    boltHeads.done();
+    // ---- ledger, nails, bolt, rot, strip
+    const ledK = le ? smooth(tOne, tOne + 0.2, t) * (0.75 + 0.25 * Math.sin(t * 9)) : 0; ledM.emissiveIntensity = 0.55 * ledK; frameM.emissiveIntensity = bo ? 0.4 * smooth(tFrame, tFrame + 0.2, t) : 0;
+    const nailed = wide || te || le || na || ck; nails.visible = nailed; nailM.color.set(ck || wide ? '#c4622d' : '#dfe7ee'); hole.forEach(h => { h.visible = nailed; });
+    const bk = bo ? clamp01((t - tBolt) / 0.5) : 1; bolt.visible = !nailed && bk > 0; bolt.position.x = 1.15 * (1 - smooth(0, 1, bk)); bolt.rotation.x = (1 - bk) * 9; nut.visible = !nailed && (!bo || t > tBolt + 0.5); nut.position.x = -1.6 - 0.35 * (bo ? 1 - smooth(tBolt + 0.5, tBolt + 0.72, t) : 0); nut.rotation.x = bo ? (1 - smooth(tBolt + 0.5, tBolt + 0.78, t)) * 7 : 0;
+    const rk = ra ? smooth(tRot, tSee, t) : 0; rot.visible = rotW.visible = rk > 0.01; rot.scale.x = rotW.scale.x = Math.max(1e-3, rk * 1.1); mush.visible = ra; mush.children.forEach((m, i) => { const k = pop(tSee - 0.75 + i * 0.22, t); m.visible = k > 0.01; m.scale.setScalar(Math.max(1e-3, k * [1, 0.8, 0.65][i])); });
+    const sk = fl ? smooth(tTuck, tStrip + 0.25, t) : 0; strip.visible = fl && sk > 0.01; strip.position.set(1.5 * (1 - sk), 0.12 * Math.sin(sk * PI), 0); strip.rotation.z = 0; clap[0].rotation.z = fl ? 0.32 * smooth(tTuck - 0.05, tTuck + 0.2, t) * (1 - smooth(tStrip + 0.15, tStrip + 0.4, t)) : 0;
 
-    // ---- rain gets behind the ledger and rots the rim; flashing fixes it
-    const wetRain = tl.p('wet', 0.0, 0.1) * (1 - tl.p('flash', 0.85, 1));
-    const rotK = tl.p('wet', 0.4, 0.9) * (1 - tl.p('flash', 0.5, 0.9));
-    rotMat.opacity = 0.45 * rotK; rot.visible = rotK > 0.01;
-    rimMat.color.copy(mixColor('#c08f52', '#6e5433', rotK));
-    ledgerMat.color.copy(mixColor('#b98e55', '#7d6342', rotK));
-    const flK = tl.p('flash', 0.08, 0.4);
-    flashing.visible = flK > 0.01; flashing.position.y = (1 - flK) * 0.6;
-    for (let i = 0; i < 16; i++) {
-      if (wetRain < 0.05) { wallWaterI.hide(i); continue; }
-      const q = (t * 0.6 + i / 16) % 1;
-      let x, y;
-      if (!tl.on('flash') || flK < 0.9) {               // down the siding, then behind the ledger
-        if (q < 0.5) { x = WALL - 0.006; y = lerp(3.6, 2.64, q / 0.5); } else { x = 2.968; y = lerp(2.6, 2.05, (q - 0.5) / 0.5); }
-      } else {                                           // down the siding, over the flashing, off the drip edge
-        if (q < 0.45) { x = WALL - 0.006; y = lerp(3.6, 2.72, q / 0.45); }
-        else if (q < 0.6) { x = lerp(2.96, 2.9, (q - 0.45) / 0.15); y = 2.44; }
-        else { x = 2.89; y = lerp(2.4, 0.05, (q - 0.6) / 0.4); }
-      }
-      wallWaterI.set(i, x, y, 0.008, wetRain);
-    }
-    wallWaterI.done();
+    // ---- rain, and where the water goes
+    const wet = (ra ? smooth(S('rain') - 0.01, S('rain') + 0.25, t) : 0) + (fl ? 1 : 0); rain.mesh.visible = wet > 0.02; if (wet > 0.02) { RN.forEach((r, i) => { const y = 6 - ((r[1] * 6 + t * 9 * r[3]) % 6); rain.set(i, -1.08 + 4.4 * r[0], y, -2.4 * r[2] + 0.2, y < 2.1 && r[2] > 0.1 ? 1e-3 : wet); }); rain.done(); }
+    badW.flow(t * 2.3, 0, ra ? lerp(0.3, 1, smooth(tBehind - 0.3, tBehind + 0.55, t)) : 0, ra ? wet : 0); film.visible = ra && t > tBehind; film.scale.y = Math.max(1e-3, smooth(tBehind, tBehind + 0.5, t));
+    goodW.flow(t * 2.6, 0, fl ? lerp(0.52, 1, smooth(tRuns, tRuns + 0.6, t)) : 0, fl ? smooth(tStrip + 0.05, tStrip + 0.3, t) : 0);
 
-    // ---- the far end: a ghost deck sags; then footings below the frost line
-    const ghostK = tl.p('far', 0.05, 0.25) * (1 - tl.p('footing', 0.0, 0.2));
-    ghost.visible = ghostK > 0.01; ghost.material.opacity = 0.45 * ghostK; ghostEdges.material.opacity = ghostK;
-    ghost.rotation.z = 0.12 * tl.p('far', 0.2, 0.6) + 0.015 * Math.sin(t * 5) * ghostK;
-    askLabel.set(ghostK > 0.5 && tl.p('far', 0.35, 0.4) > 0 ? '?' : null);
-    const digK = tl.p('footing', 0.05, 0.3), pourK = tl.p('footing', 0.35, 0.6);
-    holeClip.constant = -lerp(0.01, FBOT, digK); hole.visible = digK > 0.01;
-    pourClip.constant = lerp(FBOT - 0.01, FTOP + 0.01, pourK);
-    footFace.visible = pourK > 0.01; footings.forEach(f => { f.visible = pourK > 0.01; });
-    const frostK = tl.p('footing', 0.45, 0.7) * (1 - tl.p('posts', 0.2, 0.5));
-    frost.material.opacity = 0.35 * frostK; frost.visible = frostLine.visible = frostK > 0.01;
-    frostLabel.set(frostK > 0.4 ? 'FROST LINE' : null);
-    crystals.forEach((c, i) => { if (frostK < 0.05) crystalI.hide(i); else crystalI.set(i, c.x, c.y, 0.0019, frostK * (0.7 + 0.3 * Math.sin(t * 3 + i))); });
-    crystalI.done();
-    if (tl.on('footing') && !tl.on('posts')) ctx.shake = 0.01 * tl.p('footing', 0.75, 0.8) * (1 - tl.p('footing', 0.9, 0.95));
+    // ---- winter: frost, snow, the bulge; then the hole and the concrete
+    const fk = fr ? smooth(tFrz, tFrz + 0.7, t) : fo ? 1 : 0, sn = fr ? smooth(tWin, tWin + 0.7, t) : fo ? 1 : 0; frost.visible = frLine.visible = fk > 0.01; frost.scale.y = Math.max(1e-3, fk); frLine.position.y = -FD * fk; snowL.visible = sn > 0.01; snowL.position.y = -0.02 + 0.045 * sn; snowD.visible = winter && sn > 0.02; snowD.scale.y = Math.max(1e-3, sn);
+    cry.mesh.visible = fk > 0.02; if (fk > 0.02) { FC.forEach((c, i) => cry.set(i, c[0], c[1], 0.03, c[2] * clamp01((fk * FD + c[1]) * 8) * (0.85 + 0.15 * Math.sin(t * 5 + c[3])), c[3], c[3], 0)); cry.done(); }
+    flk.mesh.visible = sn > 0.02; if (sn > 0.02) { FL.forEach((f, i) => flk.set(i, -1 + 6 * f[0] + 0.3 * Math.sin(t * 1.3 + f[4]), 6 - ((f[1] * 8 + t * 1.2) % 8) * 0.75, lerp(-5, 0.6, f[2]), f[3] * sn)); flk.done(); }
+    bulge.visible = bulgeT.visible = up > 0.01; bulge.scale.y = Math.max(1e-3, up + 0.02); bulgeT.scale.y = Math.max(1e-3, up + 0.02); bulgeT.position.y = 0.045; paver.visible = !fo; foot.visible = fo && t > tPour + 0.95;
+    const dk = fo ? smooth(tDig, tDig + 0.65, t) : 0, pk = fo ? smooth(tPour, tPour + 0.85, t) : 0; pit.visible = dk > 0.01; pit.scale.y = Math.max(1e-3, -HB * dk); pitF.visible = fo && t > tDig + 0.6; pitF.scale.y = Math.max(1e-3, smooth(tDig + 0.6, tDig + 0.8, t));
+    con.visible = pk > 0.01; con.userData.a.scale.y = Math.max(1e-3, (-HB + 0.05) * pk); con.userData.b.scale.y = Math.max(1e-3, Math.min(0.28, (-HB + 0.05) * pk)); const chK = fo ? inOut(tPour - 0.3, tPour + 1.05, t) : 0; chute.visible = chK > 0.02; chute.scale.setScalar(Math.max(1e-3, chK)); if (fo) { const lo = 1 - 0.75 * pk; stream.range(smooth(tPour + 0.75, tPour + 0.95, t), smooth(tPour - 0.1, tPour + 0.12, t) * lo); } else stream.visible = false;
+    if (fo) PG.position.y = 0.62 * (1 - smooth(tPour + 0.85, tPour + 1.1, t)) * smooth(S('footing') - 0.02, S('footing') + 0.01, t); if (fo) setDeck(Math.asin(PG.position.y / 2.95), -1.15, 1.7);
 
-    // ---- posts: wet at the bottom, then lifted onto metal bases
-    const postK = easeOutBounce(tl.lin('posts', 0.0, 0.25));
-    const lift = 0.08 * tl.p('bases', 0.15, 0.45);
-    posts.forEach(p => { p.visible = postK > 0; p.scale.y = 1; p.position.y = FTOP + 0.77 + (1 - postK) * 1.5 + lift; });
-    const wickK = tl.p('posts', 0.35, 0.85) * (1 - tl.p('bases', 0.4, 0.8));
-    wick.forEach(w => { w.visible = wickK > 0.01; w.material.opacity = 0.7 * wickK; w.position.y = FTOP + 0.225 + lift; });
-    const baseK = tl.p('bases', 0.1, 0.4);
-    bases.forEach(b => { b.visible = baseK > 0.01; b.scale.y = Math.max(0.001, baseK); });
-    const postRain = tl.p('posts', 0.15, 0.3) * (1 - tl.p('bases', 0.3, 0.6));
-    for (let i = 0; i < 24; i++) {
-      if (postRain < 0.05) { wetDrop.hide(i); continue; }
-      const q = (t * 0.7 + i / 24) % 1, z = postZ[i % 3] - 0.115 + 0.13;
-      wetDrop.set(i, lerp(PX0 - 0.1, PX0 + 0.05, (i % 4) / 4), lerp(0.6, FTOP + 0.02, q), z, postRain);
-    }
-    wetDrop.done();
+    // ---- who is up there
+    const party = te || le || na || bo || ra || fl, fall = hk ? clamp01((t - tRip) / (tCrash - tRip)) : 0, fly = hk ? clamp01((t - tCrash) / 0.55) : 0; crowd.show(!ck && !fl && !ra && !bo);
+    G4.forEach((g, i) => {
+      const [x, z, s, ry] = g, p = PILE[i];
+      if (wide) { const sl = last ? 0 : 0.18 * clamp01(t / tRip) + 0.5 * fall * fall, a = fly * fly * (3 - 2 * fly); crowd.set(i, lerp(x - sl, p[0], a), 1.98 + (0.55 + 0.25 * (i % 3)) * 4 * fly * (1 - fly) + 0.28 * a * (Math.abs(p[2]) > 1.8 ? 1.5 : 0.8), lerp(z, p[1], a), s, ry, last ? 0 : lerp(0.12 * Math.sin(t * 22 + i), p[2], a) + (fly >= 1 ? 0.12 * Math.sin(t * 14 + i * 2) : 0)); return; }
+      const jump = te ? 0.16 * Math.abs(Math.sin(t * 7 + i * 1.3)) : le ? 0.42 * K.hop(tHold - 0.15, tHold + 0.35, t) : na ? 0.3 * K.hop(tGreat - 0.25, tGreat + 0.2, t) : 0, slide = fr ? -0.55 * smooth(tShove + 0.1, tAir + 0.2, t) * (0.4 + 0.5 * i / 3 + (x > 0 ? 0.5 : 0)) : 0;
+      crowd.set(i, Math.max(-0.98 + 0.3 * i, x + slide), 1.98 + jump, z, s, ry + (te ? 0.5 * Math.sin(t * 3.5 + i) : 0), (na && t > tPull ? 0.08 * Math.sin(t * 26 + i) : 0) + (fr ? 0.25 * smooth(tShove, tAir, t) * Math.sin(t * 12 + i) : 0));
+    }); crowd.done();
+    grill.visible = !ck; { const a = hk ? fly : 0; grill.position.set(lerp(1.72 - (hk ? 0.55 * fall : 0), 0.55, a), 1.98 + 1.1 * a * (1 - a) * 4 * 0.5 + 0.25 * a, -1.95); grill.rotation.z = hk ? 0.1 * Math.sin(t * 20) * (1 - a) + 2.0 * a : 0; if (fr) grill.position.x = 1.72 - 0.8 * smooth(tShove + 0.15, tAir + 0.25, t); }
+    smk.at(t, 1.72, 2.95, -1.95, { on: te || le ? 1 : 0, rise: 1.6, spread: 0.3, size: 0.22, life: 1.5 });
+    // the one in the chair: relaxed, then not
+    chair.visible = !ck; chair.position.set(1.25, 1.98, -0.75); chair.rotation.z = 0; let hx = 1.27, hy = 2.24, hz = -0.75, hs = 0.8, hr = 0.12, hry = PI; shades.visible = true; cup.visible = !hk || t < tCrash;
+    if (wide) { const sl = last ? 0 : 0.12 * clamp01(t / tRip) + 0.75 * fall * fall, a = fly; chair.position.x = lerp(1.25 - sl, 0.55, a * a); chair.position.y = 1.98 + 1.2 * a * (1 - a); chair.rotation.z = last ? 0 : 0.5 * a; hx = lerp(1.27 - sl, 0.1, a); hy = 2.24 + 4 * 1.15 * a * (1 - a) + 0.12 * a; hz = lerp(-0.75, -0.25, a); hr = last ? 0.12 : lerp(0.12 + 0.1 * Math.sin(t * 24), 6.0, a); hry = PI; }
+    if (fr) { const sl = 1.35 * smooth(tShove + 0.05, tAir + 0.3, t); chair.position.x = 1.25 - sl; hx = 1.27 - sl; hr = 0.12 + 0.15 * Math.sin(t * 20) * smooth(tShove, tShove + 0.2, t); }
+    if (bo || ra || fl) { chair.position.set(0.0, 1.98, -0.9); hx = 0.0; hz = -0.9; hry = ra ? PI + 0.9 * Math.sin((t - S('rain')) * 2.2) : PI; }
+    put(hero, hx, hy, hz, ck ? 0 : hs, hry, -hr);
+    // the inspector: walks in under the deck and shines a light at the ledger; gone before the crash
+    const ix = ck ? lerp(1.9, 0.18, smooth(S('check'), tLook + 0.9, t)) : last ? 0.18 : 0.18 + 6.0 * clamp01((t - 0.12) / 0.75) ** 1.4, walk = ck ? 1 - smooth(tLook + 0.75, tLook + 0.95, t) : hk ? 1 : 0, look = last ? 0.42 : ck ? 0.42 * smooth(tLook + 0.7, tLook + 1.0, t) : 0;
+    const iOn = ck || last || (hk && t < 0.9), iy = 0.02 + 0.06 * Math.abs(Math.sin(t * 13)) * walk, runs = hk && t > 0.1; put(insp, ix, iy, 0.42, iOn ? 0.85 : 0, runs ? 0 : PI, runs ? 0 : -look); torch.visible = !runs; torch.rotation.z = 0.22;
+    const lit = ck ? smooth(tLook + 0.55, tLook + 0.75, t) : last || (hk && t < 0.1) ? 1 : 0; beam.visible = lit > 0.02; if (lit > 0.02) { const a = V([ix - 0.52, iy + 0.55, 0.62]), b = V([-1.12, 1.72, 0.3]), d = b.clone().sub(a), L = d.length(); beam.position.copy(a); beam.scale.set(1, L * lit, 1); beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d.normalize()); beamM.opacity = 0.42 * lit; }
 
-    // ---- beam, joists, boards
-    const beamK = easeOutBounce(tl.lin('beam', 0.05, 0.35));
-    beam.visible = rim.visible = beamSeam.visible = beamK > 0;
-    beam.position.y = (BY0 + JB) / 2 + (1 - beamK) * 1.5; beamSeam.position.y = (1 - beamK) * 1.5;
-    rim.visible = tl.p('joists', 0.7, 0.8) > 0; rim.position.y = (JB + JT) / 2 + (1 - tl.p('joists', 0.7, 0.85)) * 1.0;
-    const jSeq = tl.lin('joists', 0.05, 0.6) * (JN + 1.5);
-    for (let k = 0; k < JN; k++) {
-      const s = easeOutBounce(clamp01((jSeq - k) / 1.5)), z = -0.03 - k * 0.667;
-      if (s <= 0 || z < -D + 0.03) { joistI.hide(k); hangerI.hide(k); continue; }
-      joistI.set(k, (RX1 + LED0) / 2, (JB + JT) / 2 + (1 - s) * 1.2, z);
-      const hk2 = tl.p('joists', 0.0, 0.08);
-      hangerI.set(k, LED0 - 0.06, (JB + JT) / 2, z, hk2);
-    }
-    joistI.done(); hangerI.done();
-    spacing.sprite.position.set(0.9, JT + 0.35, -1.0);
-    spacing.set(tl.p('joists', 0.65, 0.7) > 0 && !tl.on('boards') ? '16 inches' : null);
-    const bSeq = tl.lin('boards', 0.03, 0.55) * (BN + 1);
-    for (let i = 0; i < BN; i++) {
-      const j = BN - 1 - i, s = easeOutBounce(clamp01((bSeq - i) / 1.2)), x = bx0 + j * (boardW + gap) + boardW / 2;
-      if (s <= 0) { boardI.hide(j); continue; }
-      boardI.set(j, x, JT + 0.03 + (1 - s) * 1.0, -D / 2);
-    }
-    boardI.done();
-
-    // ---- rain: on the wall (wet), on the posts, and draining through the board gaps
-    const rainK = Math.max(tl.p('hook', 0, 0.1) * (1 - tl.p('ledger', 0, 0.15)), wetRain, postRain, tl.p('boards', 0.55, 0.65) * (1 - tl.p('fall', 0.0, 0.3)));
-    const deckOn = tl.p('boards', 0.55, 0.6) > 0;
-    rain.forEach((r, i) => {
-      if (rainK < 0.02) return rainI.hide(i);
-      let bottom = 0;
-      if (deckOn && r.x > RX0 && r.x < LED0 && i % 4) bottom = DECK;
-      rainI.set(i, r.x, 6.8 - ((t * 9 + r.o * 20) % (6.8 - bottom)), r.z, rainK);
-    });
-    rainI.done();
-    const drainK = tl.p('boards', 0.6, 0.7) * (1 - tl.p('fall', 0.0, 0.3));
-    for (let i = 0; i < 10; i++) {
-      if (drainK < 0.05) { sprayI.hide(i); continue; }
-      const q = (t * 0.9 + i / 10) % 1, j = 2 + (i * 3) % 12, x = bx0 + j * (boardW + gap) - gap / 2;
-      sprayI.set(i, x, lerp(DECK, 0.05, q * q), 0.03, drainK);
-    }
-    sprayI.done();
-
-    // ---- railing rises
-    const railK = tl.p('rail', 0.05, 0.35);
-    railGroup.visible = railK > 0.01; railGroup.position.y = -(1 - railK) * 2.2;
-
-    // ---- the duck
-    const dk = duck.group, T = id => tl.start(id);
-    duck.tint('#ffd21f', 0); dk.visible = true;
-    if (t < T('ledger')) {
-      const p = new THREE.Vector3(1.6 - 0.9 * rip * rip, DECK + 0.25 * Math.abs(Math.sin(t * 5)) * (1 - tl.p('hook', 0.45, 0.5)), -0.8);
-      hk.updateWorldMatrix(true, false); hk.localToWorld(p);
-      const land = tl.lin('hook', 0.78, 0.95);
-      dk.position.set(p.x - 0.5 * land, lerp(p.y, 0, land) + 0.4 * Math.sin(Math.PI * land), p.z);
-      dk.rotation.set(0, -0.5, drop - 2.5 * land); dk.scale.setScalar(0.55);
-      duck.tint('#7a5a3a', 0.35 * land);
-    } else if (t < tl.at('boards', 0.7)) {
-      const k = easeOutBack(tl.lin('ledger', 0.1, 0.25));
-      dk.visible = k > 0; dk.scale.setScalar(0.55 * Math.max(0.001, k));
-      dk.position.set(-2.4, 0, 0.6); dk.rotation.set(0, 0.2, 0.04 * Math.sin(t * 3));
-      duck.tint('#6fa8ff', 0.35 * Math.max(wetRain, postRain));
-    } else if (t < T('end')) {
-      const up = tl.lin('boards', 0.7, 0.9), walk = tl.p('fall', 0.1, 0.5), bonk = tl.p('rail', 0.3, 0.38) * (1 - tl.p('rail', 0.45, 0.6));
-      const x = lerp(0.6, -0.86, walk) + 0.18 * bonk, y = up < 1 ? lerp(0, DECK, up) + 0.9 * Math.sin(Math.PI * up) : DECK;
-      dk.scale.setScalar(0.55); dk.position.set(up < 1 ? lerp(-2.4, 0.6, up) : x, y, lerp(0.6, -0.9, Math.min(1, up)));
-      const wobble = tl.p('fall', 0.5, 0.6) * (1 - tl.p('rail', 0.3, 0.4));
-      dk.rotation.set(0, walk > 0 ? Math.PI : 0.2, 0.25 * wobble * Math.sin(t * 9) - 0.3 * bonk);
-    } else {
-      const hop = Math.abs(Math.sin(t * 4)) * tl.p('end', 0.2, 0.3);
-      dk.scale.setScalar(0.55); dk.position.set(0.4, DECK + 0.15 * hop, -1.2); dk.rotation.set(0, -0.6, 0);
-    }
+    // ---- arrows, words, marks, bits flying
+    const aw = le ? inOut(tHold, tName - 0.12, t) : 0; aW.forEach((a, i) => a(aw * clamp01((t - tHold) / 0.3 - i * 0.12))); aDown(na ? inOut(tGreat, tPull - 0.05, t) : 0); aOut(na ? inOut(tPull, E('nails') - 0.05, t) : 0); aBolt(bo ? inOut(tFrame + 0.2, E('bolts') + 0.02, t) : 0); aUp.forEach(a => a(fr ? inOut(tSwell, E('frost') - 0.05, t) : fo ? inOut(tPour + 1.05, E('footing') + 0.05, t) : 0));
+    tLed.show(le ? clamp01((t - tName) / 0.3) : 0, -0.42, 1.16, 0.6); tFr.show(fr ? clamp01((t - tFrz - 0.25) / 0.3) : fo ? 1 : 0, -0.35, -0.42, 0.4);
+    const mark = (g, k, x, y, z) => { g.visible = k > 0.01; g.position.set(x, y, z); g.scale.setScalar(Math.max(1e-3, k * g.userData.size)); }; mark(ok1, te ? pop(tFine, t) : 0, 0.55, 4.05, 1.0); mark(ok2, na ? pop(tGreat + 0.2, t) * (1 - smooth(tPull - 0.12, tPull, t)) : fo ? 1.6 * pop(tPour + 1.1, t) : 0, na ? -1.55 : 0.95, na ? 1.15 : -0.95, 0.6);
+    const xk = ck ? pop(tNail, t) : 0; xNo.visible = xk > 0.01; xNo.scale.setScalar(Math.max(1e-3, xk));
+    dust.at(hk ? t - tCrash : -1, -0.9, 0.25, 0.3); chips.at(hk ? t - 0.02 : na ? t - tOut : -1, hk ? -1.2 : -1.2, 1.7, 0.3); ping.at(bo ? t - (tBolt + 0.5) : -1, -0.95, 1.69, 0.3);
   };
 }

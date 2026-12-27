@@ -66,7 +66,7 @@ export function build(ctx) {
   const TOILET_X = RX + 0.07;
 
   // ---------------- house drain and what pours in ----------------
-  const sewer = makePipe(ctx, [[TOILET_X, 0.0, Z], [TOILET_X, -0.75, Z], [-2.3, -1.05, Z]], { r: 0.13, color: '#ffffff', opacity: 0.3, dots: 30, dotColor: '#4a2c10' });
+  const sewer = makePipe(ctx, [[TOILET_X, 0.0, Z], [TOILET_X, -0.75, Z], [-2.3, -1.05, Z]], { r: 0.15, color: '#ffffff', opacity: 0.24, dots: 12, dotColor: '#55300f' });
   const pourI = instanced(ctx, new THREE.SphereGeometry(0.075, 8, 6), basic({ color: '#5a4a1c' }), 34);
   const spI = instanced(ctx, new THREE.SphereGeometry(0.042, 8, 6), basic({ color: '#6cc9ff' }), 26);
   const sp = Array.from({ length: 26 }, (_, i) => ({ ph: i / 26, a: R() * 6.28, v: 0.7 + R() * 0.6 }));
@@ -205,7 +205,7 @@ export function build(ctx) {
     bowlWater.rotation.z = -t * 14 * flush;
     const sewerOn = tl.on('end') ? 1 : 1 - tl.p('outlet', 0.3, 0.5);
     sewer.grow(1);
-    sewer.flow(t, clamp01(sewerOn), 1.4);
+    sewer.flow(t, 1.75 * clamp01(sewerOn), 1.4);      // big enough to see what it is
 
     // ---- toilet backs up when the tank is full
     const backup = tl.p('full', 0.45, 0.85) * (1 - tl.p('outlet', 0.25, 0.5));
@@ -278,7 +278,7 @@ export function build(ctx) {
     bugI.done();
     const fullK = tl.lin('full', 0.1, 0.75);
     dayLabel.set(tl.on('full') && !tl.on('outlet') && fullK > 0 ? `DAY ${Math.min(5, 1 + Math.floor(fullK * 5))}` : '');
-    dayLabel.sprite.position.set(0, 0.95, 0.3);
+    dayLabel.sprite.position.set(0, 3.1, 0.3);      // well above the caption
 
     [[W('scum', 'grease'), liqTop + 0.12, -1.2], [tl.at('middle', 0.3), (sTop + liqTop - sc) / 2, 0.1], [W('sludge', 'heavy'), IN_Y0 + sl / 2, 0.1]].forEach(([t0, y, z], i) => {
       const on = t > t0 - 0.12 && (t < tl.start('full') - 0.2 || (i === 2 && tl.on('never') && t < tl.start('pumpout') - 0.2)), k = easeOutBack(clamp01((t - t0 + 0.12) / 0.25));

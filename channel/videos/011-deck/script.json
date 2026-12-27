@@ -1,20 +1,19 @@
 {
   "title": "Why decks fall off houses",
-  "tail": 0.9,
+  "tail": 0.25,
   "coldOpen": 0,
+  "minTotal": 20,
   "hook": "Why decks *FALL OFF* houses",
-  "next": "falling 75 floors in an *elevator*",
-  "nextLabel": "Follow for the next one:",
-  "caption": "Why do decks fall off houses? 🪵 Go look under yours: if you only see nails, that's bad. Is yours bolted on? Next: a woman falls 75 floors in an elevator, and lives. #howitsbuilt #deck #homeowner #backyard #learnontiktok",
-  "captionIG": "Why do decks fall off houses? 🪵 Go look under yours: if you only see nails, that's bad. Is yours bolted on? Next: a woman falls 75 floors in an elevator, and lives. #howitsbuilt #deck #homeowner #backyard #diy",
+  "caption": "Decks rip right off houses, and from the top they look totally fine 🪵 Go look under yours: bolts, or just nails? Next: a woman falls 75 floors in an elevator, and lives. #howitsbuilt #deck #homeowner #backyard #learnontiktok",
+  "captionIG": "Decks rip right off houses, and from the top they look totally fine 🪵 Go look under yours: bolts, or just nails? Next: a woman falls 75 floors in an elevator, and lives. #howitsbuilt #deck #homeowner #backyard #diy",
   "lines": [
     {
       "beat": "hook",
-      "text": "If your deck is only nailed to your house, it can rip right off, with everyone on it."
+      "text": "Decks rip right off houses, with everyone still on them,"
     },
     {
       "beat": "tease",
-      "text": "And the scary part is, from the top it looks totally fine."
+      "text": "and from the top, they look totally fine."
     },
     {
       "beat": "ledger",
@@ -22,39 +21,31 @@
     },
     {
       "beat": "nails",
-      "text": "And nails slide right back out when the deck pulls on them. So you need bolts, straight into the house's frame."
+      "text": "And nails are great at holding weight, but when a deck pulls outward, they slide right back out."
+    },
+    {
+      "beat": "bolts",
+      "text": "So you need *bolts*, straight into the house's frame."
     },
     {
       "beat": "rain",
-      "text": "But now rain runs down the wall, gets behind that board, and rots it from the back, where you can't see."
+      "text": "But now rain gets behind that board, and rots it from the back, where you can't see."
     },
     {
       "beat": "flash",
-      "text": "So you tuck a strip of metal under the siding and over the board. That's *flashing*, and the water just runs off."
+      "text": "So you tuck a strip of metal over it, and the water just runs off."
     },
     {
       "beat": "frost",
-      "text": "Then the other end. Put the posts on the dirt, and in winter the ground freezes, swells, and shoves your deck up."
+      "text": "Then there's the other end. In winter, wet dirt freezes, swells up, and can shove your deck right into the air."
     },
     {
       "beat": "footing",
       "text": "So you dig below where it freezes, and pour concrete."
     },
     {
-      "beat": "posts",
-      "text": "And don't set the wood on the concrete, because it drinks water like a sponge. Metal feet keep it dry."
-    },
-    {
-      "beat": "rail",
-      "text": "Last, the railing, with bars so close a little kid can't squeeze through."
-    },
-    {
       "beat": "check",
-      "text": "So go look under yours. If you only see nails, that's bad."
-    },
-    {
-      "beat": "end",
-      "text": "Next, how a woman fell 75 floors in an *elevator*, and lived."
+      "text": "So go look under yours tonight, because if you only see nails, that's how"
     }
   ]
 }

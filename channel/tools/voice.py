@@ -11,7 +11,7 @@ import numpy as np
 import soundfile as sf
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VOICE = "qwen:aiden"             # the natural voice since Dec 24, 2026 (tools/natural.py). Before: "am_michael/am_fenrir", sound/delivery.
+VOICE = "qwen:aiden"             # the natural voice since Dec 24, 2026 (tools/natural.py lists the others; a script can set its own "voice").
 SPEED = 1.22                     # where the first read starts; the pace below decides the final speed
 SYLLABLES = 5.0                  # a second, pauses included (about 235 words a minute): lively but easy to follow
 GAP = 0.12                       # the basic pause between lines, in seconds; rhythm() varies it
@@ -98,10 +98,10 @@ def main(vid):
     min_total = spec.get("minTotal", MIN_TOTAL)   # short, loopable videos set a lower floor in script.json
     clean = lambda s: s.replace("*", "")
 
-    natural_voice = voice.startswith("qwen:")            # one of the natural voices: "qwen:aiden" (tools/natural.py)
+    natural_voice, rests = ":" in voice, None            # "program:voice", one of the natural voices (tools/natural.py)
     if natural_voice:
         import natural
-        take, take_sr = natural.read(out, [clean(ln["text"]) for ln in lines], voice.split(":", 1)[1], trim)
+        take, take_sr, rests = natural.read(out, [clean(ln["text"]) for ln in lines], voice, trim)
     else:
         from kokoro_onnx import Kokoro
         kokoro = Kokoro(str(ROOT / ".cache/kokoro-v1.0.int8.onnx"), str(ROOT / ".cache/voices-v1.0.bin"))
@@ -116,6 +116,8 @@ def main(vid):
         return clips, sr
 
     def pauses(gap):
+        if rests:                                 # this voice keeps the pauses it made itself
+            return [own if fixed is None else fixed for own, (_, fixed, _) in zip(rests, beats)]
         return [gap * rest if fixed is None else fixed for _, fixed, rest in beats[:-1]]
 
     def total(clips, sr, gap):
@@ -130,8 +132,8 @@ def main(vid):
         if abs(rate / SYLLABLES - 1) > 0.04:
             speed = round(speed * speech / (count / SYLLABLES - sum(pauses(gap))), 3)
             if natural_voice:
-                speed = min(max(1.0, speed), natural.FASTEST)
-            print(f"  {rate:.2f} syllables a second at the first read; reading again at speed {speed}")
+                speed = min(max(1.0, speed), natural.fastest(voice))
+            print(f"  {rate:.2f} syllables a second at the first read; " + (f"playing it at speed {speed}" if speed != 1 else "kept as it is"))
             clips, sr = synth(speed)
     if total(clips, sr, gap) < min_total:
         speech = sum(len(c) / sr for c in clips)

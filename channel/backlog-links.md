@@ -10,12 +10,12 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Caption: `You just built a pool 🏊 Every layer has a job. #howitsbuilt #pool #construction #howitworks #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
-## 002-septic: How a septic tank works
+## 002-septic: Where the flush goes on a septic tank
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/66c48d86-ff8e-4f91-a974-a0661325f72a.mp4
-- Caption: `Where your flush goes when you're not on a sewer 🚽 It never leaves your yard. So why doesn't it smell? Is your house on septic or sewer? Next: your toilet's secret. #howitsbuilt #septic #homeowner #howitworks #learnontiktok`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/1418f01f-65e3-4ec2-a7e5-f52a80ced023.mp4
+- Caption: `One in five American homes flushes into the backyard 🚽 So why doesn't it smell? Is yours on septic or sewer? Next: your toilet's secret. #howitsbuilt #septic #homeowner #howitworks #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
-- Instagram caption: `Where your flush goes when you're not on a sewer 🚽 It never leaves your yard. So why doesn't it smell? Is your house on septic or sewer? Next: your toilet's secret. #howitsbuilt #septic #homeowner #howitworks #diy`
+- Instagram caption: `One in five American homes flushes into the backyard 🚽 So why doesn't it smell? Is yours on septic or sewer? Next: your toilet's secret. #howitsbuilt #septic #homeowner #howitworks #diy`
 
 ## 003-basement: How a basement stays dry
 
@@ -154,14 +154,14 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 024-balldrop: Why we drop a ball on New Year's Eve
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/43f58549-5db8-4b8c-8633-2243522521a0.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/9334c681-ccbd-4cf2-b514-a31eaa6421c8.mp4
 - Caption: `Why do we drop a ball on New Year's Eve? 🎉 The Times Square ball drop only exists because fireworks got banned. But why a ball? Would you stand there all night to see it? Next: how fireworks make shapes. #howitsbuilt #newyearseve #timessquare #balldrop #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `Why do we drop a ball on New Year's Eve? 🎉 The Times Square ball drop only exists because fireworks got banned. But why a ball? Would you stand there all night to see it? Next: how fireworks make shapes. #howitsbuilt #newyearseve #timessquare #balldrop #nyc`
 
 ## 025-bridge: How a bridge is built in the middle of a river
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/c4053d89-e597-4f2a-a36e-b7c2f07b0012.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/a70f3c4c-ae73-42d6-9399-4bc451aa60d1.mp4
 - Caption: `How do you build a bridge in the middle of a river? 🌉 These ducks are standing on the bottom of one, and the walls aren't the scary part. Would you go down there? Next: the hole that sank the Titanic. #howitsbuilt #bridge #construction #engineering #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `How do you build a bridge in the middle of a river? 🌉 These ducks are standing on the bottom of one, and the walls aren't the scary part. Would you go down there? Next: the hole that sank the Titanic. #howitsbuilt #bridge #construction #engineering #civilengineering`
@@ -180,7 +180,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 028-titanic: Why the Titanic really sank
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/41f8cc72-8d70-41da-aece-d9c29bc66bd2.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/d67881eb-2621-4ce5-8378-a4a47b3f3f72.mp4
 - Caption: `How did a hole this small sink the Titanic? 🚢 The ship was built to float with four rooms flooded. So what went wrong? Next: what your toilet is hiding. #howitsbuilt #titanic #history #engineering #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `How did a hole this small sink the Titanic? 🚢 The ship was built to float with four rooms flooded. So what went wrong? Next: what your toilet is hiding. #howitsbuilt #titanic #history #engineering #ships`
