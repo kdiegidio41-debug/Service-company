@@ -8,9 +8,6 @@
   "hookUntil": 3.0,
   "caption": "How did a hole this small sink the Titanic? 🚢 The ship was built to float with four rooms flooded. So what went wrong? Next: what your toilet is hiding. #howitsbuilt #titanic #history #engineering #learnontiktok",
   "captionIG": "How did a hole this small sink the Titanic? 🚢 The ship was built to float with four rooms flooded. So what went wrong? Next: what your toilet is hiding. #howitsbuilt #titanic #history #engineering #ships",
-  "next": "what your toilet is *hiding*",
-  "nextLabel": "Follow for the next one:",
-  "nextAt": -0.8,
   "lines": [
     {"beat": "hook", "text": "How did a hole this small sink the Titanic?"},
     {"beat": "door", "text": "Add up every gap the iceberg made, and it's smaller than your front door,"},

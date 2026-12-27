@@ -5,7 +5,7 @@
       at="2026-12-25 13:39" if the numbers are older than now (Buffer's metricsUpdatedAt, in ET); without it, the time is now
   python3 tools/score.py followers instagram=12 tiktok=30
 Numbers go into scoreboard.json. A new video also needs a line under "videos": kind (home | other), open (what the first frame is: "day, cut open" ...),
-lines (of headline), len (seconds), voice, sound, next (has the end card). skip = the share who swipe away in the first seconds."""
+lines (of headline), len (seconds), voice, sound, next (true = the "Follow for" card, "plain" = only "Next:", false = none). skip = the share who swipe away in the first seconds."""
 import json, sys, pathlib, datetime, statistics as st
 from zoneinfo import ZoneInfo
 P = pathlib.Path(__file__).resolve().parent.parent / 'scoreboard.json'; D = json.loads(P.read_text()); ET = ZoneInfo('America/New_York')
@@ -31,9 +31,9 @@ def show():
         print(f"\n{on.upper()}\n{'video':20}{'posted':>13}{'after':>7}{'views':>7}{'skip':>7}{'watch':>12}{'likes':>7}{'sends':>7}{'saves':>7}  what it is")
         for r in R:
             print(f"{r['id']:20}{r['posted'][5:]:>13}{r['age']:>6.0f}h{r['views']:>7}{(str(r['skip']) + '%') if 'skip' in r else '-':>7}{r['watch']:>6}s {100 * r['watch'] / r['len']:>3.0f}%{r['likes']:>7}{r.get('shares', 0):>7}{r.get('saves', 0):>7}"
-                  f"  {r['kind']}; {r['open']}; {r['lines']}-line headline; {r['len']:.0f}s; {r['voice']}{'; sound' if r['sound'] else ''}{'; end card' if r['next'] else ''}")
+                  f"  {r['kind']}; {r['open']}; {r['lines']}-line headline; {r['len']:.0f}s; {r['voice']}{'; sound' if r['sound'] else ''}{'; follow card' if r['next'] is True else '; next card' if r['next'] else ''}")
         print('  what goes with it (middle value; few posts, so a lead and not proof):')
-        for trait, name in (('kind', 'topic'), ('open', 'first frame'), ('lines', 'headline lines'), ('size', 'length'), ('voice', 'voice'), ('sound', 'sound effects'), ('next', 'end card')):
+        for trait, name in (('kind', 'topic'), ('open', 'first frame'), ('lines', 'headline lines'), ('size', 'length'), ('voice', 'voice'), ('sound', 'sound effects'), ('next', 'follow card')):
             G = {}
             for r in R: G.setdefault(r[trait], []).append(r)
             if len(G) > 1:

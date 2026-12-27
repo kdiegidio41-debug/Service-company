@@ -27,13 +27,15 @@ and anything not pushed is lost. Never push to `main`.
 
 Run `python3 channel/tools/score.py` first. It shows what every post did and what the winners have in common; that picks the topic, not taste.
 
-**One home build and one other video every day** (since Dec 25, 2026). **The first frame matters more than the topic.** On Instagram all three videos that open bright on a building that's cut
-open, with something already going wrong, got 1,377 to 1,792 views, and 28 to 35% of people swiped away: pool, chimney and fire sprinklers. The three that open dark or cluttered got 127 to 144
-views, and 54 to 76% swiped away. The sprinklers aren't a home build and are the best of all, so "home builds win" was too narrow. Six posts is a lead and not proof.
+**One home build and one other video every day** (since Dec 25, 2026). **What nine Instagram posts say (Dec 27, 2026):**
+
+- **Instagram shows every Reel to about 120 people first.** Six of nine stopped there. The three that got past it (pool, chimney, fire sprinklers) reached 1,170 to 1,320 people, and none got further yet.
+- **One pattern fits all nine: under 35% skipped *and* at least 19 seconds watched on average.** The foundation was watched for 26 seconds, but 40% skipped it. The plane toilet was skipped by only 26%, but watched for
+  13 seconds. Both stopped. So the first second has to hold people, and the story has to hold them past the middle. It's a lead and not proof: with 120 people a skip rate can be off by 9 points.
+- **A bright first frame with the subject cut open is needed, but not enough.** Dark or cluttered openings lost 54 to 76%, bright ones 26 to 40%. The basement and the foundation had a bright one and stopped anyway.
 
 - **The home builds are one story: we're building a whole house, one part at a time.** Added up, the first six posts reached about 4,050 people on Instagram and one followed. The likely reason: nothing told them there was
-  more. So every home build names the next part in its last line, on the end card and in the caption, and they go out in the order they promise. The order is in `channel/topics.md`. Every other video names the
-  video that goes out right after it, on the end card and in the caption.
+  more. So a home build of 45 seconds or more names the next part in its last line, and every caption ends with "Next: ...". They go out in the order they promise. The order is in `channel/topics.md`.
 - **Before writing, picture the first frame.** Can it be bright, with the subject cut open and something going wrong in it? If not, take another topic.
 - The other video comes from the second list in `channel/topics.md`. Its first frame follows the same rule as a home build's: "Frame 1 is the ad" below.
 
@@ -46,28 +48,30 @@ sign the system is failing. Soften or cut what two sources don't agree on. A wro
 
 Copy `videos/003-basement/script.json` for a home build and `videos/030-antcolony/script.json` for the rest, and follow the format:
 
-- **Home build: 180 to 195 words, 45 to 49 seconds, as a test from the toilet (Dec 29, 2026) on; before that 200 to 225 words.** The basement (58 s) held TikTok viewers for only 13 seconds. Compare the share watched on Jan 6
-  and keep the better length. **Anything else: 105 to 150 words, 30 to 40 seconds.** Length hasn't decided anything so far: people watched the 54-second chimney for 25
+- **Home build: a length test is running.** 54 to 58 seconds (basement, foundation), about 47 (toilet, roof, ice rink, deck: 180 to 195 words) and under 40 (pond, septic tank: about 150 words). Compare the seconds and the share watched
+  on Jan 6 and keep the best. On TikTok people watch 12 to 23 seconds, however long the video is. **Anything else: 105 to 150 words, 30 to 40 seconds.** Length hasn't decided anything so far: people watched the 54-second chimney for 25
   seconds and the 35-second claw machine for 5. Leave `voice`, `speed` and `gap` out: the channel's voice is set once, at the top of `tools/voice.py`.
-- **`hook`: the headline on screen for the first 3 seconds, on two lines at most** (about 16 characters fit on a line). One `*word*` turns yellow. It's what a muted viewer decides on: "Why fireplace smoke
+- **`hook`: the headline on screen for the first 3 seconds, on two lines at most** (about 16 characters fit on a line). One `*word*` turns yellow. It asks something people have really wondered about, or claims something they won't believe (26 to 34% skipped), not something nobody ever asked ("Why your house doesn't sink", 40%). It's what a muted viewer decides on: "Why fireplace smoke
   goes *UP*", "Why isn't your basement *a pool?*". Both three-line headlines did badly, and a third line covers the picture. Look at the first still: wide words wrap sooner than you think.
-- **The first line is about the viewer's own life, said in under 3 seconds.** Both winners start with "If you": "If you dig a basement, it fills with water." No intro, no greeting.
+- **The first line says the headline's claim, in under 3 seconds,** and the picture shows it: "This pond cleans itself, and it runs on fish poop." No intro, no greeting. "If you ..." isn't a winner by itself: the pool and the
+  chimney start that way and got through, the basement and the foundation do too and 40% skipped them. Never tell part of the audience it isn't about them ("If your house isn't on the city sewer").
 - **Hold the answer back.** The second line must not answer the hook. It rules out the obvious answer or raises the stakes:
   "And what saved her wasn't the brakes", "but there's no computer in there, no sensor, not even a battery". The real answer lands around 60 to
   75% of the way through, and every step before it has to feel like it's leading there. In a home build each fix causes the next problem: walls, but water comes through them, so a coating, but
-  now the water piles up. Test: if someone could swipe away after line two knowing the answer, rewrite it.
+  now the water piles up. Test: if someone could swipe away after line two knowing the answer, rewrite it. And no more than two
+  lines of explaining in a row: every line needs its own small surprise. The plane toilet had the best opening of all, then four lines about air pressure, and people left after 13 seconds.
 - **Still show something surprising by second 5**, just not the answer. Two or three jokes or gags per video; talk like a friend.
 - **Write one running chain, not a list of facts.** Every line hands over to the next: "but" (a new problem), "so" (the fix), "because",
   "and". End a line with a comma when the next one carries on. "The claw isn't broken. It's weak. It closes with a coil." makes any voice
   sound flat; "because the claw isn't broken, it's weak, and a lot of the time, that's on purpose" doesn't.
 - `voice.py` varies the pace and the pauses by itself: linked lines run together, and there's a beat before every "But". For the one line that
   should really land, set its own `"pace"` (0.9 is slower) or `"pause"` (seconds of silence after it).
-- **The ending gives a reason to follow.** Home build: "And that's your *basement*, nice and dry. Next, why the house on top doesn't *sink*.", plus `"next": "why your house doesn't *sink*"` (the end
-  card, in the headline's place under "Follow for the next part:") and `"tail": 0.9`. Promise only what really comes next. Any other video: the last line runs back into the first, `"tail": 0.4`,
-  `"minTotal": 20`, no "follow for more" in the voice, and an end card too: `"next": "an ant hole filled with *cement*"` with `"nextLabel": "Follow for the next one:"`, naming the video in the very next slot (two lines
-  at most). If the last line is under two seconds, a negative `"nextAt"` starts the card earlier (`028-titanic`). When the order of the queue changes, change the card and the caption of the video before it. An end card
-  needs no new voice: add it, delete the frames from there on, then `render.js <id> --resume 1 --workers 3` and `mux.sh`. The end card is a test: every video from the evening of Dec 25 on has it, and followers per 1,000
-  people reached say if it works.
+- **The ending runs back into the first line, so the video starts over without a seam.** `"tail": 0.25` to `0.4`, `"minTotal": 20`, the last camera position is the first one, and a movement carries over (in `007-pond` a fish is in
+  the air when it restarts). "and that's how," runs into "This pond cleans itself". A longer home build may promise the next part instead: "Next, why decks fall off houses.", with `"next"`, `"nextLabel": "Next:"` and
+  `"tail": 0.9`. Promise only what really comes next.
+- **No "Follow for ..." on screen or in the voice** (since Dec 27, 2026). Instagram says it won't recommend videos that openly ask for engagement
+  ([Social Media Today](https://www.socialmediatoday.com/news/instagram-clarifies-advice-single-word-ctas-longer-reels/718151/)). The first three videos with a follow card all stopped at 150 views; three of the six without one got through.
+  That isn't proof, but the card brought no followers either. To change the last seconds of a finished video, delete the frames from there on, then `render.js <id> --resume 1 --workers 3` and `mux.sh`: no new voice needed.
 - Name a part when it appears, and wrap the name in `*asterisks*` so its caption turns yellow.
 - Plain words a 12-year-old would follow. No "simply", no "basically".
 - One beat per line. Beat ids are short, lowercase and unique.
@@ -93,7 +97,7 @@ Start from `videos/003-basement/scene.js` (home build, one cutaway that grows) o
 - **Nothing in the background may switch on or off inside a shot** (a neighbor's house blinked in and out of the pond). If something doesn't belong in one shot, leave it out of the whole
   video. A layer or a sheet of water that appears fades or grows in.
 - **A new picture every 2–4 seconds.** Every noun and verb in the line should be on screen when it's said.
-- **Frame 1 is the ad, and it decides everything.** What the three winners share, and no loser had: a bright background, the thing already cut open, big in the picture, and a small duck. Dark
+- **Frame 1 is the ad.** All three winners have a bright background, the thing already cut open, big in the picture, and a small duck. Dark
   scenes lost over half of the people in the first seconds, and a wall of toys lost three quarters. On top of that, something has to be going wrong, and moving, in the very first frame:
   a flooding basement, a house tipping over, a duck going round in the toilet. A subject that belongs to the night still opens bright: the Titanic in daylight, the ball drop at sunset, the firework as a cut-open shell
   on blue with its fuse burning, and only then the night sky. Three ways to do it in `script.json`:
@@ -202,14 +206,14 @@ render with `--resume 1` and run `mux.sh` again. Never edit a scene while it's r
    - **TikTok:** Buffer `list_posts` with `includeMetrics`, after about 3:40 PM ET. It has no skip rate, only views and average watch time.
    - Enter them with `python3 channel/tools/score.py add <id> <instagram|tiktok> "<posted>" views=… skip=… watch=…`, and followers with `score.py followers instagram=… tiktok=…`.
      Then run it with nothing behind it, and read the table and the comparisons.
-   - **What the numbers mean.** Over 55% skipped: the first second failed, so change the first frame and the headline of every coming video that opens that way. Under 35% skipped but few
-     views: give it two more days. Watched less than 40% of a home build: shorten it and cut the slow part. Many sends or saves: make more like it.
+   - **What the numbers mean.** Over 55% skipped: the first second failed, so change the first frame and the headline of every coming video that opens that way. Under 35% skipped but under 19 seconds
+     watched: people like the opening and get bored, so cut the middle. 35 to 45% skipped: the headline and the first line don't promise enough, or not to everyone. Watched less than 40% of a home build: shorten it and cut the slow part. Many sends or saves: make more like it.
    - **TikTok is different so far.** The first five all got 203 to 280 views, whatever they were about, and hardly grew after the first day. So compare the share watched there, not the views. The three under a
      minute held 36 to 43%, the two over a minute 20 and 32%: stay under a minute. "Behind on TikTok" means at least 25% behind; smaller gaps are noise. The first video that passes 1,000 views
      there is the one to copy.
    - **Act on it before the next post goes out.** 1,000 views or more: two more of that kind within three days. The same weakness twice in a row: fix it in everything that's still queued. Write
      what changed, and why, at the top of `log.md`, and tell the owner.
-   - Say honestly what can't be known: voice 3, held-back answers, sound effects and end cards all started on Dec 25, 2026, so the numbers can't say which of them did what.
+   - Say honestly what can't be known: voice 3, held-back answers, sound effects and follow cards all started on Dec 25, 2026, so the numbers can't say which of them did what. The follow cards ended on Dec 27.
    - Stay about three days ahead, no more: every change means redoing what's already built.
 
 ## Hard rules

@@ -44,12 +44,12 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `Your toilet is hiding something 🚽 Dump in a bucket of water and it flushes itself, no handle. So what's doing the work? Does yours ever run all night? Next: why big icicles mean trouble. #howitsbuilt #toilet #plumbing #homeowner #diy`
 
-## 007-pond: How a backyard pond is built
+## 007-pond: How a backyard pond cleans itself
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/55e3bf71-9778-492a-8563-514f04e2dc50.mp4
-- Caption: `How a backyard pond cleans itself 🐟 Fill a hole with water and it's a green swamp within weeks. So what keeps this one clear? Would you build one? Next: where your flush really goes. #howitsbuilt #pond #backyard #howitworks #learnontiktok`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/d01cf5da-e364-4a9b-ac27-d8bb6b81749b.mp4
+- Caption: `This pond cleans itself, and it runs on fish poop 🐟 All you do is empty the net. Would you build one? Next: where your flush really goes. #howitsbuilt #pond #backyard #howitworks #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
-- Instagram caption: `How a backyard pond cleans itself 🐟 Fill a hole with water and it's a green swamp within weeks. So what keeps this one clear? Would you build one? Next: where your flush really goes. #howitsbuilt #pond #backyard #howitworks #diy`
+- Instagram caption: `This pond cleans itself, and it runs on fish poop 🐟 All you do is empty the net. Would you build one? Next: where your flush really goes. #howitsbuilt #pond #backyard #howitworks #diy`
 
 ## 008-roof: Why big icicles mean trouble
 
@@ -194,7 +194,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 030-antcolony: What's under an ant hole
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/6322ecbd-c099-4d0c-96a8-894d408dbca1.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/8e8181c7-db3c-449f-a9e2-dc477144e2bd.mp4
 - Caption: `What happens if you pour ten tons of cement down an ant hole? 🐜 Scientists in Brazil really did it, after the ants had left. Guess how deep it goes before you watch. Next: a pond that cleans itself. #howitsbuilt #ants #nature #underground #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `What happens if you pour ten tons of cement down an ant hole? 🐜 Scientists in Brazil really did it, after the ants had left. Guess how deep it goes before you watch. Next: a pond that cleans itself. #howitsbuilt #ants #nature #underground #science`

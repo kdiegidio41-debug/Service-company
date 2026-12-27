@@ -1,4 +1,4 @@
-// 002 - How a septic tank works. Each block below is keyed to a beat in script.json.
+// 002 - Where the flush goes on a septic tank (second version, Dec 27: shorter, the tank is there from the start). Each block below is keyed to a beat in script.json.
 import {
   THREE, smooth, lerp, clamp01, rng, easeOutBack, easeOutBounce, mixColor,
   makePipe, makeDuck, makeLabel, instanced, extrude, wallGeometry, shapeOf,
@@ -17,27 +17,11 @@ export function build(ctx) {
   const Z = 0.07;
   const GW_TOP = -3.85, GW_BOT = -4.85;                                // groundwater band
 
-  // ---------------- groundwater and the well ----------------
+  // ---------------- groundwater ----------------
   const gwMat = basic({ color: '#2f8fe8', transparent: true, opacity: 0.62, depthWrite: false });
   add(new THREE.Mesh(new THREE.PlaneGeometry(60, GW_TOP - GW_BOT), gwMat), false, false).position.set(0, (GW_TOP + GW_BOT) / 2, 0.003);
   const gwLine = add(new THREE.Mesh(new THREE.PlaneGeometry(60, 0.04), basic({ color: '#bfe6ff' })), false, false);
   gwLine.position.set(0, GW_TOP, 0.004);
-  const WX = 4.6;                                                      // it's gone before the drain field takes its place
-  const well = new THREE.Group(); well.position.x = WX; scene.add(well);
-  const wellPart = (geo, mat, x, y, z, cast = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; well.add(m); return m; };
-  const stoneMat = lib.std({ color: '#a7a29a', flatShading: true }), postMat = lib.std({ color: '#7a5230' });
-  wellPart(new THREE.PlaneGeometry(1.0, 4.8), basic({ color: '#241a12' }), 0, -2.4, 0.03, false);
-  for (const s of [-1, 1]) for (let i = 0; i < 12; i++) wellPart(new THREE.BoxGeometry(0.2 + 0.04 * (i % 2), 0.36, 0.06), stoneMat, s * 0.58, -0.2 - i * 0.4, 0.05, false);
-  const wellWaterMat = basic({ color: '#4fb0f0' });
-  wellPart(new THREE.PlaneGeometry(1.0, 1.25), wellWaterMat, 0, -4.17, 0.04, false);
-  wellPart(new THREE.PlaneGeometry(1.0, 0.05), basic({ color: '#dff4ff' }), 0, -3.55, 0.045, false);
-  for (let r = 0; r < 3; r++) for (let i = 0; i < 12; i++) { const an = (i + 0.5 * (r % 2)) / 12 * Math.PI * 2; const m = wellPart(new THREE.BoxGeometry(0.36, 0.25, 0.2), stoneMat, 0.68 * Math.cos(an), 0.13 + r * 0.26, -0.85 + 0.68 * Math.sin(an)); m.rotation.y = -an + Math.PI / 2; }
-  for (const s of [-1, 1]) wellPart(new THREE.BoxGeometry(0.12, 2.0, 0.12), postMat, s * 0.62, 1.0, -0.85);
-  wellPart(new THREE.CylinderGeometry(0.06, 0.06, 1.3, 10), postMat, 0, 1.55, -0.85).rotation.z = Math.PI / 2;
-  const wellRoof = wellPart(new THREE.ExtrudeGeometry(shapeOf([[-0.95, 0], [0.95, 0], [0, 0.62]]), { depth: 1.3, bevelEnabled: false }), lib.std({ color: '#8a4a30' }), 0, 1.95, -1.5);
-  const rope = wellPart(new THREE.CylinderGeometry(0.018, 0.018, 0.55, 6), lib.std({ color: '#d8c79a' }), 0, 1.27, -0.75);
-  const bucket = wellPart(new THREE.CylinderGeometry(0.17, 0.13, 0.27, 14), lib.std({ color: '#7d858c', metalness: 0.4 }), 0, 0.9, -0.75);
-
   // ---------------- the bathroom (a corner of the house) ----------------
   const room = new THREE.Group();
   const tile = lib.std({ color: '#d4e6f0', roughness: 0.5 });
@@ -81,7 +65,7 @@ export function build(ctx) {
   room.position.set(RX, 0, 0); scene.add(room);
   const TOILET_X = RX + 0.07;
 
-  // ---------------- house drain, the pit, and the plume ----------------
+  // ---------------- house drain and what pours in ----------------
   const sewer = makePipe(ctx, [[TOILET_X, 0.0, Z], [TOILET_X, -0.75, Z], [-2.3, -1.05, Z]], { r: 0.13, color: '#ffffff', opacity: 0.3, dots: 30, dotColor: '#4a2c10' });
   const pourI = instanced(ctx, new THREE.SphereGeometry(0.075, 8, 6), basic({ color: '#5a4a1c' }), 34);
   const spI = instanced(ctx, new THREE.SphereGeometry(0.042, 8, 6), basic({ color: '#6cc9ff' }), 26);
@@ -96,12 +80,6 @@ export function build(ctx) {
   const fill = [-2.31, 2.31].map(x => { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(0.22, 1), lib.soil()), false, true); m.position.set(x, -1.6, 0.002); return m; });
   const newLawn = add(new THREE.Mesh(new THREE.ShapeGeometry(shapeOf([[-2.4, 0], [2.4, 0], [2.4, D], [-2.4, D]])), lib.mat.grass), false, true);
   newLawn.rotation.x = -Math.PI / 2; newLawn.position.y = 0.022;
-  const sewage = add(new THREE.Mesh(new THREE.BoxGeometry(4.78, 1, D - 0.1), lib.std({ color: '#6a5b25', roughness: 0.15 })), false, false);
-  sewage.position.z = -D / 2;
-  const stainPath = [[0, -2.0], [0.4, -2.8], [1.0, -3.5], [1.9, -4.0], [3.2, -4.2], [4.6, -4.25]];
-  const along = u => { const seg = u * (stainPath.length - 1), i = Math.min(stainPath.length - 2, Math.floor(seg)), f = seg - i; return [lerp(stainPath[i][0], stainPath[i + 1][0], f), lerp(stainPath[i][1], stainPath[i + 1][1], f)]; };
-  const plumeI = instanced(ctx, new THREE.CircleGeometry(1, 20), basic({ color: '#2e1f08', transparent: true, opacity: 0.58, depthWrite: false }), 44);
-  const plume = Array.from({ length: 44 }, (_, i) => { const u = i / 43, [x, y] = along(u); return { u, x: x + (R() - 0.5) * 0.7, y: y + (R() - 0.5) * 0.5, r: 0.36 + R() * 0.38 }; });
 
   // ---------------- the tank ----------------
   const tank = new THREE.Group();
@@ -133,8 +111,7 @@ export function build(ctx) {
   for (let i = 0; i < 24; i++) bugI.mesh.setColorAt(i, new THREE.Color(i % 2 ? '#b863ff' : '#5fe07a'));
   const bugs = Array.from({ length: 24 }, () => ({ x: -1.9 + R() * 3.8, z: -0.06 - R() * 0.12, ph: R() * 6.28 }));
   const dayLabel = makeLabel(ctx, { height: 1.15 });
-  const ask = makeLabel(ctx, { height: 1.0, color: '#ffd23f' }); ask.set('?'); ask.sprite.position.set(TOILET_X - 0.72, 1.75, -1.0);
-  const tags = ['SCUM', 'LIQUID', 'SLUDGE'].map(text => { const l = makeLabel(ctx, { height: 0.42 }); l.set(text); l.sprite.visible = false; return l; });
+  const tags = ['GREASE', 'WATER', 'SLUDGE'].map(text => { const l = makeLabel(ctx, { height: 0.42 }); l.set(text); l.sprite.visible = false; return l; });
 
   // ---------------- outlet, distribution box, drain field ----------------
   const outlet = makePipe(ctx, [[1.94, -1.62, Z], [1.94, -1.3, Z], [3.3, -1.3, Z]], { r: 0.11, color: '#ffffff', opacity: 0.32, dots: 10, dotColor: '#3f6f7c' });
@@ -203,15 +180,12 @@ export function build(ctx) {
   const bogI = instanced(ctx, new THREE.SphereGeometry(0.07, 10, 8), basic({ color: '#7d8a3c' }), 12);
 
   // ---------------- camera ----------------
-  const W = makeKit(ctx).word, NEXT = W('end', 'Next') - 0.12;
+  const W = makeKit(ctx).word, NEXT = tl.start('end');
   const TANK = { pos: [0, 1.9, 13.6], look: [0, -0.62, -0.6] };        // the tank sits under the caption, not behind it
   const HOUSE = { pos: [-4.95, 3.0, 14.6], look: [-5.1, 1.4, -0.8] };
   ctx.shots([
     { at: 0, offset: 0, ...HOUSE, push: 0.06 },
     { at: tl.at('hook', 0.36), offset: 0, pos: [-4.25, 2.4, 14.6], look: [-4.4, 0.95, -0.8], blend: 1.1 },
-    { at: 'pit', pos: [-0.5, 3.4, 15.6], look: [-0.3, -0.35, -1.2] },
-    { at: 'poison', pos: [1.6, 3.0, 24.5], look: [1.65, -0.9, -1], blend: 0.8 },
-    { at: 'tank', offset: 0, pos: [0, 4.4, 17], look: [0, -0.6, -1.5], blend: 0.01 },
     { at: 'still', offset: 0, ...TANK, blend: 0.01 },
     { at: 'full', pos: [-2.65, 3.4, 30], look: [-2.65, 0.6, -1.2] },
     { at: 'outlet', pos: [1.75, 1.9, 12.6], look: [1.85, -0.55, -0.5] },
@@ -220,18 +194,16 @@ export function build(ctx) {
     { at: 'greener', pos: [6.0, 4.4, 13.5], look: [6.0, 1.2, -1.6] },
     { at: 'never', ...TANK },
     { at: 'pumpout', pos: [2.2, 4.6, 23], look: [2.1, 0.5, -2.0] },
-    { at: 'end', offset: 0, pos: [-2.65, 4.4, 30], look: [-2.65, 2.2, -1.2], blend: 0.01, push: 0.06 },
-    { at: NEXT, offset: 0, pos: [-5.1, 3.2, 14.0], look: [-5.25, 2.15, -0.8], blend: 0.01, push: 0.06 },
+    { at: 'end', offset: 0, pos: [-4.94, 3.102, 15.583], look: [-5.1, 1.4, -0.8], blend: 0.01, push: 0.06 },      // ends exactly where the first picture starts, so it loops
   ]);
 
   return t => {
     nextDoor.visible = false;      // off for the whole video: switching it inside a shot makes a house blink in the background
-    well.visible = !tl.on('tank');
     // ---- hook: the flush
     handle.rotation.z = -0.5 * (1 - tl.p('hook', 0.12, 0.2));
     const flush = 1 - tl.p('hook', 0.4, 0.5) * (1 - tl.p('full', 0, 0.05)) - tl.p('outlet', 0, 0.05) * (1 - tl.p('end', 0, 0.05));
     bowlWater.rotation.z = -t * 14 * flush;
-    const sewerOn = Math.max(0.999 * (t < tl.at('tank', 0.05)), tl.p('still', 0, 0.1) * (1 - tl.p('outlet', 0.3, 0.5)), tl.p('end', 0, 0.05));
+    const sewerOn = tl.on('end') ? 1 : 1 - tl.p('outlet', 0.3, 0.5);
     sewer.grow(1);
     sewer.flow(t, clamp01(sewerOn), 1.4);
 
@@ -243,41 +215,9 @@ export function build(ctx) {
     puddle.scale.setScalar(Math.max(0.001, (backup - 0.6) / 0.4 * 0.75));
     sewer.mat.color.copy(mixColor('#ffffff', '#6b4a1c', tl.p('full', 0.3, 0.7) * (1 - tl.p('outlet', 0.25, 0.5))));
 
-    // ---- the pit, then the tank's excavation and backfill
-    let dig = 0.02;
-    if (tl.on('pit') && !tl.on('tank')) dig = lerp(0.02, -1.85, tl.p('pit', 0, 0.35));
-    if (tl.on('tank')) {
-      const back = tl.p('tank', 0.62, 0.95);
-      dig = back > 0 ? lerp(-2.62, 0.02, back) : -2.62;
-    }
-    digPlane.constant = dig;
-    const landed = tl.on('tank') && tl.p('tank', 0.6, 0.61) > 0;
-    floorPlane.constant = landed ? 0.7 : 100;
-    earth.visible = dig > -2.6;
-    earthTop.visible = dig > -2.6 && (!landed || dig > -0.72);
-    earthTop.position.y = dig - 0.002;
-    const sewageLv = tl.on('tank') ? -2.6 : lerp(-2.6, -1.4, tl.p('pit', 0.4, 1));
-    const showSewage = tl.on('pit') && sewageLv > -2.58;
-    sewage.visible = showSewage;
-    sewage.material.transparent = true; sewage.material.opacity = 0.92 * clamp01((sewageLv + 1.85) / 0.2);
-    if (showSewage) { const lo = Math.max(-2.6, dig - 0.01); sewage.scale.y = Math.max(0.001, sewageLv - lo); sewage.position.y = (sewageLv + lo) / 2; }
-    const spread = tl.lin('poison', 0.02, 0.66), fade = tl.on('tank') ? 0 : 1;
-    plume.forEach((s, i) => {
-      const k = clamp01((spread - s.u * 0.9) / 0.12) * fade;
-      if (!tl.on('poison') || k < 0.01) return plumeI.hide(i);
-      plumeI.set(i, s.x, s.y, 0.006, s.r * k, 0, 0, 0, s.r * k * 0.75);
-    });
-    plumeI.done();
-    wellWaterMat.color.copy(mixColor('#4fb0f0', '#5d4422', tl.p('poison', 0.62, 0.8) * fade));
-
-    // ---- the tank goes in
-    const lower = tl.p('tank', 0.04, 0.62);
-    tank.visible = tl.on('tank');
-    tank.position.y = (1 - lower) * 3.6;
-    lids.forEach(m => { m.visible = tl.p('tank', 0.9, 1) > 0; });
-    fill.forEach(m => { const h = landed ? clamp01((dig + 2.6) / 1.9) * 1.9 : 0; m.visible = h > 0.02; m.scale.y = h; m.position.y = -2.6 + h / 2; });
-    newLawn.visible = tl.on('still');
-    if (tl.on('still')) earthTop.visible = false;
+    // ---- the tank is in the ground from the first frame
+    digPlane.constant = 0.02; floorPlane.constant = 0.7; earth.visible = newLawn.visible = tank.visible = true; earthTop.visible = false;
+    fill.forEach(m => { m.scale.y = 1.9; m.position.y = -1.65; }); lids.forEach(m => { m.visible = true; });
 
     // ---- what happens inside the tank
     let liqTop = IN_Y0;
@@ -299,7 +239,6 @@ export function build(ctx) {
     setLayer(sludge, IN_Y0, Math.min(sTop, liqTop));
     setLayer(liquid, Math.min(sTop, liqTop), liqTop - Math.min(sc, liqTop - sTop));
     setLayer(scum, liqTop - Math.min(sc, Math.max(0, liqTop - sTop)), liqTop);
-    const pouring = tl.on('pit') && !tl.on('tank') ? tl.p('pit', 0.18, 0.3) : 0;
     const spray = Math.max(1 - tl.p('hook', 0.3, 0.38), tl.on('end') ? clamp01((t - NEXT) / 0.05) * (1 - clamp01((t - NEXT - 0.9) / 0.3)) : 0);
     sp.forEach((q, i) => {
       const u = (t * 1.5 + q.ph) % 1, r = 0.26 + 0.42 * u * q.v;
@@ -310,9 +249,7 @@ export function build(ctx) {
     const inflow = tl.on('still') ? tl.p('still', 0, 0.06) * (1 - tl.p('sludge', 0, 0.1)) : 0;
     pour.forEach((q, i) => {
       if (inflow > 0.01) { const u = (t * 1.6 + q.ph) % 1, y = -1.5 - 0.85 * u; if (y < liqTop) pourI.hide(i); else pourI.set(i, -1.88 + q.y, y, Z + q.z, inflow * 0.9); return; }
-      const u = (t * 1.3 + q.ph) % 1, x = -2.28 + 0.75 * u, y = -1.05 - 2.4 * u * u + q.y;
-      if (pouring < 0.01 || y < Math.max(sewageLv, dig) - 0.05) return pourI.hide(i);
-      pourI.set(i, x, y, Z + q.z, pouring);
+      pourI.hide(i);
     });
     pourI.done();
     const clearK = tl.p('middle', 0.05, 0.7) * (1 - 0.6 * tl.p('full', 0.2, 0.6) * (1 - tl.p('outlet', 0.4, 0.8)));
@@ -343,12 +280,11 @@ export function build(ctx) {
     dayLabel.set(tl.on('full') && !tl.on('outlet') && fullK > 0 ? `DAY ${Math.min(5, 1 + Math.floor(fullK * 5))}` : '');
     dayLabel.sprite.position.set(0, 0.95, 0.3);
 
-    [[W('scum', 'scum'), liqTop + 0.12, -1.2], [tl.at('middle', 0.3), (sTop + liqTop - sc) / 2, 0.1], [W('sludge', 'sludge'), IN_Y0 + sl / 2, 0.1]].forEach(([t0, y, z], i) => {
+    [[W('scum', 'grease'), liqTop + 0.12, -1.2], [tl.at('middle', 0.3), (sTop + liqTop - sc) / 2, 0.1], [W('sludge', 'heavy'), IN_Y0 + sl / 2, 0.1]].forEach(([t0, y, z], i) => {
       const on = t > t0 - 0.12 && (t < tl.start('full') - 0.2 || (i === 2 && tl.on('never') && t < tl.start('pumpout') - 0.2)), k = easeOutBack(clamp01((t - t0 + 0.12) / 0.25));
       tags[i].sprite.visible = on; tags[i].sprite.position.set(1.2, y, z); tags[i].sprite.scale.set(0.42 * 3.2 * k + 0.001, 0.42 * k + 0.001, 1);
     });
 
-    const askK = easeOutBack(clamp01((t - W('end', 'hiding') + 0.1) / 0.3)); ask.sprite.visible = tl.on('end') && askK > 0; ask.sprite.scale.set(3.2 * Math.max(0.001, askK), Math.max(0.001, askK), 1);
 
     // ---- outlet and baffle
     const bK = clamp01(tl.lin('outlet', 0.08, 0.3));
@@ -398,7 +334,7 @@ export function build(ctx) {
       stinkI.set(i, x + 0.08 * (Math.floor(i / 4) % 2 ? 1 : -1), 0.25 + 1.6 * q, -1.9 - 0.3 * col, smell * Math.sin(Math.PI * q) * 1.3, 0, 0, Math.floor(i / 4) % 2 ? -Math.PI / 2 : Math.PI / 2);
     }
     stinkI.done();
-    const warn = easeOutBack(clamp01((t - W('greener', 'warning') + 0.18) / 0.3));
+    const warn = easeOutBack(clamp01((t - W('greener', 'toilet') + 0.18) / 0.3));
     sign.visible = tl.on('greener') && !tl.on('pumpout') && warn > 0; sign.scale.setScalar(Math.max(0.001, warn));
 
     // ---- pump-out truck
@@ -413,19 +349,12 @@ export function build(ctx) {
     const dk = duck.group, put = (x, y, z, k, rx = 0, ry = 0, rz = 0) => { dk.visible = k > 0.01; dk.scale.setScalar(Math.max(0.001, k)); dk.position.set(x, y, z); dk.rotation.set(rx, ry, rz); };
     shades.visible = tl.on('greener') && !tl.on('end');
     const swirl = tl.lin('hook', 0.0, 0.34), ride = tl.lin('hook', 0.38, 0.97), dy = 0.03 * Math.sin(t * 3);
-    if (!tl.on('pit')) {
+    if (!tl.on('still')) {
       if (swirl < 1) put(TOILET_X + 0.12 + 0.13 * (1 - swirl) * Math.cos(t * 13), 0.64 - 0.3 * swirl * swirl, -1.3 + 0.1 * (1 - swirl) * Math.sin(t * 13), 0.72 * (1 - swirl ** 4), 0, -0.8 - t * 13, 0.25);
       else {
         const a = clamp01(ride / 0.16), c = clamp01((ride - 0.16) / 0.84);
         put(lerp(TOILET_X, -2.55, c), lerp(lerp(0.0, -0.75, a), -1.05, c) + 0.1, 0.3, 0.42, 0, 0, a < 1 ? -1.3 : -0.12 + 0.12 * Math.sin(t * 16));
       }
-    } else if (tl.on('tank') && !tl.on('still')) {      // rides the tank down, then the dirt up
-      const hit = tl.lin('tank', 0.62, 0.72);
-      put(1.82, Math.max(-0.7 + tank.position.y, dig) + 0.22 * Math.sin(Math.PI * hit), -0.9, 0.72, 0, -2.5 + 0.25 * Math.sin(t * 2.6), 0.07 * Math.sin(t * 6) * (1 - hit));
-    } else if (!tl.on('still')) {
-      const f = tl.lin('pit', 0.3, 0.5);
-      if (f < 1) put(lerp(-2.5, -1.35, f), lerp(-1.0, -2.3, f * f) + 0.5 * Math.sin(Math.PI * f), -0.35, 0.55, 0, -0.4, -5 * f);
-      else put(-1.35 + 0.1 * Math.sin(t), sewageLv - 0.1 + dy, -0.35, 0.55, 0, -0.4 + 0.2 * Math.sin(t * 0.8), 0.08 * Math.sin(t * 2.2));
     } else if (!tl.on('full')) {
       const f = tl.lin('still', 0.1, 0.45);
       put(lerp(-1.7, -0.9, f) + 0.12 * Math.sin(t * 0.7), lerp(-1.0, liqTop - 0.08, f * f) + dy * f, -0.32, 0.5 * tl.p('still', 0.05, 0.15), 0, -0.4 + 0.25 * Math.sin(t * 0.6), 0.07 * Math.sin(t * 2.1));

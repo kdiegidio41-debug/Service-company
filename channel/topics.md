@@ -2,9 +2,9 @@
 
 One home build and one other video go out every day. Work each list from the top. When a video is finished, tick it here and add it to `log.md` and `scoreboard.json`.
 
-**Why two lists (Dec 25, 2026).** On Instagram the pool, the chimney and the fire sprinklers got 1,377 to 1,792 views and the other three posts 127 to 144. The three winners open bright, on a building that's
-cut open with something already going wrong. The losers open dark or cluttered. The sprinklers aren't a home build and did best of all, so **the first frame decides, not the topic**. The home builds stay because one
-can promise the next. On TikTok there's no difference yet (203 to 280 views each). Six posts is a strong lead and not proof.
+**Why two lists, and what picks a topic (Dec 27, 2026).** Nine posts in: on Instagram the pool, the chimney and the fire sprinklers got 1,378 to 1,821 views, the other six stopped at 128 to 150. A bright, cut-open first
+frame is needed (the dark or cluttered ones lost over half of the people at once), but the basement, the foundation and the plane toilet had one and stopped too. What counts is a promise people care about in the first second
+and a story that holds them for 19 seconds or more. The home builds stay because one can promise the next. On TikTok everything gets 200 to 300 views so far. Nine posts are a lead and not proof.
 `python3 tools/score.py` shows the latest numbers; move topics up or down after every ten posts, or sooner when something clearly wins.
 
 Still open: does it take a "dream home" part (pool, fireplace, pond, deck, ice rink), or do useful ones (basement, foundation, septic) do just as well? The first week of home builds answers that.
@@ -20,14 +20,14 @@ Rules for picking a topic:
 
 ## Home builds: the house we're building, in this order
 
-Each one names the next, so the order is a promise. 200 to 225 words, new voice, sounds, end card. The old versions (`002` to `017`) have checked facts in `log.md`, but check them
+Each one names the next, in the voice or in the caption, so the order is a promise. 150 to 195 words, sounds, no "Follow for" card. The old versions (`002` to `017`) have checked facts in `log.md`, but check them
 again: one was wrong.
 
 - [x] 001-pool, 013-chimney: posted, the two winners
 - [x] 003-basement: "Why isn't your basement *a pool?*" (Dec 25)
 - [x] 005-foundation: "Why your house doesn't *sink*" (Dec 26)
-- [x] 007-pond: "How a pond cleans *ITSELF*" (Dec 27)
-- [x] 002-septic: "Where your *flush* really goes" (Dec 28)
+- [x] 007-pond: "This pond runs on fish *POOP*" (Dec 27, 37 s)
+- [x] 002-septic: "1 in 5 homes flush into the *YARD*" (Dec 28)
 - [ ] 006-toilet: "What your toilet is *HIDING*" (Dec 29). The script is new and checked; the pictures are planned in `videos/006-toilet/plan.md`
 - [ ] 008-roof: "Why big icicles mean *TROUBLE*", promised by the toilet (Dec 30; it's the season). The script is new and checked; the pictures are planned in `videos/008-roof/plan.md`. **Facts checked:** big icicles are often the sign of an ice dam; heat from the house melts
   the snow, it freezes again at the cold edge, and the water behind it backs up under the shingles; the lasting fix is in the attic (seal the air leaks, then insulate, then vents), a roof rake helps

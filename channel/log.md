@@ -1,5 +1,36 @@
 # Production and posting log
 
+**Dec 27, 2026, evening: nine videos on Instagram, and what separates the three that got through** (measured live at 4:20 PM ET; TikTok from Buffer, 11:41 AM ET).
+
+| Video | Instagram views | Reached | Skipped | Watched | TikTok views | Watched on TikTok |
+| --- | --- | --- | --- | --- | --- | --- |
+| 021-firesprinklers (36 s) | 1,821 | 1,320 | 34.0% | 19.4 s (54%) | 298 | 18.8 s (53%) |
+| 013-chimney (54 s) | 1,439 | 1,166 | 28.7% | 25.3 s (47%) | 282 | 22.9 s (43%) |
+| 001-pool (76 s) | 1,378 | 1,250 | 34.7% | 24 s (32%) | 203 | 15.0 s (20%) |
+| 003-basement (58 s) | 150 | 126 | 39.2% | 15.2 s (26%) | 275 | 16.4 s (28%) |
+| 005-foundation (54 s) | 150 | 129 | 39.8% | 25.7 s (47%) | 250 | 20.8 s (38%) |
+| 029-airplanetoilet (34 s) | 147 | 112 | 25.9% | 12.7 s (38%) | 253 | 12.2 s (36%) |
+| 019-xmaslights (41 s) | 144 | 115 | 54.3% | 12 s (29%) | 273 | 14.6 s (36%) |
+| 018-skyscraper (66 s) | 137 | 121 | 57.4% | 12 s (18%) | 214 | 21.2 s (32%) |
+| 022-clawmachine (35 s) | 128 | 117 | 75.9% | 4 s (12%) | 280 | 13.7 s (40%) |
+
+- **I was wrong on Dec 25.** I wrote that a bright first frame with a building cut open is what makes a video win. The basement, the foundation and the plane toilet all had one, and all three stopped at about 150 views.
+- **Instagram works in steps.** It shows every Reel to 112 to 129 people. Six of nine stopped there. Three went on to 1,166 to 1,320 people, and none has gone further.
+- **One pattern fits all nine: under 35% skipped and at least 19 seconds watched on average.** The foundation fails the first half, the plane toilet the second. It's a lead and not proof: with 120 people the skip rate can be off by 9 points.
+- **Followers: still 1, from about 4,460 people reached.** Only 3 sends in total. That's the weakest number we have.
+- **Basement and foundation, the lesson:** 39 to 40% skipped them in the first seconds. Same bright kind of picture as the winners, so what's left is the promise: hardly anybody has ever wondered why their house doesn't sink. "Can a plane
+  toilet suck you in?" (26% skipped) is something people have wondered about. Twice the same weakness, so it's fixed in the two waiting videos that have it: the pond and the septic tank.
+- **Plane toilet, the lesson:** the best opening of all nine, and still people left after about 13 seconds on both platforms. That's where the story of the woman who got stuck stops and four lines about air pressure start. The answer only comes at 26 seconds, so
+  it wasn't that they knew it already. The sprinklers are just as long and held people for 19 seconds: every line there is a new surprise, and the first line promises something gross that only comes at 27 seconds. My best guess is that the
+  explaining in the middle was too long; the numbers can't show it.
+- **The follow card is gone.** The first three videos that had "Follow for the next ..." all stopped at 150 views. Of the six without it, three got through. That could be chance, but Instagram also says it won't recommend
+  videos that openly ask for engagement ([Social Media Today](https://www.socialmediatoday.com/news/instagram-clarifies-advice-single-word-ctas-longer-reels/718151/)), and the card brought no followers. The short videos now simply loop;
+  the toilet, the roof and the ice rink keep a plain "Next:".
+- **Pond (007): new script, new voice, 37 seconds instead of 58.** The headline promised a pond that cleans itself, but the cleaning started after 13 seconds of digging. Now the first line is the claim ("This pond cleans itself, and it runs on fish
+  poop"), the digging is gone, and the end runs back into the start.
+- **Septic tank (002): new script, about 160 words instead of 223.** The old first line told everybody on a city sewer that the video isn't about them. The new one is "One in five American homes flushes right into the backyard".
+- **What to compare next:** do the pond, the septic tank and the ant nest get past the first 120 people without the card? The ant nest is the cleanest test, because only the card changed: TikTok got it with the card, Instagram without.
+
 **Dec 26, 2026, just after midnight: the roof and the ice rink are built, both under 50 seconds.**
 
 - **Roof (008), 48.2 s, 194 words** and **ice rink (016), 48.6 s, 198 words.** Each has a new script and a completely new scene. With the toilet (46.8 s) that makes three shorter home builds in a row for the length test: compare the share watched on Jan 6
