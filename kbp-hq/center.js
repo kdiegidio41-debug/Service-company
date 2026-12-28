@@ -78,10 +78,11 @@ function dial() {
     <g class="lab">${lab}</g><g class="zn">${zone}</g><circle class="or" cx="200" cy="200" r="113"/><g class="wk">${bars}</g><g class="mk">${marks}</g><circle class="or" cx="200" cy="200" r="78"/><path class="nowh" d="M${pt(80, now)}L${pt(197, now)}"/></svg>`;
 }
 /* the words next to it: they say the same as the drawing */
+const mostOpen = g => { let m = 0; for (let h = Math.max(8, g?.h0 ?? 24); h < 24; h++) m = Math.max(m, sum(LIB.ZONES, z => g.rows[z.k]?.[h] || 0)); return m; };
 function upNext() {
-  const a = next().slice(0, 4), off = LIB.noCalls(today()), rt = off ? '' : K.out.routeText(D?.g);
+  const a = next().slice(0, 4), off = LIB.noCalls(today()), rt = off ? '' : K.out.routeText(D?.g), few = rt || off || D?.g?.ahead ? 0 : mostOpen(D?.g);
   return `<h2>${a.length && a[0].at < day0() + DAY ? 'Still to come today' : 'Coming up'}</h2>${a.length ? `<ol class="soon">${a.map(x => `<li><time>${esc(x.when)}</time><a href="#${x.go}">${esc(x.t)}</a></li>`).join('')}</ol>` : '<p class="mute">Nothing is scheduled.</p>'}
-    <p class="ccrt">${off ? `No cold calls today: ${esc(off)}.` : rt ? `Best order to call: ${esc(rt)}.` : 'Nobody is open to call for the rest of today.'}</p>`;
+    <p class="ccrt">${off ? `No cold calls today: ${esc(off)}.` : rt ? `Best order to call${D.g.ahead ? ` on ${esc(K.fmtDate(D.g.day))}` : ''}: ${esc(rt)}.` : few ? `Only ${few} open to call for the rest of today. <a href="#find">Find more</a>` : 'Nobody is open to call for the rest of today.'}</p>`;
 }
 const place = $('#main');
 place.addEventListener('pointermove', e => {
