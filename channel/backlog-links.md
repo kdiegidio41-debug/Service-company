@@ -130,7 +130,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 020-elevator: How a woman survived a 75-floor elevator fall
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/8cd63007-f091-4209-b3ea-c34e4b3808e5.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/2a737068-8594-4aba-b73c-6c605705ef1c.mp4
 - Caption: `In 1945, a woman fell 75 floors in an elevator, and lived 🛗 It wasn't the brakes that saved her. Stairs or elevator after this? Next: why frozen pipes burst where there's no ice. #howitsbuilt #elevator #empirestatebuilding #truestory #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `In 1945, a woman fell 75 floors in an elevator, and lived 🛗 It wasn't the brakes that saved her. Stairs or elevator after this? Next: why frozen pipes burst where there's no ice. #howitsbuilt #elevator #empirestatebuilding #truestory #didyouknow`
@@ -174,11 +174,12 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Caption: `How does a gas pump know when your tank is full? ⛽ There's no computer, no sensor and no battery in that handle. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #learnontiktok`
 - Instagram caption: `How does a gas pump know when your tank is full? ⛽ There's no computer, no sensor and no battery in that handle. Do you top it off after the click? #howitsbuilt #gaspump #cars #howitworks #didyouknow`
 
-## 027-igloo: Why an igloo doesn't melt when you're warm inside
+## 027-igloo: Why an igloo doesn't melt when it's warm inside
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/85706c21-2535-4928-abfe-b77fd74758d1.mp4
-- Caption: `If it's warm inside an igloo, why doesn't it melt? ❄️ It does, and that's the best part. An Inuit invention with a low door, one little lamp, and a trick in the walls. Would you sleep in one? #howitsbuilt #igloo #winter #science #learnontiktok`
-- Instagram caption: `If it's warm inside an igloo, why doesn't it melt? ❄️ It does, and that's the best part. An Inuit invention with a low door, one little lamp, and a trick in the walls. Would you sleep in one? #howitsbuilt #igloo #winter #science #howitworks`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/639c11a7-52fd-4c90-b0fc-a01528bc94b4.mp4
+- Caption: `It does melt, and that's what makes it strong ❄️ An Inuit invention with a low door, one little lamp, and a trick in the walls. Would you sleep in one? Next: how you build a bridge in the middle of a river. #howitsbuilt #igloo #winter #science #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `It does melt, and that's what makes it strong ❄️ An Inuit invention with a low door, one little lamp, and a trick in the walls. Would you sleep in one? Next: how you build a bridge in the middle of a river. #howitsbuilt #igloo #winter #science #didyouknow`
 
 ## 028-titanic: Why the Titanic really sank
 

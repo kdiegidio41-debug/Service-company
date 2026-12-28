@@ -38,13 +38,14 @@ sound effects (`videos/<id>/sounds.json`). The files below are the current ones.
 | 023-fireworks | 2026-12-31 | 1 | 6b29ad29cb590a9c24eb2f63 | 6b29ad51d0a54c3fadb3dc71 | a331a0d4 |
 | 016-icerink (home) | 2026-12-31 | 2 | 6b3180b2ff2c8162da8e657f | 6b3180b27b4f623d929d7042 | 7ae92f1e |
 | 011-deck (home) | 2027-01-01 | 1 | 6b318d15ff2c8162da9369a2 | 6b31c8bc463a1e3678ab92c6 | ad025a02 (voice 2) |
-| 020-elevator | 2027-01-01 | 2 | 6b31c8eeff2c8162daa96246 | 6b31c8efcd21efd262d9fe84 | 8cd63007 (voice 2) |
+| 020-elevator | 2027-01-01 | 2 | 6b31c8eeff2c8162daa96246 | 6b31c8efcd21efd262d9fe84 | 2a737068 (voice 2) |
 
 Waiting for a free place (10 per channel). Already uploaded to Buffer, so only `create_post` is left:
 
 | Video | Date | Slot | Buffer asset | Version (hosted file) |
 | --- | --- | --- | --- | --- |
 | 031-frozenpipes (home) | 2027-01-02 | 1 | 6b31cbc0141a24e05fe4602f | 7ee1a9e0 (voice 2) |
+| 027-igloo | 2027-01-02 | 2 | 6b31d20831d7481c3e98261c | 639c11a7 (voice 2) |
 | 025-bridge | 2027-01-03 | 1 | 6b3188923f34ab122830210d | a70f3c4c; its caption still says "Next: the hole that sank the Titanic", change that |
 
 ## The plan for the coming days
@@ -62,7 +63,7 @@ One home build and one other video a day; the home build changes slots every day
 | Wed Dec 30 | **roof and ice dams** (008), 48 s | ball drop (sunset opening) |  |
 | Thu Dec 31 | fireworks (opens on the cut-open shell) | **ice rink** (016), 49 s |  |
 | Fri Jan 1 | **deck** (011) | elevator (020) | |
-| Sat Jan 2 | **frozen pipes** (031), 37 s | igloo (027) | frozen pipes: create the posts. Igloo: new script and voice are done, pictures and sounds need a check, then render |
+| Sat Jan 2 | **frozen pipes** (031), 37 s | igloo (027), 30 s | create the posts, everything is uploaded |
 | Sun Jan 3 | bridge (025) | next home build in `topics.md` | bridge: create the posts, new "Next:" |
 | Mon Jan 4 on | the next ones in `topics.md` | | the gas pump (026) needs a new first frame |
 

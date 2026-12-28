@@ -22,6 +22,7 @@
     "011-deck": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 35.5, "voice": "voice 2 (new)", "sound": true, "next": false},
     "020-elevator": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 36.3, "voice": "voice 2 (new)", "sound": true, "next": false},
     "031-frozenpipes": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 37.0, "voice": "voice 2 (new)", "sound": true, "next": false},
+    "027-igloo": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 30.1, "voice": "voice 2 (new)", "sound": true, "next": false},
     "032-basementcity": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 35.9, "voice": "voice 2 (new)", "sound": true, "next": false}
   },
   "posts": [

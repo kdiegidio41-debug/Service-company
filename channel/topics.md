@@ -134,7 +134,7 @@ A topic gets its number when it's built. **The next free number is 033.**
 - [x] 024-balldrop: "Why do we drop a *BALL* on New Year's?" (facts checked; posts Dec 30, the evening before)
 - [x] 025-bridge: "How do you build a bridge *IN* a river?" (facts checked)
 - [x] 026-gaspump: "How the gas pump *knows* you're full" (facts checked)
-- [x] 027-igloo: "How does a house of snow keep you *WARM*?" (facts checked)
+- [x] 027-igloo: "Why igloos don't *MELT*" (facts checked)
 - [x] 028-titanic: "A hole this small sank the *TITANIC*" (facts checked)
 - [x] 029-airplanetoilet: "Can a plane toilet suck you *IN*?" (facts checked)
 - [x] 030-antcolony: "They poured *CEMENT* down an ant hole" (facts checked; the best post so far)

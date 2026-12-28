@@ -1,9 +1,9 @@
 [
   {"play": "wind", "at": 0, "until": "but-0.15", "db": 11, "in": 0},
-  {"play": "whoosh-low", "at": 0.05, "db": 5},
+  {"play": "whoosh-low", "at": 0.0, "db": 5},
   {"play": "campfire", "at": 0, "until": "but-0.15", "db": 4, "in": 0},
-  {"play": "body-thud", "at": 1.63, "db": 7, "pan": 0.5},
-  {"play": "crack", "at": 1.66, "db": 3, "speed": 0.8, "pan": 0.5},
+  {"play": "body-thud", "at": 0.36, "db": 7, "pan": 0.5},
+  {"play": "crack", "at": 0.38, "db": 3, "speed": 0.8, "pan": 0.5},
   {"play": "wind", "at": "but-0.15", "until": "temp-0.19", "db": 5},
   {"play": "campfire", "at": "but-0.15", "until": "temp-0.19", "db": 8},
   {"play": "splat", "at": "does:trick+0.05", "db": 4, "speed": 1.2},
