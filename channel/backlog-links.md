@@ -130,9 +130,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 020-elevator: How a woman survived a 75-floor elevator fall
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/38be2689-3c17-413d-a7ae-b8537a339e76.mp4
-- Caption: `In 1945, a woman fell 75 floors in an elevator and lived 🛗 How elevator safety works: steel cables, the governor, wedge brakes, and the thing that saved her when all of it failed. Stairs or elevator after this? #howitsbuilt #elevator #empirestatebuilding #howitworks #learnontiktok`
-- Instagram caption: `In 1945, a woman fell 75 floors in an elevator and lived 🛗 How elevator safety works: steel cables, the governor, wedge brakes, and the thing that saved her when all of it failed. Stairs or elevator after this? #howitsbuilt #elevator #empirestatebuilding #howitworks #didyouknow`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/8cd63007-f091-4209-b3ea-c34e4b3808e5.mp4
+- Caption: `In 1945, a woman fell 75 floors in an elevator, and lived 🛗 It wasn't the brakes that saved her. Stairs or elevator after this? Next: why frozen pipes burst where there's no ice. #howitsbuilt #elevator #empirestatebuilding #truestory #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `In 1945, a woman fell 75 floors in an elevator, and lived 🛗 It wasn't the brakes that saved her. Stairs or elevator after this? Next: why frozen pipes burst where there's no ice. #howitsbuilt #elevator #empirestatebuilding #truestory #didyouknow`
 
 ## 021-firesprinklers: How fire sprinklers really work
 
@@ -199,3 +200,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Caption: `What happens if you pour ten tons of cement down an ant hole? 🐜 Scientists in Brazil really did it, after the ants had left. Guess how deep it goes before you watch. Next: a pond that cleans itself. #howitsbuilt #ants #nature #underground #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `What happens if you pour ten tons of cement down an ant hole? 🐜 Scientists in Brazil really did it, after the ants had left. Guess how deep it goes before you watch. Next: a pond that cleans itself. #howitsbuilt #ants #nature #underground #science`
+
+## 031-frozenpipes: Why frozen pipes burst where there's no ice
+
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/7ee1a9e0-e4fa-4b65-961f-a2bc5fc85c18.mp4
+- Caption: `Ice doesn't burst your pipes. The water trapped behind it does 🥶 Who else was told the drip keeps it from freezing? Next: why an igloo doesn't melt from the inside. #howitsbuilt #frozenpipes #homeowner #winter #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `Ice doesn't burst your pipes. The water trapped behind it does 🥶 Who else was told the drip keeps it from freezing? Next: why an igloo doesn't melt from the inside. #howitsbuilt #frozenpipes #homeowner #winter #diy`

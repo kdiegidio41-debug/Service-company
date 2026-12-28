@@ -27,7 +27,7 @@ export function build(ctx) {
   for (let y = FL - 0.2; y < wallTop; y += 0.5) { const b = K.box(0.15, 0.56, 3.6, '#5b9bd8', -2.63, y + 0.25, -1.82, scene); b.rotation.z = -0.07; }
   K.box(0.1, H + 0.4, 3.6, '#d9a866', -2.5, FL + H / 2, -1.8, scene); K.box(0.13, H + 0.2, 3.6, '#ffffff', -1.46, FL + H / 2, -1.8, scene);
   for (let i = 0; i < 18; i++) { const b = K.rbox(0.9, 0.62, 2.9, 0.16, i % 2 ? '#ffd66b' : '#ffcb4f', -1.98, FL + 0.32 + i * 0.6, -1.95, scene); b.scale.x = 1 + 0.04 * Math.sin(i * 2.1); }
-  K.box(1.35, 4.2, 3.6, '#b4bcc4', -1.98, FL - 2.1, -1.85, scene); K.box(1.9, 0.6, 3.6, '#a3acb5', -1.98, FL - 4.4, -1.85, scene);
+  K.box(1.35, 4.2, 3.6, '#b4bcc4', -1.98, FL - 2.13, -1.85, scene); K.box(1.9, 0.6, 3.6, '#a3acb5', -1.98, FL - 4.4, -1.85, scene);
   const tile = K.canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff8fa6'; g.beginPath(); g.roundRect(5, 5, w - 10, h - 10, 8); g.fill(); }, true); tile.repeat.set(14, 6);
   K.box(9.8, 4.3, 0.2, lib.std({ map: tile, roughness: 0.5 }), 3.4, FL + 2.15, -3.0, scene); K.box(9.8, 6.4, 0.18, '#fff0cf', 3.4, FL + 7.5, -3.02, scene); K.box(9.8, 0.22, 0.4, '#ffffff', 3.4, FL + 4.36, -2.9, scene);
   K.box(9.8, 0.3, 3.3, '#e9edf2', 3.4, FL - 0.15, -1.65, scene); K.box(9.8, 0.45, 3.2, '#c08a50', 3.4, FL - 0.52, -1.7, scene);
@@ -47,7 +47,7 @@ export function build(ctx) {
   const bather = makeDuck(ctx); scene.add(bather.group); bather.group.children.slice(-3).forEach(m => { m.visible = false; });
   { const c = K.group(0.2, 0.84, 0, bather.group); c.rotation.z = 0.12; const d = K.ball(0.26, '#38b6ff', 0, 0.03, 0, c, 24); d.scale.y = 0.72; const f = K.add(new THREE.TorusGeometry(0.235, 0.045, 10, 26), '#ffffff', 0, -0.03, 0, c); f.rotation.x = PI / 2; const q = rng(3); for (let i = 0; i < 12; i++) { const a = q() * 6.28, e = 0.35 + q() * 0.9; K.ball(0.035, '#ffffff', 0.25 * Math.cos(a) * Math.cos(e), 0.03 + 0.185 * Math.sin(e), 0.25 * Math.sin(a) * Math.cos(e), c, 8); } }
   const guests = K.ducks(5, { hat: 'none' });
-  const flood = K.box(9.6, 1, 3.1, wet, 3.35, FL, -1.5, scene); flood.castShadow = false;
+  const flood = K.box(9.6, 1, 3.1, wet, 3.35, FL, -1.46, scene); flood.castShadow = false;
 
   // =============== the pipe ===============
   const pts = [], line = (a, b) => { const n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.22)); for (let i = 0; i < n; i++) pts.push([lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n)]); }, bend = (cx, cy, r, a0, a1) => { for (let i = 0; i < 7; i++) { const a = lerp(a0, a1, i / 7); pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } };
@@ -120,7 +120,7 @@ export function build(ctx) {
     // the ice: none, a plug, a longer plug, melting
     const melt = beat === 'flood' ? smooth(S('flood') - 0.02, tThen, t) : 0;
     const big = hook || is('burst', 'sneaky') ? 1 : beat === 'squeeze' ? smooth(S('squeeze'), tThou, t) : beat === 'flood' ? 1 - melt : beat === 'end' ? 0.6 + 0.4 * smooth(tAnd, tB, t) : beat === 'fix' ? 0.6 * smooth(tCan, tCan + 0.9, t) : 0;
-    const has = beat === 'cold' ? smooth(tPlug, W('cold', 'ice') + 0.25, t) : beat === 'flood' ? (melt < 1 ? 1 - melt * 0.9 : 0) : beat === 'fix' ? smooth(tCan - 0.02, tCan + 0.35, t) : 1;
+    const has = beat === 'cold' ? smooth(tPlug, W('cold', 'ice') + 0.25, t) : beat === 'flood' ? (melt < 1 ? 1 - melt * 0.9 : 0) : beat === 'fix' ? smooth(tCan - 0.12, tCan + 0.35, t) * (t >= tCan ? 1 : 0) : 1;
     const mid = lerp(U.a, U.b, 0.5), ia = lerp(mid, lerp(U.a, U.A, big), has), ib = lerp(mid, lerp(U.b, U.B, big), has), on = has > 0.02;
     iceT.visible = on; if (on) iceT.range(ia, ib); watA.range(0, on ? ia + 0.002 : 1); watB.visible = on; if (on) watB.range(ib - 0.002, 1);
     LP.forEach((q, i) => { const k = on ? smooth(0, 0.012, Math.min(q[0] - ia, ib - q[0])) : 0; if (k < 0.03) { lump.hide(i); return; } const p = xy(q[0]); lump.set(i, p.x + q[1] * 0.33, p.y, 0.33 * Math.sqrt(1 - q[1] * q[1]) + 0.02, q[2] * k, q[3], q[4], 0); }); lump.done();
@@ -142,13 +142,13 @@ export function build(ctx) {
     ctx.shake = hook ? 0.05 * Math.exp(-s * 0.5) : beat === 'burst' && since > 0 ? 0.3 * Math.exp(-since * 6) : loopEnd && s > 0 ? 0.12 : beat === 'squeeze' ? 0.05 * P : 0;
 
     // the bather, the bath and the flood
-    const level = beat === 'flood' && t >= tDump ? smooth(tDump, S('fix'), t) : 0, fy = FL + 0.02 + 2.15 * level; flood.visible = level > 0.01; flood.scale.y = Math.max(0.01, fy - FL); flood.position.y = (fy + FL) / 2;
+    const level = beat === 'flood' && t >= tDump ? 0.05 + 0.95 * smooth(tDump, S('fix'), t) : 0, fy = FL + 0.02 + 2.15 * level; flood.visible = level > 0.01; flood.scale.y = Math.max(0.01, fy - FL); flood.position.y = (fy + FL) / 2;
     const bl = 0.98; bath.scale.y = bl; bath.position.y = 0.08 + bl / 2; const hitK = blast * clamp01((fs - 0.12) * 5), top = FL + 0.32 + 0.08 + bl;
     const by = Math.max(top, fy) - 0.42 + 0.05 * Math.sin((hook ? s : t) * 3), q = hook || loopEnd ? s : t; foam.position.y = Math.max(0, fy - top + 0.1); foam.visible = level < 0.75;
-    bather.group.position.set(2.75 + 0.42 * hitK + 0.06 * hitK * Math.sin(q * 17), by + 0.2 * hitK * Math.abs(Math.sin(q * 8)), -0.55); bather.group.scale.setScalar(1.75);
+    bather.group.position.set((hook || loopEnd || is('burst', 'flood') ? 1.58 : 2.75) + 0.2 * hitK + 0.06 * hitK * Math.sin(q * 17), by + 0.2 * hitK * Math.abs(Math.sin(q * 8)), -0.55); bather.group.scale.setScalar(1.75);
     const calm = beat === 'sneaky'; bather.group.rotation.set(0, calm ? -0.5 : PI + 0.45 - (hook ? 0 : 0), hitK > 0.01 ? -0.42 * hitK + 0.16 * hitK * Math.sin(q * 15) : 0.06 * Math.sin(q * 2.2));
     hits.forEach((b, i) => { const c = (q * 2.6 + i / 3) % 1; b.at(hitK > 0.3 ? c * 0.55 : -1, 2.35, by + 0.75, 0.3); });
-    for (let i = 0; i < 5; i++) { const k = smooth(0.15 + i * 0.1, 0.4 + i * 0.1, level); if (k < 0.01) guests.hide(i); else guests.set(i, [-0.75, 0.25, -0.2, 3.7, 1.2][i] + 0.1 * Math.sin(t * 2 + i), fy - 0.35 * k + 0.07 * Math.sin(t * 5 + i * 2), [0.1, -1.4, -0.5, 0.3, 0.35][i] - 0.4, 1.15 * k, i % 2 ? PI - 0.4 : -0.4, 0.1 * Math.sin(t * 5 + i)); } guests.done();
+    for (let i = 0; i < 5; i++) { const k = smooth(0.15 + i * 0.1, 0.4 + i * 0.1, level); if (k < 0.01) guests.hide(i); else guests.set(i, [-0.75, 0.25, -0.2, 3.7, 2.95][i] + 0.1 * Math.sin(t * 2 + i), fy - 0.35 * k + 0.07 * Math.sin(t * 5 + i * 2), [0.1, -1.4, -0.5, 0.3, 0.35][i] - 0.4, 1.15 * k, i % 2 ? PI - 0.4 : -0.4, 0.1 * Math.sin(t * 5 + i)); } guests.done();
 
     // the faucet
     const drip = beat === 'fix' || (beat === 'end' && t < tAnd + 0.2); wheel.rotation.z = beat === 'trap' ? -4.5 * (1 - smooth(S('trap') + 0.1, tShut + 0.2, t)) : drip ? 0.5 : beat === 'end' ? 0.5 - 2.2 * smooth(tAnd, tAnd + 0.35, t) : 0;
@@ -163,7 +163,7 @@ export function build(ctx) {
     T.none.show(beat === 'tease' ? smooth(tEven, tEven + 0.22, t) : beat === 'burst' ? smooth(tNoIce, tNoIce + 0.22, t) : 0, beat === 'tease' ? 0.75 : 0.5, beat === 'tease' ? 0.75 : 1.75, 1.6, beat === 'tease' ? 0.85 : 1.1);
     T.ice.show(beat === 'burst' ? smooth(tOver, tOver + 0.22, t) : 0, -1.45, -3.6, 1.6, 1.1); T.cold.show(beat === 'cold' && t < tThis ? smooth(S('cold') + 0.15, S('cold') + 0.4, t) : beat === 'end' && t < tLet ? smooth(S('end') + 0.2, S('end') + 0.45, t) : 0, -7.2, -6.3, 2);
     { const k = beat === 'trap' ? pop(tTrapped, t) : 0, q = t - tTrapped; lock.visible = k > 0.01; lock.scale.setScalar(Math.max(0.01, k)); lock.rotation.z = q > 0 ? 0.22 * Math.exp(-q * 7) * Math.sin(q * 34) : 0; }
-    T.plug.show(beat === 'sneaky' ? smooth(tStill + 0.25, tStill + 0.45, t) : 0, -0.72, -3.45, 1.6); T.inch.show(beat === 'flood' && t < tDump ? smooth(tThen + 0.3, tThen + 0.5, t) : 0, 0.98, 0.22, 1.4);
+    T.plug.show(beat === 'sneaky' ? smooth(tStill + 0.25, tStill + 0.45, t) : 0, -0.72, -3.45, 1.6); T.inch.show(beat === 'flood' && t < tDump ? smooth(tThen + 0.3, tThen + 0.5, t) : 0, 0.98, 0.18, 1.4, 0.72);
     ruler.visible = beat === 'flood' && t >= tThen && t < tDump;
     const g250 = beat === 'flood' && t >= tTwo ? Math.round(250 * clamp01((t - tTwo) / 0.9)) : 0; gal.set(g250 ? String(g250) : ''); gal.sprite.position.set(-0.55, 2.95, 1.2); T.day.show(beat === 'flood' ? smooth(tTwo + 0.1, tTwo + 0.35, t) : 0, -0.55, 1.75, 1.6);
     const sq = beat === 'squeeze' && t >= tWont && t < tPress ? smooth(tWont, tWont + 0.2, t) * (1 + 0.12 * Math.sin(t * 14)) : 0; push.forEach((m, i) => { m.visible = sq > 0.01; m.scale.setScalar(Math.max(0.01, sq)); m.position.set(i ? 1.75 : -0.75, PY, 1.3); m.rotation.z = i ? PI : 0; });
