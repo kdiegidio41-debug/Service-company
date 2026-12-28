@@ -1,19 +1,19 @@
 /* KBP HQ: Facebook and Instagram ads for each client.
    Links a client to their Facebook Page and ad account, shows what the ads spent and brought in,
-   and makes, turns on, pauses and budgets ads. Everything goes through the viewer's own Supermetrics
+   and turns ads on and off and changes their budget. Everything goes through the viewer's own Supermetrics
    connector, which holds their Facebook login, so no client password ever comes near this page.
-   A new ad is always made paused, and nothing that can spend money happens without a yes first.
+   Nothing that can spend money happens without a yes first. New ads are Ada's work (campaign.js).
    While KBP HQ is open it also looks at the numbers by itself a few times a day, and notes what's new.
    A module for app.js (window.KBP_MODULES, see jarvis.js). jarvis.js, care.js and dashboard.js use K.ads. */
 (window.KBP_MODULES = window.KBP_MODULES || []).push(function ads(K) {
 'use strict';
-const { S, LIB, $, esc, num, money, today, plural, fmtDate, fmtWhen, safeUrl, toast, ask } = K;
+const { S, $, esc, num, money, today, plural, fmtDate, fmtWhen, safeUrl, toast, ask } = K;
 
 const SM = 'Supermetrics Marketing Analytics', DS = 'FA'; // FA is Supermetrics' name for Meta ads
 const MANAGER = 'https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=';
 const RUNS = new Set(['Trial', 'Active']); // the clients we owe ads to
 const U = S.adsui = {};                    // what this person has open, per client
-const ui = id => (U[id] = U[id] || { busy: '', err: '', ok: '', pick: null, form: null, days: 7, how: false, bud: null });
+const ui = id => (U[id] = U[id] || { busy: '', err: '', ok: '', pick: null, days: 7, how: false, bud: null });
 const clip = (t, n = 320) => { const s = String(t ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 const cash = (n, cur) => !cur || cur === 'USD' ? money(n) : `${Math.round(n || 0).toLocaleString('en-US')} ${cur}`;
 const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -317,7 +317,7 @@ async function apply(p) {
   const c = S.clients[p.clientId], acct = c?.ad?.id, k = (c?.ads?.camps || []).find(x => x.id === p.campId);
   if (!acct || !k) return { state: 'refused', text: 'That campaign isn\'t on this client any more. Check their ads and try again.' };
   const body = { ds_id: DS, account_id: acct, campaign_id: k.id }, no = text => ({ state: 'refused', text });
-  let o;
+  let o, from = '';
   try {
     if (p.kind === 'pause') body.status = 'PAUSED';
     else if (p.kind === 'budget') Object.assign(body, { budget_amount: p.day, budget_type: 'DAILY' });
@@ -329,6 +329,7 @@ async function apply(p) {
         if (sets.length > 1 || inside.length > 1) return no('The ads inside that campaign are paused one by one. Open Ads Manager and turn on the one you want.');
         body.ad_groups = [{ id: String(sets[0].ad_group_id || sets[0].id), status: 'ENABLED', ads: [{ id: String(inside[0].id || inside[0].ad_id), status: 'ENABLED' }] }];
       }
+      from = sets.map(s => String(dig(s, 'start_date') || '').slice(0, 10)).filter(Boolean).sort()[0] || ''; // the day Ada set, when it's still ahead
       body.status = 'ENABLED';
     }
     o = outcome(await sm('manage_campaign', body));
@@ -341,7 +342,7 @@ async function apply(p) {
     return { state: 'approval', url: o.url, text: 'Supermetrics wants your OK before it happens. Open the approval, say yes, then check again here.' };
   }
   if (o.state !== 'done') return { state: o.state === 'part' ? 'unsure' : 'refused', text: o.why[0] || 'Facebook turned that down. Open Ads Manager to see why.' };
-  const a = S.clients[c.id]?.ads || EMPTY, first = p.kind === 'on' && !(a.camps || []).some(live), day = first && waits(S.clients[c.id]) ? wentOn(S.clients[c.id], [{ ...k, on: true }], null) : '';
+  const a = S.clients[c.id]?.ads || EMPTY, first = p.kind === 'on' && !(a.camps || []).some(live), day = first && waits(S.clients[c.id]) ? wentOn(S.clients[c.id], [{ ...k, on: true, start: [String(k.start || '').slice(0, 10), from].sort().pop() }], null) : '';
   await save(c.id, { camps: (a.camps || []).map(x => x.id !== k.id ? x : { ...x, ...(p.kind === 'budget' ? { day: p.day } : { on: p.kind === 'on' }) }), ...(day || (first && !a.since) ? { since: day || today() } : {}) }, day ? freeFrom(day) : {});
   return { state: 'done', text: day ? `${did[p.kind]} ${started(c.id)}` : did[p.kind] };
 }
@@ -354,147 +355,6 @@ async function change(id, kind, campId, day) {
   u.busy = '';
   if (o.state === 'done') u.ok = o.text; else if (o.state !== 'approval') u.err = o.text;
   draw();
-}
-
-/* ---------- making a new ad ---------- */
-const MILES = [10, 15, 20, 25, 30, 40, 50];
-/* Facebook counts home repairs as "housing": the ad has to be marked, everyone 18 and up has to be able to see
-   it, and the circle can't be smaller than 25 km. So 20 miles is the smallest choice here */
-const REPAIR = /\b(roof|siding|gutter|hvac|heating|cooling|air condition|furnace|plumb|drains?\b|water heater|septic|electric|remodel|renovat|kitchen|bath(room|tub)?s?\b|basement|foundation|waterproof|restoration|water damage|mold|insulat|chimney|handyman|home (repair|improvement)|garage door|general contract)/i, WIDE = 20;
-const fit = f => { if (f.housing) { f.min = 18; f.max = 65; f.miles = Math.max(WIDE, f.miles); } return f; };
-function blank(c) {
-  const pl = K.planOf(S.leads[c.leadId]), a = pl?.ads?.[0] || {}, d = num(pl?.daily_budget);
-  return fit({ housing: REPAIR.test(c.trade || c.name || ''), goal: 'calls', push: '', headline: clip(a.headline || '', 60), text: String(a.text || '').slice(0, 400), hint: clip(a.photo || '', 160), photo: null, phone: c.phone || '', forms: null, formId: '', town: c.town || '', places: null, place: null, miles: 15, min: 25, max: 65, day: d ? Math.max(5, Math.min(100, Math.round(d))) : 20, key: K.rid() + K.rid(), bad: [] });
-}
-function openBuilder(id, pre = {}) {
-  const c = S.clients[id]; if (!c) return false;
-  const u = ui(id), f = u.form || blank(c);
-  for (const [k, v] of Object.entries(pre)) if (v != null && v !== '') f[k] = v;
-  u.form = fit(f); u.ok = '';
-  K.openDrawer('client', id);
-  setTimeout(() => $('#adform')?.scrollIntoView({ block: 'start' }), 80);
-  return true;
-}
-const tenOf = p => { const d = K.digits(p); return d.length === 11 && d[0] === '1' ? d.slice(1) : d; };
-function missing(c, f) {
-  const out = [];
-  if (!c.page) out.push('Link their Facebook Page first.');
-  if (!c.ad) out.push('Link their ad account first.');
-  if (!f.headline.trim()) out.push('Add a headline.'); else if (f.headline.length > 60) out.push('Shorten the headline. Under 40 characters is best.');
-  if (!f.text.trim()) out.push('Add the words above the photo.');
-  if (!f.photo) out.push('Add a photo of their work.');
-  if (f.goal === 'calls' && tenOf(f.phone).length !== 10) out.push('Add the 10-digit number the ad should call.');
-  if (f.goal === 'form' && !f.formId) out.push('Pick the lead form people fill in.');
-  if (!f.place) out.push('Find their town and pick it.');
-  if (!(f.day >= 5 && f.day <= 500)) out.push('Pick a daily budget from $5 to $500.');
-  if (!(f.min >= 18 && f.max <= 65 && f.min < f.max)) out.push('Ages go from 18 to 65, youngest first.');
-  return out;
-}
-function payload(c, f, dry) {
-  const call = f.goal === 'calls', page = { page_id: c.page.id }, month = new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-  return {
-    ds_id: DS, account_id: c.ad.id, ...(dry ? { validate_only: true } : { idempotency_key: f.key }),
-    name: `${clip(f.headline, 60)} (${call ? 'calls' : 'form'}, ${month})`, status: 'PAUSED', budget_amount: f.day, budget_type: 'DAILY',
-    platform_settings: { objective: 'OUTCOME_LEADS', campaign_budget_optimization: true, ...(f.housing ? { special_ad_categories: ['HOUSING'], special_ad_category_country: ['US'] } : {}) },
-    // the ad set and the ad are ready to go; the paused campaign around them is what keeps it off
-    ad_groups: [{
-      name: `${f.place.name}, ${f.miles} miles, ${f.min} to ${f.max}`, status: 'ENABLED',
-      platform_settings: { ...page, destination_type: call ? 'PHONE_CALL' : 'ON_AD', optimization_goal: call ? 'QUALITY_CALL' : 'LEAD_GENERATION' },
-      targeting: { location_details: [{ type: 'city', key: f.place.key, name: f.place.name, country: 'US', radius: f.miles, distance_unit: 'mile' }], age_min: f.min, age_max: f.max, advantage_audience: false },
-      ads: [{ name: clip(f.headline, 60), status: 'ENABLED', platform_settings: page, creative: { headlines: [f.headline.trim()], descriptions: [f.text.trim()], call_to_action: call ? 'CALL_NOW' : 'GET_QUOTE', ...(call ? { phone_number: '+1' + tenOf(f.phone) } : { lead_gen_form_id: f.formId }), asset_type: 'image', asset_data: f.photo.b64 } }]
-    }]
-  };
-}
-async function hasAd(acct, camp) {
-  if (!camp) return true; // can't tell, so don't invite a second one
-  try { return (list(await get(acct, 'campaigns', { campaign_id: String(camp), campaign_detail_level: 'full' }))[0]?.ad_groups || []).some(s => (s.ads || []).length); }
-  catch { return true; }
-}
-async function make(id) {
-  const c = S.clients[id], u = ui(id), f = u.form; if (!c || !f || u.busy) return;
-  f.bad = missing(c, f); if (f.bad.length) { draw(); return; }
-  u.busy = 'dry'; u.err = ''; u.ok = ''; draw();
-  try {
-    const d = (await sm('manage_campaign', payload(c, f, true)))?.data?.data || {}, no = texts(d.refusals);
-    if (no.length || /fail|refus|block/i.test(d.status || '')) f.bad = no.length ? no : ['Facebook wouldn\'t take this ad as it is. Change the words or the photo and try again.'];
-  } catch (e) { f.bad = [e.message]; }
-  u.busy = ''; draw();
-  if (f.bad.length) return;
-  if (!(await ask('Make this ad?', `It passed the first checks. It's made switched off in “${c.ad.name}”, so nothing is spent until you turn it on. Once it's on, the budget is ${cash(f.day, c.ads?.cur)} a day.`, 'Make it, switched off'))) return;
-  u.busy = 'make'; draw();
-  let o;
-  try { o = outcome(await sm('manage_campaign', payload(c, f, false))); }
-  catch (e) {
-    u.busy = '';
-    // the same ad carries the same key, so sending it twice can't make two
-    f.bad = [lost(e) ? 'Supermetrics didn\'t finish answering, so the ad may already be there. Tap “Check now” above. If it isn\'t in the list, press the button again.' : e.message];
-    draw(); return;
-  }
-  u.busy = '';
-  if (o.state === 'refused') { f.bad = o.why.length ? o.why : ['Facebook turned this ad down.']; f.key = K.rid() + K.rid(); draw(); return; }
-  // Facebook only looks at the ad itself while it's being made, so the campaign can exist without it
-  if (o.state === 'part' && !(await hasAd(c.ad.id, o.id))) {
-    f.key = K.rid() + K.rid(); // the last key would only bring the same answer back
-    f.bad = [...(o.why.length ? o.why : ['Facebook made the campaign but turned down the ad.']), 'Fix that and press the button again. The empty campaign it left behind is off, and you can delete it in Ads Manager.'];
-    await check(id); return;
-  }
-  u.form = null;
-  if (o.state === 'approval') { await save(id, { wait: { ref: o.ref, what: `New ad: ${clip(f.headline, 60)}`, url: o.url, at: Date.now() } }); draw(); return; }
-  await check(id);
-  u.ok = o.state === 'part' ? `The ad was made, but not all of it: ${o.why[0] || 'look at it in Ads Manager.'}` : 'The ad is made and switched off. Read it over, then turn it on.';
-  draw();
-}
-
-/* a photo small enough to send, trimmed only if it's taller or wider than a feed shows */
-async function shrink(file) {
-  let b;
-  try { b = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
-  catch { throw new Error(/hei[cf]/i.test(`${file.type} ${file.name}`) ? 'That\'s an iPhone HEIC photo, which Facebook can\'t take from here. Save it as a JPG first, or send it to yourself by text and use that copy.' : 'That file didn\'t open as a picture. Use a JPG or PNG.'); }
-  const w = b.width, h = b.height;
-  if (Math.min(w, h) < 500) throw new Error('That picture is too small and would look blurry. Use one at least 500 pixels wide.');
-  const cw = w / h > 1.91 ? Math.round(h * 1.91) : w, ch = w / h < 0.8 ? Math.round(w / 0.8) : h, k = Math.min(1, 1080 / Math.max(cw, ch));
-  const cv = document.createElement('canvas'); cv.width = Math.round(cw * k); cv.height = Math.round(ch * k);
-  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
-  g.drawImage(b, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, cv.width, cv.height); b.close?.();
-  for (const q of [0.86, 0.74, 0.62, 0.5, 0.4]) {
-    const url = cv.toDataURL('image/jpeg', q), b64 = url.slice(url.indexOf(',') + 1);
-    if (b64.length < 450000) return { url, b64, cut: cw !== w || ch !== h };
-  }
-  throw new Error('That photo is too heavy to send, even shrunk. Try another one.');
-}
-async function findTown(id) {
-  const u = ui(id), f = u.form; if (!f || u.busy) return;
-  const [city, st] = f.town.split(',').map(x => x.trim()); if (!city || !S.clients[id]?.ad) { toast(city ? 'Link their ad account first.' : 'Type a town.', true); return; }
-  u.busy = 'town'; draw();
-  try {
-    const want = String(st || '').toLowerCase(), code = r => LIB.STATE_NAME[String(r || '').toLowerCase()] || '';
-    const all = list(await get(S.clients[id].ad.id, 'targeting_search', { query: city, type: 'city' }, 25)).filter(x => x.type === 'city' && x.country_code === 'US').map(x => ({ key: String(x.key), name: String(x.name), region: String(x.region || '') }));
-    const same = want ? all.filter(x => code(x.region).toLowerCase() === want || x.region.toLowerCase() === want) : [];
-    f.places = (same.length ? same : all).slice(0, 6); f.place = f.places.length === 1 ? f.places[0] : null;
-    f.bad = f.places.length ? [] : [`Facebook doesn't know a town called ${city}. Try the biggest town near them.`];
-  } catch (e) { f.bad = [e.message]; }
-  u.busy = ''; draw();
-}
-async function loadForms(id) {
-  const u = ui(id), f = u.form, c = S.clients[id]; if (!f || f.forms || !c?.ad || u.busy) return;
-  u.busy = 'forms'; draw();
-  try { f.forms = list(await get(c.ad.id, 'lead_forms', c.page ? { page_id: c.page.id } : null, 50)).map(x => ({ id: String(x.id || x.lead_gen_form_id || x.form_id || ''), name: clip(x.name || 'Lead form', 80) })).filter(x => x.id); f.formId = f.forms[0]?.id || ''; }
-  catch (e) { f.forms = null; f.bad = [e.message]; }
-  u.busy = ''; draw();
-}
-async function write(id) {
-  const c = S.clients[id], u = ui(id), f = u.form; if (!c || !f || u.busy) return;
-  u.busy = 'words'; draw();
-  try {
-    const r = await K.askJSON(`Write one Facebook and Instagram ad for ${c.name}, a ${c.trade || 'local business'}${c.town ? ` in ${c.town}` : ''}. ${f.push ? `What it should push: ${f.push}.` : 'Pick the service most people in this trade call about.'} People who see it ${f.goal === 'calls' ? 'tap a button to call' : 'fill in a short form for a quote'}.${K.launch?.facts(c) || ''}
-Rules:
-${K.AD_RULES}
-- "photo" is one picture the owner could take with a phone this week.
-Return JSON: {"headline":"","text":"","photo":""}`);
-    if (!r?.text) throw new Error('AI came back empty. Try again.');
-    f.headline = clip(r.headline || '', 60); f.text = String(r.text).trim().slice(0, 400); f.hint = clip(r.photo || '', 160);
-  } catch (e) { toast(e.message, true); }
-  u.busy = ''; draw();
 }
 
 /* ---------- the panel at the top of a client ---------- */
@@ -533,41 +393,6 @@ function campRow(c, k, u) {
     <div class="row">${k.over ? '' : live(k) ? btn('adPause', id, 'Pause', 'sm', v) : btn('adOn', id, 'Turn on', 'sm', v)}${k.own && !k.over ? btn('adBud', id, 'Budget', 'sm', `${v} aria-expanded="${u.bud?.id === k.id}"`) : ''}</div>
     ${u.bud?.id === k.id ? `<div class="adbud"><label>Dollars a day<input type="number" min="5" max="500" step="1" inputmode="numeric" data-adf="bud" data-id="${esc(id)}" value="${esc(u.bud.v)}"></label>${btn('adBudOk', id, 'Change it', 'dark', busy)}${btn('adBud', id, 'Cancel', 'ghost', v)}</div>` : ''}</div>`;
 }
-const countOf = (t, n) => `${t.length} of ${n} characters`;
-const adOf = (c, f) => K.adMock({ page: c.page?.name || c.name, text: f.text || 'Your words show up here.', headline: f.headline || 'Your headline', button: f.goal === 'calls' ? 'Call now' : 'Get quote', photo: f.hint || 'A real photo of their work', img: f.photo?.url });
-function costOf(c, f) {
-  const cur = c.ads?.cur, d = num(f.day) || 0;
-  return `${cash(d, cur)} a day is about ${cash(d * 7, cur)} a week, on ${esc(c.name)}'s own card.${d < 15 ? ' Under $15 a day, it takes Facebook a long time to find the right people.' : ''}`;
-}
-function builder(c, u) {
-  const f = u.form, id = esc(c.id), busy = u.busy ? 'disabled' : '', can = c.page && c.ad;
-  const inp = (k, label, type = 'text', extra = '') => `<label>${label}<input type="${type}" data-adf="${k}" data-id="${id}" value="${esc(f[k] ?? '')}" ${extra}></label>`;
-  const pick = (k, label, a) => `<label>${label}<select data-adf="${k}" data-id="${id}">${a.map(([v, t]) => `<option value="${esc(v)}" ${String(f[k]) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
-  return `<section class="adform" id="adform" aria-label="New ad"><div class="spread"><h3>New ad</h3>${btn('adClose', c.id, 'Close', 'sm ghost')}</div>
-    ${can ? '' : '<p class="note warn" style="margin:0">Link their Page and ad account above before this can be made. What you type here is kept while this is open.</p>'}
-    <div class="adtwo"><div class="grid" style="gap:12px">
-      <div><span class="flab">When someone taps the ad, they should</span><div class="tabs" role="group" aria-label="What the ad asks for">${[['calls', 'Call them'], ['form', 'Fill in a form']].map(([v, t]) => `<button class="sm" data-act="adGoal" data-id="${id}" data-v="${v}" aria-pressed="${f.goal === v}">${t}</button>`).join('')}</div></div>
-      ${inp('push', 'What should it push?', 'text', 'placeholder="Ant treatment, same-week visits"')}
-      <div>${btn('adWrite', c.id, u.busy === 'words' ? spin('Writing…') : 'Write it with AI', 'sm', K.cap.sample ? busy : 'disabled')}</div>
-      <div>${inp('headline', 'Headline', 'text', 'maxlength="60"')}<span class="small mute" id="adhc">${countOf(f.headline, 40)}</span></div>
-      <label>Words above the photo<textarea data-adf="text" data-id="${id}" rows="4" maxlength="400">${esc(f.text)}</textarea></label>
-      <div><span class="flab">Photo of their work</span><label class="btn sm adfile">${f.photo ? 'Change the photo' : 'Choose a photo'}<input type="file" accept="image/jpeg,image/png,image/webp" data-adf="photo" data-id="${id}"></label>
-        <p class="small mute" style="margin:6px 0 0">${f.photo ? (f.photo.cut ? 'Added, and trimmed a little to fit the feed. Check the preview.' : 'Added. Check the preview.') : `A real photo beats a stock one. JPG or PNG.${f.hint ? ` Good one for this ad: ${esc(f.hint)}` : ''}`}</p></div>
-      ${f.goal === 'calls' ? inp('phone', 'Number the ad calls', 'tel') : u.busy === 'forms' ? `<p class="small" style="margin:0">${spin('Looking for their lead forms…')}</p>` : f.forms?.length ? pick('formId', 'Which lead form', f.forms.map(x => [x.id, x.name])) : `<p class="note warn" style="margin:0">${f.forms ? 'There are no lead forms on this Page yet. Make one in Ads Manager under Instant forms, or use “Call them”.' : 'Link their Page and ad account to see their lead forms.'}</p>`}
-    </div><div class="grid" style="gap:12px;align-content:start">
-      <div id="adprev">${adOf(c, f)}</div>
-      <div><div class="adfind">${inp('town', 'Town to show it around', 'text', 'placeholder="Springfield, OH"')}${btn('adTown', c.id, u.busy === 'town' ? spin('') : 'Find', '', busy)}</div>
-        ${f.places?.length ? `<div class="grid" style="gap:6px;margin-top:8px" role="radiogroup" aria-label="Pick the town">${f.places.map((p, i) => `<label class="check"><input type="radio" name="adplace" data-adf="place" data-id="${id}" value="${i}" ${f.place?.key === p.key ? 'checked' : ''}> ${esc(p.name)}, ${esc(p.region)}</label>`).join('')}</div>` : ''}</div>
-      <div class="adthree">${pick('miles', 'Miles around it', MILES.filter(m => !f.housing || m >= WIDE).map(m => [m, `${m} miles`]))}${f.housing ? '<p class="small mute adages">Everyone 18 and up. Facebook doesn\'t allow ages to be picked for these.</p>' : inp('min', 'Youngest', 'number', 'min="18" max="64"') + inp('max', 'Oldest', 'number', 'min="19" max="65"')}</div>
-      <div><label class="check"><input type="checkbox" data-adf="housing" data-id="${id}" ${f.housing ? 'checked' : ''}> This ad is for home repairs</label>
-        <p class="small mute" style="margin:4px 0 0">${f.housing ? 'It will be marked as a housing ad, which is how Facebook wants repair work labeled: roofing, heating and air, plumbing, electrical, remodeling.' : 'Tick this for roofing, heating and air, plumbing, electrical or remodeling. Facebook can turn those down when they aren\'t marked.'}</p></div>
-      <div>${inp('day', 'Dollars a day', 'number', 'min="5" max="500" step="1" inputmode="numeric"')}<p class="small mute" id="adcost" style="margin:6px 0 0">${costOf(c, f)}</p></div>
-    </div></div>
-    ${f.bad.length ? `<div class="note bad" role="alert"><b>Fix this first</b><ul style="margin:6px 0 0;padding-left:20px">${f.bad.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
-    <div class="row">${btn('adMake', c.id, u.busy === 'dry' ? spin('Checking it with Facebook…') : u.busy === 'make' ? spin('Making it…') : 'Check it, then make it switched off', 'go', busy)}</div>
-    <p class="small mute" style="margin:0">Get the owner's OK on the words and the photo. Ads for jobs, loans, politics, or homes for sale or rent have their own rules at Facebook, so build those in Ads Manager.${f.goal === 'form' ? ' The Page owner also has to accept Facebook\'s <a href="https://www.facebook.com/ads/leadgen/tos" target="_blank" rel="noopener">lead ad terms</a> once. Facebook is not good at telling owners when a form comes in, so set up “Form leads by name” for them first. With “Call them” their phone just rings.' : ' Calls can come at any hour, so tell them to check for missed calls each morning.'}</p>
-  </section>`;
-}
 function panel(c) {
   const u = ui(c.id), a = c.ads || EMPTY, camps = a.camps || [], id = c.id, busy = u.busy ? 'disabled' : '', parts = [];
   const week = c.status === 'Trial' && a.since && a.week !== 'no' && String(c.start || '') < a.since;
@@ -578,13 +403,12 @@ function panel(c) {
   if (waits(c)) parts.push(`<p class="note">Their free trial starts the day their ads go on${planned(c) ? `, planned for ${bigDay(planned(c))}` : ''}. ${c.ad ? 'KBP HQ fills in the dates then.' : 'KBP HQ can only see that once their ad account is linked. If the ads are already on, type the end date below.'}</p>`);
   if (!K.launch?.before(c)) parts.push(steps(c)); // launch.js shows these, and the rest of what comes first, until the ads are on
   if (u.pick) parts.push(picker(c, u));
-  else if (!c.ad || !c.page) parts.push(`<div class="grid" style="gap:12px">${c.ad || c.page ? '' : '<p style="margin:0">Link their Facebook Page and ad account. Then you and Jarvis can make their ads, turn them on and off, and see what they bring in, all from here.</p>'}<div class="row">${btn('adLook', id, u.busy === 'look' ? spin('Looking…') : c.ad ? 'Find their Page' : c.page ? 'Find their ad account' : 'Find their Page and ad account', 'go', busy)}</div></div>`);
+  else if (!c.ad || !c.page) parts.push(`<div class="grid" style="gap:12px">${c.ad || c.page ? '' : '<p style="margin:0">Link their Facebook Page and ad account. Then Ada can put their ads in, and you turn them on and off and see what they bring in, all from here.</p>'}<div class="row">${btn('adLook', id, u.busy === 'look' ? spin('Looking…') : c.ad ? 'Find their Page' : c.page ? 'Find their ad account' : 'Find their Page and ad account', 'go', busy)}</div></div>`);
   if (c.ad && a.at) parts.push(tiles(c, u));
   if (camps.length) parts.push(`<div class="adcamps">${camps.slice(0, 6).map(k => campRow(c, k, u)).join('')}${camps.length > 6 ? `<p class="small mute">And ${camps.length - 6} older ones in Ads Manager.</p>` : ''}</div>`);
   if (c.ad && a.ready?.stop) parts.push(`<p class="note warn">${esc(a.ready.stop)}</p>`);
   else if (c.ad && a.ready?.asks && !a.wait) parts.push(`<p class="small mute">Each change needs a quick OK at Supermetrics.${a.ready.url ? ` To skip that, <a href="${esc(a.ready.url)}" target="_blank" rel="noopener">turn on write access</a> for this ad account.` : ''}</p>`);
-  if (c.ad && !u.form) parts.push(`<div class="row">${btn('adNew', id, 'New ad', camps.length ? 'dark' : 'go', busy)}${out(MANAGER + c.ad.id.replace(/\D/g, ''), 'Ads Manager')}${c.page ? out(K.adLib('', c.page.id), 'Their live ads') + out(`https://www.facebook.com/${encodeURIComponent(c.page.id)}`, 'Their Page') : ''}${btn('adLook', id, 'Change the link', 'sm ghost', busy)}</div>`);
-  if (u.form) parts.push(builder(c, u));
+  if (c.ad) parts.push(`<div class="row">${btn('adNew', id, 'New ad', camps.length ? 'dark' : 'go', busy)}${out(MANAGER + c.ad.id.replace(/\D/g, ''), 'Ads Manager')}${c.page ? out(K.adLib('', c.page.id), 'Their live ads') + out(`https://www.facebook.com/${encodeURIComponent(c.page.id)}`, 'Their Page') : ''}${btn('adLook', id, 'Change the link', 'sm ghost', busy)}</div>`);
   if (!c.ad || !c.page) parts.push(howTo(c, u));
   return `<section class="adpanel" aria-label="Meta ads"><div class="spread"><h3>${c.ad ? 'Meta ads' : 'Meta ad link'}</h3>${c.ad ? `<span class="row" style="gap:8px"><span class="small mute">${a.at ? `Checked ${esc(fmtWhen(a.at))}` : 'Not checked yet'}</span>${btn('adCheck', id, u.busy === 'check' ? spin('Checking…') : 'Check now', 'sm', busy)}</span>` : ''}</div>${parts.filter(Boolean).join('')}</section>`;
 }
@@ -603,10 +427,7 @@ Object.assign(K.acts, {
   adBudOk: d => { const b = ui(d.id).bud; return b && change(d.id, 'budget', b.id, b.v); },
   adWeek: d => { K.setClient(d.id, freeFrom(S.clients[d.id].ads.since)); started(d.id); toast(`Their free trial now ends ${fmtDate(S.clients[d.id].trialEnds)}.`); draw(); },
   adWeekNo: async d => { await save(d.id, { week: 'no' }); draw(); },
-  adNew: d => { ui(d.id).form = blank(S.clients[d.id]); ui(d.id).ok = ''; draw(); $('#adform')?.scrollIntoView({ block: 'start' }); if (S.clients[d.id].town) findTown(d.id); },
-  adClose: async d => { const u = ui(d.id), f = u.form; if ((f?.photo || f?.push) && !(await ask('Close this ad?', 'What you wrote here is lost.', 'Close it', 'Keep writing'))) return; u.form = null; draw(); },
-  adGoal: d => { const f = ui(d.id).form; if (!f) return; f.goal = d.v; f.bad = []; draw(); if (d.v === 'form') loadForms(d.id); },
-  adWrite: d => write(d.id), adTown: d => findTown(d.id), adMake: d => make(d.id),
+  adNew: d => K.ads.openBuilder(d.id),
   adAll: async () => { // one question for all of them
     const a = mine().filter(c => c.ad); if (!a.length) return;
     const r = await check(...a.map(c => c.id)), bad = a.find(c => r.all?.[c.id]?.err);
@@ -614,34 +435,13 @@ Object.assign(K.acts, {
     K.refresh();
   }
 });
-const NUMF = new Set(['miles', 'min', 'max', 'day']);
 function typed(el) {
-  const k = el.dataset.adf, u = ui(el.dataset.id), c = S.clients[el.dataset.id], f = u.form;
-  if (k === 'bud') { if (u.bud) u.bud.v = el.value; return true; }
-  if (!f || !c) return true;
-  if (k === 'photo') return true;
-  if (k === 'place') { f.place = f.places?.[+el.value] || null; return true; }
-  if (k === 'housing') { if (f.housing !== el.checked) { f.housing = el.checked; if (!f.housing) f.min = 25; fit(f); draw(); } return true; }
-  f[k] = NUMF.has(k) ? Math.round(num(el.value) || 0) : el.value;
-  if (k === 'town') f.place = null; // a different town has to be found again
-  // only the preview changes while someone types, so the cursor stays where it is
-  const p = $('#adprev'), n = $('#adhc'), m = $('#adcost');
-  if (p && (k === 'headline' || k === 'text')) p.innerHTML = adOf(c, f);
-  if (n && k === 'headline') n.textContent = countOf(f.headline, 40);
-  if (m && k === 'day') m.innerHTML = costOf(c, f);
+  const { adp, adf, id } = el.dataset, u = adp || adf ? ui(id) : null; if (!u) return false;
+  if (adp && u.pick) u.pick[adp] = el.value; else if (adf && u.bud) u.bud.v = el.value;
   return true;
 }
 document.addEventListener('input', e => { if (e.target.dataset?.adf) typed(e.target); });
-K.change.push(el => {
-  if (el.dataset.adp) { const p = ui(el.dataset.id).pick; if (p) p[el.dataset.adp] = el.value; return true; }
-  if (!el.dataset.adf) return false;
-  if (el.dataset.adf === 'photo') {
-    const file = el.files?.[0], u = ui(el.dataset.id); if (!file || !u.form) return true;
-    shrink(file).then(p => { if (u.form) { u.form.photo = p; u.form.bad = []; } draw(); }, e => { toast(e.message, true); });
-    return true;
-  }
-  return typed(el);
-});
+K.change.push(typed);
 
 /* ---------- what the rest of KBP HQ reads ---------- */
 const mine = () => Object.values(S.clients).filter(c => RUNS.has(c.status));
@@ -681,15 +481,12 @@ function reportNums(id) {
   return { spend: Math.round(r.spend), leads: r.leads, calls: r.calls, note: `${late ? `These only go back to ${fmtDate(a.res.from)}, so add anything earlier from Ads Manager.` : `These run from ${fmtDate(first)} to ${fmtWhen(a.nat || a.at)}.`} Ask the owner how many jobs they booked.` };
 }
 K.ads = {
-  alerts, brief, line, reportNums, check, auto, arrived, openBuilder, plan: planChange, apply, waits, day: goDay, later,
+  alerts, brief, line, reportNums, check, auto, arrived, plan: planChange, apply, waits, day: goDay, later,
   clients: mine, live: liveOf, perDay, cash, span, days: daysOf, draw, dig,
+  api: { sm, get, list, lost, dig, outcome, save }, // for campaign.js, which makes the new ones and adds openBuilder
   /* a client's ads once form leads came in by name, so the partners who can't open the sheet hear about them too */
   named: (c, n) => { const a = { ...EMPTY, ...(c.ads || {}) }; return { ...a, got: arrive(a, { leads: n, calls: 0, forms: n, since: 0, named: true }) }; },
   /* a campaign by the words someone used for it; the only one if there's just one */
   find: (c, t) => { const a = c?.ads?.camps || [], q = String(t || '').trim().toLowerCase(); return a.find(k => k.name.toLowerCase() === q) || (q && a.find(k => k.name.toLowerCase().includes(q))) || (a.length === 1 ? a[0] : null); }
-};
-K.hotMods.ads = {
-  save: () => Object.fromEntries(Object.entries(U).filter(([, u]) => u.form).map(([k, u]) => [k, { ...u.form, photo: null }])),
-  load: d => { for (const [k, f] of Object.entries(d || {})) ui(k).form = f; }
 };
 });

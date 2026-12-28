@@ -311,9 +311,12 @@ agent('ada', {
 - If it has spent twice what a lead may cost and nobody came, turn it off.
 - When one works, raise the budget about a fifth at a time.
 - When the same people keep seeing it, it needs a new picture, not more money.
+- A new campaign starts small and simple: one group of people, 2 or 3 ads, every hour of the day. A small budget can't teach Facebook more than that.
+- Everything goes into Meta switched off. It goes on after the owner said yes in writing and a test call went through.
 - Leads have to be called back within minutes. Slow callbacks make a good ad look bad.
 - The budget is the client's money. Never raise it without a yes.`,
-  tips: ['How are my clients\' ads doing?', 'What should we test next?', 'What budget should a new client start with?'], can: 'the cards on your desk change the ads, once the user presses them.',
+  tips: ['How are my clients\' ads doing?', 'What should we test next?', 'What photos should I ask for?'], can: 'the box on your desk fills in a client\'s campaign, and the cards there change the ads, once the user presses them.',
+  asks: w => K.camp.asks(w),
   extra: () => { const n = proposals().length; return n ? [{ text: `wants to change ${plural(n, 'ad')}. Read why, then say yes or no.`, label: 'Look' }] : []; },
   state() {
     const p = proposals(), al = K.ads.alerts(), a = K.ads.clients(), at = Math.max(0, ...a.map(c => num(c.ads?.at) || 0));
@@ -323,12 +326,12 @@ agent('ada', {
   },
   body() {
     const p = proposals(), a = K.ads.clients();
-    const one = c => { const x = c.ads || {}, r = x.res?.d7, got = r ? r.leads + r.calls : 0; return row(openC(c), [K.ads.line(c).replace('Ads: ', '').replace(/^./, s => s.toUpperCase()), r && `last 7 days: ${cashOf(c, r.spend)} spent, ${plural(got, 'lead')}${got ? `, ${cashOf(c, r.spend / got)} each` : ''}`, target(c) && `a lead may cost ${cashOf(c, target(c))}`, K.ads.waits(c) && K.ads.day(c) && `ads planned for ${K.ads.day(c)}`].filter(Boolean).join(' · '), `<button data-act="adaNew" data-id="${esc(c.id)}">New ad</button>`); };
-    return (p.length ? sec('What she would change', `<div class="cards">${p.map(x => `<article class="dkcard"><b>${esc(x.title)}</b><p>${esc(x.why)}</p>${x.plan ? small(esc(x.plan.text)) : ''}<div class="row"><button class="go" data-act="adaYes" data-id="${esc(x.key)}" ${F.run.ada || F.run.cleo ? 'disabled' : ''}>${esc(x.yes)}</button><button data-act="adaNo" data-id="${esc(x.key)}">Leave it</button></div></article>`).join('')}</div>`) : '')
+    const one = c => { const x = c.ads || {}, r = x.res?.d7, got = r ? r.leads + r.calls : 0; return row(openC(c), [K.ads.line(c).replace('Ads: ', '').replace(/^./, s => s.toUpperCase()), r && `last 7 days: ${cashOf(c, r.spend)} spent, ${plural(got, 'lead')}${got ? `, ${cashOf(c, r.spend / got)} each` : ''}`, target(c) && `a lead may cost ${cashOf(c, target(c))}`, K.ads.waits(c) && K.ads.day(c) && `ads planned for ${K.ads.day(c)}`].filter(Boolean).join(' · '), `<button data-act="adaNew" data-id="${esc(c.id)}">New ads</button>`); };
+    return K.camp.desk() + (p.length ? sec('What she would change', `<div class="cards">${p.map(x => `<article class="dkcard"><b>${esc(x.title)}</b><p>${esc(x.why)}</p>${x.plan ? small(esc(x.plan.text)) : ''}<div class="row"><button class="go" data-act="adaYes" data-id="${esc(x.key)}" ${F.run.ada || F.run.cleo ? 'disabled' : ''}>${esc(x.yes)}</button><button data-act="adaNo" data-id="${esc(x.key)}">Leave it</button></div></article>`).join('')}</div>`) : '')
       + sec('Clients', a.length ? a.map(one).join('') : '<p>No clients yet. The first one shows up here the day they start their free trial.</p>', a.some(c => c.ad) ? '<button class="sm" data-act="adAll">Check all now</button>' : '')
-      + sec('How far she may go', `<div class="dkform"><label>A lead may cost ($)<input type="number" min="1" max="500" data-ada="goal" id="ada_goal" value="${esc(FL.doc('ada').goal ?? '')}" placeholder="40"></label><label>Most a day for one client ($)<input type="number" min="5" max="500" data-ada="max" id="ada_max" value="${esc(FL.doc('ada').max ?? '')}" placeholder="50"></label></div>${small('She suggests changes from these two numbers. When a client told you what a customer is worth, she uses that instead. Without a number she only watches.')}`);
+      + sec('How far she may go', `<div class="dkform"><label>A lead may cost ($)<input type="number" min="1" max="500" data-ada="goal" id="ada_goal" value="${esc(FL.doc('ada').goal ?? '')}" placeholder="40"></label><label>Most a day for one client ($)<input type="number" min="5" max="500" data-ada="max" id="ada_max" value="${esc(FL.doc('ada').max ?? '')}" placeholder="50"></label></div>${small('She suggests changes from these two numbers, and no campaign she fills in goes over the second one. When a client told you what a customer is worth, she uses that instead of the first. Without a number she only watches.')}`);
   },
-  facts() { return `A lead may cost: ${num(FL.doc('ada').goal) ? '$' + FL.doc('ada').goal : 'not set'}. Clients: ${K.ads.clients().map(c => `${c.name} (${c.status}, ${c.trade || ''}): ${JSON.stringify(K.ads.brief(c))}${K.launch?.facts(c) || ''}`).join(' | ').slice(0, 5000) || 'none'}. Changes she suggests: ${proposals().map(x => `${x.title}: ${x.why}`).join(' | ') || 'none'}`; }
+  facts() { return `Filled in and waiting for a yes: ${K.camp.facts()}. A lead may cost: ${num(FL.doc('ada').goal) ? '$' + FL.doc('ada').goal : 'not set'}. Clients: ${K.ads.clients().map(c => `${c.name} (${c.status}, ${c.trade || ''}): ${JSON.stringify(K.ads.brief(c))}${K.launch?.facts(c) || ''}`).join(' | ').slice(0, 5000) || 'none'}. Changes she suggests: ${proposals().map(x => `${x.title}: ${x.why}`).join(' | ') || 'none'}`; }
 });
 
 const kept = () => Object.values(S.desk).filter(c => c.a === 'cleo' && c.kind === 'ads').sort((a, b) => b.at - a.at);
@@ -606,6 +609,15 @@ agent('mia', {
   facts() { return `${ourFacts()} Last posts: ${Object.values(S.desk).filter(c => c.a === 'mia').slice(-3).flatMap(c => c.posts.map(p => p.big)).join('; ') || 'none yet'}`; }
 });
 
+/* ======================================================================
+   MONEY
+   ====================================================================== */
+/* Her records and everything on her desk are in deborah.js, which only the owner's copy has */
+agent('deborah', {
+  state() { return { s: 'idle', t: `${money(K.jv.mrr())} a month now. The goal is ${money(K.jv.goal())}.` }; },
+  body: () => K.deb?.desk() || '<p>Her records aren\'t in this copy of KBP HQ.</p>', talk: () => K.deb?.ask() || ''
+});
+
 /* ---------- what they pick up by themselves, most urgent first ---------- */
 AUTO.push(
   { id: 'client', a: 'sunny', pick: () => mailFrom('client').map(t => ({ id: keyOf(t), t }))[0], say: x => `Answering ${x.t.who.name}'s email`, run: x => answerMail('sunny', x.t) },
@@ -625,7 +637,11 @@ const BEGIN = {
   wren: () => { const a = toWrite().slice(0, 5); return a.length ? { t: `writing ${plural(a.length, 'cold email')}`, run: () => writeMail(a) } : { err: 'Every business with an email address has a letter already. Skye can find more.' }; },
   hunter: () => K.cap.web ? { t: 'looking for owners who asked for help with ads', run: () => K.acts.huGo() } : { err: noWeb },
   cleo: t => { const w = who(t) || closest(t) || (noAds()[0] ? { kind: 'lead', x: noAds()[0] } : null); return !w ? { err: 'Say which client or lead the ads are for.' } : w.kind === 'lead' && !K.cap.web ? { err: noWeb } : { t: `making two ads for ${w.x.name}`, run: () => FL.start('cleo', `Making two ads for ${w.x.name}`, () => w.kind === 'client' ? adsFor(w.x, '') : planFor(w.x)) }; },
-  ada: () => K.ads.clients().some(c => c.ad) ? { t: 'checking every client\'s ads', run: () => K.acts.adAll() } : { err: 'No client has an ad account linked yet, so there are no numbers to check.' },
+  ada: t => { // a client's name means fill in their campaign, nothing means look at the numbers
+    const w = t && (who(t) || closest(t)), a = K.ads.clients(), c = w?.kind === 'client' ? w.x : /\b(set ?up|fill|campaign|new ads?)\b/i.test(t) && a.length === 1 ? a[0] : null; if (c) return K.camp.begin(c);
+    if (t && !/\b(check|numbers?|all|every)/i.test(t)) return { err: 'Say which client.' };
+    return a.some(x => x.ad) ? { t: 'checking every client\'s ads', run: () => K.acts.adAll() } : { err: 'No client has an ad account linked yet, so there are no numbers to check.' };
+  },
   sunny: t => { const w = who(t) || closest(t), a = Object.values(S.clients), c = w?.kind === 'client' ? w.x : a.length === 1 ? a[0] : null; return c ? { t: `writing an update for ${c.name}`, run: () => K.acts.suUp({ id: c.id }) } : { err: 'Say which client.' }; },
   mia: t => ({ t: t ? `making three posts about ${cut(t, 80)}` : 'making three posts', run: () => FL.start('mia', 'Making three posts', () => posts(cut(t, 160))) })
 };

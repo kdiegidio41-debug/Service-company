@@ -1,94 +1,48 @@
-/* KBP HQ, the floor: one team of named agents, what each one is doing right now, the one list of what needs a
-   person, and the work they pick up by themselves while KBP HQ is open. What's on each desk is in desks.js.
-   A module for app.js, loaded after everything the agents work with.
+/* KBP HQ, the floor: one team of named agents in six rooms around Jarvis, what each one is doing right now, the one
+   list of what needs a person, and the work they pick up by themselves while KBP HQ is open. How the floor is drawn is
+   in scene.js, what's on each desk in desks.js.
+   A module for app.js, loaded after scene.js and everything the agents work with.
    Saved: agents/{id} (switched off, how they should do it, what they keep), floor/{day} (what got done, and how many
    AI jobs that took), desk/{id} (work that waits for a person, and what became of it). */
 (window.KBP_MODULES = window.KBP_MODULES || []).push(function floor(K) {
 'use strict';
-const { S, $, $$, esc, num, plural, today, fmtDate, toast } = K, DAY = 864e5, MIN = 60e3;
+const { S, $, $$, esc, num, plural, today, fmtDate, toast } = K, { face, fig, SAYS } = K.scene, DAY = 864e5, MIN = 60e3;
 
 /* ---------- who works here ----------
    `does` is their job in a sentence, `self` what happens without anybody pressing a button, `eg` an example of an
-   order, `views` the full screens behind their desk. state, body, facts, skill and tips come from desks.js. */
+   order, `views` the full screens behind their desk, `tag` a shorter job for the sign on it. state, body, facts, skill
+   and tips come from desks.js. */
 const ROOMS = [
-  { id: 'email', name: 'Email team', c: '#57a5ff' }, { id: 'reach', name: 'Outreach', c: '#ff9455' }, { id: 'ads', name: 'Client ads', c: '#b795ff' },
-  { id: 'sales', name: 'Sales', c: '#f2c94c' }, { id: 'front', name: 'Front office', c: '#4ad6c4' }];
+  { id: 'email', name: 'Email team', c: '#57a5ff', icon: 'inbox' }, { id: 'reach', name: 'Outreach', c: '#ff9455', icon: 'groups' }, { id: 'ads', name: 'Client ads', c: '#b795ff', icon: 'audit' },
+  { id: 'sales', name: 'Sales', c: '#f2c94c', icon: 'outbound' }, { id: 'front', name: 'Front office', c: '#4ad6c4', icon: 'clients' }, { id: 'money', name: 'Money', c: '#58d69a', icon: 'revenue' }];
 const TEAM = [
   { id: 'skye', name: 'Skye', room: 'email', job: 'Scout', hat: 'cap', prop: 'scope', icon: 'find', does: 'Finds the businesses worth writing to: owner-run, good reviews, jobs big enough to pay for ads.', self: () => runs('stock') ? 'Adds up to 300 businesses to your list every night, even when this page is closed. Tell Claude when you want that paused.' : 'Looks when you press Find 10. Her nightly search is paused. Ask Claude to turn it back on when your list runs low.', eg: 'Only roofers, tree work and fencing. Nobody with more than 300 reviews.', views: [['find', 'Find leads'], ['leads', 'Every lead']] },
   { id: 'reese', name: 'Reese', room: 'email', job: 'Researcher', hat: 'specs', prop: 'books', icon: 'leads', does: 'Looks a business up before anybody writes or calls: who owns it, what they\'re proud of, one true thing to open with.', self: () => runs('prep') ? 'Looks up 15 businesses every weekday at 1:17 PM, even when this page is closed.' : 'Looks businesses up when you ask.', eg: 'Always find out who answers the phone.', views: [['leads', 'Every lead']] },
   { id: 'wren', name: 'Wren', room: 'email', job: 'Writer', hat: 'pencil', prop: 'paper', icon: 'audit', does: 'Writes the cold emails. Short, with one true detail about the business in each.', self: () => `Writes one for every business Reese finds an address for.${K.mailer?.on() ? ' And a new batch every weekday afternoon, even when this page is closed.' : ' Once Blake sends, a new batch every weekday afternoon too.'}`, eg: 'Keep it under 60 words. Start with a question.', views: [['email', 'All email outreach']] },
   { id: 'milo', name: 'Milo', room: 'email', job: 'Inboxes', hat: 'post', prop: 'mail', icon: 'inbox', does: 'Builds the mailboxes your cold email goes out from, and warms them up so it doesn\'t land in spam.', self: 'Keeps count of the warm-up days, and raises the daily limit from 5 to 25 as the mailbox proves itself.', eg: 'I want a second mailbox once this one sends 25 a day.', views: [['email', 'Email settings'], ['setup', 'Setup']] },
   { id: 'hunter', name: 'Hunter', room: 'reach', job: 'Lead hunter', hat: 'brim', prop: 'radar', icon: 'find', does: 'Looks for people who are asking for help with ads or marketing right now, and brings them to you.', self: () => `Searches once a day while this page is open.${runs('fb') ? ' Finds owners\' Facebook pages every weekday afternoon, even when it\'s closed.' : ''}`, eg: 'Skip anybody outside the US. Home services first.', views: [['groups', 'Facebook outreach']] },
-  { id: 'blake', name: 'Blake', room: 'reach', job: 'Texts and email', hat: 'beanie', prop: 'horn', icon: 'groups', does: 'Sends the email blast, and lines up a text for everybody who said yes to one.', self: () => `${K.mailer?.on() ? 'Sends the email' : 'Nothing yet. Once you turn it on, he sends the email'} on workdays from 9 to 4:30 where the business is, while this page is open. Texts wait for your thumb.`, eg: 'No emails on Fridays.', views: [['email', 'Email blast'], ['texts', 'Texts']] },
+  { id: 'blake', name: 'Blake', room: 'reach', job: 'Texts and email', tag: 'Texts', hat: 'beanie', prop: 'horn', icon: 'groups', does: 'Sends the email blast, and lines up a text for everybody who said yes to one.', self: () => `${K.mailer?.on() ? 'Sends the email' : 'Nothing yet. Once you turn it on, he sends the email'} on workdays from 9 to 4:30 where the business is, while this page is open. Texts wait for your thumb.`, eg: 'No emails on Fridays.', views: [['email', 'Email blast'], ['texts', 'Texts']] },
   { id: 'faye', name: 'Faye', room: 'reach', job: 'Follow-ups', hat: 'bow', prop: 'clock', icon: 'outbound', does: 'Makes sure nobody you talked to gets forgotten, and writes what to say this time.', self: 'Puts everybody back on the list on the right day: a missed call after 2 days, a message after 2, an email after 3 and 5.', eg: 'Never follow up more than 4 times.', views: [['outbound', 'Call list'], ['groups', 'Facebook'], ['texts', 'Texts']] },
-  { id: 'ada', name: 'Ada', room: 'ads', job: 'Runs the ads', hat: 'visor', prop: 'chart', icon: 'dashboard', does: 'Watches every client\'s Facebook ads, tells you what to change and why, and changes it when you say yes.', self: 'Checks every client\'s numbers through the day while this page is open. She never changes an ad without your yes.', eg: 'Tell me before a client spends more than $30 a day.', views: [['clients', 'Clients and their ads'], ['dashboard', 'Numbers']] },
-  { id: 'cleo', name: 'Cleo', room: 'ads', job: 'Makes the ads', hat: 'beret', prop: 'brush', icon: 'audit', does: 'Writes the ads: the words, the photo to take and the video to film.', self: 'Makes two ads for everybody who books a call, before the call.', eg: 'Never say "affordable". Always name the town.', views: [['audit', 'Ad plans']] },
-  { id: 'eddie', name: 'Eddie', room: 'ads', job: 'Edits video', hat: 'phones', prop: 'clap', icon: 'app', does: 'Turns a phone clip into an ad: cuts the dead air, adds a hook, captions and an end card.', self: 'Nothing by himself. Give him a clip and he goes.', eg: 'Captions in yellow. Always end on the phone number.', views: [] },
+  { id: 'ada', name: 'Ada', room: 'ads', job: 'Runs the ads', tag: 'Runs ads', hat: 'visor', prop: 'chart', icon: 'dashboard', does: 'Sets up each client\'s campaign in Meta, watches what it brings in, and tells you what to change.', self: 'Checks every client\'s numbers through the day while this page is open. Everything she puts in Meta is switched off. She never turns an ad on or spends a dollar without your yes.', eg: 'Start everybody at $20 a day. Always ask for the phone number.', views: [['clients', 'Clients and their ads'], ['dashboard', 'Numbers']] },
+  { id: 'cleo', name: 'Cleo', room: 'ads', job: 'Writes the ads', tag: 'Writes ads', hat: 'beret', prop: 'brush', icon: 'audit', does: 'Writes the ads: the words, the photo to take and the video to film.', self: 'Makes two ads for everybody who books a call, before the call.', eg: 'Never say "affordable". Always name the town.', views: [['audit', 'Ad plans']] },
+  { id: 'eddie', name: 'Eddie', room: 'ads', job: 'Edits video', tag: 'Video', hat: 'phones', prop: 'clap', icon: 'app', does: 'Turns a phone clip into an ad: cuts the dead air, adds a hook, captions and an end card.', self: 'Nothing by himself. Give him a clip and he goes.', eg: 'Captions in yellow. Always end on the phone number.', views: [] },
   { id: 'brooke', name: 'Brooke', room: 'sales', job: 'Books meetings', tag: 'Meetings', hat: 'bun', prop: 'cal', icon: 'clients', does: 'Turns "sounds good" into a day and a time on your calendar.', self: 'Writes an answer with two open times when a lead emails back. You press send.', eg: 'Only after 4 PM on weekdays. Saturdays are fine.', views: [['inbox', 'Replies']] },
   { id: 'cole', name: 'Cole', room: 'sales', job: 'Sales', hat: 'quiff', prop: 'phone', icon: 'outbound', tie: true, does: 'Gets you ready to close: who you\'re calling, what they\'ll say, and what you say back. Practice on him first.', self: 'Has a brief ready for every booked call.', eg: 'I hate sounding pushy. Keep it relaxed.', views: [['outbound', 'Start calling'], ['audit', 'Ad plans']] },
-  { id: 'sunny', name: 'Sunny', room: 'front', job: 'Client support', hat: 'headset', prop: 'mug', icon: 'inbox', does: 'Answers clients when you can\'t. Nothing goes out until you sign off on it.', self: 'Writes an answer to every client email, and a report for each client with ads every Monday. You press send.', eg: 'Always say when it will be done.', views: [['clients', 'Clients'], ['inbox', 'Replies']] },
-  { id: 'mia', name: 'Mia', room: 'front', job: 'Our marketing', hat: 'shades', prop: 'star', icon: 'groups', does: 'Runs KBP\'s own Facebook and Instagram, so an owner who looks you up sees somebody who knows ads.', self: 'Has three posts ready for you every week, with the pictures.', eg: 'Mostly for roofers and tree crews. No hashtags.', views: [['groups', 'Facebook posts']] }
+  { id: 'sunny', name: 'Sunny', room: 'front', job: 'Client support', tag: 'Support', hat: 'headset', prop: 'mug', icon: 'inbox', does: 'Answers clients when you can\'t. Nothing goes out until you sign off on it.', self: 'Writes an answer to every client email, and a report for each client with ads every Monday. You press send.', eg: 'Always say when it will be done.', views: [['clients', 'Clients'], ['inbox', 'Replies']] },
+  { id: 'mia', name: 'Mia', room: 'front', job: 'Our marketing', tag: 'Marketing', hat: 'shades', prop: 'star', icon: 'groups', does: 'Runs KBP\'s own Facebook and Instagram, so an owner who looks you up sees somebody who knows ads.', self: 'Has three posts ready for you every week, with the pictures.', eg: 'Mostly for roofers and tree crews. No hashtags.', views: [['groups', 'Facebook posts']] },
+  { id: 'deborah', name: 'Deborah', room: 'money', job: 'Bookkeeper', hat: 'pearl', prop: 'safe', icon: 'deborah', does: 'Keeps the books: what came in, what goes to taxes, what is yours to keep, and what is due when.', self: 'Watches the tax dates and puts a reminder on your list ten days before each one.', eg: 'Keep it short. Always say how much of it is mine.', views: [['revenue', 'Revenue']] }
 ].map(a => ({ ...a, c: ROOMS.find(r => r.id === a.room).c }));
-const BOSS = { id: 'jarvis', name: 'Jarvis', job: 'Manager', hat: 'chief', prop: 'plant', icon: 'jarvis', c: '#ff4f94', tie: true }, DEB = { id: 'deborah', name: 'Deborah', job: 'Money', hat: 'pearl', prop: 'safe', icon: 'deborah', c: '#58d69a' };
-const by = id => id === 'jarvis' ? { ...BOSS, name: String(S.settings.jvName || '').trim().slice(0, 24) || BOSS.name } : id === 'deborah' ? DEB : TEAM.find(a => a.id === id), roomOf = a => ROOMS.find(r => r.id === a.room);
+const BOSS = { id: 'jarvis', name: 'Jarvis', job: 'Manager', hat: 'chief', prop: 'plant', icon: 'jarvis', c: '#ff4f94', tie: true };
+const by = id => id === 'jarvis' ? { ...BOSS, name: String(S.settings.jvName || '').trim().slice(0, 24) || BOSS.name } : TEAM.find(a => a.id === id), roomOf = a => ROOMS.find(r => r.id === a.room);
 /* whose desk a screen belongs to, when somebody comes to it from somewhere else */
 const HOME = { find: 'skye', leads: 'skye', audit: 'cleo', email: 'wren', groups: 'hunter', texts: 'blake', outbound: 'cole', inbox: 'brooke', clients: 'sunny', revenue: 'deborah', dashboard: 'jarvis', engine: 'jarvis' };
 
-const F = { tab: 'f' + K.rid(), run: {}, err: {}, out: {}, form: {}, edit: {}, chat: {}, tried: new Set(), all: false, asking: '', from: '', busy: false, wait: 0, up: Date.now(), was: {} };
+const F = { tab: 'f' + K.rid(), run: {}, err: {}, out: {}, form: {}, edit: {}, chat: {}, tried: new Set(), asking: '', from: '', busy: false, wait: 0, up: Date.now(), was: {}, scene: null, y: 0 };
 /* who has something they start alone that a switch can stop. Blake's switch is the one on his email card, because it sends a test first */
 const SWITCH = new Set(['reese', 'wren', 'hunter', 'ada', 'cleo', 'brooke', 'sunny', 'mia']);
 const doc = id => S.agents[id] || {}, on = id => !SWITCH.has(id) || doc(id).on !== false, runs = k => /\d:\d\d/.test(S.auto.find(x => x.k === k)?.when || ''), orders = id => String(doc(id).orders || '').trim();
 const keep = (id, patch) => K.saveDoc('agents', id, patch, !S.agents[id]);
 const form = id => (F.form[id] = F.form[id] || {});
-
-/* ---------- the figures ----------
-   One drawing for everybody: an orb for a head, the way Jarvis and Deborah have one, a hat and something on the desk
-   that say what they do. `s` is what they're doing: work, need, idle or off. */
-const LENS = '<g class="l"><circle cx="70" cy="51" r="8.500"/><circle cx="90" cy="51" r="8.500"/><path d="M78.500 50.500h3M61.500 49.500l-5-2M98.500 49.500l5-2"/></g>';
-const HAT = {
-  cap: '<path class="w" d="M56 45a24 24 0 0 1 47-6l14 3a3 3 0 0 1 0 6l-15-.500z"/><path class="g" d="M56 45q22-8 46 2.500l-.400-4Q79 35 57 41z"/>',
-  specs: LENS,
-  pencil: '<g transform="translate(5 3) rotate(-24 100 36)"><path class="y" d="M84 32h26v7H84z"/><path class="w" d="m84 32-7 3.500 7 3.500z"/><path class="p" d="M110 32h5v7h-5z"/></g>',
-  post: '<path class="w" d="M55 36q25-22 50 0l-3 8q-22-7-44 0z"/><path class="g" d="M58 44q22-7 44 0l3 5q-25-8-50 0z"/><circle class="p" cx="80" cy="33" r="4"/>',
-  brim: '<path class="w" d="M61 37q3-19 19-17 16-2 19 17z"/><path class="p" d="M60.500 33h39l.500 5H60z"/><ellipse class="w" cx="80" cy="39.500" rx="35" ry="5"/>',
-  beanie: '<path class="w" d="M56 43q1-24 24-24t24 24z"/><path class="g" d="M54.500 38h51a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-51a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3z"/><circle class="w" cx="80" cy="17" r="5"/>',
-  bow: '<path class="w" d="M80 27 62 17v18zM80 27l18-10v18z"/><circle class="p" cx="80" cy="26.500" r="4.500"/>',
-  visor: '<path class="g" d="M56 40q24-12 48 0l-1 5q-23-10-46 0z"/><path class="w" d="M55 42q25-12 50 0 5 6 8 7-33-12-66 0 3-1 8-7z"/>',
-  beret: '<path class="w" d="M54 36q4-19 30-18 26 2 25 13-1 6-25 5-22-1-30 0z"/><path class="g" d="M58 36q24-5 47-1l-1 4q-22-4-45 0z"/><path class="w" d="m84 18 3-6 3 1-2 6z"/>',
-  phones: '<path class="lw" d="M55 50a25 25 0 0 1 50 0"/><rect class="p" x="49" y="44" width="10" height="17" rx="5"/><rect class="p" x="101" y="44" width="10" height="17" rx="5"/>',
-  bun: '<circle class="w" cx="80" cy="19" r="9"/><path class="w" d="M56.500 45Q58 26 80 26t23.500 19Q92 33 80 34t-23.500 11z"/><path class="p" d="M72 25h16v4H72z"/>',
-  quiff: '<path class="w" d="M56 43Q53 24 73 23q20-10 32 4-8 0-9 5 8 3 8 11-8-9-24-9t-24 9z"/>',
-  headset: '<path class="lw" d="M56 49a24 24 0 0 1 48 0"/><rect class="p" x="51" y="45" width="8" height="14" rx="4"/><rect class="p" x="101" y="45" width="8" height="14" rx="4"/><path class="l" d="M105 58q0 11-14 11"/><circle class="w" cx="90" cy="69" r="3"/>',
-  shades: '<path class="k" d="M59 45h42q1 14-9 14-8 0-10-9h-4q-2 9-10 9-10 0-9-14z"/><path class="hl" d="m65 48-3 7M89 48l-3 7"/>',
-  chief: '<path class="lw" d="M50 62a32 32 0 0 1 9-36M110 38a32 32 0 0 1-9 36"/>',
-  pearl: LENS + '<circle class="w" cx="80" cy="20" r="8"/><path class="w" d="M57 43Q60 26 80 26t23 17Q92 33 80 34t-23 9z"/>'
-};
-const PROP = {
-  scope: '<path class="g" d="M20 95h9l3-9h7l3 9h1v9H20z"/><circle class="s" cx="25" cy="98" r="4"/><circle class="s" cx="38" cy="98" r="4"/>',
-  books: '<rect class="p" x="18" y="98" width="27" height="6" rx="1"/><rect class="w" x="21" y="92" width="22" height="6" rx="1"/><rect class="c" x="19" y="86" width="24" height="6" rx="1"/>',
-  paper: '<path class="w" d="M19 104V84h16l6 6v14z"/><path class="ln" d="M23 91h9M23 95h13M23 99h13"/>',
-  mail: '<rect class="g" x="17" y="100" width="28" height="4" rx="1"/><rect class="w" x="19" y="86" width="24" height="14" rx="2"/><path class="ln" d="m20 88 11 7 11-7"/>',
-  radar: '<path class="g" d="M29 92h4v12h-4zM23 101h16v3H23z"/><path class="w" d="M19 81a13 13 0 0 0 22 11z"/><path class="lp" d="M36 80a6 6 0 0 1 6 6M37 74a11 11 0 0 1 11 11"/>',
-  horn: '<path class="w" d="M20 90h7l13-8v20l-13-7h-7z"/><path class="g" d="M23 95h6l2 9h-6z"/><path class="lp" d="M44 87q4 5 0 10"/>',
-  clock: '<circle class="w" cx="31" cy="92" r="11"/><path class="ln" d="M31 85v7l5 3"/><path class="p" d="m21 82 5-4 2 3-5 4zM41 82l-5-4-2 3 5 4z"/>',
-  chart: '<rect class="g" x="17" y="80" width="29" height="24" rx="2"/><path class="lp" d="m21 98 6-6 5 3 9-10"/>',
-  brush: '<path class="w" d="M22 90h18l-2 14H24z"/><path class="p" d="M26 90l-3-12 3-1 3 13z"/><path class="y" d="M31 90l1-15h3v15z"/><path class="c" d="M36 90l5-10 3 2-5 8z"/>',
-  clap: '<rect class="g" x="17" y="88" width="29" height="16" rx="2"/><path class="w" d="m17 86 28-7 1 5-28 7z"/><path class="k" d="m23 84 5 4 3-1-5-4zM33 82l5 4 3-1-5-4z"/>',
-  cal: '<rect class="w" x="18" y="82" width="27" height="22" rx="2"/><path class="p" d="M18 84a2 2 0 0 1 2-2h23a2 2 0 0 1 2 2v5H18z"/><path class="ln" d="M23 94h4M30 94h4M37 94h4M23 99h4M30 99h4"/>',
-  phone: '<path class="g" d="M18 97h28l2 7H16z"/><path class="w" d="M16 90q15-9 32 0v5h-8v-3q-8-3-16 0v3h-8z"/>',
-  mug: '<path class="w" d="M20 90h17v11a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3z"/><path class="l" d="M37 93q7 0 6 4-1 4-6 4"/><path class="p" d="M28.500 101l-4-4a2.500 2.500 0 0 1 4-3 2.500 2.500 0 0 1 4 3z"/>',
-  star: '<path class="y" d="m31 76 4.500 9 10 1.400-7.200 7 1.700 10-9-4.700-9 4.700 1.700-10-7.200-7L26.500 85z"/>',
-  plant: '<path class="w" d="M22 94h17l-2 10H24z"/><path class="v" d="M30 94q-11-3-11-14 11 1 11 14zM31 94q0-13 11-16 1 13-11 16z"/>',
-  safe: '<rect class="g" x="17" y="82" width="29" height="22" rx="3"/><circle class="l" cx="31" cy="93" r="6"/><path class="l" d="M31 87v4M31 95v4M25 93h4M33 93h4"/>'
-};
-const head = (a, s) => `<g class="hb"><circle class="hd" cx="80" cy="50" r="24"/><path class="hs" d="M97 33a24 24 0 0 1-31 36 26 26 0 0 0 31-36z"/><ellipse class="hl2" cx="71" cy="38" rx="8" ry="4.500" transform="rotate(-30 71 38)"/>${s === 'work' || s === 'need' ? '<g class="ey"><rect x="67.500" y="46" width="5" height="10" rx="2.500"/><rect x="87.500" y="46" width="5" height="10" rx="2.500"/></g>' : '<path class="es" d="M65 52q5 4 10 0M85 52q5 4 10 0"/>'}${s === 'need' ? '<ellipse class="mo" cx="80" cy="62" rx="3.500" ry="3"/>' : '<path class="ms" d="M76 61.500q4 2.500 8 0"/>'}${HAT[a.hat] || ''}</g>`;
-const face = (a, s = 'work') => `<svg class="fig face ${s}" viewBox="44 8 72 72" style="--c:${a.c}" aria-hidden="true" focusable="false">${head(a, s)}</svg>`;
-const fig = (a, s = 'idle') => `<svg class="fig ${s}" viewBox="0 0 160 136" style="--c:${a.c}" aria-hidden="true" focusable="false">${s === 'work' ? '<path class="lamp" d="M66 0h28l34 104H32z"/>' : ''}
-  <ellipse class="sh" cx="80" cy="131" rx="70" ry="5"/><rect class="ch" x="58" y="68" width="44" height="40" rx="10"/><path class="bd" d="M48 106q0-29 32-29t32 29z"/><path class="bs" d="M80 77q32 0 32 29H92q2-19-12-29z"/>${a.tie ? '<path class="w" d="m72 79 8 5 8-5v9l-8-4-8 4z"/>' : ''}
-  ${s === 'need' ? '<path class="arm" d="M106 98q17-6 20-34"/><g class="hand"><circle class="hd" cx="126" cy="59" r="7"/></g>' : ''}${head(a, s)}
-  <path class="dk" d="M8 104h144a3 3 0 0 1 3 3v5H5v-5a3 3 0 0 1 3-3z"/><path class="df" d="M14 112h132v19H14z"/><path class="de" d="M8 104h144a3 3 0 0 1 3 3H5a3 3 0 0 1 3-3z"/>${PROP[a.prop] || ''}
-  ${s === 'off' ? '<path class="lid" d="M56 100h48v4H56z"/>' : `<path class="lid" d="M60 82h40a4 4 0 0 1 4 4v18H56V86a4 4 0 0 1 4-4z"/><path class="le" d="M53 102h54v2.500H53z"/><svg class="li" x="72" y="85.500" width="16" height="16" viewBox="0 0 24 24"><use href="#i-${a.icon}"/></svg>`}
-  ${s === 'work' ? '<circle class="hd t1" cx="54" cy="101" r="5.500"/><circle class="hd t2" cx="106" cy="101" r="5.500"/>' : s === 'need' ? '<circle class="hd" cx="54" cy="101" r="5.500"/>' : ''}</svg>`;
 
 /* ---------- what everybody is doing ---------- */
 const cards = id => Object.values(S.desk).filter(c => c.a === id && c.status === 'wait').sort((x, y) => (num(y.at) || 0) - (num(x.at) || 0));
@@ -129,51 +83,103 @@ function needs() {
   return out.map((x, i) => ({ ...x, i })).sort((x, y) => rank(x) - rank(y) || x.i - y.i);
 }
 const needRow = x => { const a = by(x.a) || BOSS; return `<li data-tone="${x.tone}">${face(a, x.tone === 'info' ? 'work' : 'need')}<p><b><a href="#${a.id}">${esc(a.name)}</a></b> ${esc(x.text)}${x.sub ? ` <span class="mute">${esc(x.sub)}.</span>` : ''}</p>${x.act ? `<button class="sm" data-act="${esc(x.act)}" data-id="${esc(x.id || '')}" data-v="${esc(x.v || '')}">${esc(x.label)}</button>` : ''}</li>`; };
-function needsHtml(all) {
-  if (!loaded()) return '<h2>Needs you</h2><p class="mute"><span class="spin"></span> Loading…</p>';
-  const more = all.length > 3, show = F.all ? all : all.slice(0, 3);
-  return `<div class="spread"><h2>Needs you</h2>${more ? `<button class="sm ghost" data-act="flAll" aria-expanded="${F.all}">${F.all ? 'Show less' : `Show all ${all.length}`}</button>` : ''}</div>${all.length ? `<ul class="nlist" ${more && !F.all ? 'data-short' : ''}>${show.map(needRow).join('')}</ul>` : '<p class="nnone">Nothing. Make some calls, or look through a local Facebook group.</p>'}`;
-}
 
-/* ---------- the floor ---------- */
-const deskIn = (a, s) => `<span class="dkpic">${fig(a, s.s)}</span><span class="dkn"><b>${esc(a.name)}</b> <span>${esc(a.job)}</span></span><span class="dks" data-s="${s.s}"><i aria-hidden="true"></i><span class="sr">${{ work: 'Working:', need: 'Needs you:', idle: 'Resting:', off: '' }[s.s]}</span> ${esc(s.t)}</span>`;
+/* ---------- the floor ----------
+   The drawing stays where it is while the page around it changes. Everything on it is changed in place, one person or
+   one number at a time, so nobody's hand starts over and a half-typed line stays where it is. */
+const teamIn = r => TEAM.filter(a => a.room === r.id), cash = n => K.money(n);
+/* the number on each room's sign. Every one is counted from what's saved */
+function screens() {
+  if (!loaded()) return Object.fromEntries(ROOMS.map(r => [r.id, { big: '…', small: '' }]));
+  const t = today(), c = K.ads.clients(), goal = K.jv.goal(), mrr = K.jv.mrr();
+  return {
+    email: { big: K.leads().length.toLocaleString('en-US'), small: 'on your list' }, reach: { big: (K.groups?.sentOn(t) || 0) + (K.texts?.sentOn(t) || 0), small: 'sent today' },
+    ads: { big: cash(K.sum(c, K.ads.perDay)), small: 'a day in ads' }, sales: { big: K.jv.callsOn(t), small: 'calls today' }, front: { big: c.length, small: c.length === 1 ? 'client' : 'clients' },
+    money: { big: cash(mrr), small: 'a month', coins: mrr > 0 && goal ? Math.max(1, Math.round(mrr / goal * 36)) : 0 } // three full piles is the goal
+  };
+}
+/* who's doing what, worked out once for everything that shows it in the same moment */
+let memo = null;
+function look() { if (!memo) { const all = needs(); memo = { all, st: states(all) }; setTimeout(() => { memo = null; }); } return memo; }
+function world({ all, st }) {
+  const box = $('#world'); if (!box) return;
+  const x = screens(), boss = by('jarvis'), ok = loaded(), js = all.length ? 'need' : 'work', busy = new Set(TEAM.filter(a => st[a.id].s === 'work').map(a => a.room)), was = F.scene || {};
+  const bd = ok ? [`${cash(K.jv.mrr())} a month`, `Goal ${cash(K.jv.goal())}`, K.jv.goal() ? K.jv.mrr() / K.jv.goal() : 0] : ['…', '', 0], now = { bd: bd.join('|'), js: js + boss.name, busy: [...busy].join(), coins: x.money.coins || 0 };
+  if (!F.scene || !box.firstChild) {
+    box.innerHTML = `<div class="stage"><div class="gr" id="flgr">${K.scene.ground(ROOMS, busy)}</div><a class="board" id="flboard" href="#revenue" aria-label="Revenue">${K.scene.board(...bd)}</a><div class="isle" data-r="jarvis" id="fljar">${K.scene.podium(boss, js)}</div>${ROOMS.map(r => `<div class="isle" data-r="${r.id}">${K.scene.room(r, teamIn(r), st, x[r.id])}</div>`).join('')}</div>`;
+  } else {
+    if (now.bd !== was.bd) $('#flboard').innerHTML = K.scene.board(...bd);
+    if (now.js !== was.js) $('#fljar').innerHTML = K.scene.podium(boss, js);
+    if (now.coins !== was.coins) $('#flvault').innerHTML = K.scene.vault(x.money);
+    if (now.busy !== was.busy) for (const g of $$('#flgr .lane')) g.toggleAttribute('data-on', busy.has(g.dataset.r));
+    for (const r of ROOMS) { const h = K.scene.screen(x[r.id]); if (h !== was['scr' + r.id]) $('#scr_' + r.id).innerHTML = h; }
+    for (const a of TEAM) {
+      const el = $('#dk_' + a.id), s = st[a.id].s; if (!el) continue;
+      if (el.dataset.s !== s) { el.dataset.s = s; el.innerHTML = K.scene.seatOf(roomOf(a), teamIn(roomOf(a)), a, s); }
+      const t = K.scene.says(a, st[a.id]); if (el.getAttribute('aria-label') !== t) el.setAttribute('aria-label', t);
+    }
+  }
+  for (const r of ROOMS) now['scr' + r.id] = K.scene.screen(x[r.id]);
+  F.scene = now;
+}
+/* what somebody is up to, over their head, when a mouse or the keyboard is on them */
+function pop(el) {
+  const b = $('#flpop'); if (!b) return; if (!el) { b.hidden = true; return; }
+  const id = el.id.slice(3), a = by(id), s = id === 'jarvis' ? { t: K.jv.nextMove() } : look().st[id]; if (!a || !s) return;
+  b.innerHTML = `<b>${esc(a.name)}</b> <span>${esc(a.job)}</span><p>${esc(s.t)}</p>`; b.hidden = false;
+  const r = (el.querySelector('.hb') || el).getBoundingClientRect(), q = b.getBoundingClientRect(), up = r.top - q.height - 14;
+  b.style.left = `${Math.max(8, Math.min(innerWidth - q.width - 8, r.left + r.width / 2 - q.width / 2))}px`; b.style.top = `${up > 60 ? up : r.bottom + 14}px`;
+}
+for (const [on, off] of [['pointerover', 'pointerout'], ['focusin', 'focusout']]) {
+  document.addEventListener(on, e => { const el = e.target.closest?.('#world .seat'); if (el && (on === 'focusin' ? el.matches(':focus-visible') : e.pointerType === 'mouse')) pop(el); });
+  document.addEventListener(off, e => { if (e.target.closest?.('#world .seat')) pop(null); });
+}
+/* one of them blinks now and then */
+const still = matchMedia('(prefers-reduced-motion:reduce)');
+setInterval(() => {
+  if (document.hidden || still.matches || !['floor', 'desk'].includes(mode(S.view))) return;
+  const a = $$('#world .fig:not(.off) .ey'), el = a[Math.floor(Math.random() * a.length)]; if (!el) return;
+  el.classList.add('bl'); setTimeout(() => el.classList.remove('bl'), 150);
+}, 1100);
+
+/* What's over the drawing: the first thing that needs a person, and the line to tell Jarvis something */
+const parts = () => { const { all, st } = look(); return { flh: esc(headline(st, all.length)), flneeds: first(all) }; };
 const headline = (st, n) => {
   if (!loaded()) return 'Opening the floor…';
   const w = Object.values(st).filter(x => x.s === 'work').length;
   return `${n ? `${plural(n, 'thing')} ${n === 1 ? 'needs' : 'need'} you` : 'Nothing needs you right now'}${w ? `, ${w === 1 ? 'one agent is' : `${w} agents are`} at work` : ''}.`;
 };
-const debSays = () => { if (!loaded()) return { s: 'idle', t: '…' }; const n = (K.deb?.alerts?.() || []).length; return { s: n ? 'need' : 'idle', t: `${K.money(K.jv.mrr())} a month now. The goal is ${K.money(K.jv.goal())}.` }; };
-const parts = () => {
-  const all = needs(), st = states(all), deb = debSays();
-  return { flh: esc(headline(st, all.length)), flfig: fig(by('jarvis'), all.length ? 'need' : 'work'), flsay: esc(loaded() ? K.jv.nextMove() : 'One moment.'), fldeb: deskIn(DEB, deb), flneeds: needsHtml(all), flfeed: feed(), ...Object.fromEntries(TEAM.map(a => ['dk_' + a.id, deskIn(a, st[a.id])])) };
-};
+function first(all) {
+  if (!loaded()) return '<p class="mute"><span class="spin"></span> Loading…</p>';
+  const x = all[0], a = x ? by(x.a) || BOSS : by('jarvis'); if (!x) return `${face(a)}<p>${esc(K.jv.nextMove())}</p>`;
+  return `${face(a, 'need')}<p><b>${esc(a.name)}</b> ${esc(x.text)}</p>${x.act ? `<button class="sm" data-act="${esc(x.act)}" data-id="${esc(x.id || '')}" data-v="${esc(x.v || '')}">${esc(x.label)}</button>` : ''}${all.length > 1 ? `<a class="btn sm ghost" href="#needs">All ${all.length}</a>` : ''}`;
+}
 function vFloor() {
   const p = F.was = parts(), boss = by('jarvis');
-  return `<h1 class="flh" id="flh">${p.flh}</h1>
-  <div class="fltop"><section class="flboss" aria-label="${esc(boss.name)}, your manager">
-      <div class="flj"><a class="flfig" id="flfig" href="#jarvis" aria-label="Talk to ${esc(boss.name)}">${p.flfig}</a><div class="flbub"><b>${esc(boss.name)}</b> <span class="mute">Manager</span><p id="flsay" aria-live="polite">${p.flsay}</p></div></div>
-      <form class="askbox" id="fltell"><label class="sr" for="flin">Tell ${esc(boss.name)} what you want done</label><textarea id="flin" rows="1" placeholder="Tell ${esc(boss.name)} what you want done…">${esc(F.tell || '')}</textarea><button type="submit" class="send" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></section>
-    <a class="desk fldeb" id="fldeb" href="#deborah">${p.fldeb}</a>
-    <section class="flneeds" id="flneeds" aria-label="What needs you">${p.flneeds}</section></div>
-  <div class="flrooms">${ROOMS.map(r => { const a = TEAM.filter(x => x.room === r.id); return `<section class="room" style="--n:${a.length};--c:${r.c}" aria-labelledby="rm_${r.id}"><h2 id="rm_${r.id}">${esc(r.name)}</h2><div class="desks">${a.map(x => `<a class="desk" id="dk_${x.id}" href="#${x.id}">${p['dk_' + x.id]}</a>`).join('')}</div></section>`; }).join('')}</div>
-  <section class="flfeed" id="flfeed" aria-label="What the team did">${p.flfeed}</section>`;
+  return `<h1 class="flh" id="flh">${p.flh}</h1><div class="dock"><section class="flfirst" id="flneeds" aria-label="What needs you first">${p.flneeds}</section>
+    <form class="askbox" id="fltell"><label class="sr" for="flin">Tell ${esc(boss.name)} what you want done</label><textarea id="flin" rows="1" placeholder="Tell ${esc(boss.name)} what you want done…">${esc(F.tell || '')}</textarea><button type="submit" class="send" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>`;
 }
-/* The floor is changed in place, desk by desk, so nobody's hand starts over and a half-typed line stays where it is */
 function paint() {
   menu(); if (S.view !== 'floor' || !$('#flneeds')) return false;
-  const p = parts();
-  for (const [id, html] of Object.entries(p)) if (html !== F.was[id]) { const el = document.getElementById(id); if (el) el.innerHTML = html; }
+  const p = parts(); for (const [id, html] of Object.entries(p)) if (html !== F.was[id]) document.getElementById(id).innerHTML = html;
   F.was = p; return true;
 }
-const draw = () => { if (!paint()) K.refresh(); };
+const draw = () => { memo = null; if (!paint()) K.refresh(); };
 
-/* the menu is the team: every name, what they do, and a light that says how they are */
+/* everything that needs a person, and what the team did: Jarvis's own list */
+function vNeeds() {
+  const { all, st } = look();
+  return `<h1>${esc(headline(st, all.length))}</h1>${!loaded() ? '<p class="mute"><span class="spin"></span> Loading…</p>' : all.length ? `<ul class="nlist">${all.map(needRow).join('')}</ul>` : `<p class="nnone">${esc(K.jv.nextMove())}</p>`}<section class="flfeed">${feed()}</section>`;
+}
+
+/* the menu has the same people by room, with a light that says how they are. The tape on top says what they did */
 function menu() {
-  const box = $('#navteam'); if (!box) return;
-  const all = needs(), st = states(all), n = all.length;
-  const html = ROOMS.map(r => `<p>${esc(r.name)}</p>${TEAM.filter(a => a.room === r.id).map(a => `<a href="#${a.id}" data-s="${st[a.id].s}">${face(a, st[a.id].s)}<span>${esc(a.name)}</span><small>${esc(a.tag || a.job)}</small><i title="${{ work: 'Working', need: 'Needs you', idle: 'Resting', off: 'Switched off' }[st[a.id].s]}"></i></a>`).join('')}`).join('');
-  if (html !== F.menu || !box.firstChild) { F.menu = html; box.innerHTML = html; const cur = '#' + at(S.view); for (const x of box.querySelectorAll('a')) if (x.getAttribute('href') === cur) x.setAttribute('aria-current', 'page'); }
+  const { all, st } = look(), box = $('#navteam'), n = all.length; world({ all, st });
+  const html = ROOMS.map(r => `<p>${esc(r.name)}</p>${teamIn(r).map(a => `<a href="#${a.id}" data-s="${st[a.id].s}">${face(a, st[a.id].s)}<span>${esc(a.name)}</span><small>${esc(a.tag || a.job)}</small><i title="${SAYS[st[a.id].s]}"></i></a>`).join('')}`).join('');
+  if (box && (html !== F.menu || !box.firstChild)) { F.menu = html; box.innerHTML = html; const cur = '#' + at(S.view); for (const x of box.querySelectorAll('a')) if (x.getAttribute('href') === cur) x.setAttribute('aria-current', 'page'); }
   for (const el of $$('.flcount')) { el.textContent = n || ''; el.hidden = !n; }
+  const tape = $('#fltape'), did = lately().slice(0, 8), run = did.map(x => `<span><b>${esc((by(x.a) || BOSS).name)}</b> ${esc(x.t)} <time>${esc(when(x.at))}</time></span>`).join('');
+  if (tape && run !== F.tape) { F.tape = run; tape.hidden = !run; tape.innerHTML = run && `<div style="--t:${Math.max(24, Math.round(K.sum(did, x => x.t.length + 24) / 5))}s"><div>${run}</div><div aria-hidden="true">${run}</div></div>`; }
 }
 
 /* ---------- what they did ---------- */
@@ -298,8 +304,7 @@ const KINDS = {}; // what a card looks like and what its buttons do, from desks.
 function vDesk(id) {
   const a = by(id), s = state(id), w = cards(id), e = F.err[id], done = lately(id).slice(0, 6); let body = '';
   try { body = loaded() ? a.body?.() || '' : '<p class="mute"><span class="spin"></span> Loading…</p>'; } catch (x) { console.error(x); body = `<p class="note bad">This desk hit an error: ${esc(x?.message || x)}. The others still work.</p>`; }
-  return `<nav class="crumb" aria-label="Where you are"><a href="#floor">The floor</a><span aria-hidden="true">/</span><span>${esc(roomOf(a).name)}</span></nav>
-  <header class="dkhead" style="--c:${a.c}"><div class="dkbig">${fig(a, s.s)}</div><div class="dkwho"><h1>${esc(a.name)} <span>${esc(a.job)}</span></h1><p class="dkdoes">${esc(a.does)}</p><p class="dks" data-s="${s.s}" aria-live="polite"><i aria-hidden="true"></i> ${esc(s.t)}</p></div></header>
+  return `  <header class="dkhead" style="--c:${a.c}"><div class="dkbig">${fig(a, s.s)}</div><div class="dkwho"><h1>${esc(a.name)} <span>${esc(a.job)}</span></h1><p class="dkdoes">${esc(a.does)}</p><p class="dks" data-s="${s.s}" aria-live="polite"><i aria-hidden="true"></i> ${esc(s.t)}</p></div></header>
   ${e ? `<p class="note bad" role="alert">${esc(e.t)}</p>` : ''}
   <div class="dkcols"><div class="dkmain">${w.length ? sec('Waiting for you', `<div class="cards">${w.map(c => { try { return KINDS[c.kind]?.(c) || ''; } catch (x) { console.error(x); return ''; } }).join('')}</div>`) : ''}${body}${a.talk ? a.talk() : askBox(a)}</div>
   <aside class="dkside">
@@ -308,22 +313,26 @@ function vDesk(id) {
     ${done.length ? `<section class="card"><h2>Done lately</h2><ul class="did">${did(done)}</ul></section>` : ''}
     ${a.views.length ? `<section class="card"><h2>Behind this desk</h2><div class="row">${a.views.map(([v, t]) => `<a class="btn sm" href="#${v}">${esc(t)}</a>`).join('')}</div></section>` : ''}</aside></div>`;
 }
-K.views.floor = vFloor;
+K.views.floor = vFloor; K.views.needs = vNeeds;
 for (const a of TEAM) K.views[a.id] = () => vDesk(a.id);
-for (const v of ['floor', ...TEAM.map(a => a.id)]) if (!K.VIEWS.includes(v)) K.VIEWS.push(v);
+for (const v of ['floor', 'needs', ...TEAM.map(a => a.id)]) if (!K.VIEWS.includes(v)) K.VIEWS.push(v);
 
-/* the way back, on top of the screens behind a desk */
+/* The floor fills the window. A desk opens next to it when there's room for both, and the drawing moves to that room.
+   The screens behind a desk get the whole page */
+const back = (was, y) => { if (was === 'floor' && S.view !== 'floor') F.y = y; return S.view === 'floor' ? F.y : 0; }; // how far down the floor was
+const mode = v => v === 'floor' ? 'floor' : v === 'needs' || by(v) ? 'desk' : 'page', place = v => by(v)?.room || 'jarvis';
+/* where you are, and the way back */
 function crumb(v) {
-  const id = HOME[v] && (F.from && (by(F.from)?.views || []).some(x => x[0] === v) ? F.from : HOME[v]), a = id && by(id); if (!a) return '';
-  return `<nav class="crumb" aria-label="Where you are"><a href="#floor">The floor</a><span aria-hidden="true">/</span><a href="#${id}">${esc(a.name)}'s ${a.room ? 'desk' : 'office'}</a></nav>`;
+  if (v === 'floor') return '';
+  const desk = mode(v) === 'desk', id = HOME[v] && (F.from && (by(F.from)?.views || []).some(x => x[0] === v) ? F.from : HOME[v]), a = id && by(id), here = by(v)?.room ? roomOf(by(v)).name : by(v)?.name || { needs: 'Needs you', setup: 'Setup' }[v];
+  return `<div class="flbar"><nav class="crumb" aria-label="Where you are"><a href="#floor">The floor</a>${a || here ? `<span aria-hidden="true">/</span>${a ? `<a href="#${id}">${esc(a.name)}'s ${a.room ? 'desk' : 'office'}</a>` : `<span>${esc(here)}</span>`}` : ''}</nav>${desk ? '<a class="flx" href="#floor" aria-label="Close and go back to the floor" title="Back to the floor"><svg aria-hidden="true"><use href="#i-close"/></svg></a>' : ''}</div>`;
 }
 /* which name in the menu is lit */
 const at = v => K.views[v] && by(v) ? v : HOME[v] ? (F.from && (by(F.from)?.views || []).some(x => x[0] === v) ? F.from : HOME[v]) : v;
-K.after.push(v => { if (by(v)?.room) F.from = v; else if (v === 'floor' || v === 'jarvis' || v === 'deborah') F.from = ''; const c = $('#dkchat'); if (c) c.scrollTop = c.scrollHeight; });
+K.after.push(v => { if (by(v)?.room) F.from = v; else if (mode(v) !== 'page') F.from = ''; const c = $('#dkchat'); if (c) c.scrollTop = c.scrollHeight; });
 
 /* ---------- buttons and fields ---------- */
 Object.assign(K.acts, {
-  flAll: () => { F.all = !F.all; draw(); },
   flDone: d => { const t = S.tasks[d.id]; if (t) { K.saveDoc('tasks', d.id, { done: true, doneAt: Date.now(), doneBy: S.me }); toast('Done.'); } },
   flAsk: d => askDesk(d.id, d.q),
   flClear: d => { F.chat[d.id] = []; saveChat(d.id); paintChat(d.id); },
@@ -336,6 +345,7 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'dkask') { e.preventDefault(); askDesk(e.target.dataset.id, $('#dkin')?.value); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && /^(flin|dkin)$/.test(e.target.id || '')) { e.preventDefault(); e.target.form.requestSubmit(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !S.open && $('#modalwrap').hidden && mode(S.view) === 'desk' && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) location.hash = '#floor'; });
 document.addEventListener('input', e => {
   const el = e.target, d = el.dataset || {};
   if (el.id === 'flin') F.tell = el.value;
@@ -375,5 +385,5 @@ function tell(what, id, text) {
 }
 setInterval(() => tick().catch(e => console.error(e)), 15e3);
 setInterval(paint, 30e3); // clocks, "today" and what became due
-K.floor = { tell, askBox, paintChat, TEAM, ROOMS, F, AUTO, KINDS, by, on, orders, doc, keep, form, cards, addCard, shut, val, log, start, state, states, needs, brain, sec, face, fig, lately, dayWord, paint, menu, crumb, at, tick, draw, limit, used, askDesk, forJarvis, loaded };
+K.floor = { tell, askBox, paintChat, TEAM, ROOMS, F, AUTO, KINDS, by, on, orders, doc, keep, form, cards, addCard, shut, val, log, start, state, states, needs, brain, sec, face, fig, lately, dayWord, paint, menu, crumb, at, mode, place, back, tick, draw, limit, used, askDesk, forJarvis, loaded };
 });

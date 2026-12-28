@@ -37,7 +37,7 @@ const DEF = {
   teamJobs: 10 // jobs the agents may start by themselves in a day (floor.js). 0 is none
 };
 const NUMS = ['price', 'goal', 'dailyCap', 'trialDays', 'callsPerMeeting', 'meetingsPerClient'];
-const VIEWS = ['jarvis', 'deborah', 'today', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'email', 'groups', 'texts', 'engine', 'inbox', 'clients', 'revenue', 'setup']; // floor.js adds the floor and a desk for each agent
+const VIEWS = ['jarvis', 'today', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'email', 'groups', 'texts', 'engine', 'inbox', 'clients', 'revenue', 'setup']; // floor.js adds the floor, the list of what needs a person and a desk for each agent
 const COLS = ['leads', 'clients', 'tickets', 'campaigns', 'sends', 'suppress', 'tasks', 'events', 'people', 'stock', 'prep', 'batches', 'fbgroups', 'ledger', 'months', 'money', 'agents', 'floor', 'desk'];
 const PRIVATE = new Set(['ledger', 'months', 'money']); // Deborah's records. The db rules only let the owner read them
 const NEWEST = { stock: 14, prep: 90, floor: 21, desk: 250 }; // kept on screen, newest first by `day`; a lead someone worked never drops out
@@ -417,7 +417,7 @@ let shown = ''; // the notes on top, as they are on the page now
 function renderNav() {
   K.floor?.menu();
   const cur = K.floor?.at(S.view) || S.view; // a screen lights up the agent it belongs to
-  for (const a of $$('#side nav a, #tabbar a')) {
+  for (const a of $$('#side nav a, #tabbar a, .topend a, #world .seat')) {
     const v = a.getAttribute('href').slice(1);
     if (v === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
@@ -427,11 +427,11 @@ function renderNav() {
 }
 function route() {
   const h = location.hash.slice(1), home = K.views.floor ? 'floor' : K.views.jarvis ? 'jarvis' : 'today';
-  S.view = VIEWS.includes(h) && (h !== 'today' || home === 'today') ? h : home;
+  const was = S.view, y = window.scrollY; S.view = VIEWS.includes(h) && (h !== 'today' || home === 'today') ? h : home;
   renderNav();
   K.shell?.menu(false);
   renderMain(true);
-  window.scrollTo(0, 0);
+  window.scrollTo(0, K.floor?.back(was, y) || 0); // the floor opens where you left it
 }
 function banner() {
   const out = [];
@@ -445,8 +445,8 @@ function renderMain(force) {
   if (!force && S.view === 'jarvis' && fieldFocused($('#main'))) { pendMain = true; return; }
   pendMain = false;
   const v = { today: vToday, find: vFind, leads: vLeads, audit: vAudit, inbox: vInbox, clients: vClients, setup: vSetup, ...K.views }[S.view] || vToday;
-  let html; shown = banner();
-  try { html = (S.view === 'jarvis' || S.view === 'deborah' ? '' : shown + (K.floor?.crumb(S.view) || '')) + v(); }
+  let html; shown = banner(); const app = $('.app'); app.dataset.mode = K.floor?.mode(S.view) || 'page'; app.dataset.at = K.floor?.place(S.view) || '';
+  try { html = (K.floor?.crumb(S.view) || '') + (S.view === 'jarvis' ? '' : shown) + v(); }
   catch (e) { console.error(e); html = `<div class="note bad"><b>This screen hit an error:</b> ${esc(e?.message || e)}. The other tabs still work.</div>`; }
   const main = $('#main'), names = () => [...main.querySelectorAll('details')].map(d => [d, `${d.closest('[id]')?.id || ''}|${d.firstElementChild?.textContent}`]), was = main.dataset.view === S.view ? new Set(names().filter(([d]) => d.open).map(([, n]) => n)) : new Set();
   main.innerHTML = html; main.dataset.view = S.view;
@@ -988,12 +988,12 @@ function vAudit() {
   ${d ? auditPaper(d) + auditPrep(d) : `<div class="empty"><h3>No ad plan yet</h3><p>Pick the business you're meeting and click “Build the ad plan”.</p></div>`}`;
 }
 const planBudget = d => Math.max(5, Math.min(200, Math.round(num(d.daily_budget) || 20)));
-/* how one ad looks in someone's feed; also used by the new-ad form in ads.js */
-function adMock({ page, text, headline, button, photo, img }) {
+/* how one ad looks in someone's feed; also used on Ada's sheet (campaign.js) */
+function adMock({ page, text, headline, line, button, kind = 'Photo', photo, img }) {
   return `<div class="admock"><div class="adtop"><span class="adava" aria-hidden="true">${esc(String(page || '?').trim().slice(0, 1).toUpperCase())}</span><div><b>${esc(page)}</b><span>Sponsored</span></div></div>
     <p class="adtext">${esc(text)}</p>
-    ${img ? `<img src="${esc(img)}" alt="The photo in this ad">` : `<div class="adpic"><span><b>Photo</b>${esc(photo || 'A real photo of their work')}</span></div>`}
-    <div class="adfoot"><b>${esc(headline)}</b><span class="adbtn">${esc(button || 'Call now')}</span></div></div>`;
+    ${img ? `<img src="${esc(img)}" alt="The photo in this ad">` : `<div class="adpic"><span><b>${esc(kind)}</b>${esc(photo || 'A real photo of their work')}</span></div>`}
+    <div class="adfoot"><div><b>${esc(headline)}</b>${line ? `<span>${esc(line)}</span>` : ''}</div><span class="adbtn">${esc(button || 'Call now')}</span></div></div>`;
 }
 function auditPaper(d) {
   const st = S.settings, price = money(num(st.price) || 300), free = num(st.trialDays) || 7, day = planBudget(d);

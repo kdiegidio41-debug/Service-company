@@ -122,7 +122,7 @@ function panel(c) {
     <div class="spread"><h3>Before the ads go on</h3><span class="pill ${p.done === p.n - 1 ? 'ok' : 'pink'}">${p.done} of ${p.n} done</span></div>
     ${l.watch ? `<p class="note bad lnwatch"><b>Heads-up:</b> ${esc(l.watch)}</p>` : ''}
     <ol class="lnsteps">${a.map((x, i) => step(c, x, i === next)).join('')}</ol>
-    <div class="row">${askBtn(c, u.ask, left ? 'Go through the questions' : 'See the answers')}${btn('lnCopy', c.id, 'Copy them for the owner')}${c.ad && real(c) && said(c, 'job') ? btn('lnAd', c.id, 'Make the ad', 'go') : ''}</div>
+    <div class="row">${askBtn(c, u.ask, left ? 'Go through the questions' : 'See the answers')}${btn('lnCopy', c.id, 'Copy them for the owner')}${said(c, 'job') ? btn('lnAd', c.id, 'Set up their ads', c.ad && real(c) ? 'go' : '') : ''}</div>
     ${u.ask ? questions(c) : ''}</section>`;
 }
 /* once the ads are on, the answers stay a tap away */
@@ -176,13 +176,13 @@ Object.assign(K.acts, {
     flush(); const c = S.clients[d.id]; if (!QS.some(q => !q.team && !said(c, q.k))) { toast('They answered everything already.'); return; }
     try { await navigator.clipboard.writeText(letter(c)); toast('Copied. Text or email it to the owner.'); } catch { toast('Copy was blocked. Open the questions and read them out instead.', true); }
   },
-  lnAd: d => { flush(); const a = of(S.clients[d.id]).a; A.openBuilder(d.id, { push: [a.job, a.offer].map(x => String(x || '').trim().replace(/[.\s]+$/, '')).filter(Boolean).join('. '), day: num(a.day) >= 5 ? Math.round(num(a.day)) : null }); }
+  lnAd: d => { flush(); A.openBuilder(d.id); } // Ada reads these answers herself
 });
 
 /* ---------- what the rest of KBP HQ shows ---------- */
 const line = A.line, alerts = A.alerts;
 A.line = c => { const t = line(c); if (!t || !before(c)) return t; const p = progress(c); return `${t}. ${p.done} of ${p.n} steps done before launch`; };
 A.alerts = () => [...alerts(), ...A.clients().filter(c => before(c) && c.page && !real(c)).map(c => ({ tone: 'bad', act: 'openClient', id: c.id, v: '', label: 'Open', text: `${c.name}: check that the linked Page, “${c.page.name}”, is their real one before anybody makes an ad.` }))];
-K.launch = { before, facts, out, plan: gamePlan, progress, payback, letter };
+K.launch = { unsure: c => before(c) && !!c.page && !real(c), before, facts, out, plan: gamePlan, progress, payback, letter };
 K.hotMods.launch = { save: () => U, load: d => { for (const [k, x] of Object.entries(d || {})) Object.assign(ui(k), x); } };
 });
