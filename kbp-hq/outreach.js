@@ -26,7 +26,7 @@ const free = LIB.freeMail;
 async function wrongBox() {
   try { await K.g?.askGmail?.(); } catch (e) { return e.message; }
   K.refresh();
-  return wrong() ? `Stopped. Claude is connected to ${conn()}, and cold email should go out from ${want()}. Switch Gmail in claude.ai under Customize, then Connectors, or change the address at Milo\'s desk.` : '';
+  return wrong() ? `Stopped. Claude is connected to ${conn()}, and cold email should go out from ${want()}. Switch Gmail in claude.ai under Customize, then Connectors, or change the address in Milo\'s workspace.` : '';
 }
 
 /* ---------- hand-offs to a sending tool ----------
@@ -95,7 +95,7 @@ async function approve(ids) {
 const cell = v => { const t = String(v ?? ''); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
 async function handOff() {
   const c = camp(), st = S.settings; if (!c || R.busy) return;
-  const stop = !st.address ? 'Add your mailing address at Milo\'s desk first. Every email needs it.' : !K.cap.dl ? 'Downloads aren\'t available in this view. Open KBP HQ in Claude.' : '';
+  const stop = !st.address ? 'Add your mailing address in Milo\'s workspace first. Every email needs it.' : !K.cap.dl ? 'Downloads aren\'t available in this view. Open KBP HQ in Claude.' : '';
   if (stop) { toast(stop, true); return; }
   const list = pool().slice(0, Math.min(MAX, R.pick.n)), v = versions(c, list.length);
   if (!list.length) { toast('Nobody here has an email address yet. Find some first.', true); return; }
@@ -341,12 +341,6 @@ Return JSON: {"subject":"","body":""}`);
 
 /* ---------- screen ---------- */
 const spin = t => `<span class="spin"></span> ${t}`;
-/* one screen in four tabs: messages on Facebook (groups.js), texts (texts.js), what came of it all (engine.js), and
-   the email, which the email team does. A number means that somebody is waiting for you */
-function tabs(cur) {
-  const n = { groups: K.groups?.onUs().length || 0, texts: (K.texts?.onUs().length || 0) + (K.texts?.fresh().length || 0) };
-  return `<div class="tabs rctabs" role="navigation" aria-label="Kinds of outreach">${[['groups', 'DMs'], ['texts', 'Texts'], ['engine', 'Results'], ['email', 'Email']].map(([v, t]) => `<a class="btn sm" href="#${v}" ${v === cur ? 'aria-current="page"' : ''}>${t}${n[v] ? ` <span class="rcn">${n[v]}<span class="sr"> waiting for you</span></span>` : ''}</a>`).join('')}</div>`;
-}
 function band(cur = 'email', all = records()) {
   const mail = all.filter(x => x.ch === 'email'), m = add(mail), c = add(all.filter(x => x.ch === 'call')), g = add(all.filter(x => x.ch === 'group')), x = add(all.filter(y => y.ch === 'text')), booked = m.booked + c.booked + g.booked + x.booked;
   const row = (name, t, ans) => `<tr><th scope="row">${name}</th><td>${t.n.toLocaleString('en-US')}</td><td>${t.got}${t.n && t.got ? `<small>${pct(t.got, t.n)}</small>` : ''}</td><td>${t.booked}</td><td>${t.signed}${t.mrr ? `<small>${esc(money(t.mrr))} a month</small>` : ''}</td></tr>`;
@@ -361,10 +355,10 @@ const HOW = `<details class="plain"><summary>How to get one</summary><ol class="
   <li>After 3 days open admin.google.com, then Apps, Google Workspace, Gmail, “Authenticate email”. Press “Start authentication”. It helps keep you out of spam.</li>
   <li>Send and get normal emails with it for two weeks.</li>
   <li>In claude.ai open Customize, then Connectors, then Gmail. Choose “Add another account” and sign in with the new address. Your own Gmail stays connected.</li>
-  <li>Put the new address in at Milo's desk. When his list is done, Blake can start.</li></ol></details>`;
+  <li>Put the new address in in Milo's workspace. When his list is done, Blake can start.</li></ol></details>`;
 /* the steps still open before anything can go out, and the one for getting addresses. Rows for the card in mailer.js */
 function todo() {
-  const st = S.settings, all = K.leads(), have = all.filter(l => emailOk(l.email)).length, must = [], w = want(), setup = '<a class="btn sm" href="#setup">Open Setup</a>';
+  const st = S.settings, all = K.leads(), have = all.filter(l => emailOk(l.email)).length, must = [], w = want(), setup = '<a class="btn sm" href="#setup">Open Settings</a>';
   const row = ([t, d, b, more]) => `<div class="rcrow"><div><b>${esc(t)}</b><p class="small mute">${esc(d)}</p></div>${b}${more ? `<div class="rcmore">${more}</div>` : ''}</div>`;
   if (!w || free(w)) must.push(['Get a mailbox on your own domain', `${w ? `${w} is a free one. ` : ''}Google doesn't allow cold email from a free Gmail and can close it for good.`, setup, HOW]);
   else if (wrong()) must.push([`Connect ${w}`, `Claude uses ${conn()} here. In claude.ai open Customize, then Connectors, then Gmail, and choose “Add another account”. Then pick it for KBP HQ.`, `<button class="sm" data-act="rcBox">Check again</button>`]);
@@ -391,7 +385,7 @@ function approvals() {
 function queue(c) {
   const st = S.settings, M = S.mail, cap = num(st.dailyCap) || 25, left = Math.max(0, cap - K.sentToday()), due = c ? K.dueList(c) : [], n = Math.min(left, due.length), verb = st.mode === 'send' ? 'Send' : 'Draft';
   const open = c ? Object.values(S.leadDocs).filter(l => l.seq?.campaignId === c.id && !l.seq.stopped && l.seq.step < 0 && l.seq.v !== 'Agent' && !l.opener).length : 0, next = due[0] ? K.buildEmail(c, due[0].l, due[0].step) : null;
-  const stop = !st.address ? 'Sending is off until your mailing address is in Setup.' : wrong() ? `Sending is off while Claude is connected to ${conn()}.` : '';
+  const stop = !st.address ? 'Sending is off until your mailing address is in Settings.' : wrong() ? `Sending is off while Claude is connected to ${conn()}.` : '';
   return `<section class="card rco2"><div class="spread"><h2>Send from Gmail</h2><span class="pill ${left ? 'ok' : 'warn'}">${cap - left} of ${cap} today</span></div>
     <p class="rcnum">${due.length}<span>${due.length === 1 ? 'email is' : 'emails are'} ready</span></p>
     ${stop ? `<p class="note warn">${esc(stop)}</p>` : n && free(want()) ? `<p class="note warn">${esc(want())} is a free mailbox. Google's rules don't allow cold email from one, and it can close the account.</p>` : ''}
@@ -457,9 +451,9 @@ const RULES = `<details class="sec"><summary>The rules this follows</summary><ul
   <li><b>Small batches.</b> Hundreds of near-identical emails from one Gmail get the account shut. That's what several inboxes and a sending tool are for.</li>
   <li><b>Say one true thing about their business.</b> Generic emails mostly get ignored.</li></ul></details>`;
 K.views.email = () => {
-  if (K.cap.db && !(S.loaded.leads && S.loaded.stock && S.loaded.campaigns)) return '<h1>Mass outreach</h1><div class="empty" style="margin-top:16px"><h3><span class="spin"></span> Loading your outreach…</h3></div>';
+  if (K.cap.db && !(S.loaded.leads && S.loaded.stock && S.loaded.campaigns)) return '<h1>Email outreach</h1><div class="empty" style="margin-top:16px"><h3><span class="spin"></span> Loading your outreach…</h3></div>';
   const c = camp(), all = records();
-  return `<h1>Mass outreach</h1>${tabs('email')}<p class="mute rcsub">Wren writes these. ${K.mailer?.on() ? 'Blake sends them on workdays. You only take over when somebody answers.' : 'Blake sends them once the steps below are done. Until then none go out by themselves.'}</p>
+  return `<h1>Email outreach</h1><p class="mute rcsub">Wren writes these. ${K.mailer?.on() ? 'Blake sends them on workdays. You only take over when somebody answers.' : 'Blake sends them once the steps below are done. Until then none go out by themselves.'}</p>
     ${band('email', all)}${K.mailer?.card(todo()) || ''}<div class="rccols"><div>${approvals()}${agents()}${working(all)}</div><div>${queue(c)}${picker(c)}${volume(c)}</div></div>${messages(c)}${recent()}${RULES}`;
 };
 
@@ -497,7 +491,7 @@ K.hotMods.outreach = { save: () => ({ cut: R.cut, edit: R.edit, show: R.show, bo
 const bookedOn = (how, since) => Object.values(S.leadDocs).filter(l => !l.gone).map(l => ({ l, b: booking(l) })).filter(x => x.b?.how === how && !x.b.call && !num(x.l.booked?.made) && x.b.at >= since);
 function numbers() {
   const all = records(), mail = all.filter(x => x.ch === 'email'), show = x => ({ name: x.k, businesses: x.n, answered: x.got, interested: x.hot, meetings: x.booked, clients: x.signed, dollars_a_month: x.mrr });
-  return { verdict: verdict(mail, all), by_message: groups(all, 'msg').map(show), by_trade: groups(all, 'trade').slice(0, 8).map(show), emails_written_and_waiting: waiting().length, ready_to_send: K.sum(camps(), c => K.dueList(c).length), leads_with_an_email: K.leads().filter(l => emailOk(l.email)).length, sends_on_its_own: K.mailer?.numbers() || null, sending_blocked_by: [free(want()) && `${want()} is a free mailbox, and Google's rules bar cold email from those. It needs one on its own domain`, !S.settings.address && 'no mailing address in Setup', wrong() && `Claude is connected to ${conn()} instead of ${want()}`].filter(Boolean) };
+  return { verdict: verdict(mail, all), by_message: groups(all, 'msg').map(show), by_trade: groups(all, 'trade').slice(0, 8).map(show), emails_written_and_waiting: waiting().length, ready_to_send: K.sum(camps(), c => K.dueList(c).length), leads_with_an_email: K.leads().filter(l => emailOk(l.email)).length, sends_on_its_own: K.mailer?.numbers() || null, sending_blocked_by: [free(want()) && `${want()} is a free mailbox, and Google's rules bar cold email from those. It needs one on its own domain`, !S.settings.address && 'no mailing address in Settings', wrong() && `Claude is connected to ${conn()} instead of ${want()}`].filter(Boolean) };
 }
-K.reach = { todo, approvals, textOf, HOW, numbers, records, booking, handed, wrongBox, wrong, conn, want, free, camps, campId, seqFor, versions, offer, openTimes, sayTime, bookBox, tabs, band, readResults, better, bookedOn, waiting, typ: TYP };
+K.reach = { todo, approvals, textOf, HOW, numbers, records, booking, handed, wrongBox, wrong, conn, want, free, camps, campId, seqFor, versions, offer, openTimes, sayTime, bookBox, band, readResults, better, bookedOn, waiting, typ: TYP };
 });

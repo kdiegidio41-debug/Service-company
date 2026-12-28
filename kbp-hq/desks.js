@@ -1,5 +1,5 @@
 /* KBP HQ, the desks: what each agent on the floor goes by, has in front of them, and picks up by themselves.
-   A module for app.js, loaded after floor.js. Eddie's desk is in editor.js. */
+   A module for app.js, loaded after floor.js. Eddie's workspace is in editor.js. */
 (window.KBP_MODULES = window.KBP_MODULES || []).push(function desks(K) {
 'use strict';
 const { S, LIB, $, $$, esc, num, money, plural, today, fmtDate, toast, emailOk, safeUrl } = K, FL = K.floor, { F, sec, AUTO, KINDS } = FL, DAY = 864e5, MIN = 60e3, NEW = { cache: false };
@@ -51,7 +51,7 @@ agent('skye', {
 - Work you can photograph beats work you can't.
 - Skip franchises, chains, places marked closed, and anybody whose owner can't be reached.
 - A business that is hiring or just added a truck has room for more jobs. One that's full for months doesn't need ads.`,
-  tips: ['Which trades should I go after first?', 'Where should I look next?'], can: 'the form on your desk starts a search.',
+  tips: ['Which trades should I go after first?', 'Where should I look next?'], can: 'the form in your workspace starts a search.',
   state() { const b = batch(), n = nextRun('stock'); return { s: 'idle', t: b ? `Added ${count(b)} ${FL.dayWord(dayOf(b.at))}.${n ? ` More ${n}.` : ''}` : 'Ready. Tell her who to look for.' }; },
   body() {
     const f = FL.form('skye'), d = K.out.nextSearch(''), r = F.out.skye, list = (r?.ids || []).map(id => S.leads[id]).filter(Boolean), b = best();
@@ -88,7 +88,7 @@ agent('reese', {
 - Check that they're alive: a review, a post or listed hours from the last six months.
 - Take an email only from a page they run themselves. Never guess one from a pattern.
 - When sources disagree, say so.`,
-  tips: ['Who are my three best calls today, and why?', 'What should I open with for a roofer?'], can: 'the button on your desk looks up more businesses.',
+  tips: ['Who are my three best calls today, and why?', 'What should I open with for a roofer?'], can: 'the button in your workspace looks up more businesses.',
   state() { const d = studied(), n = nextRun('prep'); return { s: 'idle', t: d ? `Looked up ${count(d)} ${FL.dayWord(dayOf(d.at))}.${n ? ` Next: ${n}.` : ''}` : 'Ready to look somebody up.' }; },
   body() {
     const up = lookNext(), recent = K.leads().filter(l => l.prep?.facts && !LIB.isWarm(l) && (l.status || 'Not called') === 'Not called').sort((a, b) => b.prep.at - a.prep.at || K.score(b) - K.score(a)).slice(0, 6);
@@ -124,7 +124,7 @@ agent('wren', {
 - Offer something small and real: two sample ads, free, so they can judge.
 - No links, no attachments and no price in a first email.
 - A follow-up brings something new. It never says "just checking in".`,
-  tips: ['Write me a shorter version of the best one', 'Give me five subject lines for tree crews'], can: 'the button on your desk writes the next batch.',
+  tips: ['Write me a shorter version of the best one', 'Give me five subject lines for tree crews'], can: 'the button in your workspace writes the next batch.',
   state() { const n = K.reach.waiting().length; return { s: 'idle', t: n ? `${plural(n, 'email')} written${K.mailer.on() && !K.reach.todo().todo ? ' and next to go out' : ', waiting for the mailbox'}.` : 'Nothing to write. She needs businesses with an email.' }; },
   body() {
     const a = toWrite(), n = Math.min(5, a.length);
@@ -155,7 +155,7 @@ agent('milo', {
 - 25 a day from one mailbox is the most. More volume means more mailboxes, never more from one.
 - If mail bounces or gets marked as spam, stop and find out why before sending more.
 - Every email carries a real mailing address and an easy way to say stop.`,
-  tips: ['What do I do first?', 'Do I need more than one mailbox?', 'Why can\'t I just use my Gmail?'], can: 'the steps on your desk do that.',
+  tips: ['What do I do first?', 'Do I need more than one mailbox?', 'Why can\'t I just use my Gmail?'], can: 'the steps in your workspace do that.',
   state() {
     const x = boxNext(), a = boxSteps(), n = a.filter(y => y.ok).length;
     if (!x) return { s: 'idle', t: `Mailbox is healthy. ${K.mailer.limit()} a day now.` };
@@ -218,7 +218,7 @@ agent('hunter', {
 - Answer what they asked before saying what we do: one useful sentence, then one question.
 - Find the business behind the post, so a person can call instead of joining a pile of bids. If it isn't clear which one it is, say so.
 - People send every message by hand. Bots on Facebook get accounts banned, and that account reaches clients' ads.`,
-  tips: ['What do I write under a post like that?', 'Which Facebook groups should I join?'], can: 'the button on your desk starts a search.', asks: w => `${plural(w.length, 'person', 'people')} asked for help with ads. Answer them today.`,
+  tips: ['What do I write under a post like that?', 'Which Facebook groups should I join?'], can: 'the button in your workspace starts a search.', asks: w => `${plural(w.length, 'person', 'people')} asked for help with ads. Answer them today.`,
   state() { const n = K.groups.hot().length + K.groups.onUs().length; if (n) return { s: 'need', t: K.groups.onUs().length ? `${plural(K.groups.onUs().length, 'owner')} answered on Facebook.` : `${plural(n, 'owner')} asked for help in a Facebook group.` }; const r = K.groups.ready().length; return { s: 'idle', t: FL.doc('hunter').last === today() ? `Looked today. ${r ? `${plural(r, 'owner')} ready to message.` : 'Again tomorrow.'}` : r ? `${plural(r, 'owner')} ready to message on Facebook.` : 'Looks once a day while this is open.' }; },
   body() {
     const q = FL.form('hunter').q || ASK[0], e = encodeURIComponent(q), ready = K.groups.ready().length, ans = K.groups.onUs().length;
@@ -238,7 +238,7 @@ agent('blake', {
 - A text is under 40 words, says who it is, and asks one thing.
 - "Stop" means stop, right away and for good.
 - A small list that answers beats a big one that marks you as spam.`,
-  tips: ['Write a text for somebody who said "text me"', 'How do I get more people to say yes to a text?'], can: 'the buttons on your desk do that.',
+  tips: ['Write a text for somebody who said "text me"', 'How do I get more people to say yes to a text?'], can: 'the buttons in your workspace do that.',
   state() {
     const u = K.texts.onUs().length, f = K.texts.fresh().length, t = mailSays();
     if (/^Sending/.test(t)) return { s: 'work', t };
@@ -269,7 +269,7 @@ agent('faye', {
 - Use what they said last time. "You said spring is your busy season" beats "just following up".
 - Somebody who asked for a call back gets it at the time they asked for.
 - After four tries, leave them alone for a month.`,
-  tips: ['Write a voicemail for somebody I\'ve called twice', 'They said "call me next month". What do I say?'], can: 'the list on your desk opens each person.',
+  tips: ['Write a voicemail for somebody I\'ve called twice', 'They said "call me next month". What do I say?'], can: 'the list in your workspace opens each person.',
   state() { const a = dueNow(), n = soonest(); return a.length ? { s: 'need', t: `${plural(a.length, 'person', 'people')} due. First: ${a[0].l.name}.` } : { s: 'idle', t: n ? `Nobody is due today. Next: ${n === K.addDays(1) ? 'tomorrow' : fmtDate(n)}.` : 'Nobody to chase right now.' }; },
   body() {
     const a = dueNow(), n = F.out.fayeAll ? a.length : 8;
@@ -315,7 +315,7 @@ agent('ada', {
 - Everything goes into Meta switched off. It goes on after the owner said yes in writing and a test call went through.
 - Leads have to be called back within minutes. Slow callbacks make a good ad look bad.
 - The budget is the client's money. Never raise it without a yes.`,
-  tips: ['How are my clients\' ads doing?', 'What should we test next?', 'What photos should I ask for?'], can: 'the box on your desk fills in a client\'s campaign, and the cards there change the ads, once the user presses them.',
+  tips: ['How are my clients\' ads doing?', 'What should we test next?', 'What photos should I ask for?'], can: 'the box in your workspace fills in a client\'s campaign, and the cards there change the ads, once the user presses them.',
   asks: w => K.camp.asks(w),
   extra: () => { const n = proposals().length; return n ? [{ text: `wants to change ${plural(n, 'ad')}. Read why, then say yes or no.`, label: 'Look' }] : []; },
   state() {
@@ -368,7 +368,7 @@ agent('cleo', {
 - Say who it's for and where. "Roof leaks in Dayton" beats "quality roofing services".
 - Give a true reason to act now: a season, a slow week, a free check. Never an invented deadline.
 - Two ads differ in the idea, not in a few words. Otherwise you learn nothing.`,
-  tips: ['Give me five first lines for a roofer', 'What photo works best for a detailer?'], can: 'the button on your desk makes the ads.',
+  tips: ['Give me five first lines for a roofer', 'What photo works best for a detailer?'], can: 'the button in your workspace makes the ads.',
   state() { const n = noAds(), k = kept()[0]; return n.length ? { s: 'idle', t: `Next: two ads for ${n[0].name}.` } : { s: 'idle', t: k ? `Last made: two ads for ${k.title}.` : 'Tell her who needs an ad.' }; },
   body() {
     const n = noAds(), a = kept().slice(0, 3), plans = Object.values(S.leadDocs).filter(l => !l.gone && K.planOf(l) && meetings().includes(l)).slice(0, 4), c1 = Object.values(S.clients)[0];
@@ -447,7 +447,7 @@ agent('brooke', {
 - If they say not now, ask when, and put that day on the list.
 - If they say stop, say thanks and stop.`,
   extra: () => { const a = noTime(); return a.length ? [{ now: 1, text: `${list3(a.map(l => l.name))} said yes to a meeting. Call ${a.length === 1 ? 'them' : a.length === 2 ? 'both' : 'them all'} today and set a time.` }] : []; },
-  tips: ['Write a reminder for tomorrow\'s meeting', 'They keep dodging a time. What do I say?'], can: 'the buttons on your desk do that.', asks: w => `${plural(w.length, 'answer')} ready. Read ${w.length === 1 ? 'it' : 'them'} and press send.`,
+  tips: ['Write a reminder for tomorrow\'s meeting', 'They keep dodging a time. What do I say?'], can: 'the buttons in your workspace do that.', asks: w => `${plural(w.length, 'answer')} ready. Read ${w.length === 1 ? 'it' : 'them'} and press send.`,
   state() {
     const r = K.jv.replied(), m = meetings(), set = m.filter(l => l.nextAt), none = m.filter(l => !l.nextAt);
     if (r.length) return { s: 'need', t: `${plural(r.length, 'lead')} waiting for an answer.` };
@@ -461,7 +461,7 @@ agent('brooke', {
     return (r.length ? sec('Waiting for an answer', r.slice(0, 6).map(l => row(open(l), `${l.status}. ${clip((l.log || []).slice().sort((a, b) => b.at - a.at)[0]?.text, 90)}`, `<button data-act="openLead" data-id="${esc(l.id)}">Open</button>`)).join(''), '<a class="btn sm" href="#inbox">Check Gmail</a>') : '')
       + sec('Meetings', m.length ? m.map(one).join('') : '<p>None booked. The fastest way to one is a call to somebody who already picked up once.</p>')
       + sec('They wrote you somewhere else?', `<div class="dkform">${field('brooke', 'who', 'Who', '', 'list="dknames" placeholder="A name or a business"')}${pick('brooke', 'via', 'Where', VIA)}</div>${names()}<div class="dkform one">${area('brooke', 'said', 'What they wrote', 3, 'Paste it here')}</div><div class="row">${btn('brooke', 'brGo', 'Write my answer')}</div>`)
-      + (t.length ? sec('Times she offers', `<p>${t.map(x => esc(`${new Date(x.day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })} at ${K.jv.clock12(x.t)}`)).join('<br>')}</p>${small(K.g?.on() ? 'All open on your Google Calendar.' : 'Connect your Google Calendar on the Setup screen, so she doesn\'t offer a time you\'re busy.')}`) : '');
+      + (t.length ? sec('Times she offers', `<p>${t.map(x => esc(`${new Date(x.day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })} at ${K.jv.clock12(x.t)}`)).join('<br>')}</p>${small(K.g?.on() ? 'All open on your Google Calendar.' : 'Connect your Google Calendar in Settings, so she doesn\'t offer a time you\'re busy.')}`) : '');
   },
   facts() { return `Meetings: ${meetings().map(l => `${l.name} (${l.trade}, ${town(l)}): ${l.nextAt ? whenIs(l) : 'no time set'}${l.notes ? `, notes: ${tail(l.notes, 220)}` : ''}`).join(' | ') || 'none'}. Waiting for an answer: ${K.jv.replied().map(l => l.name).join(', ') || 'nobody'}. Open times: ${K.reach.openTimes(4).map(x => `${x.day} ${x.t}`).join(', ')}`; }
 });
@@ -549,7 +549,7 @@ agent('sunny', {
 - Nobody should have to ask twice. If something is open, bring it up before they do.
 - With an upset client: own what's ours, skip the excuses, offer a call today.
 - Money, refunds and ending things are never yours to decide. Flag them.`,
-  tips: ['A client says the ads aren\'t working. What do I say?', 'How do I ask for a review?'], can: 'the buttons on your desk write to a client.', asks: w => `${plural(w.length, 'answer')} ready for you to sign off on.`,
+  tips: ['A client says the ads aren\'t working. What do I say?', 'How do I ask for a review?'], can: 'the buttons in your workspace write to a client.', asks: w => `${plural(w.length, 'answer')} ready for you to sign off on.`,
   state() { const al = K.care.alerts(), t = tickets(), n = K.ads.clients().length; if (al.length) return { s: 'need', t: cut(al[0].text.split('. ')[0], 90).replace(/\.?$/, '.') }; if (t.length) return { s: 'need', t: `${plural(t.length, 'request')} still open.` }; return { s: 'idle', t: n ? 'Every client has an answer.' : 'No clients to look after yet.' }; },
   body() {
     const t = tickets(), cs = Object.values(S.clients).filter(c => /^(Active|Trial|Paused)$/.test(c.status)), rep = K.ads.clients().filter(c => K.care.due(c));
@@ -603,7 +603,7 @@ agent('mia', {
 - Never hint at results we don't have. New and honest beats big and fake.
 - Three good posts every week beat ten in one day and then nothing.
 - End with a question that's easy to answer. Answer every comment the same day.`,
-  tips: ['What should our page say about us?', 'Give me an idea for a clip I can film today'], can: 'the button on your desk makes posts. You can\'t post on Facebook yourself.', asks: w => `${plural(w.reduce((n, c) => n + c.posts.length, 0), 'post')} ready. Save the picture, copy the words, post.`,
+  tips: ['What should our page say about us?', 'Give me an idea for a clip I can film today'], can: 'the button in your workspace makes posts. You can\'t post on Facebook yourself.', asks: w => `${plural(w.reduce((n, c) => n + c.posts.length, 0), 'post')} ready. Save the picture, copy the words, post.`,
   state() { return { s: 'idle', t: FL.doc('mia').week === week() ? 'This week\'s posts are done. More on Monday.' : 'Makes three posts for you every week.' }; },
   body() { const c = last(S.desk, x => x.a === 'mia' && x.status === 'done'); return sec('Make three more', `<div class="dkform one">${field('mia', 'topic', 'About what? (you can leave this empty)', '', 'placeholder="Why roofers should answer Facebook leads in 5 minutes"')}</div><div class="row">${btn('mia', 'miGo', 'Make three posts')}</div>`) + (c ? sec('Posted last', c.posts.map(p => row(`<b>${esc(p.big)}</b>`, clip(p.text, 140))).join('')) : ''); },
   facts() { return `${ourFacts()} Last posts: ${Object.values(S.desk).filter(c => c.a === 'mia').slice(-3).flatMap(c => c.posts.map(p => p.big)).join('; ') || 'none yet'}`; }
@@ -660,7 +660,7 @@ Object.assign(K.acts, {
   huGo: () => FL.start('hunter', 'Looking for owners who asked for help with ads', hunt),
   huQ: d => { FL.form('hunter').q = d.q; K.refresh(); },
   huPost: () => { const t = val('hunter', 'post'); return t.length > 20 ? answerPost(t) : say('Paste the post first.'); },
-  huDone: d => { const c = S.desk[d.id]; FL.shut(d.id); FL.log('hunter', `You wrote to ${c?.title || c?.who || 'somebody who asked for help'}`); toast('Good. If they answer, paste it at Brooke\'s desk.'); },
+  huDone: d => { const c = S.desk[d.id]; FL.shut(d.id); FL.log('hunter', `You wrote to ${c?.title || c?.who || 'somebody who asked for help'}`); toast('Good. If they answer, paste it in Brooke\'s workspace.'); },
   huAdd: d => {
     const c = S.desk[d.id]; if (!c) return;
     const b = { name: c.title, trade: c.trade, town: c.town, state: c.state, phone: c.phone, email: '', website: c.web || '', ownerName: c.who, reviews: null, rating: null, alive: 'active', evidence: `Asked for help with ads${c.posted ? ` (${c.posted})` : ''}: "${c.said}"`, fb: '', why: c.why, sources: [c.url].filter(Boolean) }, id = K.addBusinesses([b], 'Hunter')[0] || aDay(b); if (!id) return say('That one is on your never-call list.');

@@ -31,7 +31,7 @@ function after(ms) {
 
 /* ---------- how many a day ----------
    A mailbox nobody knows yet that sends 25 on its first day looks like spam. So 5 a day, and 5 more for
-   every 5 days it has sent, up to the limit in Setup. */
+   every 5 days it has sent, up to the limit in Settings. */
 const sent = () => Object.values(S.sends).filter(x => x.mode === 'send');
 function limit() {
   const box = RC.conn() || RC.want(), days = new Set();
@@ -76,7 +76,7 @@ function plan(at = new Date()) {
 /* ---------- what keeps it from sending ---------- */
 function blocks() {
   const w = RC.want();
-  if (!w || RC.free(w)) return `It needs a mailbox on your own domain. ${w ? `${w} is a free one, and Google doesn't allow cold email from those.` : 'Put its address in at Milo\'s desk.'}`;
+  if (!w || RC.free(w)) return `It needs a mailbox on your own domain. ${w ? `${w} is a free one, and Google doesn't allow cold email from those.` : 'Put its address in in Milo\'s workspace.'}`;
   if (RC.wrong()) return `Claude is connected to ${RC.conn()}, not ${w}. Switch it in claude.ai under Customize, then Connectors.`;
   return S.settings.address ? '' : 'Your mailing address is missing. Milo has the place for it, and the law wants it in every cold email.';
 }
@@ -207,7 +207,7 @@ function card({ todo, find }) {
 /* when an email a run wrote goes out if nobody touches it, or '' */
 const goesOn = l => on() && !blocks() && !S.mailer?.pause ? say([after(Math.max(num(l.prep?.mail?.at) || 0, num(auto().at) || 0)), isWork(today()) ? today() : after(Date.now())].sort()[1]) : '';
 /* Jarvis says it once when the sending stopped by itself */
-function news() { const x = S.mailer?.pause; return on() && x && auto().who === S.me && K.jv.once('mailstop:' + x.at) ? [`The cold emails stopped, ${K.jv.addr()}. ${x.why}`, 'The button to start again is at Blake\'s desk.'] : null; }
+function news() { const x = S.mailer?.pause; return on() && x && auto().who === S.me && K.jv.once('mailstop:' + x.at) ? [`The cold emails stopped, ${K.jv.addr()}. ${x.why}`, 'The button to start again is in Blake\'s workspace.'] : null; }
 const numbers = () => { const p = plan(); return { on: on(), for: auto().who || '', status: status(p), sent_today: p.n, limit_today: p.max, lined_up: p.all.length }; };
 K.mailer = { tick, card, goesOn, news, numbers, on, status, plan, limit, after, opens };
 });

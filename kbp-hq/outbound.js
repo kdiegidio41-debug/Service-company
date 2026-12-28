@@ -171,8 +171,8 @@ K.after.push(view => {
   if (view !== 'outbound' || !jump) return;
   jump = false;
   const el = $('.oblast') || $('.obcard'); if (!el) return;
-  const over = el.getBoundingClientRect().top - ($('.top')?.offsetHeight || 0) - 10;
-  if (over < 0) window.scrollTo({ top: Math.max(0, window.scrollY + over), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  const box = $('#main'), over = el.getBoundingClientRect().top - box.getBoundingClientRect().top - 10;
+  if (over < 0) box.scrollTo({ top: Math.max(0, box.scrollTop + over), behavior: K.os.still() ? 'auto' : 'smooth' });
 });
 function log(id, kind) {
   const l = S.leads[id]; if (!l) return;
@@ -347,7 +347,7 @@ function autopilot() {
   };
   const mail = K.reach?.waiting().length || 0, on = !!K.mailer?.on();
   const rows = S.auto.map(a => `<div class="obauto"><b>${esc(a.name)}</b><span class="mute">${esc(a.when)}</span><p>${esc(a.what)}${last[a.k] ? ` <span class="mute">${esc(last[a.k])}</span>` : ''}</p></div>`);
-  rows.push(`<div class="obauto"><b>Cold email</b><span class="mute">${on ? 'on' : 'not on yet'}</span><p>${on ? 'Blake sends these on workdays.' : 'Blake\'s job, once he has a mailbox to send from.'}${mail ? ` ${plural(mail, 'email')} ${mail === 1 ? 'is' : 'are'} written.` : ''} <a href="#email">${on ? 'See what goes out next' : 'See what\'s missing'}</a>.${S.settings.address ? '' : ' Emails stay blocked until your <a href="#setup">mailing address</a> is in Setup. That\'s the law, and a PO box works.'}</p></div>`);
+  rows.push(`<div class="obauto"><b>Cold email</b><span class="mute">${on ? 'on' : 'not on yet'}</span><p>${on ? 'Blake sends these on workdays.' : 'Blake\'s job, once he has a mailbox to send from.'}${mail ? ` ${plural(mail, 'email')} ${mail === 1 ? 'is' : 'are'} written.` : ''} <a href="#email">${on ? 'See what goes out next' : 'See what\'s missing'}</a>.${S.settings.address ? '' : ' Emails stay blocked until your <a href="#setup">mailing address</a> is in Settings. That\'s the law, and a PO box works.'}</p></div>`);
   return `<section class="card obself"><h3>Working without you</h3>${rows.join('')}<p class="small mute" style="margin-bottom:0">The calls themselves are yours. Robocalls and AI voice calls to prospects are illegal without their OK, and a real person closes better.</p></section>`;
 }
 function working() {
@@ -389,7 +389,7 @@ Object.assign(K.acts, {
   obSave: d => { if (O.cur) log(O.cur, d.k); },
   obForm: () => { O.form = ''; K.refresh(); },
   obSkip: d => { O.skip[d.id] = Date.now(); Object.assign(O, { cur: '', form: '', note: '', dialed: null, last: null }); moveOn(); },
-  obPick: d => { Object.assign(O, { cur: d.id, form: '', note: '', dialed: null }); delete O.skip[d.id]; K.refresh(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+  obPick: d => { Object.assign(O, { cur: d.id, form: '', note: '', dialed: null }); delete O.skip[d.id]; K.refresh(); $('#main').scrollTo({ top: 0, behavior: K.os.still() ? 'auto' : 'smooth' }); },
   obZone: d => { O.zone = O.zone === d.k ? '' : d.k; if (!O.dialed) O.cur = ''; K.refresh(); },
   obPart: d => { O.part = d.k; K.refresh(); },
   obCopy: async d => { try { await navigator.clipboard.writeText(d.v); toast('Number copied.'); } catch { toast(`Copying was blocked. The number is ${d.v}.`, true); } if (O.cur) O.dialed = { id: O.cur, at: Date.now() }; K.refresh(); },
@@ -410,9 +410,6 @@ document.addEventListener('input', e => {
   const w = $('#obclash'); if (w) w.textContent = K.g?.clash(O.f.date, O.f.time) || '';
 });
 setInterval(() => { if (S.view === 'outbound') K.refresh(); }, 60e3); // the clock moves even when nothing else does
-K.setup.push(() => `<div class="card"><h3>Outbound</h3><label>Never call these<textarea id="sf_skip" data-sf="skip" rows="3" placeholder="PA: window, pressure wash">${esc(S.settings.skip || '')}</textarea></label>
-  <p class="small mute">One rule per line: a state, a colon, then words in the business name or trade. Leave the state off to block it everywhere, or the words off to block the whole state.${S.skipN ? ` Hiding ${plural(S.skipN, 'lead')} right now.` : ''}</p>
-  <p class="small mute">Cold calls only come up between 8 AM and 8 PM where the business is, never on a Sunday or a major holiday. After ${REST} tries with no answer, a lead rests for a month. Somebody you're already talking with never drops back in with the cold leads: they come back in two days, or in a week after ${REST} tries.</p></div>`);
 K.hotMods.outbound = { save: () => ({ zone: O.zone, part: O.part, cur: O.cur, skip: O.skip, form: O.form, f: O.f, note: O.note, dialed: O.dialed, last: O.last }), load: d => { for (const k of ['zone', 'part', 'cur', 'skip', 'form', 'f', 'note', 'dialed', 'last']) if (d[k] != null) O[k] = d[k]; } };
 
 /* ---------- for Jarvis and the dashboard ---------- */

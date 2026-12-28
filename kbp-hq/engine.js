@@ -155,7 +155,7 @@ const rules = () => `<details class="sec"><summary>How this is counted</summary>
   <li>A business you handed to a sending tool counts as one email, on the day you handed it over.</li>` : ''}
   <li>Opened emails aren't here. Gmail can't count them, and Apple's Mail app reports opens that never happened.</li></ul></details>`;
 K.views.engine = () => {
-  const top = `<h1>Mass outreach</h1>${RC.tabs('engine')}`;
+  const top = `<h1>Outreach results</h1>`;
   if (K.cap.db && !['leads', 'stock', 'sends'].every(c => S.loaded[c])) return `${top}<div class="empty" style="margin-top:16px"><h3><span class="spin"></span> Loading your results…</h3></div>`;
   const m = reached(), a = E.dots = everyone(m), out = went();
   if (!a.length) return `${top}<div class="empty" style="margin-top:16px"><h3>No businesses yet</h3><p>Every business on your list gets a dot here, and you see what came of it.</p><a class="btn" href="#find">Find leads</a></div>`;
@@ -230,7 +230,7 @@ K.after.push(v => {
   if (E.focus) { $(`[data-act="enCh"][data-k="${E.focus}"]`)?.focus({ preventScroll: true }); E.focus = ''; } // the buttons were redrawn, so the keyboard keeps its place
 });
 let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (S.view === 'engine') draw(); }, 150); });
-addEventListener('scroll', () => { if (S.view === 'engine') hide(); }, { passive: true });
+document.addEventListener('scroll', () => { if (S.view === 'engine') hide(); }, { passive: true, capture: true });
 
 K.acts.enCh = d => { E.ch = KIND[d.k] ? d.k : 'all'; E.focus = E.ch; K.refresh(); };
 K.hotMods.engine = { save: () => ({ ch: E.ch }), load: d => { if (KIND[d.ch]) E.ch = d.ch; } };

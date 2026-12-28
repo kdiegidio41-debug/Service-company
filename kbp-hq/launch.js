@@ -1,6 +1,6 @@
 /* KBP HQ: from "they said yes" to "the ads are on", for each client.
    What to ask the owner, what has to be done before a dollar is spent, and whether the ads can pay for
-   themselves at all. The answers go into the ad writer and Jarvis. So does the agency's own game plan, from Setup.
+   themselves at all. The answers go into the ad writer and Jarvis. So does the agency's own game plan, from Settings.
    Saved on the client as `launch`: { watch, a: {answers}, done: {step: when it was ticked} }. done.page holds
    the Page somebody looked at, so linking another one asks again. Cleared things are written back as '' or 0,
    because a save merges into what is there.
@@ -134,9 +134,6 @@ function told(c) {
 }
 K.clientTop.unshift(panel);
 K.clientTop.push(told);
-K.setup.push(() => `<div class="card"><h3>Running client ads</h3><div class="grid" style="gap:10px">
-  <label>Your game plan<textarea data-sf="adPlan" rows="9" maxlength="6000" placeholder="How you pick the offer, what every ad needs, how long you test, when you turn one off…">${esc(S.settings.adPlan || '')}</textarea><span class="small mute" style="font-weight:400">Jarvis and the ad writer follow this for every client.</span></label>
-  <label>Link to your client agreement<input type="url" data-sf="agree" value="${esc(S.settings.agree || '')}" placeholder="https://"></label></div></div>`);
 
 /* ---------- clicks and typing ---------- */
 /* shows a change right away, with the focus and the place on the page kept */

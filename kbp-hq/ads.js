@@ -285,7 +285,7 @@ function accessText(c) {
 
 1. Go to business.facebook.com and sign in. Open Settings, then Users, then Partners.
 2. Click Add, then "Give a partner access to your assets".
-3. Paste our business ID: ${biz || '[add it in KBP HQ under Setup]'}
+3. Paste our business ID: ${biz || '[add it in KBP HQ under Settings]'}
 4. Pick your Facebook Page, the one your customers already follow, and turn on ads.
 5. Pick your ad account and turn on managing campaigns. If you don't have an ad account yet, make one in the same Settings under Accounts, then Ad accounts.
 6. In Billing and payments, put your own card on the ad account. Facebook charges you directly, so you always see what's spent.
@@ -377,7 +377,7 @@ function picker(c, u) {
 }
 function howTo(c, u) {
   return `<div>${btn('adHow', c.id, u.how ? 'Hide the steps' : 'They need to give you access', 'sm', `aria-expanded="${u.how}"`)}
-    ${u.how ? `<div class="grid" style="gap:10px;margin-top:10px"><p class="small" style="margin:0">Send this to the owner. Never take their password: sharing a login can get the account locked, and you don't need it.</p>${String(S.settings.bizId || '').trim() ? '' : '<p class="note warn" style="margin:0">Add your Meta business portfolio ID in <a href="#setup">Setup</a> first. They need it in step 3.</p>'}<div class="pre">${esc(accessText(c))}</div><div class="row">${btn('adCopy', c.id, 'Copy the message')}</div><p class="small mute" style="margin:0">After they accept, open your own Meta Business settings and add yourself to their Page and ad account. Then look for them here.</p></div>` : ''}</div>`;
+    ${u.how ? `<div class="grid" style="gap:10px;margin-top:10px"><p class="small" style="margin:0">Send this to the owner. Never take their password: sharing a login can get the account locked, and you don't need it.</p>${String(S.settings.bizId || '').trim() ? '' : '<p class="note warn" style="margin:0">Add your Meta business portfolio ID in <a href="#setup">Settings</a> first. They need it in step 3.</p>'}<div class="pre">${esc(accessText(c))}</div><div class="row">${btn('adCopy', c.id, 'Copy the message')}</div><p class="small mute" style="margin:0">After they accept, open your own Meta Business settings and add yourself to their Page and ad account. Then look for them here.</p></div>` : ''}</div>`;
 }
 function tiles(c, u) {
   const a = c.ads, r = a.res?.[u.days === 14 ? 'd14' : 'd7']; if (!r) return '';

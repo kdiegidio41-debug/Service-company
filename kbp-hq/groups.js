@@ -594,7 +594,7 @@ const TIPS = `<details class="sec"><summary>How to do this without losing your a
   <li><b>One follow-up, then stop.</b> People who feel chased report you.</li>
   <li><b>Be early.</b> In your two best groups, turn on notifications for all posts, so you see somebody ask while it's fresh.</li></ul></details>`;
 K.views.groups = () => {
-  const top = `<h1>Mass outreach</h1>${RC.tabs('groups')}`;
+  const top = `<h1>Facebook outreach</h1>`;
   if (K.cap.db && !(S.loaded.leads && S.loaded.fbgroups)) return `${top}<div class="empty" style="margin-top:16px"><h3><span class="spin"></span> Loading your outreach…</h3></div>`;
   return `${top}<p class="mute rcsub">You bring back local posts, and KBP HQ picks out the owners and writes to each one. You press send, never a bot.</p>
     ${progress()}<div class="rccols"><div>${theyAnswered()}${toWrite()}${find()}${waiting()}${groupList()}${poster()}</div><div>${owners()}${lookFor()}</div></div>

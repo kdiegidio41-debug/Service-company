@@ -299,7 +299,7 @@ function inbound() {
   const say = [['Your Facebook profile', `I run Facebook ads for local service businesses${where ? ` around ${where}` : ''}. Want to see two made for yours, free? Text me your business name: ${n}`], ['Under a post, where promotion is allowed', `Text me your business name at ${n} and I'll show you two ads I'd run for it, free.`], ['Your voicemail', `Hi, this is ${me()} with ${S.settings.agency}. Text me your name and your business, and I'll get right back to you.`]];
   return `<section class="card rco6"><h2>Get owners to text you first</h2><p class="mute">Somebody who texts you has said yes by doing it. So put your number where owners see it.</p>
     ${n ? `${say.map(([t, w], i) => `<div class="rcrow"><div><b>${t}</b><p class="small">${esc(w)}</p></div><button class="sm" data-act="txLine" data-i="${i}">Copy</button></div>`).join('')}<p class="small mute">With two lines on one phone, check at the top of the text which number it goes out from.</p>`
-    : '<p>First you need a number that\'s only for the business. Not your own cell, because it will be out in public. The simplest is a second line on your phone, set up with a parent. Put it in Setup, and the words to post show up here.</p><div class="row"><a class="btn sm" href="#setup">Open Setup</a></div>'}</section>`;
+    : '<p>First you need a number that\'s only for the business. Not your own cell, because it will be out in public. The simplest is a second line on your phone, set up with a parent. Put it in Settings, and the words to post show up here.</p><div class="row"><a class="btn sm" href="#setup">Open Settings</a></div>'}</section>`;
 }
 const WHY = `<details class="sec"><summary>Why only people who said yes</summary><ul>
   <li><b>A number in a post isn't a yes.</b> It's there for customers. Message the owner or call them, and ask if a text is fine. That takes one sentence.</li>
@@ -308,7 +308,7 @@ const WHY = `<details class="sec"><summary>Why only people who said yes</summary
   <li><b>Stop means stop.</b> Tap “They said stop” and KBP HQ never offers to text them again.</li>
   <li><b>One follow-up, then a call.</b> Between 8 in the morning and 8 at night, their time.</li></ul></details>`;
 K.views.texts = () => {
-  const top = `<h1>Mass outreach</h1>${RC.tabs('texts')}`;
+  const top = `<h1>Texts</h1>`;
   if (K.cap.db && !S.loaded.leads) return `${top}<div class="empty" style="margin-top:16px"><h3><span class="spin"></span> Loading your texts…</h3></div>`;
   return `${top}<p class="mute rcsub">Owners who said yes get a text from your own phone. KBP HQ writes it, you press send.</p>
     <div class="rccols"><div>${theyAnswered()}${toSend()}${waiting()}</div><div>${coming()}${adder()}${inbound()}</div></div>

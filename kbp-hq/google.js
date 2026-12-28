@@ -142,14 +142,14 @@ const said = x => `${x.day ? 'all day' : clock(x.s)}, ${x.title}`;
 const dayLine = d => { const a = on() ? onDay(d).filter(x => !x.day && x.e > Date.now()) : []; return a.length ? `On your calendar ${dayName(d).toLowerCase()}: ${a.slice(0, 4).map(said).join('; ')}.` : ''; };
 const soon = () => on() ? C.ev.filter(x => !x.day && !x.free && x.s > Date.now() && x.s - Date.now() <= 15 * MIN) : [];
 function forJarvis() {
-  if (!on()) return 'not connected in KBP HQ yet (the Connect button is on the home screen and on Setup)';
+  if (!on()) return 'not connected in KBP HQ yet (the Connect button is in Settings, under Connections)';
   if (!C.at) return C.err ? `could not be read: ${C.err}` : 'still loading, use check_calendar';
   const by = new Map(); for (const { d, x } of rows(today(), SHOW)) by.set(d, [...(by.get(d) || []), x]);
   return [...by].map(([d, a]) => `${dayName(d)} (${d}): ${a.slice(0, 8).map(said).join('; ')}`).join('. ') || `nothing in the next ${SHOW} days`;
 }
 /* for the check_calendar tool. The next five weeks come from memory if they were just read, other dates from Google */
 async function look(from, n) {
-  if (!on()) throw new Error('Google Calendar is not connected in KBP HQ yet. Tell the user to press the Connect button on the home screen.');
+  if (!on()) throw new Error('Google Calendar is not connected in KBP HQ yet. Tell the user to press Connect in Settings, under Connections.');
   const a = from || today(), k = Math.max(1, Math.min(SPAN, n || SHOW)), near = a >= today() && plus(a, k) <= plus(today(), SPAN);
   let r = C;
   if (!near) r = await between(a, plus(a, k));
@@ -209,14 +209,14 @@ function dashCard() {
   if (!on()) return `<section class="card dbo2"><h3>Your calendar and email</h3><p class="mute" style="margin-top:0">${PITCH}</p>${bad(esc(C.err))}${onBtn('')}</section>`;
   return `<section class="card dbo2"><div class="calhead"><h3>Your calendar</h3>${again('sm')}</div>${state() || agenda(8)}${trouble()}</section>`;
 }
-K.setup.push(() => {
-  if (!K.cap.mcp) return '';
-  const row = (name, text, err, act, label, busy) => `<div class="dbrow"><div><b>${name}</b><p class="small mute">${text}</p>${bad(esc(err))}</div><button class="sm" data-act="${act}" ${C.busy ? 'disabled' : ''}>${busy ? spinning('Checking…') : label}</button></div>`;
-  const cal = on() ? `Connected${C.who ? ` as ${esc(C.who)}` : ''}.${C.at ? ` ${plural(rows(today(), SHOW).length, 'event')} in the next ${SHOW} days, read at ${esc(clock(C.at))}.` : ''}` : 'Not connected yet. Your meetings show up on the home screen and the Dashboard.';
+/* the two rows in Settings, under Connections */
+function rows2() {
+  if (!K.cap.mcp) return [{ t: 'Google', hint: 'Connections aren\'t available in this view. Open KBP HQ in Claude.', ctl: '' }];
+  const row = (t, text, err, act, label, busy) => ({ t, hint: `${text}${bad(esc(err))}`, ctl: `<button class="sm" data-act="${act}" ${C.busy ? 'disabled' : ''}>${busy ? spinning('Checking…') : label}</button>` });
+  const cal = on() ? `Connected${C.who ? ` as ${esc(C.who)}` : ''}.${C.at ? ` ${plural(rows(today(), SHOW).length, 'event')} in the next ${SHOW} days, read at ${esc(clock(C.at))}.` : ''}` : 'Not connected yet. Your meetings show up in the command center and in Analytics.';
   const mail = mailOn() ? `Connected${C.mail ? ` as ${esc(C.mail)}` : ''}. Replies from leads and clients are checked every 30 minutes while KBP HQ is open.` : 'Not connected yet. Brings in replies from leads and clients, and lets Jarvis look through your mail when you ask.';
-  return `<div class="card"><h3>Your calendar and email</h3>${row('Google Calendar', cal, C.err, on() ? 'calNow' : 'gOn', on() ? 'Check now' : 'Connect', C.busy === 'cal' || C.busy === 'both')}${row('Gmail', mail, C.mailErr, mailOn() ? 'mailNow' : 'gOn', mailOn() ? 'Check now' : 'Connect', C.busy === 'mail' || C.busy === 'both')}
-    <p class="small mute" style="margin-bottom:0">Both use the Google account connected to your Claude. To add or switch an account, go to claude.ai, then Customize, then Connectors. KBP HQ keeps no copy of your calendar or inbox, with two exceptions: a call booked on your KBP page is saved as a lead, and an answer you send a client from here goes on their history. Nothing is sent or added without your click, with one exception: cold email, once you turn that on yourself at Blake's desk.</p></div>`;
-});
+  return [row('Google Calendar', cal, C.err, on() ? 'calNow' : 'gOn', on() ? 'Check now' : 'Connect', C.busy === 'cal' || C.busy === 'both'), row('Gmail', mail, C.mailErr, mailOn() ? 'mailNow' : 'gOn', mailOn() ? 'Check now' : 'Connect', C.busy === 'mail' || C.busy === 'both')];
+}
 const askGmail = () => gmail('search_threads', { query: 'newer_than:30d', pageSize: 1, view: 'THREAD_VIEW_METADATA_ONLY' });
 Object.assign(K.acts, {
   /* one press connects whatever is missing. Each service asks for permission on its own first call */
@@ -241,5 +241,5 @@ Object.assign(K.acts, {
 const add = K.calendarEvent;
 K.calendarEvent = async o => { const r = await add(o); if (on()) load(true); return r; };
 K.after.push(() => { if (S.loaded.people && stale()) load(true); });
-K.g = { askGmail, on, mailOn, load, stale, waiting, news, soon, clash, dayLine, forJarvis, look, findMail, readMail, wrote, hudCard, dashCard, clock };
+K.g = { askGmail, on, mailOn, load, stale, waiting, news, soon, clash, dayLine, forJarvis, look, findMail, readMail, wrote, hudCard, dashCard, rows: rows2, clock };
 });

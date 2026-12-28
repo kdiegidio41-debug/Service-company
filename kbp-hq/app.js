@@ -29,7 +29,7 @@ const DEF = {
   agency: 'KBP Agency',
   offer: 'Facebook and Instagram ads for local businesses. We make the ads, run them and report the leads, billed monthly',
   price: 300, goal: 2400, dailyCap: 25, mode: 'draft',
-  fromEmail: '', // cold email waits unless this Gmail is the connected one. The address itself is saved from the Setup tab, since this code is public
+  fromEmail: '', // cold email waits unless this Gmail is the connected one. The address itself is saved from Settings, since this code is public
   address: '', phone: '', website: '', page: '', bizId: '', // bizId: our Meta business portfolio, so a client can give us access
   deliverables: DELIVERABLES.join('\n'),
   trialDays: 7, callsPerMeeting: 40, meetingsPerClient: 3, jvName: 'Jarvis',
@@ -82,6 +82,9 @@ const S = {
   inbox: { threads: [], busy: false, err: '', open: null, thread: null, tri: null, triBusy: false, reply: '', checked: 0 },
   ai: {}
 };
+/* how long each service takes to answer here, for the system panel: the last 40 answers and what went wrong */
+const perf = { t0: performance.now(), all: {}, add(k, ms, ok = true) { const x = perf.all[k] = perf.all[k] || { n: 0, bad: 0, ms: [], at: 0 }; x.n++; if (ok) x.ms = [...x.ms.slice(-39), Math.round(ms)]; else x.bad++; x.at = Date.now(); }, mid: k => { const a = [...(perf.all[k]?.ms || [])].sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; } };
+const timed = (k, p) => { const t = performance.now(); return p.then(v => { perf.add(k, performance.now() - t); return v; }, e => { perf.add(k, 0, false); throw e; }); };
 const cap = { db: null, mcp: null, sample: null, dl: null, web: false, img: null, tried: false }; // img: how many pictures AI takes at once, and which kinds
 
 /* ---------- toasts & dialogs ---------- */
@@ -129,7 +132,7 @@ function subscribe() {
       for (const d of snap.docs) m[d.id] = { ...d.data(), id: d.id };
       S[c === 'leads' ? 'leadDocs' : c] = m;
       if (c === 'leads' || PACKS.has(c)) mergeLeads();
-      if (!snap.metadata.fromCache) { S.loaded[c] = true; if (c === 'leads') { clearTimeout(timer); S.slow = false; } }
+      if (!snap.metadata.fromCache) { if (!S.loaded[c]) perf.add('load', performance.now() - perf.t0); S.loaded[c] = true; if (c === 'leads') { clearTimeout(timer); S.slow = false; } }
       hook(c); catchUp();
       refresh();
     }, e => { if (PRIVATE.has(c) && /denied|forbidden|unauth/i.test(e?.code || '')) { S.priv = true; refresh(); return; } S.dbErr = e?.code || 'error'; clearTimeout(timer); refresh(); });
@@ -171,7 +174,7 @@ function put(path, data, merge) {
     for (let i = 0; i < 4; i++) {
       try {
         const ref = cap.db.doc(path);
-        if (merge) await ref.update(data); else await ref.set(data);
+        await timed('db', merge ? ref.update(data) : ref.set(data));
         return true;
       } catch (e) {
         if (e?.code === 'unavailable' || e?.code === 'resource_exhausted') { await sleep(700 * (i + 1) + Math.random() * 700); continue; }
@@ -187,7 +190,7 @@ function put(path, data, merge) {
   wq[path] = p;
   return p;
 }
-const del = path => cap.db ? cap.db.doc(path).delete().then(() => true, e => { toast('Not deleted: ' + (e?.message || e?.code), true); return false; }) : Promise.resolve(false);
+const del = path => cap.db ? timed('db', cap.db.doc(path).delete()).then(() => true, e => { toast('Not deleted: ' + (e?.message || e?.code), true); return false; }) : Promise.resolve(false);
 
 function saveDoc(col, id, patch, isNew) {
   const cur = S[col][id];
@@ -307,11 +310,11 @@ function aiErr(e) {
 const aiFail = e => Object.assign(new Error(aiErr(e)), { code: e?.code, reason: e?.reason }); // the agents wait when Claude is busy
 async function askJSON(prompt, web, more = {}) {
   if (!cap.sample) throw new Error('AI isn\'t available here. Open KBP HQ inside Claude.');
-  try { return await cap.sample.json(prompt, { ...(web ? { webSearch: true } : {}), ...more }); } catch (e) { throw aiFail(e); }
+  try { return await timed(web ? 'web' : 'ai', cap.sample.json(prompt, { ...(web ? { webSearch: true } : {}), ...more })); } catch (e) { throw aiFail(e); }
 }
 async function askText(prompt) {
   if (!cap.sample) throw new Error('AI isn\'t available here. Open KBP HQ inside Claude.');
-  try { return (await cap.sample(prompt)).text; } catch (e) { throw aiFail(e); }
+  try { return (await timed('ai', cap.sample(prompt))).text; } catch (e) { throw aiFail(e); }
 }
 function mcpErr(e, server) {
   switch (e?.code) {
@@ -336,7 +339,7 @@ function payloadOf(r) {
 }
 async function tool(server, name, input) {
   if (!cap.mcp) throw new Error(`${server} isn't available here. Open KBP HQ inside Claude.`);
-  try { return payloadOf(await cap.mcp.callTool(server, name, input)); } catch (e) { const err = new Error(mcpErr(e, server)); err.code = e?.code; err.result = e?.result && payloadOf(e.result); throw err; }
+  try { return payloadOf(await timed(server, cap.mcp.callTool(server, name, input))); } catch (e) { const err = new Error(mcpErr(e, server)); err.code = e?.code; err.result = e?.result && payloadOf(e.result); throw err; }
 }
 /* a Google Calendar event in the viewer's own time zone (local time, no offset). "free" keeps the time open for other things */
 function calendarEvent({ title, date, time, minutes = 30, notes = '', reminders = [60], free = false }) {
@@ -414,42 +417,35 @@ function flush() {
 document.addEventListener('focusout', () => setTimeout(() => { if ((pendMain || pendDrawer)) refresh(); }, 350));
 
 let shown = ''; // the notes on top, as they are on the page now
-function renderNav() {
-  K.floor?.menu();
-  const cur = K.floor?.at(S.view) || S.view; // a screen lights up the agent it belongs to
-  for (const a of $$('#side nav a, #tabbar a, .topend a, #world .seat')) {
-    const v = a.getAttribute('href').slice(1);
-    if (v === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-  }
-  const nm = String(S.settings.jvName || '').trim().slice(0, 24) || 'Jarvis';
-  for (const el of $$('#side a[href="#jarvis"] span, #tabbar a[href="#jarvis"] span')) if (el.textContent !== nm) el.textContent = nm;
-  const h = $('#shname'), on = $('#side a[aria-current] span'); if (h && on && h.textContent !== on.textContent) h.textContent = on.textContent;
-}
+const renderNav = () => K.os?.paint(S.view); // the sections, the tabs, the lights and the counts around the screen (os.js)
+const seenAt = {}; // how far down each screen was
 function route() {
-  const h = location.hash.slice(1), home = K.views.floor ? 'floor' : K.views.jarvis ? 'jarvis' : 'today';
-  const was = S.view, y = window.scrollY; S.view = VIEWS.includes(h) && (h !== 'today' || home === 'today') ? h : home;
-  renderNav();
-  K.shell?.menu(false);
+  const h = location.hash.slice(1), home = K.views.floor ? 'floor' : 'today', main = $('#main');
+  const was = S.view; if (main.dataset.view) seenAt[main.dataset.view] = main.scrollTop;
+  S.view = VIEWS.includes(h) ? h : home;
+  if (main.dataset.view) K.os?.leave(was, S.view); // the first screen has nothing before it
+  renderNav(); K.shell?.menu(false);
   renderMain(true);
-  window.scrollTo(0, K.floor?.back(was, y) || 0); // the floor opens where you left it
+  main.scrollTop = S.view === was || K.floor?.stays(S.view) ? seenAt[S.view] || 0 : 0; // the command center and the agents open where you left them
+  K.os?.enter(was, S.view);
 }
 function banner() {
   const out = [];
   if (S.noDb) out.push(`<div class="note warn"><b>Saving is off in this view.</b> Open KBP HQ inside Claude, signed in, so your leads and clients save.</div>`);
   else if (S.dbErr) out.push(`<div class="note bad"><b>Lost the connection to saved data</b> (${esc(S.dbErr)}). Reload the page.</div>`);
   else if (S.slow) out.push(`<div class="note warn">Saved data is taking a while to load. What you see may be out of date.</div>`);
-  return out.length ? `<div class="grid" style="margin-bottom:18px">${out.join('')}</div>` : '';
+  return out.length ? `<div class="grid osnote">${out.join('')}</div>` : '';
 }
 function renderMain(force) {
   // Jarvis patches its chat and numbers in place, so never rebuild it under someone typing
   if (!force && S.view === 'jarvis' && fieldFocused($('#main'))) { pendMain = true; return; }
   pendMain = false;
-  const v = { today: vToday, find: vFind, leads: vLeads, audit: vAudit, inbox: vInbox, clients: vClients, setup: vSetup, ...K.views }[S.view] || vToday;
-  let html; shown = banner(); const app = $('.app'); app.dataset.mode = K.floor?.mode(S.view) || 'page'; app.dataset.at = K.floor?.place(S.view) || '';
-  try { html = (K.floor?.crumb(S.view) || '') + (S.view === 'jarvis' ? '' : shown) + v(); }
-  catch (e) { console.error(e); html = `<div class="note bad"><b>This screen hit an error:</b> ${esc(e?.message || e)}. The other tabs still work.</div>`; }
+  const v = { today: vToday, find: vFind, leads: vLeads, audit: vAudit, inbox: vInbox, clients: vClients, ...K.views }[S.view] || vToday;
+  let html; shown = banner();
+  try { html = (S.view === 'jarvis' ? '' : shown) + v(); }
+  catch (e) { console.error(e); html = `<div class="note bad"><b>This screen hit an error:</b> ${esc(e?.message || e)}. The other screens still work.</div>`; }
   const main = $('#main'), names = () => [...main.querySelectorAll('details')].map(d => [d, `${d.closest('[id]')?.id || ''}|${d.firstElementChild?.textContent}`]), was = main.dataset.view === S.view ? new Set(names().filter(([d]) => d.open).map(([, n]) => n)) : new Set();
-  main.innerHTML = html; main.dataset.view = S.view;
+  main.innerHTML = `<div class="view">${html}</div>`; main.dataset.view = S.view;
   if (was.size) for (const [d, n] of names()) if (was.has(n)) d.open = true; // what somebody opened stays open when the numbers change
   if (S.view === 'leads') renderLeadRows();
   for (const f of K.after) { try { f(S.view); } catch (e) { console.error(e); } }
@@ -854,8 +850,7 @@ function openDrawer(kind, id) {
   S.open = { kind, id };
   $('#drawerwrap').hidden = false;
   renderDrawer();
-  $('#drawer').focus?.();
-  const first = $('#drawer button, #drawer input'); first?.focus();
+  $('#drawer').focus({ preventScroll: true }); // Tab goes to the first button from here, and nothing lights up for somebody with a mouse
 }
 function closeDrawer() { S.open = null; $('#drawerwrap').hidden = true; $('#drawer').innerHTML = ''; lastFocus?.focus?.(); refresh(); }
 function renderDrawer() {
@@ -929,7 +924,7 @@ function dLead(id) {
       : suppressed(l.email) ? '<p class="note bad">This address asked not to be emailed. It stays off every campaign.</p>'
       : K.reach?.handed(id) ? '<p class="mute small">Handed to your sending tool.</p>'
       : seq ? `<p>In <b>${esc(seq.name)}</b> · ${l.seq.step >= 0 ? `sent step ${l.seq.step + 1} of ${seq.steps.length} on ${esc(fmtDate(l.seq.lastAt))}` : 'waiting for the first email'}${l.seq.stopped ? ' · <b>stopped</b>' : ''}</p><button class="sm" data-act="stopSeq" data-id="${esc(id)}">${l.seq.stopped ? 'Remove from sequence' : 'Stop emails'}</button>`
-      : camps.length ? `<div class="row"><select id="enrollc" style="width:auto">${camps.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><button class="sm" data-act="enrollOne" data-id="${esc(id)}">Add to campaign</button></div>` : '<p class="mute small">Make a campaign at Wren\'s desk first.</p>'}
+      : camps.length ? `<div class="row"><select id="enrollc" style="width:auto">${camps.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><button class="sm" data-act="enrollOne" data-id="${esc(id)}">Add to campaign</button></div>` : '<p class="mute small">Make a campaign in Wren\'s workspace first.</p>'}
   </section>
   <section class="sec"><div class="row"><a class="pill pink" style="font-size:15px;padding:8px 14px;text-decoration:none" href="#audit" data-act="auditFor" data-id="${esc(id)}">Build their ad plan for a meeting</a>
     ${l.clientId && S.clients[l.clientId] ? `<button data-act="openClient" data-id="${esc(l.clientId)}">Open client</button>` : `<button class="go" data-act="makeClient" data-id="${esc(id)}">Make client</button>`}</div></section>
@@ -1424,40 +1419,6 @@ async function aiTicket(tid) {
   renderDrawer();
 }
 
-/* ======================================================================
-   SETUP
-   ====================================================================== */
-function vSetup() {
-  const s = S.settings, sup = Object.values(S.suppress).sort((a, b) => b.at - a.at);
-  const f = (k, label, type = 'text', extra = '', hint = '') => `<label>${label}<input type="${type}" data-sf="${k}" value="${esc(s[k] ?? '')}" ${extra}>${hint ? `<span class="small mute" style="font-weight:400">${hint}</span>` : ''}</label>`;
-  return `
-  <h1>Setup</h1>
-  <div class="setcols">
-    <div class="card"><h3>Your agency</h3><div class="grid" style="gap:10px">
-      ${f('agency', 'Agency name')}
-      <label>What you sell (AI uses this in every script and email)<textarea data-sf="offer" rows="3">${esc(s.offer)}</textarea></label>
-      <div class="grid g2" style="gap:10px">${f('price', 'Price per client per month ($)', 'number', 'min="0"')}${f('goal', 'Monthly revenue goal ($)', 'number', 'min="0"')}</div>
-      ${f('phone', 'Your business number (on ad plans, emails and texts)', 'tel')}${f('website', 'Website or Instagram link')}
-      ${f('page', 'Your booking page', 'url', 'placeholder="https://"', 'Where people pick a time on your calendar. Once it\'s here, the call list gives you a text with the link to send after a call.')}
-      ${f('bizId', 'Your Meta business portfolio ID', 'text', 'inputmode="numeric" placeholder="Numbers only"', 'Clients need it to give you access to their Page and ads. It\'s in Meta Business Suite: Settings, then Business portfolio info.')}
-    </div></div>
-    <div class="card"><h3>Cold email</h3><div class="grid" style="gap:10px">
-      ${f('address', 'Mailing address (required by law in every cold email)', 'text', 'placeholder="PO Box 123, Newtown, PA 18940"', 'A PO box or a virtual mailbox works, so you don\'t put a home address in hundreds of emails.')}
-      ${f('fromEmail', 'Send cold email from', 'email', 'placeholder="you@yourdomain.com"', 'Use a mailbox on your own domain. Google doesn\'t allow cold email from a free Gmail and can close it. Sending stops if a different Gmail is connected.')}
-      ${f('dailyCap', 'Most emails a day', 'number', 'min="1" max="60"', '25 is plenty for one mailbox. When emails go out by themselves they start at 5 a day and work up to this.')}
-      <label>Mode<select data-sf="mode"><option value="draft" ${s.mode !== 'send' ? 'selected' : ''}>Put them in Gmail Drafts (you press send)</option><option value="send" ${s.mode === 'send' ? 'selected' : ''}>Send right away</option></select></label>
-      <p class="small mute">Emails go out from the Gmail that is connected to your Claude. Connect a KBP Gmail, never an account somebody else manages.</p>
-    </div></div>
-    <div class="card"><h3>Monthly client checklist</h3><label>One item per line<textarea data-sf="deliverables" rows="7">${esc(s.deliverables)}</textarea></label></div>
-    <div class="card"><h3>Your data</h3><p class="mute small">${plural(leads().length, 'lead')} · ${plural(Object.keys(S.clients).length, 'client')} · ${plural(Object.keys(S.sends).length, 'email')} logged. Anybody you share KBP HQ with sees the same data.</p>
-      <div class="row"><button data-act="exportCsv" ${cap.dl ? '' : 'disabled'}>Download leads as CSV</button></div>
-      <h3 style="margin-top:18px">Do-not-email list (${sup.length})</h3>
-      <div class="row" style="margin:8px 0"><input id="supadd" type="email" placeholder="name@business.com" style="flex:1 1 220px;width:auto"><button data-act="addSup">Add</button></div>
-      <div class="log">${sup.slice(0, 30).map(x => `<div>${esc(x.email)} <span class="mute">· ${esc(x.reason || '')} · ${esc(fmtDate(x.at))}</span></div>`).join('') || '<p class="mute small">Nobody yet.</p>'}</div>
-    </div>
-    ${K.setup.map(f => { try { return f(); } catch (e) { console.error(e); return ''; } }).join('')}
-  </div>`;
-}
 async function exportCsv() {
   if (!cap.dl) return;
   const cols = ['name', 'phone', 'email', 'town', 'state', 'trade', 'reviews', 'rating', 'status', 'next', 'askFor', 'website', 'notes'];
@@ -1569,9 +1530,9 @@ const K = {
   S, LIB, cap, $, $$, esc, num, money, pad, ymd, today, monthKey, plural, fmtDate, fmtWhen, addDays, hash, rid, sum, lsGet, lsSet, emailOk, safeUrl,
   PEOPLE, STATUSES, GROUPS, CLIENT_ST, VIEWS,
   toast, ask, refresh, banner, todayBody, openDrawer, closeDrawer, renderDrawer,
-  put, del, saveDoc, logLead, dropLead, unwork, saveSettings, setClient, removeClient, mrrOf, totalMrr,
+  put, del, saveDoc, logLead, dropLead, unwork, saveSettings, setClient, removeClient, mrrOf, totalMrr, exportCsv,
   leads, leadId, groupOf, score, scoreClass, reasons, firstName, digits, when, leadItem, stPill, pushback: OBJ, suppressed, delivList, adLib, adWords, adToggle, adMock, planOf, callTime, AD_RULES, footer, contactIndex,
-  tool, askJSON, askText, adPlan, answerFor, calendarEvent, findBusinesses, addBusinesses, loadSheets, runImport, checkReplies, sentToday, plain, emailsIn, buildEmail, dueList, mailOne, mailed, addSuppress, parseCSV,
+  perf, timed, tool, askJSON, askText, adPlan, answerFor, calendarEvent, findBusinesses, addBusinesses, loadSheets, runImport, checkReplies, sentToday, plain, emailsIn, buildEmail, dueList, mailOne, mailed, addSuppress, parseCSV,
   views: {},     // view name -> render function
   acts: ACT,     // data-act click handlers
   change: [],    // el => true when handled
@@ -1579,7 +1540,6 @@ const K = {
   mrr: [],       // a monthly-revenue change made in this view
   replies: [],   // the conversations found, after each check for replies
   after: [],     // view name, after the main area renders
-  setup: [],     // () => extra Setup cards
   clientTop: [], // client => a panel at the top of that client's details
   leadTop: [],   // lead => the same, at the top of that lead's details
   hotMods: {}    // name -> { save, load } across hot reloads

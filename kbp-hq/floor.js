@@ -1,43 +1,43 @@
-/* KBP HQ, the floor: one team of named agents in six rooms around Jarvis, what each one is doing right now, the one
-   list of what needs a person, and the work they pick up by themselves while KBP HQ is open. How the floor is drawn is
-   in scene.js, what's on each desk in desks.js.
-   A module for app.js, loaded after scene.js and everything the agents work with.
+/* KBP HQ, the team: fifteen named agents in six teams with Jarvis over them, what each one is doing right now, the one
+   list of what needs a person, and the work they pick up by themselves while KBP HQ is open. What each one can do is in
+   desks.js, the command center is in center.js, and the page with all of them in sections.js.
+   A module for app.js, loaded after everything the agents work with.
    Saved: agents/{id} (switched off, how they should do it, what they keep), floor/{day} (what got done, and how many
    AI jobs that took), desk/{id} (work that waits for a person, and what became of it). */
 (window.KBP_MODULES = window.KBP_MODULES || []).push(function floor(K) {
 'use strict';
-const { S, $, $$, esc, num, plural, today, fmtDate, toast } = K, { face, fig, SAYS } = K.scene, DAY = 864e5, MIN = 60e3;
+const { S, $, $$, esc, num, plural, today, fmtDate, toast } = K, DAY = 864e5, MIN = 60e3;
 
 /* ---------- who works here ----------
    `does` is their job in a sentence, `self` what happens without anybody pressing a button, `eg` an example of an
-   order, `views` the full screens behind their desk, `tag` a shorter job for the sign on it. state, body, facts, skill
-   and tips come from desks.js. */
+   order, `views` the full screens they work on, `can` what a short list says they do. Their symbol in the page has their id.
+   state, body, facts, skill and tips come from desks.js. */
 const ROOMS = [
-  { id: 'email', name: 'Email team', c: '#57a5ff', icon: 'inbox' }, { id: 'reach', name: 'Outreach', c: '#ff9455', icon: 'groups' }, { id: 'ads', name: 'Client ads', c: '#b795ff', icon: 'audit' },
-  { id: 'sales', name: 'Sales', c: '#f2c94c', icon: 'outbound' }, { id: 'front', name: 'Front office', c: '#4ad6c4', icon: 'clients' }, { id: 'money', name: 'Money', c: '#58d69a', icon: 'revenue' }];
+  { id: 'email', name: 'Email team', c: '#8fb1d8' }, { id: 'reach', name: 'Outreach', c: '#d3a07c' }, { id: 'ads', name: 'Client ads', c: '#b3a2d9' },
+  { id: 'sales', name: 'Sales', c: '#cdb97f' }, { id: 'front', name: 'Front office', c: '#86c2ba' }, { id: 'money', name: 'Money', c: '#93c49b' }];
 const TEAM = [
-  { id: 'skye', name: 'Skye', room: 'email', job: 'Scout', hat: 'cap', prop: 'scope', icon: 'find', does: 'Finds the businesses worth writing to: owner-run, good reviews, jobs big enough to pay for ads.', self: () => runs('stock') ? 'Adds up to 300 businesses to your list every night, even when this page is closed. Tell Claude when you want that paused.' : 'Looks when you press Find 10. Her nightly search is paused. Ask Claude to turn it back on when your list runs low.', eg: 'Only roofers, tree work and fencing. Nobody with more than 300 reviews.', views: [['find', 'Find leads'], ['leads', 'Every lead']] },
-  { id: 'reese', name: 'Reese', room: 'email', job: 'Researcher', hat: 'specs', prop: 'books', icon: 'leads', does: 'Looks a business up before anybody writes or calls: who owns it, what they\'re proud of, one true thing to open with.', self: () => runs('prep') ? 'Looks up 15 businesses every weekday at 1:17 PM, even when this page is closed.' : 'Looks businesses up when you ask.', eg: 'Always find out who answers the phone.', views: [['leads', 'Every lead']] },
-  { id: 'wren', name: 'Wren', room: 'email', job: 'Writer', hat: 'pencil', prop: 'paper', icon: 'audit', does: 'Writes the cold emails. Short, with one true detail about the business in each.', self: () => `Writes one for every business Reese finds an address for.${K.mailer?.on() ? ' And a new batch every weekday afternoon, even when this page is closed.' : ' Once Blake sends, a new batch every weekday afternoon too.'}`, eg: 'Keep it under 60 words. Start with a question.', views: [['email', 'All email outreach']] },
-  { id: 'milo', name: 'Milo', room: 'email', job: 'Inboxes', hat: 'post', prop: 'mail', icon: 'inbox', does: 'Builds the mailboxes your cold email goes out from, and warms them up so it doesn\'t land in spam.', self: 'Keeps count of the warm-up days, and raises the daily limit from 5 to 25 as the mailbox proves itself.', eg: 'I want a second mailbox once this one sends 25 a day.', views: [['email', 'Email settings'], ['setup', 'Setup']] },
-  { id: 'hunter', name: 'Hunter', room: 'reach', job: 'Lead hunter', hat: 'brim', prop: 'radar', icon: 'find', does: 'Looks for people who are asking for help with ads or marketing right now, and brings them to you.', self: () => `Searches once a day while this page is open.${runs('fb') ? ' Finds owners\' Facebook pages every weekday afternoon, even when it\'s closed.' : ''}`, eg: 'Skip anybody outside the US. Home services first.', views: [['groups', 'Facebook outreach']] },
-  { id: 'blake', name: 'Blake', room: 'reach', job: 'Texts and email', tag: 'Texts', hat: 'beanie', prop: 'horn', icon: 'groups', does: 'Sends the email blast, and lines up a text for everybody who said yes to one.', self: () => `${K.mailer?.on() ? 'Sends the email' : 'Nothing yet. Once you turn it on, he sends the email'} on workdays from 9 to 4:30 where the business is, while this page is open. Texts wait for your thumb.`, eg: 'No emails on Fridays.', views: [['email', 'Email blast'], ['texts', 'Texts']] },
-  { id: 'faye', name: 'Faye', room: 'reach', job: 'Follow-ups', hat: 'bow', prop: 'clock', icon: 'outbound', does: 'Makes sure nobody you talked to gets forgotten, and writes what to say this time.', self: 'Puts everybody back on the list on the right day: a missed call after 2 days, a message after 2, an email after 3 and 5.', eg: 'Never follow up more than 4 times.', views: [['outbound', 'Call list'], ['groups', 'Facebook'], ['texts', 'Texts']] },
-  { id: 'ada', name: 'Ada', room: 'ads', job: 'Runs the ads', tag: 'Runs ads', hat: 'visor', prop: 'chart', icon: 'dashboard', does: 'Sets up each client\'s campaign in Meta, watches what it brings in, and tells you what to change.', self: 'Checks every client\'s numbers through the day while this page is open. Everything she puts in Meta is switched off. She never turns an ad on or spends a dollar without your yes.', eg: 'Start everybody at $20 a day. Always ask for the phone number.', views: [['clients', 'Clients and their ads'], ['dashboard', 'Numbers']] },
-  { id: 'cleo', name: 'Cleo', room: 'ads', job: 'Writes the ads', tag: 'Writes ads', hat: 'beret', prop: 'brush', icon: 'audit', does: 'Writes the ads: the words, the photo to take and the video to film.', self: 'Makes two ads for everybody who books a call, before the call.', eg: 'Never say "affordable". Always name the town.', views: [['audit', 'Ad plans']] },
-  { id: 'eddie', name: 'Eddie', room: 'ads', job: 'Edits video', tag: 'Video', hat: 'phones', prop: 'clap', icon: 'app', does: 'Turns a phone clip into an ad: cuts the dead air, adds a hook, captions and an end card.', self: 'Nothing by himself. Give him a clip and he goes.', eg: 'Captions in yellow. Always end on the phone number.', views: [] },
-  { id: 'brooke', name: 'Brooke', room: 'sales', job: 'Books meetings', tag: 'Meetings', hat: 'bun', prop: 'cal', icon: 'clients', does: 'Turns "sounds good" into a day and a time on your calendar.', self: 'Writes an answer with two open times when a lead emails back. You press send.', eg: 'Only after 4 PM on weekdays. Saturdays are fine.', views: [['inbox', 'Replies']] },
-  { id: 'cole', name: 'Cole', room: 'sales', job: 'Sales', hat: 'quiff', prop: 'phone', icon: 'outbound', tie: true, does: 'Gets you ready to close: who you\'re calling, what they\'ll say, and what you say back. Practice on him first.', self: 'Has a brief ready for every booked call.', eg: 'I hate sounding pushy. Keep it relaxed.', views: [['outbound', 'Start calling'], ['audit', 'Ad plans']] },
-  { id: 'sunny', name: 'Sunny', room: 'front', job: 'Client support', tag: 'Support', hat: 'headset', prop: 'mug', icon: 'inbox', does: 'Answers clients when you can\'t. Nothing goes out until you sign off on it.', self: 'Writes an answer to every client email, and a report for each client with ads every Monday. You press send.', eg: 'Always say when it will be done.', views: [['clients', 'Clients'], ['inbox', 'Replies']] },
-  { id: 'mia', name: 'Mia', room: 'front', job: 'Our marketing', tag: 'Marketing', hat: 'shades', prop: 'star', icon: 'groups', does: 'Runs KBP\'s own Facebook and Instagram, so an owner who looks you up sees somebody who knows ads.', self: 'Has three posts ready for you every week, with the pictures.', eg: 'Mostly for roofers and tree crews. No hashtags.', views: [['groups', 'Facebook posts']] },
-  { id: 'deborah', name: 'Deborah', room: 'money', job: 'Bookkeeper', hat: 'pearl', prop: 'safe', icon: 'deborah', does: 'Keeps the books: what came in, what goes to taxes, what is yours to keep, and what is due when.', self: 'Watches the tax dates and puts a reminder on your list ten days before each one.', eg: 'Keep it short. Always say how much of it is mine.', views: [['revenue', 'Revenue']] }
+  { id: 'skye', name: 'Skye', room: 'email', job: 'Scout', does: 'Finds the businesses worth writing to: owner-run, good reviews, jobs big enough to pay for ads.', self: () => runs('stock') ? 'Adds up to 300 businesses to your list every night, even when this page is closed. Tell Claude when you want that paused.' : 'Looks when you press Find 10. Her nightly search is paused. Ask Claude to turn it back on when your list runs low.', eg: 'Only roofers, tree work and fencing. Nobody with more than 300 reviews.', views: [['find', 'Find leads'], ['leads', 'Every lead']] },
+  { id: 'reese', name: 'Reese', room: 'email', job: 'Researcher', does: 'Looks a business up before anybody writes or calls: who owns it, what they\'re proud of, one true thing to open with.', self: () => runs('prep') ? 'Looks up 15 businesses every weekday at 1:17 PM, even when this page is closed.' : 'Looks businesses up when you ask.', eg: 'Always find out who answers the phone.', views: [['leads', 'Every lead']] },
+  { id: 'wren', name: 'Wren', room: 'email', job: 'Writer', does: 'Writes the cold emails. Short, with one true detail about the business in each.', self: () => `Writes one for every business Reese finds an address for.${K.mailer?.on() ? ' And a new batch every weekday afternoon, even when this page is closed.' : ' Once Blake sends, a new batch every weekday afternoon too.'}`, eg: 'Keep it under 60 words. Start with a question.', views: [['email', 'All email outreach']] },
+  { id: 'milo', name: 'Milo', room: 'email', job: 'Inboxes', does: 'Builds the mailboxes your cold email goes out from, and warms them up so it doesn\'t land in spam.', self: 'Keeps count of the warm-up days, and raises the daily limit from 5 to 25 as the mailbox proves itself.', eg: 'I want a second mailbox once this one sends 25 a day.', views: [['email', 'Email settings'], ['setup', 'Settings']] },
+  { id: 'hunter', name: 'Hunter', room: 'reach', job: 'Lead hunter', does: 'Looks for people who are asking for help with ads or marketing right now, and brings them to you.', self: () => `Searches once a day while this page is open.${runs('fb') ? ' Finds owners\' Facebook pages every weekday afternoon, even when it\'s closed.' : ''}`, eg: 'Skip anybody outside the US. Home services first.', views: [['groups', 'Facebook outreach']] },
+  { id: 'blake', name: 'Blake', room: 'reach', job: 'Texts and email', does: 'Sends the email blast, and lines up a text for everybody who said yes to one.', self: () => `${K.mailer?.on() ? 'Sends the email' : 'Nothing yet. Once you turn it on, he sends the email'} on workdays from 9 to 4:30 where the business is, while this page is open. Texts wait for your thumb.`, eg: 'No emails on Fridays.', views: [['email', 'Email blast'], ['texts', 'Texts']] },
+  { id: 'faye', name: 'Faye', room: 'reach', job: 'Follow-ups', does: 'Makes sure nobody you talked to gets forgotten, and writes what to say this time.', self: 'Puts everybody back on the list on the right day: a missed call after 2 days, a message after 2, an email after 3 and 5.', eg: 'Never follow up more than 4 times.', views: [['outbound', 'Call list'], ['groups', 'Facebook'], ['texts', 'Texts']] },
+  { id: 'ada', name: 'Ada', room: 'ads', job: 'Runs the ads', does: 'Sets up each client\'s campaign in Meta, watches what it brings in, and tells you what to change.', self: 'Checks every client\'s numbers through the day while this page is open. Everything she puts in Meta is switched off. She never turns an ad on or spends a dollar without your yes.', eg: 'Start everybody at $20 a day. Always ask for the phone number.', views: [['clients', 'Clients and their ads'], ['dashboard', 'Numbers']] },
+  { id: 'cleo', name: 'Cleo', room: 'ads', job: 'Writes the ads', does: 'Writes the ads: the words, the photo to take and the video to film.', self: 'Makes two ads for everybody who books a call, before the call.', eg: 'Never say "affordable". Always name the town.', views: [['audit', 'Ad plans']] },
+  { id: 'eddie', name: 'Eddie', room: 'ads', job: 'Edits video', does: 'Turns a phone clip into an ad: cuts the dead air, adds a hook, captions and an end card.', self: 'Nothing by himself. Give him a clip and he goes.', eg: 'Captions in yellow. Always end on the phone number.', views: [] },
+  { id: 'brooke', name: 'Brooke', room: 'sales', job: 'Books meetings', does: 'Turns "sounds good" into a day and a time on your calendar.', self: 'Writes an answer with two open times when a lead emails back. You press send.', eg: 'Only after 4 PM on weekdays. Saturdays are fine.', views: [['inbox', 'Replies']] },
+  { id: 'cole', name: 'Cole', room: 'sales', job: 'Sales', does: 'Gets you ready to close: who you\'re calling, what they\'ll say, and what you say back. Practice on him first.', self: 'Has a brief ready for every booked call.', eg: 'I hate sounding pushy. Keep it relaxed.', views: [['outbound', 'Start calling'], ['audit', 'Ad plans']] },
+  { id: 'sunny', name: 'Sunny', room: 'front', job: 'Client support', does: 'Answers clients when you can\'t. Nothing goes out until you sign off on it.', self: 'Writes an answer to every client email, and a report for each client with ads every Monday. You press send.', eg: 'Always say when it will be done.', views: [['clients', 'Clients'], ['inbox', 'Replies']] },
+  { id: 'mia', name: 'Mia', room: 'front', job: 'Our marketing', does: 'Runs KBP\'s own Facebook and Instagram, so an owner who looks you up sees somebody who knows ads.', self: 'Has three posts ready for you every week, with the pictures.', eg: 'Mostly for roofers and tree crews. No hashtags.', views: [['groups', 'Facebook posts']] },
+  { id: 'deborah', name: 'Deborah', room: 'money', job: 'Bookkeeper', does: 'Keeps the books: what came in, what goes to taxes, what is yours to keep, and what is due when.', self: 'Watches the tax dates and puts a reminder on your list ten days before each one.', eg: 'Keep it short. Always say how much of it is mine.', views: [['revenue', 'Revenue']] }
 ].map(a => ({ ...a, c: ROOMS.find(r => r.id === a.room).c }));
-const BOSS = { id: 'jarvis', name: 'Jarvis', job: 'Manager', hat: 'chief', prop: 'plant', icon: 'jarvis', c: '#ff4f94', tie: true };
+const BOSS = { id: 'jarvis', name: 'Jarvis', job: 'Manager', c: '#e9e9ee', does: 'Runs the team. Takes what you want done, gives it to the right one or does it himself, and keeps track of the goal.' };
 const by = id => id === 'jarvis' ? { ...BOSS, name: String(S.settings.jvName || '').trim().slice(0, 24) || BOSS.name } : TEAM.find(a => a.id === id), roomOf = a => ROOMS.find(r => r.id === a.room);
-/* whose desk a screen belongs to, when somebody comes to it from somewhere else */
+/* who works on a screen */
 const HOME = { find: 'skye', leads: 'skye', audit: 'cleo', email: 'wren', groups: 'hunter', texts: 'blake', outbound: 'cole', inbox: 'brooke', clients: 'sunny', revenue: 'deborah', dashboard: 'jarvis', engine: 'jarvis' };
 
-const F = { tab: 'f' + K.rid(), run: {}, err: {}, out: {}, form: {}, edit: {}, chat: {}, tried: new Set(), asking: '', from: '', busy: false, wait: 0, up: Date.now(), was: {}, scene: null, y: 0 };
+const F = { tab: 'f' + K.rid(), run: {}, err: {}, out: {}, form: {}, edit: {}, chat: {}, tried: new Set(), asking: '', busy: false, wait: 0, up: Date.now() };
 /* who has something they start alone that a switch can stop. Blake's switch is the one on his email card, because it sends a test first */
 const SWITCH = new Set(['reese', 'wren', 'hunter', 'ada', 'cleo', 'brooke', 'sunny', 'mia']);
 const doc = id => S.agents[id] || {}, on = id => !SWITCH.has(id) || doc(id).on !== false, runs = k => /\d:\d\d/.test(S.auto.find(x => x.k === k)?.when || ''), orders = id => String(doc(id).orders || '').trim();
@@ -60,7 +60,7 @@ const states = (all = needs()) => Object.fromEntries(TEAM.map(a => [a.id, state(
 const loaded = () => !K.cap.db || ['leads', 'stock', 'prep', 'clients', 'desk', 'agents'].every(c => S.loaded[c]);
 
 /* ---------- the one list of what needs a person ----------
-   Jarvis's own list (each line says whose desk it's from), the reminders that are due, and what waits on a desk.
+   Jarvis's own list (each line says who it's from), the reminders that are due, and what waits with an agent.
    People who wait for an answer or a call come before anything else, because that's where the money is. News that
    asks for nothing stays out, and so does Brooke's line when a reminder already names the same people. */
 const OWNER = [[/mailbox|domain|authenticate|cold email|mailing address|po box|inbox/i, 'milo'], [/\bads?\b|photo|video|content|ad account/i, 'ada'], [/deborah|tax|payment|card|invoice|whop|stripe|books/i, 'deborah'], [/call|voicemail|meeting/i, 'cole'], [/text|message/i, 'blake'], [/client/i, 'sunny']];
@@ -82,104 +82,29 @@ function needs() {
   }
   return out.map((x, i) => ({ ...x, i })).sort((x, y) => rank(x) - rank(y) || x.i - y.i);
 }
-const needRow = x => { const a = by(x.a) || BOSS; return `<li data-tone="${x.tone}">${face(a, x.tone === 'info' ? 'work' : 'need')}<p><b><a href="#${a.id}">${esc(a.name)}</a></b> ${esc(x.text)}${x.sub ? ` <span class="mute">${esc(x.sub)}.</span>` : ''}</p>${x.act ? `<button class="sm" data-act="${esc(x.act)}" data-id="${esc(x.id || '')}" data-v="${esc(x.v || '')}">${esc(x.label)}</button>` : ''}</li>`; };
+/* the symbol of an agent, in the colour of their team */
+const mark = (id, cls = '') => { const a = by(id) || BOSS; return `<span class="gl ${cls}" style="--c:${a.c}"><svg aria-hidden="true"><use href="#i-${a.id}"/></svg></span>`; };
+const needBtn = x => x.act ? `<button class="sm" data-act="${esc(x.act)}" data-id="${esc(x.id || '')}" data-v="${esc(x.v || '')}">${esc(x.label)}</button>` : '';
+const needRow = x => { const a = by(x.a) || BOSS; return `<li class="nd" data-tone="${x.tone}">${mark(a.id)}<p><a href="#${a.id}">${esc(a.name)}</a> ${esc(x.text)}${x.sub ? ` <small>${esc(x.sub)}</small>` : ''}</p>${needBtn(x)}</li>`; };
+const teamIn = r => TEAM.filter(a => a.room === r.id);
 
-/* ---------- the floor ----------
-   The drawing stays where it is while the page around it changes. Everything on it is changed in place, one person or
-   one number at a time, so nobody's hand starts over and a half-typed line stays where it is. */
-const teamIn = r => TEAM.filter(a => a.room === r.id), cash = n => K.money(n);
-/* the number on each room's sign. Every one is counted from what's saved */
-function screens() {
-  if (!loaded()) return Object.fromEntries(ROOMS.map(r => [r.id, { big: '…', small: '' }]));
-  const t = today(), c = K.ads.clients(), goal = K.jv.goal(), mrr = K.jv.mrr();
-  return {
-    email: { big: K.leads().length.toLocaleString('en-US'), small: 'on your list' }, reach: { big: (K.groups?.sentOn(t) || 0) + (K.texts?.sentOn(t) || 0), small: 'sent today' },
-    ads: { big: cash(K.sum(c, K.ads.perDay)), small: 'a day in ads' }, sales: { big: K.jv.callsOn(t), small: 'calls today' }, front: { big: c.length, small: c.length === 1 ? 'client' : 'clients' },
-    money: { big: cash(mrr), small: 'a month', coins: mrr > 0 && goal ? Math.max(1, Math.round(mrr / goal * 36)) : 0 } // three full piles is the goal
-  };
-}
 /* who's doing what, worked out once for everything that shows it in the same moment */
 let memo = null;
 function look() { if (!memo) { const all = needs(); memo = { all, st: states(all) }; setTimeout(() => { memo = null; }); } return memo; }
-function world({ all, st }) {
-  const box = $('#world'); if (!box) return;
-  const x = screens(), boss = by('jarvis'), ok = loaded(), js = all.length ? 'need' : 'work', busy = new Set(TEAM.filter(a => st[a.id].s === 'work').map(a => a.room)), was = F.scene || {};
-  const bd = ok ? [`${cash(K.jv.mrr())} a month`, `Goal ${cash(K.jv.goal())}`, K.jv.goal() ? K.jv.mrr() / K.jv.goal() : 0] : ['…', '', 0], now = { bd: bd.join('|'), js: js + boss.name, busy: [...busy].join(), coins: x.money.coins || 0 };
-  if (!F.scene || !box.firstChild) {
-    box.innerHTML = `<div class="stage"><div class="gr" id="flgr">${K.scene.ground(ROOMS, busy)}</div><a class="board" id="flboard" href="#revenue" aria-label="Revenue">${K.scene.board(...bd)}</a><div class="isle" data-r="jarvis" id="fljar">${K.scene.podium(boss, js)}</div>${ROOMS.map(r => `<div class="isle" data-r="${r.id}">${K.scene.room(r, teamIn(r), st, x[r.id])}</div>`).join('')}</div>`;
-  } else {
-    if (now.bd !== was.bd) $('#flboard').innerHTML = K.scene.board(...bd);
-    if (now.js !== was.js) $('#fljar').innerHTML = K.scene.podium(boss, js);
-    if (now.coins !== was.coins) $('#flvault').innerHTML = K.scene.vault(x.money);
-    if (now.busy !== was.busy) for (const g of $$('#flgr .lane')) g.toggleAttribute('data-on', busy.has(g.dataset.r));
-    for (const r of ROOMS) { const h = K.scene.screen(x[r.id]); if (h !== was['scr' + r.id]) $('#scr_' + r.id).innerHTML = h; }
-    for (const a of TEAM) {
-      const el = $('#dk_' + a.id), s = st[a.id].s; if (!el) continue;
-      if (el.dataset.s !== s) { el.dataset.s = s; el.innerHTML = K.scene.seatOf(roomOf(a), teamIn(roomOf(a)), a, s); }
-      const t = K.scene.says(a, st[a.id]); if (el.getAttribute('aria-label') !== t) el.setAttribute('aria-label', t);
-    }
-  }
-  for (const r of ROOMS) now['scr' + r.id] = K.scene.screen(x[r.id]);
-  F.scene = now;
-}
-/* what somebody is up to, over their head, when a mouse or the keyboard is on them */
-function pop(el) {
-  const b = $('#flpop'); if (!b) return; if (!el) { b.hidden = true; return; }
-  const id = el.id.slice(3), a = by(id), s = id === 'jarvis' ? { t: K.jv.nextMove() } : look().st[id]; if (!a || !s) return;
-  b.innerHTML = `<b>${esc(a.name)}</b> <span>${esc(a.job)}</span><p>${esc(s.t)}</p>`; b.hidden = false;
-  const r = (el.querySelector('.hb') || el).getBoundingClientRect(), q = b.getBoundingClientRect(), up = r.top - q.height - 14;
-  b.style.left = `${Math.max(8, Math.min(innerWidth - q.width - 8, r.left + r.width / 2 - q.width / 2))}px`; b.style.top = `${up > 60 ? up : r.bottom + 14}px`;
-}
-for (const [on, off] of [['pointerover', 'pointerout'], ['focusin', 'focusout']]) {
-  document.addEventListener(on, e => { const el = e.target.closest?.('#world .seat'); if (el && (on === 'focusin' ? el.matches(':focus-visible') : e.pointerType === 'mouse')) pop(el); });
-  document.addEventListener(off, e => { if (e.target.closest?.('#world .seat')) pop(null); });
-}
-/* one of them blinks now and then */
-const still = matchMedia('(prefers-reduced-motion:reduce)');
-setInterval(() => {
-  if (document.hidden || still.matches || !['floor', 'desk'].includes(mode(S.view))) return;
-  const a = $$('#world .fig:not(.off) .ey'), el = a[Math.floor(Math.random() * a.length)]; if (!el) return;
-  el.classList.add('bl'); setTimeout(() => el.classList.remove('bl'), 150);
-}, 1100);
-
-/* What's over the drawing: the first thing that needs a person, and the line to tell Jarvis something */
-const parts = () => { const { all, st } = look(); return { flh: esc(headline(st, all.length)), flneeds: first(all) }; };
+/* where things stand, in one line */
 const headline = (st, n) => {
-  if (!loaded()) return 'Opening the floor…';
+  if (!loaded()) return 'Starting up…';
   const w = Object.values(st).filter(x => x.s === 'work').length;
   return `${n ? `${plural(n, 'thing')} ${n === 1 ? 'needs' : 'need'} you` : 'Nothing needs you right now'}${w ? `, ${w === 1 ? 'one agent is' : `${w} agents are`} at work` : ''}.`;
 };
-function first(all) {
-  if (!loaded()) return '<p class="mute"><span class="spin"></span> Loading…</p>';
-  const x = all[0], a = x ? by(x.a) || BOSS : by('jarvis'); if (!x) return `${face(a)}<p>${esc(K.jv.nextMove())}</p>`;
-  return `${face(a, 'need')}<p><b>${esc(a.name)}</b> ${esc(x.text)}</p>${x.act ? `<button class="sm" data-act="${esc(x.act)}" data-id="${esc(x.id || '')}" data-v="${esc(x.v || '')}">${esc(x.label)}</button>` : ''}${all.length > 1 ? `<a class="btn sm ghost" href="#needs">All ${all.length}</a>` : ''}`;
-}
-function vFloor() {
-  const p = F.was = parts(), boss = by('jarvis');
-  return `<h1 class="flh" id="flh">${p.flh}</h1><div class="dock"><section class="flfirst" id="flneeds" aria-label="What needs you first">${p.flneeds}</section>
-    <form class="askbox" id="fltell"><label class="sr" for="flin">Tell ${esc(boss.name)} what you want done</label><textarea id="flin" rows="1" placeholder="Tell ${esc(boss.name)} what you want done…">${esc(F.tell || '')}</textarea><button type="submit" class="send" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>`;
-}
-function paint() {
-  menu(); if (S.view !== 'floor' || !$('#flneeds')) return false;
-  const p = parts(); for (const [id, html] of Object.entries(p)) if (html !== F.was[id]) document.getElementById(id).innerHTML = html;
-  F.was = p; return true;
-}
+/* the command center changes in place, also while somebody types on it. True when that was all there was to do */
+const paint = () => { K.os?.paint(S.view); return S.view === 'floor' && !!K.center?.paint(); };
 const draw = () => { memo = null; if (!paint()) K.refresh(); };
 
 /* everything that needs a person, and what the team did: Jarvis's own list */
 function vNeeds() {
   const { all, st } = look();
   return `<h1>${esc(headline(st, all.length))}</h1>${!loaded() ? '<p class="mute"><span class="spin"></span> Loading…</p>' : all.length ? `<ul class="nlist">${all.map(needRow).join('')}</ul>` : `<p class="nnone">${esc(K.jv.nextMove())}</p>`}<section class="flfeed">${feed()}</section>`;
-}
-
-/* the menu has the same people by room, with a light that says how they are. The tape on top says what they did */
-function menu() {
-  const { all, st } = look(), box = $('#navteam'), n = all.length; world({ all, st });
-  const html = ROOMS.map(r => `<p>${esc(r.name)}</p>${teamIn(r).map(a => `<a href="#${a.id}" data-s="${st[a.id].s}">${face(a, st[a.id].s)}<span>${esc(a.name)}</span><small>${esc(a.tag || a.job)}</small><i title="${SAYS[st[a.id].s]}"></i></a>`).join('')}`).join('');
-  if (box && (html !== F.menu || !box.firstChild)) { F.menu = html; box.innerHTML = html; const cur = '#' + at(S.view); for (const x of box.querySelectorAll('a')) if (x.getAttribute('href') === cur) x.setAttribute('aria-current', 'page'); }
-  for (const el of $$('.flcount')) { el.textContent = n || ''; el.hidden = !n; }
-  const tape = $('#fltape'), did = lately().slice(0, 8), run = did.map(x => `<span><b>${esc((by(x.a) || BOSS).name)}</b> ${esc(x.t)} <time>${esc(when(x.at))}</time></span>`).join('');
-  if (tape && run !== F.tape) { F.tape = run; tape.hidden = !run; tape.innerHTML = run && `<div style="--t:${Math.max(24, Math.round(K.sum(did, x => x.t.length + 24) / 5))}s"><div>${run}</div><div aria-hidden="true">${run}</div></div>`; }
 }
 
 /* ---------- what they did ---------- */
@@ -199,19 +124,19 @@ function lately(id) {
   return out.filter(x => Date.now() - x.at < 14 * DAY).sort((x, y) => y.at - x.at);
 }
 const when = t => { const d = K.ymd(new Date(t)); return `${d === today() ? '' : dayWord(d).replace(/^./, c => c.toUpperCase()) + ', '}${new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`; };
-const did = (a, who) => a.map(x => `<li>${who ? face(by(x.a) || BOSS) : ''}<p>${who ? `<b>${esc((by(x.a) || BOSS).name)}</b> ` : ''}${esc(x.t)}</p><time>${esc(when(x.at))}</time></li>`).join('');
+const did = (a, who) => a.map(x => `<li>${who ? mark(x.a) : ''}<p>${who ? `<b>${esc((by(x.a) || BOSS).name)}</b> ` : ''}${esc(x.t)}</p><time>${esc(when(x.at))}</time></li>`).join('');
 function feed() {
   const a = lately().slice(0, 8);
-  return `<div class="spread"><h2>What the team did</h2><a class="small mute" href="#setup">${used()} of ${limit()} AI jobs used today</a></div>${a.length ? `<ul class="did">${did(a, true)}</ul>` : `<p class="mute">${loaded() ? 'Nothing yet. The first jobs start a minute after you open the floor.' : 'Loading…'}</p>`}`;
+  return `<div class="spread"><h2>What the team did</h2><a class="small mute" href="#setup">${used()} of ${limit()} AI jobs used today</a></div>${a.length ? `<ul class="did">${did(a, true)}</ul>` : `<p class="mute">${loaded() ? 'Nothing yet. The first jobs start a minute after you open KBP HQ.' : 'Loading…'}</p>`}`;
 }
 
-/* ---------- work at a desk ---------- */
+/* ---------- work ---------- */
 function log(a, text, n = 0) {
   const d = S.floor[today()] || {}, next = { day: today(), n: (num(d.n) || 0) + n, log: [...(d.log || []), ...(text ? [{ a, t: String(text).slice(0, 220), at: Date.now() }] : [])].slice(-60) };
   S.floor[today()] = { ...next, id: today() };
   return K.put('floor/' + today(), next, false);
 }
-/* One piece of work. The floor shows it while it runs, and what `fn` returns goes in the day's log */
+/* One piece of work. The command center shows it while it runs, and what `fn` returns goes in the day's log */
 async function start(a, text, fn, auto = false) {
   if (F.run[a]) { if (!auto) toast(`${by(a).name} is busy: ${F.run[a].t}`); return false; }
   F.run[a] = { t: text, at: Date.now() }; delete F.err[a]; draw();
@@ -269,7 +194,7 @@ async function tick(now) {
   F.busy = false;
 }
 
-/* ---------- a desk up close ---------- */
+/* ---------- an agent's workspace ---------- */
 const sec = (title, inner, right = '') => `<section class="dksec"><div class="spread"><h2>${title}</h2>${right}</div>${inner}</section>`;
 const askLine = m => m.r === 'me' ? `<div class="msg me"><div class="txt">${esc(m.t)}</div>${/^(always|never|from now on|don'?t|do not|stop|only|keep|make sure|no more)\b/i.test(m.t) && !m.kept ? `<button class="jvlink" data-act="flOrder" data-v="${esc(m.t)}">Make this a standing order</button>` : ''}</div>` : `<div class="msg ai"><div class="txt">${K.jv.fmt(m.t)}</div></div>`;
 const chat = id => { if (!F.chat[id]) { try { const v = JSON.parse(K.lsGet('kbp.desk.' + id) || '[]'); F.chat[id] = Array.isArray(v) ? v.filter(m => m && m.t) : []; } catch { F.chat[id] = []; } } return F.chat[id]; };
@@ -293,7 +218,7 @@ async function askDesk(id, text) {
     let facts = ''; try { facts = a.facts?.() || ''; } catch (e) { console.error(e); }
     const say = await K.askText([{ role: 'user', content: `${brain(id)}
 
-You are talking with ${S.me}. Today is ${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}. Answer in 1 to 6 short sentences, or give them the finished words when they ask you to write something. Say what they need to hear, not what they'd like to hear. You can't press buttons, send anything or change records from this chat: ${a.can || 'the buttons on your desk do that.'}
+You are talking with ${S.me}. Today is ${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}. Answer in 1 to 6 short sentences, or give them the finished words when they ask you to write something. Say what they need to hear, not what they'd like to hear. You can't press buttons, send anything or change records from this chat: ${a.can || 'the buttons in your workspace do that.'}
 What you know right now:
 ${facts || 'Nothing in particular.'}` }, ...c.slice(-10).map(m => ({ role: m.r === 'me' ? 'user' : 'assistant', content: m.t }))]);
     c.push({ r: 'ai', t: String(say || '').trim() || 'I have no answer to that. Try it in other words.' });
@@ -301,35 +226,30 @@ ${facts || 'Nothing in particular.'}` }, ...c.slice(-10).map(m => ({ role: m.r =
   F.asking = ''; saveChat(id); paintChat(id);
 }
 const KINDS = {}; // what a card looks like and what its buttons do, from desks.js
+/* the head of a workspace: who this is, how they are, and their numbers. `K.team.nums` counts them (sections.js) */
+function head(a, s) {
+  return `<header class="aghead" style="--c:${a.c}"><div class="print" id="agprint">${K.team.print(a.id)}</div>
+    <div class="agwho"><h1>${esc(a.name)} <span>${esc(a.job)}</span></h1><p class="agdoes">${esc(a.does)}</p><p class="dks" data-s="${s.s}" aria-live="polite"><i class="lamp" data-s="${s.s}" aria-hidden="true"></i> ${esc(s.t)}</p></div>
+    <dl class="agnum">${K.team.nums(a.id).map(([t, v, more]) => `<div><dt>${esc(t)}</dt><dd>${esc(v)}${more ? ` <small>${esc(more)}</small>` : ''}</dd></div>`).join('')}</dl></header>`;
+}
 function vDesk(id) {
   const a = by(id), s = state(id), w = cards(id), e = F.err[id], done = lately(id).slice(0, 6); let body = '';
-  try { body = loaded() ? a.body?.() || '' : '<p class="mute"><span class="spin"></span> Loading…</p>'; } catch (x) { console.error(x); body = `<p class="note bad">This desk hit an error: ${esc(x?.message || x)}. The others still work.</p>`; }
-  return `  <header class="dkhead" style="--c:${a.c}"><div class="dkbig">${fig(a, s.s)}</div><div class="dkwho"><h1>${esc(a.name)} <span>${esc(a.job)}</span></h1><p class="dkdoes">${esc(a.does)}</p><p class="dks" data-s="${s.s}" aria-live="polite"><i aria-hidden="true"></i> ${esc(s.t)}</p></div></header>
+  try { body = loaded() ? a.body?.() || '' : '<p class="mute"><span class="spin"></span> Loading…</p>'; } catch (x) { console.error(x); body = `<p class="note bad">${esc(a.name)}'s workspace hit an error: ${esc(x?.message || x)}. The others still work.</p>`; }
+  return `${head(a, s)}
   ${e ? `<p class="note bad" role="alert">${esc(e.t)}</p>` : ''}
   <div class="dkcols"><div class="dkmain">${w.length ? sec('Waiting for you', `<div class="cards">${w.map(c => { try { return KINDS[c.kind]?.(c) || ''; } catch (x) { console.error(x); return ''; } }).join('')}</div>`) : ''}${body}${a.talk ? a.talk() : askBox(a)}</div>
   <aside class="dkside">
     <section class="card"><h2>How you want it done</h2><label class="sr" for="fo_${id}">Standing orders for ${esc(a.name)}</label><textarea id="fo_${id}" rows="4" data-fo="${id}" placeholder="${esc('For example: ' + a.eg)}">${esc(form(id).orders ?? orders(id))}</textarea><p class="small mute">${esc(a.name)} reads this before every job.</p></section>
-    <section class="card"><div class="spread"><h2>On ${/^(milo|hunter|blake|eddie|cole)$/.test(id) ? 'his' : 'her'} own</h2>${SWITCH.has(id) ? `<label class="check"><input type="checkbox" id="fa_${id}" data-fa="${id}" ${on(id) ? 'checked' : ''}> ${on(id) ? 'On' : 'Off'}</label>` : ''}</div><p>${esc(typeof a.self === 'function' ? a.self() : a.self)}</p>${a.skill ? `<details class="plain"><summary>What ${esc(a.name)} goes by</summary><div class="small">${K.jv.fmt(a.skill)}</div></details>` : ''}</section>
+    <section class="card"><div class="spread"><h2>On ${/^(milo|hunter|blake|eddie|cole)$/.test(id) ? 'his' : 'her'} own</h2>${SWITCH.has(id) ? `<label class="check">${on(id) ? 'On' : 'Off'} <input type="checkbox" class="sw" role="switch" id="fa_${id}" data-fa="${id}" ${on(id) ? 'checked' : ''} aria-label="${esc(a.name)} works alone"></label>` : ''}</div><p>${esc(typeof a.self === 'function' ? a.self() : a.self)}</p>${a.skill ? `<details class="plain"><summary>What ${esc(a.name)} goes by</summary><div class="small">${K.jv.fmt(a.skill)}</div></details>` : ''}</section>
     ${done.length ? `<section class="card"><h2>Done lately</h2><ul class="did">${did(done)}</ul></section>` : ''}
-    ${a.views.length ? `<section class="card"><h2>Behind this desk</h2><div class="row">${a.views.map(([v, t]) => `<a class="btn sm" href="#${v}">${esc(t)}</a>`).join('')}</div></section>` : ''}</aside></div>`;
+    ${a.views.length ? `<section class="card"><h2>Screens</h2><div class="row">${a.views.map(([v, t]) => `<a class="btn sm" href="#${v}">${esc(t)}</a>`).join('')}</div></section>` : ''}</aside></div>`;
 }
-K.views.floor = vFloor; K.views.needs = vNeeds;
+K.views.floor = () => K.center.view(); K.views.needs = vNeeds;
 for (const a of TEAM) K.views[a.id] = () => vDesk(a.id);
 for (const v of ['floor', 'needs', ...TEAM.map(a => a.id)]) if (!K.VIEWS.includes(v)) K.VIEWS.push(v);
 
-/* The floor fills the window. A desk opens next to it when there's room for both, and the drawing moves to that room.
-   The screens behind a desk get the whole page */
-const back = (was, y) => { if (was === 'floor' && S.view !== 'floor') F.y = y; return S.view === 'floor' ? F.y : 0; }; // how far down the floor was
-const mode = v => v === 'floor' ? 'floor' : v === 'needs' || by(v) ? 'desk' : 'page', place = v => by(v)?.room || 'jarvis';
-/* where you are, and the way back */
-function crumb(v) {
-  if (v === 'floor') return '';
-  const desk = mode(v) === 'desk', id = HOME[v] && (F.from && (by(F.from)?.views || []).some(x => x[0] === v) ? F.from : HOME[v]), a = id && by(id), here = by(v)?.room ? roomOf(by(v)).name : by(v)?.name || { needs: 'Needs you', setup: 'Setup' }[v];
-  return `<div class="flbar"><nav class="crumb" aria-label="Where you are"><a href="#floor">The floor</a>${a || here ? `<span aria-hidden="true">/</span>${a ? `<a href="#${id}">${esc(a.name)}'s ${a.room ? 'desk' : 'office'}</a>` : `<span>${esc(here)}</span>`}` : ''}</nav>${desk ? '<a class="flx" href="#floor" aria-label="Close and go back to the floor" title="Back to the floor"><svg aria-hidden="true"><use href="#i-close"/></svg></a>' : ''}</div>`;
-}
-/* which name in the menu is lit */
-const at = v => K.views[v] && by(v) ? v : HOME[v] ? (F.from && (by(F.from)?.views || []).some(x => x[0] === v) ? F.from : HOME[v]) : v;
-K.after.push(v => { if (by(v)?.room) F.from = v; else if (mode(v) !== 'page') F.from = ''; const c = $('#dkchat'); if (c) c.scrollTop = c.scrollHeight; });
+const stays = v => v === 'floor' || v === 'agents'; // the two you go back to all the time open where you left them
+K.after.push(() => { const c = $('#dkchat'); if (c) c.scrollTop = c.scrollHeight; });
 
 /* ---------- buttons and fields ---------- */
 Object.assign(K.acts, {
@@ -345,7 +265,7 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'dkask') { e.preventDefault(); askDesk(e.target.dataset.id, $('#dkin')?.value); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && /^(flin|dkin)$/.test(e.target.id || '')) { e.preventDefault(); e.target.form.requestSubmit(); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !S.open && $('#modalwrap').hidden && mode(S.view) === 'desk' && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) location.hash = '#floor'; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !S.open && $('#modalwrap').hidden && !K.os.busy() && by(S.view)?.room && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) location.hash = '#agents'; });
 document.addEventListener('input', e => {
   const el = e.target, d = el.dataset || {};
   if (el.id === 'flin') F.tell = el.value;
@@ -361,8 +281,7 @@ K.change.push(el => {
   if (d.ff) { if (d.draw) K.refresh(); return true; }
   return false;
 });
-K.setup.unshift(() => `<div class="card"><h3>The team</h3><label>AI jobs they may start by themselves in a day<input id="sf_teamJobs" data-sf="teamJobs" type="number" min="0" max="40" value="${esc(limit())}"></label><p class="small mute">Each one uses your own Claude plan, the same as asking a question. 0 means they only work when you press a button. ${used()} used today. Switch one agent off at their desk.</p></div>`);
-K.hotMods.floor = { save: () => ({ form: F.form, edit: F.edit, from: F.from, tell: F.tell || '', out: F.out }), load: d => { for (const k of ['form', 'edit', 'from', 'tell', 'out']) if (d[k]) F[k] = d[k]; } };
+K.hotMods.floor = { save: () => ({ form: F.form, edit: F.edit, tell: F.tell || '', out: F.out }), load: d => { for (const k of ['form', 'edit', 'tell', 'out']) if (d[k]) F[k] = d[k]; } };
 
 /* for Jarvis: the team in a few lines, and the one tool he runs it with (jarvis.js). `label` is the note under his answer */
 const forJarvis = (all = needs()) => TEAM.map(a => { const s = state(a.id, all); return `${a.name} (${a.id}, ${a.job.toLowerCase()}): ${s.s === 'need' ? 'needs the user' : s.s === 'work' ? 'working' : s.s}. ${s.t}${orders(a.id) ? ` Standing orders: ${orders(a.id).replace(/\s+/g, ' ').slice(0, 160)}` : ''}`; }).join('\n');
@@ -376,14 +295,14 @@ function tell(what, id, text) {
     return { out: { ok: true, standing_orders: next }, label: `${a.name} will do it that way: ${text.slice(0, 120)}`, saved: true };
   }
   if (id === 'blake' && what === 'off') { K.acts.maOff(); return { out: { ok: true, note: 'No cold email goes out by itself now.' }, label: 'Blake stopped sending the email', saved: true }; }
-  if ((what === 'on' || what === 'off') && !SWITCH.has(id)) return { out: { error: id === 'blake' ? 'The user turns the sending on with the button at Blake\'s desk, because it sends a test first.' : `${a.name} starts nothing alone, so there is nothing to switch ${what}.` } };
+  if ((what === 'on' || what === 'off') && !SWITCH.has(id)) return { out: { error: id === 'blake' ? 'The user turns the sending on with the button in Blake\'s workspace, because it sends a test first.' : `${a.name} starts nothing alone, so there is nothing to switch ${what}.` } };
   if (what === 'on' || what === 'off') { keep(id, { on: what === 'on' }); return { out: { ok: true }, label: what === 'on' ? `${a.name} is back at work` : `${a.name} won't start anything alone now`, saved: true }; }
   if (F.run[id]) return { out: { error: `${a.name} is busy: ${F.run[id].t}` } };
-  const go = K.desks?.begin(id, text); if (!go || go.err) return { out: { error: go?.err || `${a.name} has no job you can start. The user can open their desk.` } };
+  const go = K.desks?.begin(id, text); if (!go || go.err) return { out: { error: go?.err || `${a.name} has no job you can start. The user can open their workspace.` } };
   Promise.resolve(go.run()).catch(e => console.error(e));
-  return { out: { ok: true, started: go.t, note: 'It runs at their desk. The result shows up there and on the floor.' }, label: `${a.name}: ${go.t}` };
+  return { out: { ok: true, started: go.t, note: 'It runs in their workspace. The result shows up there and in the command center.' }, label: `${a.name}: ${go.t}` };
 }
 setInterval(() => tick().catch(e => console.error(e)), 15e3);
-setInterval(paint, 30e3); // clocks, "today" and what became due
-K.floor = { tell, askBox, paintChat, TEAM, ROOMS, F, AUTO, KINDS, by, on, orders, doc, keep, form, cards, addCard, shut, val, log, start, state, states, needs, brain, sec, face, fig, lately, dayWord, paint, menu, crumb, at, mode, place, back, tick, draw, limit, used, askDesk, forJarvis, loaded };
+setInterval(() => { memo = null; paint(); }, 30e3); // clocks, "today" and what became due
+K.floor = { tell, askBox, paintChat, TEAM, ROOMS, HOME, SWITCH, F, AUTO, KINDS, by, on, runs, orders, doc, keep, form, cards, addCard, shut, val, log, start, state, states, look, headline, needs, needRow, needBtn, mark, brain, sec, lately, did, when, dayWord, paint, stays, tick, next, draw, limit, used, askDesk, forJarvis, loaded };
 });

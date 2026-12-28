@@ -151,19 +151,19 @@ function adsCard() {
   return `<section class="card dbo9"><div class="spread"><h3 style="margin:0">Client ads</h3>${a.some(c => c.ad) ? `<button class="sm" data-act="adAll" ${Object.values(S.adsui || {}).some(u => u.busy) ? 'disabled' : ''}>Check them all</button>` : ''}</div>${a.map(row).join('')}</section>`;
 }
 function vDashboard() {
-  if (K.cap.db && !(S.loaded.clients && S.loaded.events && S.loaded.leads)) return '<h1>Dashboard</h1><div class="empty" style="margin-top:16px"><h3><span class="spin"></span> Loading your numbers…</h3></div>';
+  if (K.cap.db && !(S.loaded.clients && S.loaded.events && S.loaded.leads)) return '<h1>Your numbers</h1><div class="empty" style="margin-top:16px"><h3><span class="spin"></span> Loading your numbers…</h3></div>';
   const n = numbers(), pct = Math.min(100, n.goal ? n.mrr / n.goal * 100 : 0), next = n.trials[0];
   const coming = K.sum(n.trials, t => num(t.c.price) || 0), ev = mrrEvents(), rate = n.week.calls ? Math.round(n.week.answered / n.week.calls * 100) : 0;
   const fun = [['DMs sent', n.fbMsgs], ['Texts sent', n.texts], ['Calls made', n.week.calls], ['Calls answered', n.week.answered], ...(n.sent ? [['Emails sent', n.sent]] : []), ['Meetings booked', n.met], ...(n.page.length ? [['Booked on your page', n.page.length]] : []), ['Trials started', n.started], ['Started paying', n.paid]], fmax = Math.max(1, ...fun.map(f => f[1]));
   const need = [...V.alerts().filter(a => a.tone !== 'info' || a.act !== 'openClient'), ...V.myTasks().filter(t => t.due <= today()).slice(0, 4).map(t => ({ tone: t.due < today() ? 'bad' : 'info', text: `${t.text}${t.time ? `, ${V.clock12(t.time)}` : ''}${t.due < today() ? ' (overdue)' : ''}`, act: 'jvGo', v: 'jarvis', label: 'Open' }))];
   const up = updates(), pipe = K.GROUPS.map(g => ({ l: g.label, n: K.leads().filter(l => g.st.includes(l.status || 'Not called')).length, hot: g.key === 'won' })), pmax = Math.max(1, ...pipe.map(p => p.n));
   const bars = (rows, max) => `<div class="hbars">${rows.map(r => `<div><span>${esc(r[0])}</span><span class="trk"><i style="width:${(r[1] / max * 100).toFixed(1)}%"${r[1] ? '' : ' hidden'}></i></span><b>${r[1].toLocaleString('en-US')}</b></div>`).join('')}</div>`;
-  return `<h1 class="dbh1">Dashboard</h1>
+  return `<h1 class="dbh1">Your numbers</h1>
   <section class="dbtop">
     <div class="card dbmrr"><p class="tlab">MRR, monthly recurring revenue</p><p class="dbbig">${esc(money(n.mrr))}</p>
       <p class="dbgain">${n.gain > 0 ? `<b class="pos">+${esc(money(n.gain))}</b> in the last 7 days` : n.gain < 0 ? `<b class="neg">−${esc(money(-n.gain))}</b> in the last 7 days` : 'No change in the last 7 days'}</p>
       <div class="meter" role="img" aria-label="${Math.round(pct)}% of the goal"><i style="width:${pct.toFixed(1)}%"></i></div>
-      <p class="mute small" style="margin-bottom:0">${n.need ? `${Math.round(pct)}% of ${esc(money(n.goal))}. ${esc(plural(n.need, 'more client'))} to go.` : `Goal of ${esc(money(n.goal))} reached. Raise it in <a href="#setup">Setup</a>.`}</p></div>
+      <p class="mute small" style="margin-bottom:0">${n.need ? `${Math.round(pct)}% of ${esc(money(n.goal))}. ${esc(plural(n.need, 'more client'))} to go.` : `Goal of ${esc(money(n.goal))} reached. Raise it in <a href="#setup">Settings</a>.`}</p></div>
     <div class="dbtiles">
       ${tile('ARR, a year at this rate', money(n.arr), n.arr ? '12 × MRR' : 'Starts with your first paying client', '#revenue')}
       ${tile('Clients this week', n.fresh.length, n.fresh.length ? names(n.fresh.map(c => c.name)) : 'None in the last 7 days', '#clients')}
