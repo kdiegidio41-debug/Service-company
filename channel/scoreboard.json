@@ -20,7 +20,9 @@
     "008-roof": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 48.2, "voice": "voice 3", "sound": true, "next": "plain"},
     "016-icerink": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 48.6, "voice": "voice 3", "sound": true, "next": "plain"},
     "011-deck": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 35.5, "voice": "voice 2 (new)", "sound": true, "next": false},
-    "020-elevator": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 36.3, "voice": "voice 2 (new)", "sound": true, "next": false}
+    "020-elevator": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 36.3, "voice": "voice 2 (new)", "sound": true, "next": false},
+    "031-frozenpipes": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 37.0, "voice": "voice 2 (new)", "sound": true, "next": false},
+    "032-basementcity": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 35.9, "voice": "voice 2 (new)", "sound": true, "next": false}
   },
   "posts": [
     {"id": "001-pool", "on": "instagram", "posted": "2026-12-22 13:41", "checks": [

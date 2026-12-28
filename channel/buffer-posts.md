@@ -13,7 +13,8 @@ the reasons are in `README.md` under "When and how often to post".
 
 **Owner's standing permission (Dec 21, 2026):** post every day without asking. The daily run queues, swaps and fixes posts on its own and only reports back.
 
-Every video uses voice 3 (set in `tools/voice.py`), a script that holds the answer back, and sound effects (`videos/<id>/sounds.json`). The files below are the current ones.
+New videos use voice 2 (`"voice": "vox:vx-youtube-man"` in their script.json); the ones built before Dec 27 have the old voice 3 and stay that way, because the best post so far has it too. Every video has a script that holds the answer back and
+sound effects (`videos/<id>/sounds.json`). The files below are the current ones.
 
 | Video | Date | Slot | TikTok post | Instagram post | Version (hosted file) |
 | --- | --- | --- | --- | --- | --- |
@@ -26,37 +27,47 @@ Every video uses voice 3 (set in `tools/voice.py`), a script that holds the answ
 | 003-basement (home) | 2026-12-25 (sent) | 2 | 6b29acf80c4260396de01b3c | 6b29ad4914f5e292b14e71be | ff70309e |
 | 005-foundation (home) | 2026-12-26 (sent) | 1 | 6b2c8c102880381f192e2a6d | 6b2c8c1103970872cc97c5bb | d6e889bb |
 | 029-airplanetoilet | 2026-12-26 (sent) | 2 | 6b2df2229150bd720a1a3beb | 6b2df2229150bd720a1a3bff | cdfb501e |
-| 030-antcolony | 2026-12-27 | 1 | 6b2df2231190b2fe8471a9c5 (sent) | 6b2df2246a8dfd2bf7a0c284 | TikTok 6322ecbd (with the follow card), Instagram 8e8181c7 (without) |
-| 007-pond (home) | 2026-12-27 | 2 | 6b29ad00cc5be11480f77a09 | 6b29ad4e14f5e292b14e773a | d01cf5da (new script, 37 s) |
+| 030-antcolony | 2026-12-27 (sent) | 1 | 6b2df2231190b2fe8471a9c5 | 6b2df2246a8dfd2bf7a0c284 | TikTok 6322ecbd (with the follow card), Instagram 8e8181c7 (without) |
+| 007-pond (home) | 2026-12-27 (sent) | 2 | 6b29ad00cc5be11480f77a09 | 6b29ad4e14f5e292b14e773a | d01cf5da (new script, 37 s) |
 | 002-septic (home) | 2026-12-28 | 1 | 6b2efa589150bd720a71227d | 6b2efa582b0a87107403bf22 | 1418f01f (new script, 41 s) |
-| 025-bridge | 2026-12-28 | 2 | 6b29acfe14f5e292b14e5097 | 6b29ad4da5fa4d02e3a8ce57 | a70f3c4c |
+| 032-basementcity | 2026-12-28 | 2 | 6b29acfe14f5e292b14e5097 | 6b29ad4da5fa4d02e3a8ce57 | 2ea37d14 |
 | 028-titanic | 2026-12-29 | 1 | 6b2c8c30a67e7d5caa68e0dc | 6b2c8c3019ced2050a8aa368 | d67881eb |
 | 006-toilet (home) | 2026-12-29 | 2 | 6b2f49b86a8dfd2bf711cbc4 | 6b2f49b9b240e18b87caeb85 | fdccbec0 |
 | 008-roof (home) | 2026-12-30 | 1 | 6b3180b0099bea9d03359353 | 6b3180b17b4f623d929d7041 | df59d366 |
 | 024-balldrop | 2026-12-30 | 2 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | 9334c681 |
 | 023-fireworks | 2026-12-31 | 1 | 6b29ad29cb590a9c24eb2f63 | 6b29ad51d0a54c3fadb3dc71 | a331a0d4 |
 | 016-icerink (home) | 2026-12-31 | 2 | 6b3180b2ff2c8162da8e657f | 6b3180b27b4f623d929d7042 | 7ae92f1e |
+| 011-deck (home) | 2027-01-01 | 1 | 6b318d15ff2c8162da9369a2 | 6b31c8bc463a1e3678ab92c6 | ad025a02 (voice 2) |
+| 020-elevator | 2027-01-01 | 2 | 6b31c8eeff2c8162daa96246 | 6b31c8efcd21efd262d9fe84 | 8cd63007 (voice 2) |
+
+Waiting for a free place (10 per channel). Already uploaded to Buffer, so only `create_post` is left:
+
+| Video | Date | Slot | Buffer asset | Version (hosted file) |
+| --- | --- | --- | --- | --- |
+| 031-frozenpipes (home) | 2027-01-02 | 1 | 6b31cbc0141a24e05fe4602f | 7ee1a9e0 (voice 2) |
+| 025-bridge | 2027-01-03 | 1 | 6b3188923f34ab122830210d | a70f3c4c; its caption still says "Next: the hole that sank the Titanic", change that |
 
 ## The plan for the coming days
 
 One home build and one other video a day; the home build changes slots every day. A home build may only go out after the one that promises it. Every other video names the one in the next slot in its caption, so
-**swapping two slots means changing the caption of the video before each of them:** ant nest → pond → septic → bridge → Titanic → toilet → roof, ball drop → fireworks → ice rink → deck → elevator. Since Dec 27 nothing has a "Follow for" card any more.
+**swapping two slots means changing the caption of the video before each of them:** ant nest → pond → septic → underground city → Titanic → toilet → roof, ball drop → fireworks → ice rink → deck → elevator → frozen pipes → igloo → bridge. Since Dec 27 nothing has a "Follow for" card any more.
 
 | Date | Slot 1 (4 PM / 6 PM) | Slot 2 (7 PM / 9 PM) | Still to do |
 | --- | --- | --- | --- |
 | Fri Dec 25 | fire sprinklers | **basement** | |
 | Sat Dec 26 | **foundation** | plane toilet | |
 | Sun Dec 27 | ant nest | **pond** | |
-| Mon Dec 28 | **septic** | bridge | |
+| Mon Dec 28 | **septic** | underground city (032), the follow-up to the ant nest; it took the bridge's place on Dec 27 | |
 | Tue Dec 29 | Titanic (daylight opening since Dec 25) | **toilet** (006), 47 s: the first shorter home build | |
 | Wed Dec 30 | **roof and ice dams** (008), 48 s | ball drop (sunset opening) |  |
 | Thu Dec 31 | fireworks (opens on the cut-open shell) | **ice rink** (016), 49 s |  |
-| Fri Jan 1 | **deck** (011), promised as "why decks fall off houses" | elevator (020) | deck: voice and scene (script and `videos/011-deck/plan.md` are ready). Elevator: a new first frame |
-| Sat Jan 2 on | next home build in `topics.md` | igloo (027), gas pump (026), then the second list | igloo and gas pump: a new first frame each |
+| Fri Jan 1 | **deck** (011) | elevator (020) | |
+| Sat Jan 2 | **frozen pipes** (031), 37 s | igloo (027) | frozen pipes: create the posts. Igloo: new script and voice are done, pictures and sounds need a check, then render |
+| Sun Jan 3 | bridge (025) | next home build in `topics.md` | bridge: create the posts, new "Next:" |
+| Mon Jan 4 on | the next ones in `topics.md` | | the gas pump (026) needs a new first frame |
 
-The ball drop goes out the evening before New Year's Eve so it has a day to spread; the fireworks video says "at midnight", so it stays on Dec 31. The elevator, the igloo and the gas pump
-are finished (hosted files 38be2689, 85706c21, 63a298a8), but they open dark or without anything going wrong, the way the videos that lost over half of their viewers did. So they wait until
-their first frame is better.
+The ball drop goes out the evening before New Year's Eve so it has a day to spread; the fireworks video says "at midnight", so it stays on Dec 31. The gas pump is finished (hosted file 63a298a8), but it
+opens without anything going wrong, so it waits until its first frame is better.
 
 **When numbers arrive:** Buffer refreshes them once a day, around 2:30 to 3:40 PM ET for TikTok and 4:45 to 5 PM ET for Instagram. A post that went out after
 that shows zeros or nothing until the next day. Those zeros aren't results: check that `metricsUpdatedAt` is later than `sentAt` first.

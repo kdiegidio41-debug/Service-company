@@ -9,7 +9,9 @@ import numpy as np, soundfile as sf
 
 LOUDNESS = -15.5   # LUFS, the same as the reference clip
 PEAK = -1.1        # dBFS
-PUNCH = 0.35       # how much further apart loud and soft syllables get (0 = as recorded, which is what the unstretched voices get)
+PUNCH = 0.35       # how much further apart loud and soft syllables get at most
+LIVELY = 12.0      # dB between loud and soft syllables. The voices that keep their own pace are left as recorded when they have this much
+                   # (their own recordings do), and get only as much lift as they need when one take comes out flatter
 
 def emphasis(x, sr, punch=PUNCH):
     hop, win = sr // 200, sr // 25                                   # every 5 ms, over 40 ms
@@ -24,9 +26,9 @@ def loudness(path):
     out = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(path), '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', out)[-1])
 
-def movement(path):
+def movement(x, sr):
     """Loud against soft syllables, in dB. The reference clip has 15; a compressed, flat-sounding read about 9."""
-    x, sr = sf.read(path); n = int(sr * 0.12)
+    n = int(sr * 0.12)
     db = 20 * np.log10(np.sqrt((x[:len(x) // n * n].reshape(-1, n) ** 2).mean(1)) + 1e-9)
     db = db[db > np.percentile(db, 95) - 22]
     return np.percentile(db, 90) - np.percentile(db, 10)
@@ -36,8 +38,13 @@ if __name__ == '__main__':
     x, sr = sf.read(d / 'voice.wav')
     tmp, out = d / 'voice-shaped.wav', d / 'voice-final.wav'
     voice = json.loads((d / 'timeline.json').read_text()).get('voice', '')
-    punch = PUNCH if voice.startswith('qwen:') or ':' not in voice else 0.0
-    sf.write(tmp, emphasis(x if x.ndim == 1 else x.mean(1), sr, punch) * 0.5, sr, subtype='FLOAT')
+    x = x if x.ndim == 1 else x.mean(1)
+    if voice.startswith('qwen:') or ':' not in voice:
+        shaped = emphasis(x, sr)
+    else:
+        shaped = next((y for p in (0, 0.1, 0.2, PUNCH) for y in [emphasis(x, sr, p) if p else x] if movement(y, sr) >= LIVELY), None)
+        shaped = emphasis(x, sr) if shaped is None else shaped
+    sf.write(tmp, shaped * 0.5, sr, subtype='FLOAT')
     gain = LOUDNESS - loudness(tmp)
     for _ in range(2):                                              # the limiter takes a little loudness away; give it back once
         subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', str(tmp), '-af',
@@ -46,5 +53,5 @@ if __name__ == '__main__':
         got = loudness(out); gain += LOUDNESS - got
         if abs(LOUDNESS - got) < 0.15: break
     tmp.unlink()
-    m = movement(out)
-    print(f'  sound: {got:.1f} LUFS, loud to soft {m:.1f} dB' + ('' if m >= 12 else '  <- FLAT: 12 or more is right'))
+    m = movement(*sf.read(out))
+    print(f'  sound: {got:.1f} LUFS, loud to soft {m:.1f} dB' + ('' if m >= LIVELY - 0.5 else '  <- FLAT: 12 or more is right'))

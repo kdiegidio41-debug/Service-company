@@ -48,7 +48,7 @@ sign the system is failing. Soften or cut what two sources don't agree on. A wro
 
 Copy `videos/003-basement/script.json` for a home build and `videos/030-antcolony/script.json` for the rest, and follow the format:
 
-- **Home build: a length test is running.** 54 to 58 seconds (basement, foundation), about 47 (toilet, roof, ice rink, deck: 180 to 195 words) and under 40 (pond, septic tank: about 150 words). Compare the seconds and the share watched
+- **Home build: a length test is running.** 54 to 58 seconds (basement, foundation), about 47 (toilet, roof, ice rink: 180 to 195 words) and under 40 (pond, septic tank, deck, frozen pipes: about 150 words). Compare the seconds and the share watched
   on Jan 6 and keep the best. On TikTok people watch 12 to 23 seconds, however long the video is. **Anything else: 105 to 150 words, 30 to 40 seconds.** Length hasn't decided anything so far: people watched the 54-second chimney for 25
   seconds and the 35-second claw machine for 5. Leave `voice`, `speed` and `gap` out: the channel's voice is set once, at the top of `tools/voice.py`.
 - **`hook`: the headline on screen for the first 3 seconds, on two lines at most** (about 16 characters fit on a line). One `*word*` turns yellow. It asks something people have really wondered about, or claims something they won't believe (26 to 34% skipped), not something nobody ever asked ("Why your house doesn't sink", 40%). It's what a muted viewer decides on: "Why fireplace smoke
@@ -81,11 +81,12 @@ Copy `videos/003-basement/script.json` for a home build and `videos/030-antcolon
 
 Then run `python3 channel/tools/voice.py <id>`. It writes the narration and the timeline, then `tools/align.py` pins every
 word to where a speech-to-text model hears it, so captions and pictures land on the voice. It names words that may sound blurred; add a clearer
-pronunciation to `SAY` in `voice.py` if one really is wrong. Never run it while a render is going. It prints the words a minute: 215 to 250 is right.
+pronunciation to `SAY` in `voice.py` if one really is wrong. A recording takes 3 to 6 minutes and up to 12 GB of memory, so never run it during a full render. It prints the words a minute: 215 to 250 is right.
+It also reads again by itself when the voice comes out higher or lower than its own recording. **Before recording, do the sum on every number that stands next to another one** (the igloo script had 40 below plus 60 degrees melting ice).
 
 ## 3. Build the scene (`channel/videos/<id>/scene.js`)
 
-Start from `videos/003-basement/scene.js` (home build, one cutaway that grows) or `videos/024-balldrop/scene.js` (several sets). `build(ctx)` creates every object once and returns
+Start from `videos/003-basement/scene.js` (home build, one cutaway that grows), `videos/024-balldrop/scene.js` (several sets) or `videos/032-basementcity/scene.js` (rooms and tunnels under the ground, cut out with `engine/carve.js`). `build(ctx)` creates every object once and returns
 `t => {...}`, which must be a **pure function of time** (frames render out of order).
 
 - `const K = makeKit(ctx), W = K.word;` gives shapes (`box, rbox, cyl, ball, lathe, rect, flat, tube, rod`), `glow`, `tag`, `cross`,

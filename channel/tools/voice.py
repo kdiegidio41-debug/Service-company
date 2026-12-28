@@ -11,7 +11,7 @@ import numpy as np
 import soundfile as sf
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VOICE = "qwen:aiden"             # the natural voice since Dec 24, 2026 (tools/natural.py lists the others; a script can set its own "voice").
+VOICE = "vox:vx-youtube-man"     # "voice 2", for everything recorded since Dec 27, 2026 (tools/natural.py lists the others; a script can set its own "voice").
 SPEED = 1.22                     # where the first read starts; the pace below decides the final speed
 SYLLABLES = 5.0                  # a second, pauses included (about 235 words a minute): lively but easy to follow
 GAP = 0.12                       # the basic pause between lines, in seconds; rhythm() varies it

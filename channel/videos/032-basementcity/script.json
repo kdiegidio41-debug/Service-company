@@ -1,0 +1,24 @@
+{
+  "title": "The city behind a basement wall",
+  "voice": "vox:vx-youtube-man",
+  "tail": 0.25,
+  "minTotal": 20,
+  "cover": 0.4,
+  "hook": "He found a *CITY* behind his wall",
+  "coldOpen": 0,
+  "hookUntil": 3.0,
+  "caption": "He was only looking for his chickens 🐔 This really happened in Turkey in 1963. How many chickens can you spot down there? Next: the hole that sank the Titanic. #howitsbuilt #underground #truestory #history #learnontiktok",
+  "captionIG": "He was only looking for his chickens 🐔 This really happened in Turkey in 1963. How many chickens can you spot down there? Next: the hole that sank the Titanic. #howitsbuilt #underground #truestory #history #didyouknow",
+  "lines": [
+    { "beat": "hook", "text": "This guy found a whole city behind his basement wall." },
+    { "beat": "chickens", "text": "It started because his *chickens* kept disappearing." },
+    { "beat": "crack", "text": "They'd walk into this little crack in the wall, and never come back out." },
+    { "beat": "smash", "text": "So he grabs a hammer, and knocks the wall down, and there's a *tunnel*." },
+    { "beat": "rooms", "text": "He follows it down, past a kitchen, a stable, a church, even a school." },
+    { "beat": "deep", "text": "And it keeps going. It's so deep, the Statue of Liberty could stand in there, with only her *torch* sticking out." },
+    { "beat": "why", "text": "There's room for twenty thousand people. But why would anybody live down *here*?" },
+    { "beat": "army", "text": "To hide. Whenever an army showed up, the whole town ran downstairs," },
+    { "beat": "doors", "text": "and rolled these half ton stones across the tunnels. You can only move them from the *inside*." },
+    { "beat": "end", "text": "And they've found six hundred more ways in, under other people's *houses*. So before you fix that crack in your basement, remember," }
+  ]
+}

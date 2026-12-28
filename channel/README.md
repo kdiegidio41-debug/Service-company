@@ -33,7 +33,7 @@ That runs these steps; each can also run on its own:
 if they're clean, then does steps 2 to 4 and makes a picture sheet, `out/<id>/sheet.jpg`, and pairs of every sudden change, `out/<id>/pops.jpg`. Two minutes for a short video, four for a home build.
 
 `out/`, `.cache/` and `node_modules/` are not committed. `bash setup.sh` reinstalls them on a fresh
-machine (the narration voice, about 11 GB, downloads from Hugging Face).
+machine (the narration voice, about 12 GB, downloads from Hugging Face).
 
 ## Folder layout
 
@@ -41,6 +41,7 @@ machine (the narration voice, about 11 GB, downloads from Hugging Face).
 | --- | --- |
 | `engine/engine.js` | The renderer: camera moves, captions, materials, the backyard world, the duck |
 | `engine/kit.js` | Quick building blocks for scenes: shapes, tags, glows, sparks, smoke, fire, crowds of ducks, word timing |
+| `engine/carve.js` | Rooms, tunnels and shafts cut out of a block of ground as one clean shape (see `videos/032-basementcity/scene.js`) |
 | `engine/stage.html` | The page the renderer loads; it pulls in a video's scene |
 | `videos/<id>/script.json` | Headline, captions, settings and the narration, split into beats. `*word*` turns a caption word yellow |
 | `videos/<id>/scene.js` | That video's animation, keyed to the words |
@@ -53,13 +54,17 @@ machine (the narration voice, about 11 GB, downloads from Hugging Face).
 
 ## Narration voice
 
-**The voice is Aiden (`qwen:aiden`)**, set once at the top of `tools/voice.py`. In the logs it's called "voice 3". It comes from Qwen3-TTS, an open
-model under the Apache 2.0 license, which allows commercial use. It runs locally, so narration costs nothing.
+**The voice is "The YouTuber" (`vox:vx-youtube-man`)**, set once at the top of `tools/voice.py`, for everything recorded since Dec 27, 2026. In the logs it's "voice 2", its number on the owner's page
+"Pick your voice" with fifteen voices ([how they were made](voice-samples/fifteen/how-made.md)). When the owner names another number, `PICKS` in `tools/natural.py` turns it into the name to put in `voice.py`.
+It comes from VoxCPM2, an open model that runs locally, so narration costs nothing. The voice was made up from a written description, it's nobody's real voice. Videos built before Dec 27 have Aiden (`qwen:aiden`, "voice 3") and keep it.
+
+**Why we changed.** The owner didn't like Aiden, and the reason was how we used it: told to act hyped, its breaths cut short, then played up to 30% faster. The voices on the page keep their own pace and their own pauses; only gaps over
+0.36 seconds get shorter. Don't blame the voice for low views, though: the best post so far (the ant nest, 2,278 views on Instagram in three hours) has the old one.
 
 How we got here: the owner wanted a read with rhythm, and sent a clip from another channel. We measured that clip's delivery and matched it; we did not copy its
 narrator's voice, which belongs to someone else. From Dec 23, 2026 we used Kokoro (`am_michael/am_fenrir`, "voice 1"). On Dec 24 the owner said it still
-didn't sound like the channels people watch, heard five samples, and then handed over the decision. Aiden won on the numbers below: its pitch moves as much as the
-clip's does, where voice 1 moved about 15% less.
+didn't sound like the channels people watch, heard five samples, and then handed over the decision. Aiden won on the numbers below (its pitch moves as much as the
+clip's does, where voice 1 moved about 15% less) and still wasn't liked, so numbers alone don't pick a voice.
 
 These numbers are for voice 1, and the targets still hold for any voice:
 
@@ -74,8 +79,7 @@ These numbers are for voice 1, and the targets still hold for any voice:
 Three things make the rhythm:
 
 1. **The writing.** Half of the clip's rhythm is one running chain of "but" and "so" instead of separate statements. The skill has the rule.
-2. **The read.** Aiden reads the whole script in one take, so each line runs into the next. `voice.py` then sets the overall speed so every video runs
-   at 215 to 250 words a minute.
+2. **The read.** The voice reads the whole script in one take, so each line runs into the next. It sets its own pace, which lands at about 230 to 245 words a minute. If it's slower than 215, cut words, don't speed it up.
 3. **The sound.** Never put a compressor or `loudnorm` on the voice: ours squeezed loud and soft syllables from 12 dB apart to 9, which
    sounds flat. (That 9 is the new voice through the old step.) `tools/master.py` spreads them a little instead, and says FLAT under 12.
 
@@ -85,17 +89,23 @@ Three things make the rhythm:
 
 ### How the natural voice works
 
-Install it once per machine with `bash setup.sh natural` (about 11 GB, a few minutes).
-`tools/natural.py` reads the whole script in one take, checks with the speech-to-text model that every word is there (and reads it again if not),
-cuts it into lines, shortens the breaths and speeds it up to the usual pace. A 30-second script takes about a minute and a half to record; the first one after a
-restart takes about five, because the model has to load.
+`bash setup.sh` installs the channel's voice (about 12 GB). The others: `bash setup.sh natural` for `qwen:` and `calm:` (11 GB), `bash setup.sh phonon` and `bash setup.sh supertonic` (small).
+`tools/natural.py` reads the whole script in one take and checks it twice before cutting it into lines:
+
+- **Is every word there?** A speech-to-text model listens. Under 95%, or with words that aren't in the script, it reads again with the next seed.
+- **Is it still the same person?** This voice is made new for every video from its recording in `voice-samples/fifteen/originals/`, and it sometimes lands higher or lower (the elevator's first take: 1.9 semitones, which sounds
+  like somebody else). A take more than 1.3 semitones off is read again. **Never delete that recording**: without it the voice is gone.
+
+One take needs three to six minutes and up to 12 GB of memory, so never record while a video renders with three workers.
+
+The first round of samples, from Dec 24:
 
 | Sample | Setting | Pitch range, semitones | Pitch movement a second |
 | --- | --- | --- | --- |
 | The owner's clip | | 14.5 | 38.4 |
 | 1, in use until Dec 24 | `am_michael/am_fenrir` | 13.8 | 32.8 |
 | 2, Ryan | `qwen:ryan` | 17.3 | 43.3 |
-| **3, Aiden, in use** | `qwen:aiden` | 14.3 | 38.6 |
+| 3, Aiden, in use until Dec 27 | `qwen:aiden` | 14.3 | 38.6 |
 | 4, "Bright" | made from a description | 13.5 | 34.8 |
 | 5, "Deep" | made from a description | 11.5 | 34.0 |
 

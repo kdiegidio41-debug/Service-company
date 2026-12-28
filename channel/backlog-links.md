@@ -207,3 +207,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Caption: `Ice doesn't burst your pipes. The water trapped behind it does 🥶 Who else was told the drip keeps it from freezing? Next: why an igloo doesn't melt from the inside. #howitsbuilt #frozenpipes #homeowner #winter #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `Ice doesn't burst your pipes. The water trapped behind it does 🥶 Who else was told the drip keeps it from freezing? Next: why an igloo doesn't melt from the inside. #howitsbuilt #frozenpipes #homeowner #winter #diy`
+
+## 032-basementcity: The city behind a basement wall
+
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/2ea37d14-3059-4510-acb8-63c4db9b5982.mp4
+- Caption: `He was only looking for his chickens 🐔 This really happened in Turkey in 1963. How many chickens can you spot down there? Next: the hole that sank the Titanic. #howitsbuilt #underground #truestory #history #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `He was only looking for his chickens 🐔 This really happened in Turkey in 1963. How many chickens can you spot down there? Next: the hole that sank the Titanic. #howitsbuilt #underground #truestory #history #didyouknow`
