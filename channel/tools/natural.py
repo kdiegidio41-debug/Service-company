@@ -1,6 +1,6 @@
 """The natural voices, all free and run on this computer. voice.py calls read() with a name like "vox:vx-youtube-man" (program:voice).
-The whole script is read in one take so the lines flow into each other, a speech-to-text model checks that every word is there, and the
-take is cut back into lines. A take needs about four seconds per second of sound; it's kept in out/<id>/take-*.wav.
+The whole script is read in one take so the lines flow into each other, a speech-to-text model checks that every word is there, a take that
+sits higher or lower than the voice's own recording is read again, and the take is cut back into lines. A take needs about four seconds per second of sound; it's kept in out/<id>/take-*.wav.
 
 "qwen:aiden" is the voice of Dec 24 to 27, 2026: told to act lively, breaths cut short, then played up to 1.3 times faster. The owner didn't like
 it. All the others keep their own pace and their own pauses (only gaps over 0.36 s get shorter), which is how they sound on the page with the
@@ -36,6 +36,7 @@ SEEDS = (7, 11, 23, 5)                           # a take that drops or adds wor
 NEED = 0.95                                      # share of the script's words the listener must hear
 FASTEST = 1.3                                    # speeding a voice up more than this starts to sound squeezed
 LONGEST = 0.36                                   # seconds: the longest gap the unstretched voices keep
+DRIFT = 1.3                                      # semitones: a take further than this from the voice's recording sounds like somebody else
 
 norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
 
@@ -79,6 +80,29 @@ def match(tokens, heard):
             at[b.a + k] = heard[b.b + k][1]
     words = [i for i, t in enumerate(tokens) if not re.search(r"\d", t)]
     return at, sum(at[i] is not None for i in words) / max(1, len(words))
+
+
+def pitch(a, sr):
+    """The low, middle and high of a voice's pitch in Hz (a quarter, half and three quarters of the voiced moments), by autocorrelation."""
+    n, hop, lo, hi, out = int(0.04 * sr), int(0.01 * sr), int(sr / 400), int(sr / 70), []
+    level = np.array([np.sqrt((a[i:i + n] ** 2).mean()) for i in range(0, len(a) - n, hop)])
+    for k in np.where(level > 0.25 * np.percentile(level, 95))[0]:
+        f = np.fft.rfft(a[k * hop:k * hop + n] * np.hanning(n), 4 * n)
+        c = np.fft.irfft(np.abs(f) ** 2)[:hi + 1]
+        j = lo + int(np.argmax(c[lo:hi]))
+        if c[j] > 0.45 * c[0]:
+            out.append(sr / j)
+    return np.percentile(out, [25, 50, 75]) if out else None
+
+
+def drift(a, sr, voice):
+    """How many semitones a take sits above (+) or below (-) the recording of its voice; 0 for voices without one."""
+    program, _, name = voice.partition(":")
+    if program != "vox":
+        return 0.0
+    ref, rate = sf.read(MADE / f"{name}.flac", dtype="float32")
+    x, y = pitch(a, sr), pitch(ref if ref.ndim == 1 else ref.mean(1), rate)
+    return 0.0 if x is None or y is None else float((12 * np.log2(x / y)).mean())
 
 
 def loudness(a, sr, hop):
@@ -157,13 +181,14 @@ def read(out, lines, voice, trim):
         if heard is None:
             sys.exit("natural.py: the speech model that checks the words is missing; run setup.sh")
         at, share = match(flat, heard)
-        extra = len(heard) - len(flat)
-        print(f"  take (seed {seed}): {len(a) / sr:.1f}s, {share:.0%} of the words heard")
-        if best is None or share > best[0]:
-            best = (share, a, sr, at)
-        if share >= NEED and extra < 0.06 * len(flat) + 3:
+        extra, off = len(heard) - len(flat), drift(a, sr, voice)
+        print(f"  take (seed {seed}): {len(a) / sr:.1f}s, {share:.0%} of the words heard" + (f", {off:+.1f} semitones from its recording" if off else ""), flush=True)
+        good = share - 0.03 * max(0.0, abs(off) - DRIFT)                 # a semitone too far weighs as much as three words in a hundred
+        if best is None or good > best[0]:
+            best = (good, share, a, sr, at)
+        if share >= NEED and extra < 0.06 * len(flat) + 3 and abs(off) <= DRIFT:
             break
-    share, a, sr, at = best
+    _, share, a, sr, at = best
     if share < 0.9:
         sys.exit(f"natural.py: only {share:.0%} of the words were heard in the best take; change the wording or the seeds")
     a = a * (0.12 / max(1e-4, float(np.sqrt((a ** 2).mean()))))          # same level as the other voice

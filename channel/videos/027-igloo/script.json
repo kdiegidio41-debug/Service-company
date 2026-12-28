@@ -1,57 +1,58 @@
 {
-  "title": "Why an igloo doesn't melt when you're warm inside",
-  "tail": 0.4,
+  "title": "Why an igloo doesn't melt when it's warm inside",
+  "tail": 0.25,
   "minTotal": 20,
   "cover": 0.5,
-  "hook": "How does a house of snow keep you *WARM*?",
+  "hook": "Why igloos don't *MELT*",
   "coldOpen": 0,
   "hookUntil": 3.0,
-  "caption": "If it's warm inside an igloo, why doesn't it melt? ❄️ It does, and that's the best part. An Inuit invention with a low door, one little lamp, and a trick in the walls. Would you sleep in one? #howitsbuilt #igloo #winter #science #learnontiktok",
-  "captionIG": "If it's warm inside an igloo, why doesn't it melt? ❄️ It does, and that's the best part. An Inuit invention with a low door, one little lamp, and a trick in the walls. Would you sleep in one? #howitsbuilt #igloo #winter #science #howitworks",
+  "caption": "It does melt, and that's what makes it strong ❄️ An Inuit invention with a low door, one little lamp, and a trick in the walls. Would you sleep in one? #howitsbuilt #igloo #winter #science #learnontiktok",
+  "captionIG": "It does melt, and that's what makes it strong ❄️ An Inuit invention with a low door, one little lamp, and a trick in the walls. Would you sleep in one? #howitsbuilt #igloo #winter #science #didyouknow",
   "lines": [
     {
       "beat": "hook",
-      "text": "How does a house made of snow keep you warm?"
+      "text": "Why doesn't an igloo melt when it's warm inside?"
     },
     {
       "beat": "but",
-      "text": "And if it's warm in there, why doesn't it melt?"
+      "text": "It does melt."
     },
     {
       "beat": "does",
-      "text": "It does. That's the *trick*."
+      "text": "And that's the whole *trick*."
     },
     {
       "beat": "temp",
-      "text": "See, it's forty below outside, and the only heat in there is you, and one little lamp,"
+      "text": "It's forty below out here, and the only heat in there is you, and one little lamp."
     },
     {
       "beat": "air",
-      "text": "but snow is mostly *trapped air*, like a puffy coat, so that heat can't get out,"
+      "text": "But snow is mostly *trapped air*, like a puffy coat, so the heat can't get out."
     },
     {
       "beat": "door",
-      "text": "and the *door* is lower than the floor, so the cold sinks down there, and stays there."
+      "text": "And the *door* is lower than the floor, so the cold sinks down there, and stays there."
     },
     {
       "beat": "warm",
-      "text": "So now it's sixty degrees warmer, and the walls start to melt,"
+      "text": "So now it's sixty degrees warmer in here, and the walls start to melt."
     },
     {
       "beat": "ice",
-      "text": "but the snow behind them is still freezing, so all that water turns to *ice*,"
+      "text": "But the snow behind them is still freezing, so all that water turns to *ice*."
     },
     {
       "beat": "strong",
-      "text": "and now it's so strong, a person can stand on the roof."
+      "text": "And now it's so strong, a person can stand on the roof."
     },
     {
       "beat": "vent",
-      "text": "Just poke a *hole* in the top, so you can breathe,"
+      "text": "Just poke a *hole* in the top, so you can breathe."
     },
     {
       "beat": "end",
-      "text": "and now you can tell anybody who asks,"
+      "text": "So next time anybody asks you,"
     }
-  ]
+  ],
+  "voice": "vox:vx-youtube-man"
 }

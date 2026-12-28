@@ -11,14 +11,16 @@
     "029-airplanetoilet": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 33.6, "voice": "voice 3", "sound": true, "next": true},
     "030-antcolony": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 34.3, "voice": "voice 3", "sound": true, "next": false},
     "007-pond": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 37.4, "voice": "voice 3", "sound": true, "next": false},
-    "002-septic": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 55.8, "voice": "voice 3", "sound": true, "next": false},
+    "002-septic": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 40.7, "voice": "voice 3", "sound": true, "next": false},
     "025-bridge": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 33.7, "voice": "voice 3", "sound": true, "next": false},
     "028-titanic": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 38.5, "voice": "voice 3", "sound": true, "next": false},
     "024-balldrop": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 35.5, "voice": "voice 3", "sound": true, "next": false},
     "023-fireworks": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 29.2, "voice": "voice 3", "sound": true, "next": false},
     "006-toilet": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 46.8, "voice": "voice 3", "sound": true, "next": "plain"},
     "008-roof": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 48.2, "voice": "voice 3", "sound": true, "next": "plain"},
-    "016-icerink": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 48.6, "voice": "voice 3", "sound": true, "next": "plain"}
+    "016-icerink": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 48.6, "voice": "voice 3", "sound": true, "next": "plain"},
+    "011-deck": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 35.5, "voice": "voice 2 (new)", "sound": true, "next": false},
+    "020-elevator": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 36.3, "voice": "voice 2 (new)", "sound": true, "next": false}
   },
   "posts": [
     {"id": "001-pool", "on": "instagram", "posted": "2026-12-22 13:41", "checks": [

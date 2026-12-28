@@ -1,45 +1,54 @@
 {
   "title": "How a woman survived a 75-floor elevator fall",
-  "tail": 0.4,
+  "voice": "vox:vx-youtube-man",
+  "tail": 0.25,
   "minTotal": 20,
-  "cover": 0.5,
-  "hook": "She fell *75 FLOORS* in an elevator",
+  "cover": 0.4,
+  "hook": "Fell *75 FLOORS* and lived",
   "coldOpen": 0,
   "hookUntil": 3.0,
-  "caption": "In 1945, a woman fell 75 floors in an elevator and lived 🛗 How elevator safety works: steel cables, the governor, wedge brakes, and the thing that saved her when all of it failed. Stairs or elevator after this? #howitsbuilt #elevator #empirestatebuilding #howitworks #learnontiktok",
-  "captionIG": "In 1945, a woman fell 75 floors in an elevator and lived 🛗 How elevator safety works: steel cables, the governor, wedge brakes, and the thing that saved her when all of it failed. Stairs or elevator after this? #howitsbuilt #elevator #empirestatebuilding #howitworks #didyouknow",
+  "caption": "In 1945, a woman fell 75 floors in an elevator, and lived 🛗 It wasn't the brakes that saved her. Stairs or elevator after this? Next: why frozen pipes burst where there's no ice. #howitsbuilt #elevator #empirestatebuilding #truestory #learnontiktok",
+  "captionIG": "In 1945, a woman fell 75 floors in an elevator, and lived 🛗 It wasn't the brakes that saved her. Stairs or elevator after this? Next: why frozen pipes burst where there's no ice. #howitsbuilt #elevator #empirestatebuilding #truestory #didyouknow",
   "lines": [
     {
       "beat": "hook",
-      "text": "In 1945, a woman fell 75 floors in an elevator, and lived."
+      "text": "A woman fell 75 floors in an elevator, and lived."
     },
     {
       "beat": "tease",
-      "text": "And what saved her wasn't the brakes."
+      "text": "And it wasn't the brakes that saved her."
+    },
+    {
+      "beat": "plane",
+      "text": "In 1945, a plane hit the Empire State Building, and cut every cable on her elevator."
     },
     {
       "beat": "cables",
-      "text": "See, an elevator hangs from several steel *cables*, and each one can hold it alone."
+      "text": "Normally, you'd be fine. An elevator hangs from a bunch of steel *cables*, and just one can hold it."
     },
     {
       "beat": "gov",
-      "text": "And if they all snap, a wheel up top, called the *governor*, feels it going too fast and grabs its rope,"
+      "text": "And if they all snap, a wheel up top grabs its own rope, and yanks steel *wedges* into the rails."
     },
     {
-      "beat": "wedge",
-      "text": "and that yanks steel *wedges* into the rails, until the car stops."
-    },
-    {
-      "beat": "story",
-      "text": "But that day, a plane hit the Empire State Building, and cut every cable she had, even the safety one."
+      "beat": "cut",
+      "text": "But the plane cut that rope too. So she just kept falling."
     },
     {
       "beat": "air",
-      "text": "So she fell, and all the air under the car got squashed in the shaft, like a giant *cushion*."
+      "text": "Except the shaft was almost airtight, so all the air under her got squashed, like a giant *cushion*."
+    },
+    {
+      "beat": "pile",
+      "text": "And the broken cables piled up at the bottom, like a spring."
+    },
+    {
+      "beat": "back",
+      "text": "She broke her back, her neck, and her pelvis. And five months later, she rode an elevator to the top."
     },
     {
       "beat": "end",
-      "text": "And more than 80 years later, she still holds the record."
+      "text": "So if you know somebody who's scared of elevators, just tell them,"
     }
   ]
 }

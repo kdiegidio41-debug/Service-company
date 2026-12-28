@@ -39,7 +39,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 006-toilet: How a toilet flushes
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/44678329-7a63-40a6-b120-ccb33eccdd0c.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/fdccbec0-e5ee-4e5c-a6ec-1ec7d23e981b.mp4
 - Caption: `Your toilet is hiding something 🚽 Dump in a bucket of water and it flushes itself, no handle. So what's doing the work? Does yours ever run all night? Next: why big icicles mean trouble. #howitsbuilt #toilet #plumbing #homeowner #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `Your toilet is hiding something 🚽 Dump in a bucket of water and it flushes itself, no handle. So what's doing the work? Does yours ever run all night? Next: why big icicles mean trouble. #howitsbuilt #toilet #plumbing #homeowner #diy`
@@ -53,7 +53,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 008-roof: Why big icicles mean trouble
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/b3d8bc0d-bbae-4ce8-a604-a8cc4d230a9b.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/df59d366-5df0-4774-89f4-e2437c7c679e.mp4
 - Caption: `Big icicles look pretty. They can also mean your roof is about to leak ❄️ And the real fix isn't even on the roof. Does your house grow them? Next: a skating rink in your backyard. #howitsbuilt #roof #winter #homeowner #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `Big icicles look pretty. They can also mean your roof is about to leak ❄️ And the real fix isn't even on the roof. Does your house grow them? Next: a skating rink in your backyard. #howitsbuilt #roof #winter #homeowner #diy`
@@ -71,11 +71,12 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Caption: `Why backyard walls don't just fall over 🧱⛰️ #howitsbuilt #retainingwall #landscaping #construction #howitworks`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 
-## 011-deck: How a deck is built
+## 011-deck: Why decks fall off houses
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/6d71c9e6-25cc-440a-8403-9d8197570a92.mp4
-- Caption: `What's actually holding your deck up 🪵🏡 #howitsbuilt #deck #diy #construction #howitworks`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/ad025a02-368c-4d71-a887-05d355195a06.mp4
+- Caption: `Decks rip right off houses, and from the top they look totally fine 🪵 Go look under yours: bolts, or just nails? Next: a woman falls 75 floors in an elevator, and lives. #howitsbuilt #deck #homeowner #backyard #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `Decks rip right off houses, and from the top they look totally fine 🪵 Go look under yours: bolts, or just nails? Next: a woman falls 75 floors in an elevator, and lives. #howitsbuilt #deck #homeowner #backyard #diy`
 
 ## 012-sprinklers: How a sprinkler system works
 
@@ -104,7 +105,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 016-icerink: Why ice rinks need hot water
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/3b137eff-4c28-4a0d-9f51-f9353f4ec2f9.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/7ae92f1e-539c-4a64-a7dd-432e1ee21f98.mp4
 - Caption: `Why do ice rinks need HOT water? ⛸️ Flood your backyard in January and you don't get a rink, you get a swamp. Would you build one? Next: why decks fall off houses. #howitsbuilt #icerink #hockey #backyard #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `Why do ice rinks need HOT water? ⛸️ Flood your backyard in January and you don't get a rink, you get a swamp. Would you build one? Next: why decks fall off houses. #howitsbuilt #icerink #hockey #backyard #diy`
@@ -147,7 +148,7 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 023-fireworks: How a firework makes a shape
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/aa05ba7f-ef2f-4117-8312-a2013e92f3ce.mp4
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/a331a0d4-a65b-4f8a-bcf5-345dda214d30.mp4
 - Caption: `How does a firework know what shape to make? 🎆 Inside a firework: the gunpowder under it, the slow fuse, and the trick that puts a heart in the sky. What shape would you make? Next: why ice rinks need hot water. #howitsbuilt #fireworks #newyearseve #howitworks #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `How does a firework know what shape to make? 🎆 Inside a firework: the gunpowder under it, the slow fuse, and the trick that puts a heart in the sky. What shape would you make? Next: why ice rinks need hot water. #howitsbuilt #fireworks #newyearseve #howitworks #science`

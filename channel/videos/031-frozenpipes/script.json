@@ -1,0 +1,24 @@
+{
+  "title": "Why frozen pipes burst where there's no ice",
+  "voice": "vox:vx-youtube-man",
+  "hook": "Ice *DOESN'T* burst pipes",
+  "coldOpen": 0,
+  "tail": 0.25,
+  "minTotal": 20,
+  "cover": 0.4,
+  "lines": [
+    { "beat": "hook", "text": "The ice isn't what bursts your pipes." },
+    { "beat": "tease", "text": "The spot that breaks isn't even frozen." },
+    { "beat": "cold", "text": "Say it's freezing out, and this pipe in your wall gets plugged with *ice*." },
+    { "beat": "street", "text": "Nothing breaks yet. The ice just shoves the water back to the street." },
+    { "beat": "trap", "text": "But on this side, all your faucets are shut. So that water's *trapped*." },
+    { "beat": "squeeze", "text": "The ice keeps growing, the water won't squash, and the pressure goes from fifty, to four *thousand*." },
+    { "beat": "burst", "text": "So the pipe pops at its weakest spot, usually over here, where there's no ice at all." },
+    { "beat": "sneaky", "text": "And you won't even notice, because the ice is still plugging it." },
+    { "beat": "flood", "text": "Until it melts. Then a crack this small can dump two hundred and fifty gallons a day." },
+    { "beat": "fix", "text": "That's what a dripping faucet is really for. It can still freeze, but the pressure gets out." },
+    { "beat": "end", "text": "So if it's freezing tonight, let one drip. And remember," }
+  ],
+  "caption": "Ice doesn't burst your pipes. The water trapped behind it does 🥶 Who else was told the drip keeps it from freezing? Next: why an igloo doesn't melt from the inside. #howitsbuilt #frozenpipes #homeowner #winter #learnontiktok",
+  "captionIG": "Ice doesn't burst your pipes. The water trapped behind it does 🥶 Who else was told the drip keeps it from freezing? Next: why an igloo doesn't melt from the inside. #howitsbuilt #frozenpipes #homeowner #winter #diy"
+}

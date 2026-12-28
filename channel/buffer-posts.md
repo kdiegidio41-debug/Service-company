@@ -28,19 +28,19 @@ Every video uses voice 3 (set in `tools/voice.py`), a script that holds the answ
 | 029-airplanetoilet | 2026-12-26 (sent) | 2 | 6b2df2229150bd720a1a3beb | 6b2df2229150bd720a1a3bff | cdfb501e |
 | 030-antcolony | 2026-12-27 | 1 | 6b2df2231190b2fe8471a9c5 (sent) | 6b2df2246a8dfd2bf7a0c284 | TikTok 6322ecbd (with the follow card), Instagram 8e8181c7 (without) |
 | 007-pond (home) | 2026-12-27 | 2 | 6b29ad00cc5be11480f77a09 | 6b29ad4e14f5e292b14e773a | d01cf5da (new script, 37 s) |
-| 002-septic (home) | 2026-12-28 | 1 | 6b2efa589150bd720a71227d | 6b2efa582b0a87107403bf22 | 66c48d86 |
-| 025-bridge | 2026-12-28 | 2 | 6b29acfe14f5e292b14e5097 | 6b29ad4da5fa4d02e3a8ce57 | c4053d89 |
-| 028-titanic | 2026-12-29 | 1 | 6b2c8c30a67e7d5caa68e0dc | 6b2c8c3019ced2050a8aa368 | 41f8cc72 |
-| 006-toilet (home) | 2026-12-29 | 2 | 6b2f49b86a8dfd2bf711cbc4 | 6b2f49b9b240e18b87caeb85 | 44678329 |
-| 008-roof (home) | 2026-12-30 | 1 | 6b3180b0099bea9d03359353 | 6b3180b17b4f623d929d7041 | b3d8bc0d |
-| 024-balldrop | 2026-12-30 | 2 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | 43f58549 |
-| 023-fireworks | 2026-12-31 | 1 | 6b29ad29cb590a9c24eb2f63 | 6b29ad51d0a54c3fadb3dc71 | aa05ba7f |
-| 016-icerink (home) | 2026-12-31 | 2 | 6b3180b2ff2c8162da8e657f | 6b3180b27b4f623d929d7042 | 3b137eff |
+| 002-septic (home) | 2026-12-28 | 1 | 6b2efa589150bd720a71227d | 6b2efa582b0a87107403bf22 | 1418f01f (new script, 41 s) |
+| 025-bridge | 2026-12-28 | 2 | 6b29acfe14f5e292b14e5097 | 6b29ad4da5fa4d02e3a8ce57 | a70f3c4c |
+| 028-titanic | 2026-12-29 | 1 | 6b2c8c30a67e7d5caa68e0dc | 6b2c8c3019ced2050a8aa368 | d67881eb |
+| 006-toilet (home) | 2026-12-29 | 2 | 6b2f49b86a8dfd2bf711cbc4 | 6b2f49b9b240e18b87caeb85 | fdccbec0 |
+| 008-roof (home) | 2026-12-30 | 1 | 6b3180b0099bea9d03359353 | 6b3180b17b4f623d929d7041 | df59d366 |
+| 024-balldrop | 2026-12-30 | 2 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | 9334c681 |
+| 023-fireworks | 2026-12-31 | 1 | 6b29ad29cb590a9c24eb2f63 | 6b29ad51d0a54c3fadb3dc71 | a331a0d4 |
+| 016-icerink (home) | 2026-12-31 | 2 | 6b3180b2ff2c8162da8e657f | 6b3180b27b4f623d929d7042 | 7ae92f1e |
 
 ## The plan for the coming days
 
 One home build and one other video a day; the home build changes slots every day. A home build may only go out after the one that promises it. Every other video names the one in the next slot in its caption, so
-**swapping two slots means changing the caption of the video before each of them:** ant nest → pond, bridge → Titanic → toilet, ball drop → fireworks → ice rink. Since Dec 27 nothing has a "Follow for" card any more.
+**swapping two slots means changing the caption of the video before each of them:** ant nest → pond → septic → bridge → Titanic → toilet → roof, ball drop → fireworks → ice rink → deck → elevator. Since Dec 27 nothing has a "Follow for" card any more.
 
 | Date | Slot 1 (4 PM / 6 PM) | Slot 2 (7 PM / 9 PM) | Still to do |
 | --- | --- | --- | --- |

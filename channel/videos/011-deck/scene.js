@@ -18,9 +18,9 @@ export function build(ctx) {
   const tOne = W('ledger', 'one') - 0.1, tHold = W('ledger', 'holds') - 0.1, tName = W('ledger', 'ledger') - 0.1;
   const tGreat = W('nails', 'great') - 0.1, tPull = W('nails', 'pulls') - 0.1, tSlide = W('nails', 'slide') - 0.1, tOut = W('nails', 'out') - 0.05;
   const tBolt = W('bolts', 'bolts') - 0.35, tFrame = W('bolts', 'frame') - 0.12, tBehind = W('rain', 'behind') - 0.25, tRot = W('rain', 'rots') - 0.1, tSee = W('rain', 'see');
-  const tTuck = W('flash', 'tuck') - 0.1, tStrip = W('flash', 'metal') - 0.05, tRuns = W('flash', 'runs') - 0.3;
+  const tTuck = W('flash', 'tuck') - 0.1, tStrip = W('flash', 'metal') - 0.05, tRuns = W('flash', 'water') - 0.15;
   const tWin = W('frost', 'winter') - 0.15, tFrz = W('frost', 'freezes') - 0.15, tSwell = W('frost', 'swells') - 0.1, tShove = W('frost', 'shove') - 0.1, tAir = W('frost', 'air');
-  const tDig = W('footing', 'dig') - 0.1, tPour = W('footing', 'pour') - 0.1, tLook = W('check', 'look') - 0.2, tNail = W('check', 'nails') - 0.1, tHow = W('check', 'thats') - 0.12, END = tl.duration;
+  const tDig = W('footing', 'dig') - 0.1, tPour = W('footing', 'pour') - 0.1, tLook = W('check', 'look') - 0.2, tNail = W('check', 'only') - 0.04, tHow = W('check', 'thats') - 0.12, END = tl.duration;
 
   // =============== shared looks ===============
   const wood = '#e0a866', dark = '#b97f45', dropM = basic({ color: '#4fb4ff', toneMapped: false }), red = basic({ color: '#ff3b30', toneMapped: false }), yel = basic({ color: '#ffd91f', toneMapped: false }), blu = basic({ color: '#2f8dff', toneMapped: false });
@@ -77,14 +77,14 @@ export function build(ctx) {
 
   // =============== water ===============
   const rR = rng(5), RN = Array.from({ length: 90 }, () => [rR(), rR(), rR(), 0.8 + 0.5 * rR()]), rain = instanced(ctx, new THREE.BoxGeometry(0.018, 0.34, 0.018), basic({ color: '#a8dcff', transparent: true, opacity: 0.85 }), 90);
-  const path = pts => new THREE.CatmullRomCurve3(pts.map(V), false, 'catmullrom', 0.1), badW = K.dots(path([[-1.17, 5.4, 0.06], [-1.17, 3.2, 0.06], [-1.165, 2.03, 0.06], [-1.25, 1.94, 0.06], [-1.25, 1.44, 0.06], [-1.25, 0.2, 0.06]]), 54, { r: 0.045, color: '#3aa8ff' }), goodW = K.dots(path([[-1.17, 5.4, 0.06], [-1.17, 3.2, 0.06], [-1.165, 2.02, 0.07], [-1.12, 1.99, 0.07], [-0.95, 1.98, 0.07], [-0.9, 1.75, 0.07], [-0.86, 0.9, 0.07], [-0.85, 0.05, 0.07]]), 54, { r: 0.045, color: '#3aa8ff' });
+  const path = pts => new THREE.CatmullRomCurve3(pts.map(V), false, 'catmullrom', 0.1), badW = K.dots(path([[-1.17, 5.4, 0.06], [-1.17, 3.2, 0.06], [-1.165, 2.03, 0.06], [-1.25, 1.94, 0.06], [-1.25, 1.44, 0.06], [-1.25, 0.2, 0.06]]), 36, { r: 0.045, color: '#3aa8ff' }), goodW = K.dots(path([[-1.17, 5.4, 0.06], [-1.17, 3.2, 0.06], [-1.165, 2.02, 0.07], [-1.12, 1.99, 0.07], [-0.95, 1.98, 0.07], [-0.9, 1.75, 0.07], [-0.86, 0.9, 0.07], [-0.85, 0.05, 0.07]]), 36, { r: 0.045, color: '#3aa8ff' });
   const film = K.rect(0.035, 0.5, basic({ color: '#3aa8ff', toneMapped: false }), -1.252, 1.94, 0.05, scene, 'top');
 
   // =============== ducks, arrows, words ===============
   const hero = makeDuck(ctx), insp = makeDuck(ctx), put = (d, x, y, z, s, ry = 0, rz = 0, sy = 1) => { const g = d.group; g.visible = s > 0.02; g.position.set(x, y, z); g.scale.set(Math.max(s, 1e-3), Math.max(s, 1e-3) * sy, Math.max(s, 1e-3)); g.rotation.set(0, ry, rz); };
   DK.add(hero.group); const shades = K.group(0, 0, 0, hero.group); K.rbox(0.07, 0.12, 0.42, 0.03, '#15171c', 0.43, 0.77, 0, shades); const cup = K.group(0.42, 0.3, 0.32, hero.group); K.cyl(0.08, 0.06, 0.2, '#ff8a1f', 0, 0, 0, cup, 14); K.cyl(0.012, 0.012, 0.24, '#ffffff', 0.02, 0.16, 0, cup, 8).rotation.z = -0.3;
   const torch = K.group(0.42, 0.36, 0.3, insp.group); { const b = K.cyl(0.06, 0.06, 0.3, '#23262b', 0, 0, 0, torch, 14); b.rotation.z = PI / 2; const h = K.cyl(0.1, 0.065, 0.12, '#e5322d', 0.2, 0, 0, torch, 16); h.rotation.z = -PI / 2; } const beamM = basic({ color: '#ffe95a', transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }), beam = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1, 26, 1, true).translate(0, -0.5, 0), beamM); scene.add(beam);
-  const aW = [-0.45, 0.45, 1.35].map(x => arrow([[x, 3.9, 0.3], [x, 3.4, 0.3], [x, 3.05, 0.3]], 0.075, red, scene)), aOut = arrow([[-0.75, 2.5, 0.35], [-0.4, 2.5, 0.35], [0.0, 2.5, 0.35]], 0.06, red, scene), aDown = arrow([[-0.62, 2.95, 0.35], [-0.62, 2.7, 0.35], [-0.62, 2.35, 0.35]], 0.055, red, scene), aBolt = arrow([[-0.75, 2.42, 0.35], [-0.5, 2.42, 0.35], [-0.2, 2.42, 0.35]], 0.055, red, scene), aUp = [1.12, 2.48].map(x => arrow([[x, -0.75, 0.2], [x, -0.4, 0.2], [x, 0.12, 0.2]], 0.075, blu, scene));
+  const aW = [-0.45, 0.45, 1.35].map(x => arrow([[x, 3.9, 0.3], [x, 3.4, 0.3], [x, 3.05, 0.3]], 0.075, red, scene)), aOut = arrow([[-1.1, 2.5, 0.35], [-0.8, 2.5, 0.35], [-0.42, 2.5, 0.35]], 0.06, red, scene), aDown = arrow([[-0.62, 2.95, 0.35], [-0.62, 2.7, 0.35], [-0.62, 2.35, 0.35]], 0.055, red, scene), aBolt = arrow([[-0.75, 2.42, 0.35], [-0.5, 2.42, 0.35], [-0.2, 2.42, 0.35]], 0.055, red, scene), aUp = [1.12, 2.48].map(x => arrow([[x, -0.75, 0.2], [x, -0.4, 0.2], [x, 0.12, 0.2]], 0.075, blu, scene));
   const tLed = K.tag('LEDGER', { h: 0.42, color: '#ffd91f' }), tFr = K.tag('FROZEN', { h: 0.4, color: '#7fd4ff' }), ok1 = check(0.34, scene), ok2 = check(0.2, scene), xNo = K.cross(0.9, -1.15, 1.7, 0.6);
   const dust = K.burst({ n: 34, color: '#f0d9b0', size: 0.13, speed: 3.0, g: 4, up: 0.5, life: 0.9, seed: 3 }), chips = K.burst({ n: 18, color: '#8a5a34', size: 0.05, speed: 2.2, g: 7, up: 0.4, life: 0.7, seed: 7 }), ping = K.burst({ n: 16, color: '#ffe14d', size: 0.035, speed: 2.0, g: 5, up: 0.3, life: 0.5, seed: 11 });
 
@@ -136,7 +136,7 @@ export function build(ctx) {
 
     // ---- winter: frost, snow, the bulge; then the hole and the concrete
     const fk = fr ? smooth(tFrz, tFrz + 0.7, t) : fo ? 1 : 0, sn = fr ? smooth(tWin, tWin + 0.7, t) : fo ? 1 : 0; frost.visible = frLine.visible = fk > 0.01; frost.scale.y = Math.max(1e-3, fk); frLine.position.y = -FD * fk; snowL.visible = sn > 0.01; snowL.position.y = -0.02 + 0.045 * sn; snowD.visible = winter && sn > 0.02; snowD.scale.y = Math.max(1e-3, sn);
-    cry.mesh.visible = fk > 0.02; if (fk > 0.02) { FC.forEach((c, i) => cry.set(i, c[0], c[1], 0.03, c[2] * clamp01((fk * FD + c[1]) * 8) * (0.85 + 0.15 * Math.sin(t * 5 + c[3])), c[3], c[3], 0)); cry.done(); }
+    cry.mesh.visible = fk > 0.02; if (fk > 0.02) { FC.forEach((c, i) => cry.set(i, c[0], c[1], 0.03, (fo && t > tDig && Math.abs(c[0] - PX) < 0.4 ? 0 : c[2]) * clamp01((fk * FD + c[1]) * 8) * (0.85 + 0.15 * Math.sin(t * 5 + c[3])), c[3], c[3], 0)); cry.done(); }
     flk.mesh.visible = sn > 0.02; if (sn > 0.02) { FL.forEach((f, i) => flk.set(i, -1 + 6 * f[0] + 0.3 * Math.sin(t * 1.3 + f[4]), 6 - ((f[1] * 8 + t * 1.2) % 8) * 0.75, lerp(-5, 0.6, f[2]), f[3] * sn)); flk.done(); }
     bulge.visible = bulgeT.visible = up > 0.01; bulge.scale.y = Math.max(1e-3, up + 0.02); bulgeT.scale.y = Math.max(1e-3, up + 0.02); bulgeT.position.y = 0.045; paver.visible = !fo; foot.visible = fo && t > tPour + 0.95;
     const dk = fo ? smooth(tDig, tDig + 0.65, t) : 0, pk = fo ? smooth(tPour, tPour + 0.85, t) : 0; pit.visible = dk > 0.01; pit.scale.y = Math.max(1e-3, -HB * dk); pitF.visible = fo && t > tDig + 0.6; pitF.scale.y = Math.max(1e-3, smooth(tDig + 0.6, tDig + 0.8, t));
@@ -144,21 +144,21 @@ export function build(ctx) {
     if (fo) PG.position.y = 0.62 * (1 - smooth(tPour + 0.85, tPour + 1.1, t)) * smooth(S('footing') - 0.02, S('footing') + 0.01, t); if (fo) setDeck(Math.asin(PG.position.y / 2.95), -1.15, 1.7);
 
     // ---- who is up there
-    const party = te || le || na || bo || ra || fl, fall = hk ? clamp01((t - tRip) / (tCrash - tRip)) : 0, fly = hk ? clamp01((t - tCrash) / 0.55) : 0; crowd.show(!ck && !fl && !ra && !bo);
+    const party = te || le || na || bo || ra || fl, fall = hk ? clamp01((t - tRip) / (tCrash - tRip)) : 0, fly = hk ? clamp01((t - tCrash) / 0.55) : 0; crowd.show(!fl && !ra && !bo);
     G4.forEach((g, i) => {
       const [x, z, s, ry] = g, p = PILE[i];
       if (wide) { const sl = last ? 0 : 0.18 * clamp01(t / tRip) + 0.5 * fall * fall, a = fly * fly * (3 - 2 * fly); crowd.set(i, lerp(x - sl, p[0], a), 1.98 + (0.55 + 0.25 * (i % 3)) * 4 * fly * (1 - fly) + 0.28 * a * (Math.abs(p[2]) > 1.8 ? 1.5 : 0.8), lerp(z, p[1], a), s, ry, last ? 0 : lerp(0.12 * Math.sin(t * 22 + i), p[2], a) + (fly >= 1 ? 0.12 * Math.sin(t * 14 + i * 2) : 0)); return; }
-      const jump = te ? 0.16 * Math.abs(Math.sin(t * 7 + i * 1.3)) : le ? 0.42 * K.hop(tHold - 0.15, tHold + 0.35, t) : na ? 0.3 * K.hop(tGreat - 0.25, tGreat + 0.2, t) : 0, slide = fr ? -0.55 * smooth(tShove + 0.1, tAir + 0.2, t) * (0.4 + 0.5 * i / 3 + (x > 0 ? 0.5 : 0)) : 0;
-      crowd.set(i, Math.max(-0.98 + 0.3 * i, x + slide), 1.98 + jump, z, s, ry + (te ? 0.5 * Math.sin(t * 3.5 + i) : 0), (na && t > tPull ? 0.08 * Math.sin(t * 26 + i) : 0) + (fr ? 0.25 * smooth(tShove, tAir, t) * Math.sin(t * 12 + i) : 0));
+      const jump = te || ck ? 0.16 * Math.abs(Math.sin(t * 7 + i * 1.3)) : le ? 0.42 * K.hop(tHold - 0.15, tHold + 0.35, t) : na ? 0.3 * K.hop(tGreat - 0.25, tGreat + 0.2, t) : 0, slide = fr ? -0.55 * smooth(tShove + 0.1, tAir + 0.2, t) * (0.4 + 0.5 * i / 3 + (x > 0 ? 0.5 : 0)) : 0;
+      crowd.set(i, Math.max(-0.98 + 0.3 * i, x + slide), 1.98 + jump, z, s, ry + (te || ck ? 0.5 * Math.sin(t * 3.5 + i) : 0), (na && t > tPull ? 0.08 * Math.sin(t * 26 + i) : 0) + (fr ? 0.25 * smooth(tShove, tAir, t) * Math.sin(t * 12 + i) : 0));
     }); crowd.done();
-    grill.visible = !ck; { const a = hk ? fly : 0; grill.position.set(lerp(1.72 - (hk ? 0.55 * fall : 0), 0.55, a), 1.98 + 1.1 * a * (1 - a) * 4 * 0.5 + 0.25 * a, -1.95); grill.rotation.z = hk ? 0.1 * Math.sin(t * 20) * (1 - a) + 2.0 * a : 0; if (fr) grill.position.x = 1.72 - 0.8 * smooth(tShove + 0.15, tAir + 0.25, t); }
-    smk.at(t, 1.72, 2.95, -1.95, { on: te || le ? 1 : 0, rise: 1.6, spread: 0.3, size: 0.22, life: 1.5 });
+    { const a = hk ? fly : 0; grill.position.set(lerp(1.72 - (hk ? 0.55 * fall : 0), 0.55, a), 1.98 + 1.1 * a * (1 - a) * 4 * 0.5 + 0.25 * a, -1.95); grill.rotation.z = hk ? 0.1 * Math.sin(t * 20) * (1 - a) + 2.0 * a : 0; if (fr) grill.position.x = 1.72 - 0.8 * smooth(tShove + 0.15, tAir + 0.25, t); }
+    smk.at(t, 1.72, 2.95, -1.95, { on: te || le || ck ? 1 : 0, rise: 1.6, spread: 0.3, size: 0.22, life: 1.5 });
     // the one in the chair: relaxed, then not
-    chair.visible = !ck; chair.position.set(1.25, 1.98, -0.75); chair.rotation.z = 0; let hx = 1.27, hy = 2.24, hz = -0.75, hs = 0.8, hr = 0.12, hry = PI; shades.visible = true; cup.visible = !hk || t < tCrash;
+    chair.position.set(1.25, 1.98, -0.75); chair.rotation.z = 0; let hx = 1.27, hy = 2.24, hz = -0.75, hs = 0.8, hr = 0.12, hry = PI; shades.visible = true; cup.visible = !hk || t < tCrash;
     if (wide) { const sl = last ? 0 : 0.12 * clamp01(t / tRip) + 0.75 * fall * fall, a = fly; chair.position.x = lerp(1.25 - sl, 0.55, a * a); chair.position.y = 1.98 + 1.2 * a * (1 - a); chair.rotation.z = last ? 0 : 0.5 * a; hx = lerp(1.27 - sl, 0.1, a); hy = 2.24 + 4 * 1.15 * a * (1 - a) + 0.12 * a; hz = lerp(-0.75, -0.25, a); hr = last ? 0.12 : lerp(0.12 + 0.1 * Math.sin(t * 24), 6.0, a); hry = PI; }
     if (fr) { const sl = 1.35 * smooth(tShove + 0.05, tAir + 0.3, t); chair.position.x = 1.25 - sl; hx = 1.27 - sl; hr = 0.12 + 0.15 * Math.sin(t * 20) * smooth(tShove, tShove + 0.2, t); }
     if (bo || ra || fl) { chair.position.set(0.0, 1.98, -0.9); hx = 0.0; hz = -0.9; hry = ra ? PI + 0.9 * Math.sin((t - S('rain')) * 2.2) : PI; }
-    put(hero, hx, hy, hz, ck ? 0 : hs, hry, -hr);
+    put(hero, hx, hy, hz, hs, hry, -hr);
     // the inspector: walks in under the deck and shines a light at the ledger; gone before the crash
     const ix = ck ? lerp(1.9, 0.18, smooth(S('check'), tLook + 0.9, t)) : last ? 0.18 : 0.18 + 6.0 * clamp01((t - 0.12) / 0.75) ** 1.4, walk = ck ? 1 - smooth(tLook + 0.75, tLook + 0.95, t) : hk ? 1 : 0, look = last ? 0.42 : ck ? 0.42 * smooth(tLook + 0.7, tLook + 1.0, t) : 0;
     const iOn = ck || last || (hk && t < 0.9), iy = 0.02 + 0.06 * Math.abs(Math.sin(t * 13)) * walk, runs = hk && t > 0.1; put(insp, ix, iy, 0.42, iOn ? 0.85 : 0, runs ? 0 : PI, runs ? 0 : -look); torch.visible = !runs; torch.rotation.z = 0.22;
@@ -166,7 +166,7 @@ export function build(ctx) {
 
     // ---- arrows, words, marks, bits flying
     const aw = le ? inOut(tHold, tName - 0.12, t) : 0; aW.forEach((a, i) => a(aw * clamp01((t - tHold) / 0.3 - i * 0.12))); aDown(na ? inOut(tGreat, tPull - 0.05, t) : 0); aOut(na ? inOut(tPull, E('nails') - 0.05, t) : 0); aBolt(bo ? inOut(tFrame + 0.2, E('bolts') + 0.02, t) : 0); aUp.forEach(a => a(fr ? inOut(tSwell, E('frost') - 0.05, t) : fo ? inOut(tPour + 1.05, E('footing') + 0.05, t) : 0));
-    tLed.show(le ? clamp01((t - tName) / 0.3) : 0, -0.42, 1.16, 0.6); tFr.show(fr ? clamp01((t - tFrz - 0.25) / 0.3) : fo ? 1 : 0, -0.35, -0.42, 0.4);
+    tLed.show(le ? clamp01((t - tName) / 0.3) : 0, -0.8, 1.16, 0.6); tFr.show(fr ? clamp01((t - tFrz - 0.25) / 0.3) : fo ? 1 : 0, fo ? 0.52 : -0.35, -0.42, 0.4);
     const mark = (g, k, x, y, z) => { g.visible = k > 0.01; g.position.set(x, y, z); g.scale.setScalar(Math.max(1e-3, k * g.userData.size)); }; mark(ok1, te ? pop(tFine, t) : 0, 0.55, 4.05, 1.0); mark(ok2, na ? pop(tGreat + 0.2, t) * (1 - smooth(tPull - 0.12, tPull, t)) : fo ? 1.6 * pop(tPour + 1.1, t) : 0, na ? -1.55 : 0.95, na ? 1.15 : -0.95, 0.6);
     const xk = ck ? pop(tNail, t) : 0; xNo.visible = xk > 0.01; xNo.scale.setScalar(Math.max(1e-3, xk));
     dust.at(hk ? t - tCrash : -1, -0.9, 0.25, 0.3); chips.at(hk ? t - 0.02 : na ? t - tOut : -1, hk ? -1.2 : -1.2, 1.7, 0.3); ping.at(bo ? t - (tBolt + 0.5) : -1, -0.95, 1.69, 0.3);

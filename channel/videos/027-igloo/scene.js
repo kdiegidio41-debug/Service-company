@@ -11,21 +11,21 @@ export function build(ctx) {
   const { scene, tl, lib } = ctx, K = makeKit(ctx), W = K.word, basic = K.basic, PI = Math.PI;
   const R0 = 2.5, R1 = 3.05, BY = 0.62, FY = -0.15, PIT = -1.15, D2 = PI / 14, PH = 0.13;   // dome radii, bench, floor, bottom of the entrance, one turn's climb, half the vent
   const A = K.group(), B = K.group(); ctx.camera.near = 1;
-  ctx.lights.hemi.groundColor.set('#7488c8'); ctx.lights.hemi.color.set('#b4c8ff'); ctx.lights.sun.color.set('#cfdcff');
+  ctx.lights.hemi.groundColor.set('#b9d3f2'); ctx.lights.hemi.color.set('#ffffff'); ctx.lights.sun.color.set('#fff3dd');
 
-  // ---------- night sky, aurora, mountains ----------
-  K.studio('#050a2c', '#3f63bd', A, { w: 900, h: 130, y: 48, z: -190 }); scene.background = new THREE.Color('#3f63bd'); scene.fog.color.set('#4b70c8');
-  { const R = rng(5), st = instanced(ctx, new THREE.CircleGeometry(1, 8), basic({ color: '#ffffff', fog: false }), 130); A.add(st.mesh); for (let i = 0; i < 130; i++) st.set(i, (R() - 0.5) * 130, 26 + R() * 80, -186, 0.12 + 0.26 * R() ** 2); st.done(); }
+  // ---------- a bright winter sky and mountains (it was night until Dec 27, 2026: dark openings lost over half of the viewers) ----------
+  K.studio('#3f9fea', '#e4f4fd', A, { w: 900, h: 130, y: 48, z: -190 }); scene.background = new THREE.Color('#cfe8f8'); scene.fog.color.set('#d3e9f7');
+  { const R = rng(5), st = instanced(ctx, new THREE.CircleGeometry(1, 8), basic({ color: '#ffffff', fog: false }), 130); A.add(st.mesh); st.mesh.visible = false; for (let i = 0; i < 130; i++) st.set(i, (R() - 0.5) * 130, 26 + R() * 80, -186, 0.12 + 0.26 * R() ** 2); st.done(); }
   const auTex = K.canvasTex(8, 128, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(0.5, 'rgba(255,255,255,0.3)'); q.addColorStop(0.88, 'rgba(255,255,255,0.95)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h); });
-  const aurora = [['#2df59a', 50, 34, -178, 0, 0.6], ['#7a5cff', 64, 30, -180, 2, 0.5], ['#24b8ff', 40, 18, -176, 4, 0.25]].map(([c, y, h, z, ph, o]) => { const g = new THREE.PlaneGeometry(190, h, 90, 1), m = new THREE.Mesh(g, basic({ map: auTex, color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide, toneMapped: false })); m.position.set(0, y, z); A.add(m); return { g, base: g.attributes.position.array.slice(), ph }; });
-  { const R = rng(8); for (let i = 0; i < 11; i++) { const w = 34 + R() * 34, h = 9 + R() * 11, x = (i - 5) * 21 + R() * 10, z = -140 - i * 1.5; K.flat([[-w / 2, 0], [-w * 0.24, h * 0.55], [-w * 0.12, h * 0.6], [0, h], [w * 0.16, h * 0.58], [w * 0.27, h * 0.44], [w / 2, 0]], basic({ color: ['#34539f', '#3f60ae', '#2c4890'][i % 3], fog: false, side: THREE.DoubleSide }), x, -1, z, A); K.flat([[-w * 0.06, h * 0.8], [0, h], [w * 0.08, h * 0.79], [w * 0.03, h * 0.7], [-w * 0.02, h * 0.75]], basic({ color: '#a9c2f2', fog: false, side: THREE.DoubleSide }), x, -1, z + 0.3, A); } }
+  const aurora = [['#2df59a', 50, 34, -178, 0, 0], ['#7a5cff', 64, 30, -180, 2, 0], ['#24b8ff', 40, 18, -176, 4, 0]].map(([c, y, h, z, ph, o]) => { const g = new THREE.PlaneGeometry(190, h, 90, 1), m = new THREE.Mesh(g, basic({ map: auTex, color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide, toneMapped: false })); m.position.set(0, y, z); A.add(m); return { g, base: g.attributes.position.array.slice(), ph }; });
+  { const R = rng(8); for (let i = 0; i < 11; i++) { const w = 34 + R() * 34, h = 9 + R() * 11, x = (i - 5) * 21 + R() * 10, z = -140 - i * 1.5; K.flat([[-w / 2, 0], [-w * 0.24, h * 0.55], [-w * 0.12, h * 0.6], [0, h], [w * 0.16, h * 0.58], [w * 0.27, h * 0.44], [w / 2, 0]], basic({ color: ['#84b2e2', '#95bfe9', '#78a7da'][i % 3], fog: false, side: THREE.DoubleSide }), x, -1, z, A); K.flat([[-w * 0.06, h * 0.8], [0, h], [w * 0.08, h * 0.79], [w * 0.03, h * 0.7], [-w * 0.02, h * 0.75]], basic({ color: '#a9c2f2', fog: false, side: THREE.DoubleSide }), x, -1, z + 0.3, A); } }
 
   // ---------- snow ground, cut at z = 0 ----------
   const snow = lib.std({ color: '#e6efff', roughness: 0.95 }), G = (x0, x1, y1, z0, z1, m = snow, parent = A, y0 = -6) => K.box(x1 - x0, y1 - y0, z1 - z0, m, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, parent);
   G(-90, 90, 0, -180, -2.5); G(-90, 0.35, 0, -2.5, 0); G(0.35, 1.35, FY, -2.5, 0); G(1.35, 2.5, FY, -2.5, -0.7); G(2.5, 5.05, 0, -2.5, -0.7); G(1.35, 4.55, PIT, -0.7, 0); G(4.55, 5.05, -0.55, -0.7, 0); G(5.05, 90, 0, -2.5, 0);
   const inMat = lib.std({ color: '#e6efff', roughness: 0.95, emissive: '#ff8a3a', emissiveIntensity: 0 });
   const benchG = (() => { const p = [[0.35, 0], [0.35, Math.sqrt(R0 * R0 - 0.1225)]], a0 = Math.acos(0.35 / R0); for (let k = 1; k <= 16; k++) { const a = lerp(a0, PI, k / 16); p.push([R0 * Math.cos(a), R0 * Math.sin(a)]); } const g = new THREE.ExtrudeGeometry(shapeOf(p), { depth: BY, bevelEnabled: false }); g.rotateX(-PI / 2); return K.add(g, inMat, 0, 0, 0, A); })();
-  const faceTex = K.canvasTex(256, 512, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#f2f7ff'); q.addColorStop(0.05, '#d3e2fb'); q.addColorStop(0.13, '#8fb0ea'); q.addColorStop(0.26, '#4a70c4'); q.addColorStop(0.5, '#2a4896'); q.addColorStop(1, '#1b2f6c'); g.fillStyle = q; g.fillRect(0, 0, w, h); const R = rng(4); for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(${R() < 0.5 ? '255,255,255' : '120,155,215'},0.16)`; g.fillRect(0, 30 + i * 13 + R() * 7, w, 2 + R() * 3); } for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(R() * w, R() * h, 0.8 + R() * 1.6, 0, 7); g.fill(); } }, true);
+  const faceTex = K.canvasTex(256, 512, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#f2f7ff'); q.addColorStop(0.05, '#e6f1fd'); q.addColorStop(0.13, '#c3dcf6'); q.addColorStop(0.26, '#93bcec'); q.addColorStop(0.5, '#6d9fe0'); q.addColorStop(1, '#4c82cd'); g.fillStyle = q; g.fillRect(0, 0, w, h); const R = rng(4); for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(${R() < 0.5 ? '255,255,255' : '120,155,215'},0.16)`; g.fillRect(0, 30 + i * 13 + R() * 7, w, 2 + R() * 3); } for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(R() * w, R() * h, 0.8 + R() * 1.6, 0, 7); g.fill(); } }, true);
   faceTex.repeat.set(1 / 6, 1 / 14.62); faceTex.offset.set(0, 14 / 14.62);
   const C = K.group(0, 0, 0, A), faceMat = basic({ map: faceTex });
   K.flat([[-40, 0], [-R0, 0], [-R0, BY], [0.35, BY], [0.35, FY], [1.35, FY], [1.35, PIT], [4.55, PIT], [4.55, -0.55], [5.05, -0.55], [5.05, 0], [40, 0], [40, -14], [-40, -14]], faceMat, 0, 0, 0.012, C);
@@ -113,8 +113,8 @@ export function build(ctx) {
 
   // =============== timing and camera ===============
   const OX = 3.95, TOP = 1.0, tFall = 1.1, tTr = W('air', 'mostly') - 0.1, tCoat = W('air', 'like') - 0.12, tPuff = W('air', 'puffy') - 0.02, tKeep = W('air', 'heat') - 0.1, tOnly = W('temp', 'only') - 0.15, tStg = W('strong', 'its') - 0.1, tHeat = W('temp', 'heat') - 0.1, tLamp = W('temp', 'little') - 0.05, tDig = W('door', 'door') - 0.25, tDug = W('door', 'floor') - 0.1, tCold = W('door', 'so') - 0.1, tSink = W('door', 'sinks') - 0.15, tPool = W('door', 'there') - 0.25;
-  const tDrip = W('but', 'melt') + 0.02, tDoes = W('does', 'does') - 0.05, t60 = W('warm', 'sixty') - 0.08, tWall = W('warm', 'walls') - 0.12, tMelt = W('warm', 'melt') - 0.1, tBlue = W('ice', 'behind') - 0.05, tFrz = W('ice', 'all') - 0.05, tStr = W('ice', 'ice'), tLand = W('strong', 'person') + 0.02, tLand2 = W('strong', 'roof') + 0.02, tPoke = W('vent', 'hole') - 0.02, tFrost = W('end', 'asks') + 0.12;
-  const wide = { pos: [1.9, 4.9, 24.5], look: [0.75, 2.75, -0.5], fov: 34 };
+  const tDrip = W('but', 'melt') + 0.02, tDoes = W('does', 'thats') - 0.05, t60 = W('warm', 'sixty') - 0.08, tWall = W('warm', 'walls') - 0.12, tMelt = W('warm', 'melt') - 0.1, tBlue = W('ice', 'behind') - 0.05, tFrz = W('ice', 'all') - 0.05, tStr = W('ice', 'ice'), tLand = W('strong', 'person') + 0.02, tLand2 = W('strong', 'roof') + 0.02, tPoke = W('vent', 'hole') - 0.02, tFrost = W('end', 'asks') + 0.12;
+  const wide = { pos: [1.7, 3.9, 20.6], look: [0.95, 2.15, -0.5], fov: 34 };
   ctx.shots([
     { at: 0, offset: 0, ...wide, blend: 0.01, push: 0.16 },
     { at: 'but', pos: [0.0, 3.4, 16.2], look: [-0.25, 2.45, 0], fov: 34, blend: 0.5, push: 0.06 },
@@ -135,8 +135,8 @@ export function build(ctx) {
 
   return t => {
     const beat = tl.lines.reduce((b, l) => (t >= (l.beat === 'strong' ? tStg : l.start - 0.2) ? l.beat : b), 'hook'), is = (...q) => q.includes(beat), hook = is('hook'), end = is('end'), whole = is('strong'), early = is('but', 'does'), cosyIn = hook || end || early; ctx.shake = 0;
-    B.visible = is('air'); A.visible = !B.visible; cut.constant = whole ? 100 : 0; C.visible = !whole; F.visible = whole; snow.color.set(whole ? '#6f92e2' : '#e6efff');
-    ctx.lights.hemi.intensity = B.visible ? 2.1 : whole ? 1.15 : 0.95; ctx.lights.sun.intensity = B.visible ? 3.2 : whole ? 1.9 : 1.35; ctx.lights.fill.intensity = B.visible ? 1.0 : 0.45;
+    B.visible = is('air'); A.visible = !B.visible; cut.constant = whole ? 100 : 0; C.visible = !whole; F.visible = whole; snow.color.set(whole ? '#a9cbf0' : '#f3f8ff');
+    ctx.lights.hemi.intensity = B.visible ? 2.1 : 1.7; ctx.lights.sun.intensity = B.visible ? 3.2 : 2.5; ctx.lights.fill.intensity = B.visible ? 1.0 : 0.7;
 
     if (B.visible) {
       bigF.forEach((m, i) => { const u = (i * 0.618) % 1, w = (i * 0.414 + 0.13) % 1; m.position.x = (u - 0.5) * 8 + 0.3 * Math.sin(t * 1.4 + i); m.position.y = 6.5 - ((w * 13 + t * (0.8 + 0.7 * u)) % 13); m.rotation.z = t * (u - 0.5) * 2 + i; });
