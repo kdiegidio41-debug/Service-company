@@ -496,7 +496,7 @@ function callBox(l) {
   if (!tel(l)) return '';
   const tried = LIB.tries(l), off = LIB.noCalls(today()), now = !tried && K.out.queue().all.some(x => x.l.id === l.id), w = K.when(l);
   const t = tried ? 'You called and nobody picked up, so write to them.' : now ? 'A call beats a message.' : off ? `No cold calls today, it's ${off}. Write to them now, or call on the next workday.`
-    : w.open ? 'They come up on your Outbound tab.' : `${w.text}. They'll be first on your Outbound tab once they're open.`;
+    : w.open ? 'They come up on your call list.' : `${w.text}. They'll be first on your call list once they're open.`;
   return `<div class="fgcall"><p><b>${l.fbg.kind === 'rec' ? 'Their number was with it' : 'They left a number'}: ${esc(l.phone)}.</b> ${esc(t)}${l.fbg.look ? ' It was read off a picture, so check it against the post.' : ''} Don't text it yet. Ask them first if a text is fine.</p>${now ? `<button class="go" data-act="fgCall" data-id="${esc(l.id)}">Call them now</button>` : ''}</div>`;
 }
 const KINDS = { ask: ['Asked for help', 'pink'], own: ['Offers their work', ''], rec: ['A neighbor recommends them', 'ok'] };
@@ -585,7 +585,7 @@ function progress() {
 const TIPS = `<details class="sec"><summary>How to do this without losing your account</summary><ul>
   <li><b>You press send, every time.</b> Facebook bans messages sent by software, and it can shut the account that does it. That same login gets you into your clients' ads. So KBP HQ stops one tap short, on purpose.</li>
   <li><b>${CAP} new people a day.</b> Meta lets a business Page start 10 new conversations a day. It names no number for a person, so stay at the same one. Calls and texts don't count.</li>
-  <li><b>A number in a post isn't a yes to a text.</b> Message them or call, and ask if a text is fine. Then it goes out from the Texts tab.</li>
+  <li><b>A number in a post isn't a yes to a text.</b> Message them or call, and ask if a text is fine. Then Blake has it written, and you press send.</li>
   <li><b>Fix your profile first.</b> Owners tap your name before they answer. It should show your face and say that you run ads for local service businesses.</li>
   <li><b>Read it before you send it.</b> Look at the page's name and town in the chat. If it's somebody else, come back and tap “Wrong page”.</li>
   <li><b>In groups, comment first, then message.</b> A message to a person's own profile lands in Message requests, where it's easy to miss. A helpful comment gets you noticed.</li>
@@ -663,7 +663,7 @@ document.addEventListener('click', e => {
 K.leadTop.push(l => {
   const g = l.fbg; if (!g || g.no) return '';
   const bits = [g.group && `in ${g.group}`, g.said && `found ${ago(g.at)}`, g.sent && `messaged ${ago(g.sent.at)}`, g.nudge && `followed up ${ago(g.nudge.at)}`].filter(Boolean).join(', ');
-  return `<div class="card flat" style="margin-bottom:14px"><b>From Facebook</b>${quote(g.said)}<p class="small mute">${esc(bits.charAt(0).toUpperCase() + bits.slice(1))}.</p>${(g.talk || []).length > (g.kind === 'page' ? 0 : 1) ? `<div class="log">${g.talk.map(x => `<div><b>${esc(x.by || nameOf(l))}</b> · ${esc(K.fmtWhen(x.at))}<br>${esc(x.t)}</div>`).join('')}</div>` : ''}<div class="row" style="margin-top:8px">${postLink(l)}<a class="btn sm" href="#groups" data-fgback="${esc(l.id)}">Open Mass outreach</a></div></div>`;
+  return `<div class="card flat" style="margin-bottom:14px"><b>From Facebook</b>${quote(g.said)}<p class="small mute">${esc(bits.charAt(0).toUpperCase() + bits.slice(1))}.</p>${(g.talk || []).length > (g.kind === 'page' ? 0 : 1) ? `<div class="log">${g.talk.map(x => `<div><b>${esc(x.by || nameOf(l))}</b> · ${esc(K.fmtWhen(x.at))}<br>${esc(x.t)}</div>`).join('')}</div>` : ''}<div class="row" style="margin-top:8px">${postLink(l)}<a class="btn sm" href="#groups" data-fgback="${esc(l.id)}">Open their chat</a></div></div>`;
 });
 const KEPT = ['look', 'where', 'text', 'edit', 'open', 'note', 'post', 'cur', 'opened', 'plain'];
 K.hotMods.groups = { save: () => Object.fromEntries(KEPT.map(k => [k, F[k]])), load: d => { for (const k of KEPT) if (d[k] != null) F[k] = d[k]; } };

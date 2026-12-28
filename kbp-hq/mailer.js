@@ -76,9 +76,9 @@ function plan(at = new Date()) {
 /* ---------- what keeps it from sending ---------- */
 function blocks() {
   const w = RC.want();
-  if (!w || RC.free(w)) return `It needs a mailbox on your own domain. ${w ? `${w} is a free one, and Google doesn't allow cold email from those.` : 'Put its address on the Setup tab.'}`;
+  if (!w || RC.free(w)) return `It needs a mailbox on your own domain. ${w ? `${w} is a free one, and Google doesn't allow cold email from those.` : 'Put its address in at Milo\'s desk.'}`;
   if (RC.wrong()) return `Claude is connected to ${RC.conn()}, not ${w}. Switch it in claude.ai under Customize, then Connectors.`;
-  return S.settings.address ? '' : 'Your mailing address is missing on the Setup tab. The law wants it in every cold email.';
+  return S.settings.address ? '' : 'Your mailing address is missing. Milo has the place for it, and the law wants it in every cold email.';
 }
 const keep = patch => { S.mailer = { ...(S.mailer || {}), ...patch }; return K.put('meta/mailer', JSON.parse(JSON.stringify(S.mailer)), false); };
 const stop = why => keep({ pause: { why, at: Date.now() } });
@@ -147,14 +147,15 @@ async function work() {
   await send(x);
 }
 const COLS = ['leads', 'stock', 'prep', 'campaigns', 'sends', 'suppress', 'people'];
+const HERE = new Set(['email', 'blake', 'milo', 'floor']); // the screens that show what it's doing
 async function tick(now) {
   if (A.busy || !on() || auto().who !== S.me || !K.cap.db || !K.cap.mcp || S.mailer?.pause || S.mail.busy || !COLS.every(c => S.loaded[c]) || (!now && Date.now() < A.wait)) return;
   if (RC.wrong() && Date.now() > A.look) { A.look = Date.now() + 5 * MIN; try { await K.g.askGmail(); } catch { /* the next try says why */ } } // switched over by now?
-  if (blocks()) { if (S.view === 'email') K.refresh(); return; }
+  if (blocks()) { if (HERE.has(S.view)) K.refresh(); return; }
   A.busy = true; A.hold = '';
   try { await work(); }
   catch (e) { A.hold = e.message; A.wait = Date.now() + (NO.includes(e.code) ? 15 : 5) * MIN; }
-  A.busy = false; A.doing = ''; if (S.view === 'email') K.refresh();
+  A.busy = false; A.doing = ''; if (HERE.has(S.view)) K.refresh();
 }
 
 /* ---------- the switch ---------- */
@@ -195,10 +196,10 @@ function status(p = plan()) {
 /* `todo` are the steps still open, as rows from outreach.js, and `find` the row for getting addresses */
 function card({ todo, find }) {
   const p = plan(), bad = on() && (S.mailer?.pause || blocks() || A.hold), cap = Math.min(num(S.settings.dailyCap) || 25, 25);
-  return `<section class="card rcready rcauto" aria-label="Sending on its own"><div class="spread"><h2>Jarvis sends the email</h2><span class="pill ${!on() ? '' : bad ? 'warn' : 'ok'}">${!on() ? 'Off' : S.mailer?.pause ? 'Stopped' : bad ? 'On hold' : `On · ${p.n} of ${p.max} today`}</span></div>
+  return `<section class="card rcready rcauto" aria-label="Sending on its own"><div class="spread"><h2>Blake sends the email</h2><span class="pill ${!on() ? '' : bad ? 'warn' : 'ok'}">${!on() ? 'Off' : S.mailer?.pause ? 'Stopped' : bad ? 'On hold' : `On · ${p.n} of ${p.max} today`}</span></div>
     ${on() ? `<p class="${bad ? 'note warn' : ''}" aria-live="polite">${esc(status(p))}</p>
       <p class="small mute">It sends while KBP HQ is open here, on workdays from 9 to 4:30 where the business is. ${p.max < cap ? `${p.max} a day now, and 5 more after every 5 days of sending, up to ${cap}.` : `Up to ${cap} a day.`} An answer stops the follow-ups.</p>`
-    : `<p>Turn this on and Jarvis sends your cold emails while KBP HQ is open. Workdays from 9 to 4:30 where the business is, a few minutes apart. 5 a day at first, then more each week, up to ${cap}.</p>`}
+    : `<p>Turn this on and Blake sends your cold emails while KBP HQ is open. Workdays from 9 to 4:30 where the business is, a few minutes apart. 5 a day at first, then more each week, up to ${cap}.</p>`}
     ${todo ? `<p class="small" style="margin:16px 0 8px"><b>${on() ? 'To get it going again' : 'Do this first'}</b></p>${todo}` : ''}
     <div class="row" style="margin:14px 0">${on() ? `${S.mailer?.pause || A.hold ? `<button class="go" data-act="maGo" ${A.busy ? 'disabled' : ''}>Start again</button>` : ''}<button data-act="maOff">Turn it off</button>` : `<button class="go" data-act="maOn" ${todo || !K.cap.mcp ? 'disabled' : ''}>Turn it on</button>`}</div>
     ${find || ''}</section>`;
@@ -206,7 +207,7 @@ function card({ todo, find }) {
 /* when an email a run wrote goes out if nobody touches it, or '' */
 const goesOn = l => on() && !blocks() && !S.mailer?.pause ? say([after(Math.max(num(l.prep?.mail?.at) || 0, num(auto().at) || 0)), isWork(today()) ? today() : after(Date.now())].sort()[1]) : '';
 /* Jarvis says it once when the sending stopped by itself */
-function news() { const x = S.mailer?.pause; return on() && x && auto().who === S.me && K.jv.once('mailstop:' + x.at) ? [`The cold emails stopped, ${K.jv.addr()}. ${x.why}`, 'It\'s on the Mass outreach tab, under Email.'] : null; }
+function news() { const x = S.mailer?.pause; return on() && x && auto().who === S.me && K.jv.once('mailstop:' + x.at) ? [`The cold emails stopped, ${K.jv.addr()}. ${x.why}`, 'The button to start again is at Blake\'s desk.'] : null; }
 const numbers = () => { const p = plan(); return { on: on(), for: auto().who || '', status: status(p), sent_today: p.n, limit_today: p.max, lined_up: p.all.length }; };
 K.mailer = { tick, card, goesOn, news, numbers, on, status, plan, limit, after, opens };
 });

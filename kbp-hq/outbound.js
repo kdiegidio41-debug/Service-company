@@ -305,7 +305,7 @@ function shut(q) {
   let h = g.ahead ? (isSat(g.day) ? 10 : 15) : g.h0 + 1; if (!g.ahead) while (h < LAST && !total(g, h)) h++;
   const n = h < LAST ? total(g, h) : 0;
   const t = O.zone && q.all.length ? [`Nobody in ${zname(O.zone)} is open right now`, `${plural(q.all.length, 'business', 'businesses')} in other time zones ${q.all.length === 1 ? 'is' : 'are'}.`]
-    : !g.pool ? ['Nobody left to call', 'Find more below, or bring in a list on the Find leads tab.']
+    : !g.pool ? ['Nobody left to call', 'Find more below, or bring in a list on Skye\'s “Find leads” screen.']
     : n ? [`${day} at ${hour12(h)}, ${n} on your list ${n === 1 ? 'is' : 'are'} open`, 'Until then, build the ad plans for your meetings or find more leads out west.']
     : ['No more calls today', 'Build the ad plans for your meetings, or find more leads out west.'];
   return `<section class="obcard obshut"><h2>${esc(t[0])}</h2><p class="obsub">${esc(t[1])}</p><div class="row">${O.zone ? '<button class="go" data-act="obZone" data-k="">Show every time zone</button>' : ''}${findBtn(O.zone)}</div></section>`;
@@ -347,7 +347,7 @@ function autopilot() {
   };
   const mail = K.reach?.waiting().length || 0, on = !!K.mailer?.on();
   const rows = S.auto.map(a => `<div class="obauto"><b>${esc(a.name)}</b><span class="mute">${esc(a.when)}</span><p>${esc(a.what)}${last[a.k] ? ` <span class="mute">${esc(last[a.k])}</span>` : ''}</p></div>`);
-  rows.push(`<div class="obauto"><b>Cold email</b><span class="mute">${on ? 'on' : 'not on yet'}</span><p>${on ? 'Jarvis sends these on workdays.' : 'Jarvis\'s job, once it has a mailbox to send from.'}${mail ? ` ${plural(mail, 'email')} ${mail === 1 ? 'is' : 'are'} written.` : ''} <a href="#email">${on ? 'See what goes out next' : 'See what\'s missing'}</a>.${S.settings.address ? '' : ' Emails stay blocked until your <a href="#setup">mailing address</a> is in Setup. That\'s the law, and a PO box works.'}</p></div>`);
+  rows.push(`<div class="obauto"><b>Cold email</b><span class="mute">${on ? 'on' : 'not on yet'}</span><p>${on ? 'Blake sends these on workdays.' : 'Blake\'s job, once he has a mailbox to send from.'}${mail ? ` ${plural(mail, 'email')} ${mail === 1 ? 'is' : 'are'} written.` : ''} <a href="#email">${on ? 'See what goes out next' : 'See what\'s missing'}</a>.${S.settings.address ? '' : ' Emails stay blocked until your <a href="#setup">mailing address</a> is in Setup. That\'s the law, and a PO box works.'}</p></div>`);
   return `<section class="card obself"><h3>Working without you</h3>${rows.join('')}<p class="small mute" style="margin-bottom:0">The calls themselves are yours. Robocalls and AI voice calls to prospects are illegal without their OK, and a real person closes better.</p></section>`;
 }
 function working() {
@@ -416,5 +416,5 @@ K.setup.push(() => `<div class="card"><h3>Outbound</h3><label>Never call these<t
 K.hotMods.outbound = { save: () => ({ zone: O.zone, part: O.part, cur: O.cur, skip: O.skip, form: O.form, f: O.f, note: O.note, dialed: O.dialed, last: O.last }), load: d => { for (const k of ['zone', 'part', 'cur', 'skip', 'form', 'f', 'note', 'dialed', 'last']) if (d[k] != null) O[k] = d[k]; } };
 
 /* ---------- for Jarvis and the dashboard ---------- */
-K.out = { queue, grid, route, routeText, calls, tally, zname, hour12, spoken, nextSearch, bookLink };
+K.out = { say, queue, grid, route, routeText, calls, tally, zname, hour12, spoken, nextSearch, bookLink };
 });

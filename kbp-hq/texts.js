@@ -378,5 +378,5 @@ function numbers() {
   const w = onThem(), all = every();
   return { said_yes_and_waiting_for_a_text: fresh().map(l => l.name), answered_and_waiting_for_you: onUs().map(l => l.name), follow_ups_due: w.filter(isDue).map(l => l.name), waiting_for_their_answer: w.length, texted_today: sentOn(today()), texted_ever: all.filter(l => l.txt.sent).length, answered_ever: all.filter(l => talk(l).some(x => !x.by)).length, talked_before_and_could_get_a_text: talked().map(l => l.name) };
 }
-K.texts = { start, turn, allow, holds, live, mark, marked, unmark, card, askBox, every, people, fresh, onUs, onThem, talked, meetings, due: l => live(l) && isDue(l), why, opener, alerts, numbers, sentOn, to };
+K.texts = { box: () => theyAnswered() + toSend(), start, turn, allow, holds, live, mark, marked, unmark, card, askBox, every, people, fresh, onUs, onThem, talked, meetings, due: l => live(l) && isDue(l), why, opener, alerts, numbers, sentOn, to };
 });

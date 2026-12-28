@@ -230,7 +230,7 @@ async function check(...ids) {
 let tried = 0;
 async function auto() {
   const a = mine().filter(c => c.ad), L = looks();
-  if (!a.length || !K.cap.mcp || !K.jv.prof().ads || Date.now() - tried < 30 * 60e3 || Date.now() < L.wait || (L.free && L.n >= 3)) return;
+  if (!a.length || !K.cap.mcp || !K.jv.prof().ads || K.floor && !K.floor.on('ada') || Date.now() - tried < 30 * 60e3 || Date.now() < L.wait || (L.free && L.n >= 3)) return;
   if (Object.values(U).some(u => u.busy || u.form || u.bud) || Date.now() - Math.max(...a.map(c => c.ads?.at || 0)) < (L.free ? 4 : 1) * 36e5) return;
   tried = Date.now();
   try { await read(a.map(c => c.id), true); } catch (e) { console.warn(e); }

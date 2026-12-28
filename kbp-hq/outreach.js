@@ -1,5 +1,5 @@
 /* Mass outreach: the tabs, the counting behind all of them, booking a meeting, and the #email tab, which is
-   Jarvis's part. Emails the runs wrote wait there, two versions of the first email run against each other, big
+   the agents' part. Emails the runs wrote wait there, two versions of the first email run against each other, big
    sends go out through a sending tool such as Instantly, and one table shows what every kind of outreach turned
    into: answers, meetings, clients, dollars.
    The messages on Facebook are groups.js and the texts are texts.js. Both book and count with the code here.
@@ -26,7 +26,7 @@ const free = LIB.freeMail;
 async function wrongBox() {
   try { await K.g?.askGmail?.(); } catch (e) { return e.message; }
   K.refresh();
-  return wrong() ? `Stopped. Claude is connected to ${conn()}, and cold email should go out from ${want()}. Switch Gmail in claude.ai under Customize, then Connectors, or change the address on the Setup tab.` : '';
+  return wrong() ? `Stopped. Claude is connected to ${conn()}, and cold email should go out from ${want()}. Switch Gmail in claude.ai under Customize, then Connectors, or change the address at Milo\'s desk.` : '';
 }
 
 /* ---------- hand-offs to a sending tool ----------
@@ -95,7 +95,7 @@ async function approve(ids) {
 const cell = v => { const t = String(v ?? ''); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
 async function handOff() {
   const c = camp(), st = S.settings; if (!c || R.busy) return;
-  const stop = !st.address ? 'Add your mailing address on the Setup tab first. Every email needs it.' : !K.cap.dl ? 'Downloads aren\'t available in this view. Open KBP HQ in Claude.' : '';
+  const stop = !st.address ? 'Add your mailing address at Milo\'s desk first. Every email needs it.' : !K.cap.dl ? 'Downloads aren\'t available in this view. Open KBP HQ in Claude.' : '';
   if (stop) { toast(stop, true); return; }
   const list = pool().slice(0, Math.min(MAX, R.pick.n)), v = versions(c, list.length);
   if (!list.length) { toast('Nobody here has an email address yet. Find some first.', true); return; }
@@ -159,7 +159,7 @@ async function bringBack(file) {
     }
     await K.saveDoc('batches', id, { got: now, gotAt: Date.now() });
   }
-  R.busy = ''; toast(`Saved. ${fresh ? `${plural(fresh, 'new reply', 'new replies')}: they're first on the Outbound tab now.` : 'No new replies in it.'}`); K.refresh();
+  R.busy = ''; toast(`Saved. ${fresh ? `${plural(fresh, 'new reply', 'new replies')}: they're first on your call list now.` : 'No new replies in it.'}`); K.refresh();
 }
 
 /* ---------- what came of it ----------
@@ -342,7 +342,7 @@ Return JSON: {"subject":"","body":""}`);
 /* ---------- screen ---------- */
 const spin = t => `<span class="spin"></span> ${t}`;
 /* one screen in four tabs: messages on Facebook (groups.js), texts (texts.js), what came of it all (engine.js), and
-   the email, which Jarvis does. A number means that somebody is waiting for you */
+   the email, which the email team does. A number means that somebody is waiting for you */
 function tabs(cur) {
   const n = { groups: K.groups?.onUs().length || 0, texts: (K.texts?.onUs().length || 0) + (K.texts?.fresh().length || 0) };
   return `<div class="tabs rctabs" role="navigation" aria-label="Kinds of outreach">${[['groups', 'DMs'], ['texts', 'Texts'], ['engine', 'Results'], ['email', 'Email']].map(([v, t]) => `<a class="btn sm" href="#${v}" ${v === cur ? 'aria-current="page"' : ''}>${t}${n[v] ? ` <span class="rcn">${n[v]}<span class="sr"> waiting for you</span></span>` : ''}</a>`).join('')}</div>`;
@@ -361,7 +361,7 @@ const HOW = `<details class="plain"><summary>How to get one</summary><ol class="
   <li>After 3 days open admin.google.com, then Apps, Google Workspace, Gmail, “Authenticate email”. Press “Start authentication”. It helps keep you out of spam.</li>
   <li>Send and get normal emails with it for two weeks.</li>
   <li>In claude.ai open Customize, then Connectors, then Gmail. Choose “Add another account” and sign in with the new address. Your own Gmail stays connected.</li>
-  <li>Put the new address on the Setup tab here, under “Send cold email from”. Then turn this on.</li></ol></details>`;
+  <li>Put the new address in at Milo's desk. When his list is done, Blake can start.</li></ol></details>`;
 /* the steps still open before anything can go out, and the one for getting addresses. Rows for the card in mailer.js */
 function todo() {
   const st = S.settings, all = K.leads(), have = all.filter(l => emailOk(l.email)).length, must = [], w = want(), setup = '<a class="btn sm" href="#setup">Open Setup</a>';
@@ -383,9 +383,9 @@ function draft(l) {
 }
 function approvals() {
   const a = waiting(), more = a.length - R.show, own = K.mailer?.on();
-  if (!a.length) return `<section class="card rco1"><h2>${own ? 'Written and next up' : 'Written and waiting'}</h2><p class="mute" style="margin-bottom:0">Nothing right now. When KBP HQ writes to a business, the email lands here first. You have until the next workday to change it or skip it.</p></section>`;
+  if (!a.length) return `<section class="card rco1"><h2>${own ? 'Written and next up' : 'Written and waiting'}</h2><p class="mute" style="margin-bottom:0">Nothing right now. When Wren writes to a business, the email lands here first. You have until the next workday to change it or skip it.</p></section>`;
   return `<section class="card rco1"><div class="spread"><h2>${own ? `${plural(a.length, 'email')} written and next up` : `${plural(a.length, 'email')} written and waiting`}</h2>${a.length > 1 ? `<button class="sm" data-act="rcAll">Approve all ${a.length}</button>` : ''}</div>
-    <p class="small mute">${own ? 'Change the words or press Skip. Approve lets one go out today already. ' : 'Once sending is on, Jarvis sends these by itself. You can change or skip any of them, but you don\'t have to. '}Your mailing address and the “reply stop” line go under each one. Follow-ups come from the campaign.</p>
+    <p class="small mute">${own ? 'Change the words or press Skip. Approve lets one go out today already. ' : 'Once the mailbox is ready, Blake sends these by himself. You can change or skip any of them, but you don\'t have to. '}Your mailing address and the “reply stop” line go under each one. Follow-ups come from the campaign.</p>
     ${a.slice(0, R.show).map(draft).join('')}${more > 0 ? `<button data-act="rcMore">Show ${Math.min(more, 6)} more</button>` : ''}</section>`;
 }
 function queue(c) {
@@ -459,7 +459,7 @@ const RULES = `<details class="sec"><summary>The rules this follows</summary><ul
 K.views.email = () => {
   if (K.cap.db && !(S.loaded.leads && S.loaded.stock && S.loaded.campaigns)) return '<h1>Mass outreach</h1><div class="empty" style="margin-top:16px"><h3><span class="spin"></span> Loading your outreach…</h3></div>';
   const c = camp(), all = records();
-  return `<h1>Mass outreach</h1>${tabs('email')}<p class="mute rcsub">Jarvis's part. ${K.mailer?.on() ? 'It writes the emails and sends them on workdays. You only take over when somebody answers.' : 'It writes the emails, and it sends them too once the steps below are done. Until then none go out by themselves.'}</p>
+  return `<h1>Mass outreach</h1>${tabs('email')}<p class="mute rcsub">Wren writes these. ${K.mailer?.on() ? 'Blake sends them on workdays. You only take over when somebody answers.' : 'Blake sends them once the steps below are done. Until then none go out by themselves.'}</p>
     ${band('email', all)}${K.mailer?.card(todo()) || ''}<div class="rccols"><div>${approvals()}${agents()}${working(all)}</div><div>${queue(c)}${picker(c)}${volume(c)}</div></div>${messages(c)}${recent()}${RULES}`;
 };
 
@@ -499,5 +499,5 @@ function numbers() {
   const all = records(), mail = all.filter(x => x.ch === 'email'), show = x => ({ name: x.k, businesses: x.n, answered: x.got, interested: x.hot, meetings: x.booked, clients: x.signed, dollars_a_month: x.mrr });
   return { verdict: verdict(mail, all), by_message: groups(all, 'msg').map(show), by_trade: groups(all, 'trade').slice(0, 8).map(show), emails_written_and_waiting: waiting().length, ready_to_send: K.sum(camps(), c => K.dueList(c).length), leads_with_an_email: K.leads().filter(l => emailOk(l.email)).length, sends_on_its_own: K.mailer?.numbers() || null, sending_blocked_by: [free(want()) && `${want()} is a free mailbox, and Google's rules bar cold email from those. It needs one on its own domain`, !S.settings.address && 'no mailing address in Setup', wrong() && `Claude is connected to ${conn()} instead of ${want()}`].filter(Boolean) };
 }
-K.reach = { numbers, records, booking, handed, wrongBox, wrong, conn, want, free, camps, campId, seqFor, versions, offer, openTimes, sayTime, bookBox, tabs, band, readResults, better, bookedOn, waiting, typ: TYP };
+K.reach = { todo, approvals, textOf, HOW, numbers, records, booking, handed, wrongBox, wrong, conn, want, free, camps, campId, seqFor, versions, offer, openTimes, sayTime, bookBox, tabs, band, readResults, better, bookedOn, waiting, typ: TYP };
 });
