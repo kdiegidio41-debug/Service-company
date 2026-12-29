@@ -913,8 +913,9 @@ async function applyDesktop() {
 async function enableDesktop() {
   try { J.perms = await cap.desktop.permissions.request(['notifications', 'menu-bar', 'shortcuts']); }
   catch (e) { toast('Couldn\'t turn those on: ' + (e?.message || e), true); }
-  await applyDesktop(); paintLive();
+  await applyDesktop(); extras();
 }
+const extras = () => { paintLive(); if (S.view === 'setup') K.refresh(); }; // the card for them is in Settings
 function setTray() {
   const d = cap.desktop; if (!d?.tray || J.perms?.['menu-bar'] !== 'granted') return;
   const title = `KBP ${money(mrr())}`;
@@ -1181,7 +1182,7 @@ Object.assign(K.acts, {
   jvParty: closeParty,
   jvTestVoice: () => say(`${upper(addr())}, this is ${NAME()}. ${money(mrr())} a month and counting.`),
   jvForget: d => K.put('meta/memory', { facts: (S.memory || []).filter(f => f.id !== d.id) }),
-  jvInstall: () => cap.desktop?.install?.request().then(s => { if (s === 'installed') { J.install = 'installed'; paintLive(); } }).catch(e => toast(e?.message || 'Couldn\'t install.', true)),
+  jvInstall: () => cap.desktop?.install?.request().then(s => { if (s === 'installed') { J.install = 'installed'; extras(); } }).catch(e => toast(e?.message || 'Couldn\'t install.', true)),
   jvOpenApp: () => cap.desktop?.install?.open?.().catch(() => {}),
   jvPerms: enableDesktop,
   jvManage: () => cap.desktop?.permissions?.manage().then(async () => { J.perms = await cap.desktop.permissions.state(); applyDesktop(); paintLive(); }).catch(() => {})

@@ -17,7 +17,7 @@ function split(text) {
   if (Math.min(i, t.length) > 70) i = Math.min(i, from(20, /, /g));
   if (i === 1e4) i = -1; else if (/[?!]/.test(t[i])) i++;
   if (i < 0) return [t.replace(/\.$/, ''), ''];
-  const rest = t.slice(i).replace(/^[.:,]?\s+/, '').replace(/^\(([^)]*)\)/, '$1'); return [t.slice(0, i), rest.charAt(0).toUpperCase() + rest.slice(1)];
+  const rest = t.slice(i).replace(/^[.:,]?\s+/, '').replace(/^\(([^)]*)\)/, '$1').replace(/^and\s+/i, ''); return [t.slice(0, i), rest.charAt(0).toUpperCase() + rest.slice(1)];
 }
 
 /* ---------- people to call or answer ---------- */
