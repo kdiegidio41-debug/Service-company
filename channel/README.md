@@ -1,7 +1,7 @@
 # Cutaway channel: video kit
 
-Short vertical videos that cut open everyday things and show how they work. Every day has two: a **home build** (50 to 58 seconds, one part of a house we're building, ending with a promise
-of the next part) and **one other 3D cutaway** (30 to 40 seconds, looping back to its start). Both open on something going wrong and hold the answer back. The mascot is a rubber duck in a hard
+Short vertical videos that cut open everyday things and show how they work. Every day has two: a **home build** (35 to 47 seconds, one part of a house we're building)
+and **one other 3D cutaway** (30 to 40 seconds). Both open on something going wrong, hold the answer back and loop back to their start; the next video is only named in the caption. The mascot is a rubber duck in a hard
 hat. Videos post to **TikTok and Instagram Reels** through Buffer. How each one did is in `scoreboard.json`; `python3 tools/score.py` prints it.
 
 This folder lives in the EverGlow website repo, but Netlify never publishes it: `netlify.toml`

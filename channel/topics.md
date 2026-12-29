@@ -16,11 +16,12 @@ Rules for picking a topic:
   building. If a claim can't be verified, cut it.
 - For the other list, a topic goes to the top when it opens with "what happens if...", "they found...", "you've been told wrong", or a danger people have wondered about, and when it's something
   everybody has used, something huge or hidden that only a cutaway can show, or something in season.
+- **Who would they tell, and why?** (Since Dec 28: 8,541 people reached on Instagram, 4 sends.) First come warnings somebody can check at home tonight and things everybody believed wrongly; "interesting" alone isn't enough.
 - **The first test for any topic: can the first frame be bright, with the subject cut open and something going wrong in it?** If it would be dark or cluttered, pick another topic.
 
 ## Home builds: the house we're building, in this order
 
-Each one names the next, in the voice or in the caption, so the order is a promise. 150 to 195 words, sounds, no "Follow for" card. The old versions (`002` to `017`) have checked facts in `log.md`, but check them
+Each one names the next in its caption, so the order is a promise. 150 to 195 words, sounds, no "Follow for" card. The old versions (`002` to `017`) have checked facts in `log.md`, but check them
 again: one was wrong.
 
 - [x] 001-pool, 013-chimney: posted, the two winners
@@ -35,8 +36,10 @@ again: one was wrong.
   [PNNL](https://basc.pnnl.gov/information/attic-air-sealing-insulating-and-ventilating-ice-dam-prevention)). It has to promise the ice rink
 - [x] 016-icerink: "Why ice rinks need *HOT* water" (Dec 31; it's the season). The script is new; the pictures are planned in `videos/016-icerink/plan.md`
 - [x] 011-deck: "why *decks* fall off houses" (Jan 1); opens on the deck coming down
+- [x] 009-waterheater: "It *FLEW* over a Taco Bell" (Jan 3, 40 s): the true story from 2001, and why a dripping valve must never be capped
+- [ ] garbagedisposal: "There are *no blades* in your garbage disposal" (impellers, grind ring, trap). **Next: Jan 4, slot 1. The water heater's caption promises it.** Everybody believes the thing with the blades, and everybody has one in the kitchen
+- [ ] garagedoor: "The most *dangerous* part of your garage" (torsion spring, cables, drums, opener). A warning people pass on
 - [ ] 010-retainingwall: opens on the wall falling over
-- [ ] 009-waterheater: the rod that rusts so the tank doesn't
 - [ ] 004-driveway
 - [ ] 017-frenchdrain
 - [ ] 014-ac, 012-sprinklers: in spring
@@ -52,8 +55,6 @@ New ones, **facts not checked yet**. Dream-home parts and winter first:
 - [ ] furnace: "Why your furnace *blows cold* first" (burner, heat exchanger, blower, flue)
 - [ ] trampoline: "What's *under* an in-ground trampoline" (retaining ring, vented pad, drain)
 - [ ] winecellar: "How to dig a wine cellar *under your kitchen*"
-- [ ] garagedoor: "The most *dangerous* part of your garage" (torsion spring, cables, drums, opener)
-- [ ] garbagedisposal: "There are *no blades* in your garbage disposal" (impellers, grind ring, trap)
 - [ ] washer: "Why your washer *walks* across the floor" (drum, suspension, spin, pump)
 - [ ] solar: "Why solar panels go dead in a *blackout*" (cells, inverter, meter, grid)
 - [ ] secretdoor: "How a *secret* bookcase door works" (pivot hinge, hidden latch, why the books matter)
@@ -61,9 +62,10 @@ New ones, **facts not checked yet**. Dream-home parts and winter first:
 
 ## The other video of the day: strongest first
 
-A topic gets its number when it's built. **The next free number is 033.**
+A topic gets its number when it's built. **The next free number is 034.**
 
 - [x] 032-basementcity: "He found a *CITY* behind his wall" (Dec 28), the follow-up to the ant nest
+- [x] 033-quicksand: "Movies *LIED* about quicksand" (Jan 4, slot 2, 34 s): you float at the waist, pulling is the wrong way out, the tide is the real danger
 - [ ] deepesthole: "They dug until the rock went *SOFT*" (**facts checked:** the Kola hole in Russia, 40,230 feet deep and only nine inches wide; it was
   356°F at the bottom instead of the expected 212°F, so the rock acted more like plastic; money ran out too. Now it's a rusty cap. The "screams from hell"
   recording is a hoax. [Scientific American](https://www.scientificamerican.com/article/how-deep-is-the-deepest-hole-in-the-world/), [Atlas Obscura](https://www.atlasobscura.com/places/kola-superdeep-borehole))
@@ -140,3 +142,4 @@ A topic gets its number when it's built. **The next free number is 033.**
 - [x] 030-antcolony: "They poured *CEMENT* down an ant hole" (facts checked; the best post so far)
 - [x] 031-frozenpipes: "Ice *DOESN'T* burst pipes" (facts checked)
 - [x] 032-basementcity: "He found a *CITY* behind his wall" (facts checked)
+- [x] 033-quicksand: "Movies *LIED* about quicksand" (facts checked)

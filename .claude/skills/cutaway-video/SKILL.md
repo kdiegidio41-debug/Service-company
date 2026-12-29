@@ -27,15 +27,16 @@ and anything not pushed is lost. Never push to `main`.
 
 Run `python3 channel/tools/score.py` first. It shows what every post did and what the winners have in common; that picks the topic, not taste.
 
-**One home build and one other video every day** (since Dec 25, 2026). **What nine Instagram posts say (Dec 27, 2026):**
+**One home build and one other video every day** (since Dec 25, 2026). **What twelve Instagram posts say (Dec 28, 2026):**
 
-- **Instagram shows every Reel to about 120 people first.** Six of nine stopped there. The three that got past it (pool, chimney, fire sprinklers) reached 1,170 to 1,320 people, and none got further yet.
-- **One pattern fits all nine: under 35% skipped *and* at least 19 seconds watched on average.** The foundation was watched for 26 seconds, but 40% skipped it. The plane toilet was skipped by only 26%, but watched for
-  13 seconds. Both stopped. So the first second has to hold people, and the story has to hold them past the middle. It's a lead and not proof: with 120 people a skip rate can be off by 9 points.
-- **A bright first frame with the subject cut open is needed, but not enough.** Dark or cluttered openings lost 54 to 76%, bright ones 26 to 40%. The basement and the foundation had a bright one and stopped anyway.
+- **Instagram shows every Reel to about 120 people first.** Six of twelve stopped there. The other six reached 1,168 to 1,526 people, and none got further yet.
+- **All six winners are bright, cut open and have no card at the end: 1,378 to 2,306 views.** The three bright ones with a "Follow for" card stopped at about 150, the three dark or neon ones at 128 to 144. So: no card, no "Follow for", no spoken "Next", in any video.
+- **All six were skipped by less than 35%** and watched for at least 17 seconds. Dark or cluttered openings lost 54 to 76% of people in the first seconds. The basement and the foundation were bright and still lost 39 to 40%: nobody had ever asked their question.
+- **The wall we're at now: people watch, but they don't pass it on.** In the first week 8,541 people were reached and there were 4 sends, 6 saves, no comment and no new follower. So the first question for a topic is: **who would they tell, and
+  why?** A warning somebody can check at home tonight (a dripping valve on the water heater), or something everybody has believed since they were little (quicksand). A video that's only interesting stops at 1,500 people.
 
 - **The home builds are one story: we're building a whole house, one part at a time.** Added up, the first six posts reached about 4,050 people on Instagram and one followed. The likely reason: nothing told them there was
-  more. So a home build of 45 seconds or more names the next part in its last line, and every caption ends with "Next: ...". They go out in the order they promise. The order is in `channel/topics.md`.
+  more. So every caption ends with "Next: ...", and it names the video in the very next slot. (Until Dec 28 the longer ones also said it and showed it on a card; that's gone.) They go out in the order they promise. The order is in `channel/topics.md`.
 - **Before writing, picture the first frame.** Can it be bright, with the subject cut open and something going wrong in it? If not, take another topic.
 - The other video comes from the second list in `channel/topics.md`. Its first frame follows the same rule as a home build's: "Frame 1 is the ad" below.
 
@@ -67,11 +68,12 @@ Copy `videos/003-basement/script.json` for a home build and `videos/030-antcolon
 - `voice.py` varies the pace and the pauses by itself: linked lines run together, and there's a beat before every "But". For the one line that
   should really land, set its own `"pace"` (0.9 is slower) or `"pause"` (seconds of silence after it).
 - **The ending runs back into the first line, so the video starts over without a seam.** `"tail": 0.25` to `0.4`, `"minTotal": 20`, the last camera position is the first one, and a movement carries over (in `007-pond` a fish is in
-  the air when it restarts). "and that's how," runs into "This pond cleans itself". A longer home build may promise the next part instead: "Next, why decks fall off houses.", with `"next"`, `"nextLabel": "Next:"` and
-  `"tail": 0.9`. Promise only what really comes next.
+  the air when it restarts). "and that's how," runs into "This pond cleans itself". No "Next, ..." in the voice and no card, in any video: leave `next`, `nextLabel` and `nextAt` out of `script.json`.
 - **No "Follow for ..." on screen or in the voice** (since Dec 27, 2026). Instagram says it won't recommend videos that openly ask for engagement
-  ([Social Media Today](https://www.socialmediatoday.com/news/instagram-clarifies-advice-single-word-ctas-longer-reels/718151/)). The first three videos with a follow card all stopped at 150 views; three of the six without one got through.
-  That isn't proof, but the card brought no followers either. To change the last seconds of a finished video, delete the frames from there on, then `render.js <id> --resume 1 --workers 3` and `mux.sh`: no new voice needed.
+  ([Social Media Today](https://www.socialmediatoday.com/news/instagram-clarifies-advice-single-word-ctas-longer-reels/718151/)). The first three videos with a follow card all stopped at 150 views; every bright, cut-open one without it got past 1,300.
+  The card brought no followers either. To change the last seconds of a finished video, delete the frames from there on, then `render.js <id> --resume 1 --workers 3` and `mux.sh`: no new voice needed.
+- **A small pink duck hides once in every new video** (a test since Dec 29, 2026; not in a video about real deaths): somewhere a second look finds it, for 1.5 to 3 seconds, in the middle of the video. `K.pinkDuck(x, y, z, size, turn, parent)` and `.at(t, on)`. The caption
+  says it as a plain fact ("And there's a pink duck hiding in this one 👀"), and never asks anybody to comment. It's meant to bring comments and second views; before it there was 1 comment on both accounts together. `"duck": true` in `scoreboard.json` marks the videos that have one.
 - Name a part when it appears, and wrap the name in `*asterisks*` so its caption turns yellow.
 - Plain words a 12-year-old would follow. No "simply", no "basically".
 - One beat per line. Beat ids are short, lowercase and unique.
@@ -137,8 +139,9 @@ anchors as the scene: a word (`"hook:snaps+0.1"`), or a share of a line (`"pump@
   whooshes, the big X gets `gavel` plus `buzzer`, a duck squeaks. Use the scene's own times, not the word next to it.
 - **Build up to the reveal:** a background that grows (`rise`, `bend`) for a second or two, then the hit.
 - **Close the loop:** end on the sounds the video opens with, `"until": "finish", "out": 0`.
-- **Keep the last line quiet:** at most two backgrounds, and no hit on the words that name the next video. The roof's first mix covered "skating rink", the only reason to follow. The same goes for the
-  key word of any line: put the hit 0.3 s behind it (`"hot:glass+0.32"`). `heard.py` names the words that got lost.
+- **Keep the last line quiet:** at most two backgrounds and no hit on its key words.
+- **A bang swallows the word it lands on.** Put the hit 0.3 s behind the key word (`"hot:glass+0.32"`), or let the thing happen a moment before it: the water heater took off on "Up" and nobody could hear the "Up"; now it takes off on the word before. The very first
+  words need the same care, under the loudest second of the video. `heard.py` names the words that got lost. It also lists a year like "2001" when it only wrote it out as words; that's fine.
 - Real deaths get wind and sea, never a comic sound. No sirens: people watch in cars.
 - Missing a sound? `sounds.py find "cement mixer"` searches 19,873 recordings nobody has to be paid or credited for, `look` draws them, `add` cuts one in. Only add from
   that search. Then run `python3 channel/tools/ears.py <name>`: you can't hear it, and one "creak" turned out to sound like a fart.
