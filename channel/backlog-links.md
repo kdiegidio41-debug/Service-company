@@ -58,12 +58,12 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `Big icicles can mean your roof is about to leak ❄️ And there's a pink duck hiding in this one 👀 The real fix isn't even on the roof. Does your house grow them? Next: why we drop a ball on New Year's. #howitsbuilt #roof #winter #homeowner #diy`
 
-## 009-waterheater: How a water heater works
+## 009-waterheater: The water heater that flew over a Taco Bell
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/511aa079-4e63-4938-9358-2d9034341162.mp4
-- Caption: `The metal rod that saves your water heater 🔥🚿 How a water heater works: glass lining, dip tube, anode rod and relief valve. When did you last drain yours? #howitsbuilt #waterheater #plumbing #howitworks #learnontiktok`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/65a20b6a-4a30-4ba1-8cbf-fadbcbadbdf9.mp4
+- Caption: `A water heater really did fly over a Taco Bell in 2001 🚀 If your valve drips, never cap it. Call a plumber. And there's a pink duck hiding in this one 👀 Next: what's really inside a garbage disposal. #howitsbuilt #waterheater #truestory #homeowner #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
-- Instagram caption: `The metal rod that saves your water heater 🔥🚿 How a water heater works: glass lining, dip tube, anode rod and relief valve. When did you last drain yours? #howitsbuilt #waterheater #plumbing #howitworks #diy`
+- Instagram caption: `A water heater really did fly over a Taco Bell in 2001 🚀 If your valve drips, never cap it. Call a plumber. And there's a pink duck hiding in this one 👀 Next: what's really inside a garbage disposal. #howitsbuilt #waterheater #truestory #homeowner #homesafety`
 
 ## 010-retainingwall: How a retaining wall holds up a hill
 
