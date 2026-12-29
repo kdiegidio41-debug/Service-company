@@ -37,7 +37,7 @@ const DEF = {
   teamJobs: 10 // jobs the agents may start by themselves in a day (floor.js). 0 is none
 };
 const NUMS = ['price', 'goal', 'dailyCap', 'trialDays', 'callsPerMeeting', 'meetingsPerClient'];
-const VIEWS = ['jarvis', 'today', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'email', 'groups', 'texts', 'engine', 'inbox', 'clients', 'revenue', 'setup']; // floor.js adds the floor, the list of what needs a person and a desk for each agent
+const VIEWS = ['jarvis', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'email', 'groups', 'texts', 'engine', 'inbox', 'clients', 'revenue', 'setup']; // floor.js adds the dashboard and a workspace for each agent, needs.js the list of what needs a person
 const COLS = ['leads', 'clients', 'tickets', 'campaigns', 'sends', 'suppress', 'tasks', 'events', 'people', 'stock', 'prep', 'batches', 'fbgroups', 'ledger', 'months', 'money', 'agents', 'floor', 'desk'];
 const PRIVATE = new Set(['ledger', 'months', 'money']); // Deborah's records. The db rules only let the owner read them
 const NEWEST = { stock: 14, prep: 90, floor: 21, desk: 250 }; // kept on screen, newest first by `day`; a lead someone worked never drops out
@@ -72,7 +72,7 @@ const S = {
   rev: 0, leadDocs: {}, stock: {}, prep: {}, books: [], auto: [], skipN: 0, // S.leads is built from these by mergeLeads
   settings: { ...DEF }, loaded: {}, dbErr: '', noDb: false, slow: false,
   me: PEOPLE[0], // one person runs this, so everything is logged to them
-  view: 'today',
+  view: 'floor', base: 'floor', // the screen that's open, and the page behind it when that one is in a window
   f: { q: '', status: 'active', trade: '', sort: 'score', page: 0, layout: 'list' },
   open: null,
   find: { results: [], busy: false, err: '', sel: {} },
@@ -393,7 +393,10 @@ function suppressed(email) {
   return supMemo.set.has(String(email || '').toLowerCase().trim());
 }
 
-/* ---------- rendering control ---------- */
+/* ---------- rendering control ----------
+   Two pages live in #page: the dashboard and "Needs you". They are built once and then changed in place (center.js,
+   needs.js), also while a window is open over them. Every other screen is drawn into #main, the window. */
+const PAGES = ['floor', 'needs'], ALIAS = { today: 'needs', projects: 'needs', agents: 'floor' }; // names older links still use
 let rq = 0, last = 0, pendMain = false, pendDrawer = false;
 const fieldFocused = root => { const a = document.activeElement; return !!(a && root && root.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
 function refresh() {
@@ -409,26 +412,33 @@ for (const e of ['pointerup', 'pointercancel']) document.addEventListener(e, () 
 function flush() {
   if (held && Date.now() - held < 4000) { rq = setTimeout(flush, 60); return; } // a release outside the window is never heard, so not forever
   rq = 0; last = Date.now();
-  if (S.view === 'floor' && banner() === shown && K.floor?.paint()) pendMain = false; // the floor changes in place, also while somebody types on it
-  else if (fieldFocused($('#main'))) pendMain = true; else { pendMain = false; renderMain(); }
+  drawPage();
+  if (PAGES.includes(S.view)) pendMain = false; else if (fieldFocused($('#main'))) pendMain = true; else renderMain();
   if (S.open) { if (fieldFocused($('#drawer'))) pendDrawer = true; else { pendDrawer = false; renderDrawer(); } }
   renderNav();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if ((pendMain || pendDrawer)) refresh(); }, 350));
 
-let shown = ''; // the notes on top, as they are on the page now
-const renderNav = () => K.os?.paint(S.view); // the sections, the tabs, the lights and the counts around the screen (os.js)
-const seenAt = {}; // how far down each screen was
-function route() {
-  const h = location.hash.slice(1), home = K.views.floor ? 'floor' : 'today', main = $('#main');
-  const was = S.view; if (main.dataset.view) seenAt[main.dataset.view] = main.scrollTop;
-  S.view = VIEWS.includes(h) ? h : home;
-  if (main.dataset.view) K.os?.leave(was, S.view); // the first screen has nothing before it
-  renderNav(); K.shell?.menu(false);
-  renderMain(true);
-  main.scrollTop = S.view === was || K.floor?.stays(S.view) ? seenAt[S.view] || 0 : 0; // the command center and the agents open where you left them
-  K.os?.enter(was, S.view);
+const renderNav = () => K.os?.paint(S.view); // the pages, the window's tabs, the lights and the count around the screens (os.js)
+/* the page: built when it's new, and after that only what differs is changed */
+function drawPage() {
+  const el = $('#page'), v = S.base, paint = () => { try { return !!(v === 'needs' ? K.needs : K.center).paint(); } catch (e) { console.error(e); return false; } };
+  if (el.dataset.view === v && paint()) return;
+  let html; try { html = K.views[v](); } catch (e) { console.error(e); html = oops(e); }
+  el.innerHTML = `<div class="view">${html}</div>`; el.dataset.view = v; paint();
 }
+const seenAt = {}; // how far down each page was
+function route() {
+  const raw = location.hash.slice(1), h = ALIAS[raw] || raw, main = $('#main'), page = $('#page'), was = page.dataset.view ? S.view : '', v = VIEWS.includes(h) ? h : 'floor', kept = main.scrollTop;
+  if (was) seenAt[S.base] = page.scrollTop;
+  S.view = v; if (PAGES.includes(v)) S.base = v;
+  K.os.frame(was, v); drawPage(); page.scrollTop = seenAt[S.base] || 0; // a page opens where you left it
+  if (PAGES.includes(v)) { pendMain = false; tellAll(); } else { renderMain(true); main.scrollTop = v === was ? kept : 0; }
+  renderNav(); K.os.enter(was, v);
+}
+/* everything that has to know another screen is open, or that this one was drawn anew */
+const tellAll = () => { for (const f of K.after) { try { f(S.view); } catch (e) { console.error(e); } } };
+const oops = e => `<div class="note bad"><b>This screen hit an error:</b> ${esc(e?.message || e)}. The other screens still work.</div>`;
 function banner() {
   const out = [];
   if (S.noDb) out.push(`<div class="note warn"><b>Saving is off in this view.</b> Open KBP HQ inside Claude, signed in, so your leads and clients save.</div>`);
@@ -437,98 +447,20 @@ function banner() {
   return out.length ? `<div class="grid osnote">${out.join('')}</div>` : '';
 }
 function renderMain(force) {
-  // Jarvis patches its chat and numbers in place, so never rebuild it under someone typing
+  if (PAGES.includes(S.view)) { drawPage(); return; }
+  // Jarvis patches his chat in place, so never rebuild it under someone typing
   if (!force && S.view === 'jarvis' && fieldFocused($('#main'))) { pendMain = true; return; }
   pendMain = false;
-  const v = { today: vToday, find: vFind, leads: vLeads, audit: vAudit, inbox: vInbox, clients: vClients, ...K.views }[S.view] || vToday;
-  let html; shown = banner();
-  try { html = (S.view === 'jarvis' ? '' : shown) + v(); }
-  catch (e) { console.error(e); html = `<div class="note bad"><b>This screen hit an error:</b> ${esc(e?.message || e)}. The other screens still work.</div>`; }
+  const v = { find: vFind, leads: vLeads, audit: vAudit, inbox: vInbox, clients: vClients, ...K.views }[S.view];
+  let html; try { html = v(); } catch (e) { console.error(e); html = oops(e); }
   const main = $('#main'), names = () => [...main.querySelectorAll('details')].map(d => [d, `${d.closest('[id]')?.id || ''}|${d.firstElementChild?.textContent}`]), was = main.dataset.view === S.view ? new Set(names().filter(([d]) => d.open).map(([, n]) => n)) : new Set();
   main.innerHTML = `<div class="view">${html}</div>`; main.dataset.view = S.view;
   if (was.size) for (const [d, n] of names()) if (was.has(n)) d.open = true; // what somebody opened stays open when the numbers change
   if (S.view === 'leads') renderLeadRows();
-  for (const f of K.after) { try { f(S.view); } catch (e) { console.error(e); } }
+  tellAll();
 }
 
-/* ======================================================================
-   TODAY
-   ====================================================================== */
-function vToday() {
-  const st = S.settings, cl = Object.values(S.clients);
-  const active = cl.filter(c => c.status === 'Active'), trials = cl.filter(c => c.status === 'Trial');
-  const mrr = totalMrr(), goal = num(st.goal) || 2400, price = num(st.price) || 300;
-  const need = Math.max(0, Math.ceil((goal - mrr) / price));
-  const pct = Math.min(100, goal ? mrr / goal * 100 : 0);
-  const all = leads();
-  const title = mrr >= goal ? `${money(mrr)} a month. Goal hit.` : `${money(mrr)} a month. ${plural(need, 'more client')} to reach ${money(goal)}.`;
-  const counts = GROUPS.map(g => ({ ...g, n: all.filter(l => g.st.includes(l.status || 'Not called')).length }));
-  const maxN = Math.max(1, ...counts.map(c => c.n));
-
-  if (!all.length && !cl.length && cap.db && !S.loaded.leads) return loadingCard();
-  if (!all.length && !cl.length) {
-    return `<div class="hero"><div><h1>Let's get your leads in here.</h1><p class="mute" style="font-size:18px;max-width:60ch">KBP HQ keeps every lead, call, message and client in one place. Start with the leads you already have, then let AI find more.</p></div></div>
-    <div class="grid g2"><div class="card"><h3>Bring in your leads sheet</h3><p class="mute">Pulls every lead from your “KBP Agency — leads” sheet: names, phones, reviews, ratings and their call status.</p><a href="#find" class="pill pink" style="text-decoration:none;font-size:15px;padding:8px 14px">Go to Import →</a></div>
-    <div class="card"><h3>Find new businesses with AI</h3><p class="mute">Pick a trade and a town. AI searches the web for businesses that are open, well liked and worth running Facebook ads for.</p><a href="#find" class="pill pink" style="text-decoration:none;font-size:15px;padding:8px 14px">Find leads →</a></div></div>`;
-  }
-
-  return `
-  <section class="hero">
-    <div>
-      <p class="mute" style="font-weight:600;margin-bottom:8px">${esc(st.agency)} · monthly recurring revenue</p>
-      <h1>${esc(title)}</h1>
-      <div class="meter" style="margin-top:16px" role="img" aria-label="${Math.round(pct)}% of goal"><i style="width:${pct.toFixed(1)}%"></i></div>
-      <p class="mute small" style="margin-top:8px">${plural(active.length, 'active client')} · ${plural(trials.length, 'free trial')} · ${money(price)} per client</p>
-    </div>
-    <div class="card">
-      <h3>Pipeline</h3>
-      <div class="bars">${counts.map(c => `<div class="bar${c.key === 'won' ? ' hot' : ''}"><span>${esc(c.label)}</span><span><i style="width:${(c.n / maxN * 100).toFixed(1)}%"></i></span><b>${c.n}</b></div>`).join('')}</div>
-    </div>
-  </section>
-  ${todayBody()}`;
-}
-/* the working lists: who to call, follow-ups, client work (also shown under Jarvis) */
-function todayBody() {
-  const st = S.settings, cl = Object.values(S.clients), all = leads();
-  if (!all.length && !cl.length) return cap.db && !S.loaded.leads ? loadingCard() : '';
-  const callNext = (K.callQueue ? K.callQueue().list : all.filter(l => groupOf(l.status || 'Not called').key === 'call' && (!l.next || l.next <= today()))
-    .sort((a, b) => score(b) - score(a))).slice(0, 8);
-  const due = all.filter(l => l.next && l.next <= today() && !['won', 'lost'].includes(groupOf(l.status).key)).sort((a, b) => (a.next > b.next ? 1 : -1));
-  const mk = monthKey(), dl = delivList();
-  const clientWork = cl.filter(c => c.status === 'Active' || c.status === 'Trial').map(c => {
-    const done = Object.values(c.checks?.[mk] || {}).filter(Boolean).length;
-    return { c, done, of: dl.length, open: Object.values(S.tickets).filter(t => t.clientId === c.id && t.status !== 'Done').length };
-  });
-  return `
-  <div class="grid g4" style="margin-bottom:8px">
-    ${K.groups ? stat('DMs sent today', `${K.groups.sentOn(today())} / ${K.groups.CAP}`, '#groups') : ''}
-    ${K.texts ? stat('Texts to send', K.texts.fresh().length + K.texts.onUs().length, '#texts') : ''}
-    ${stat('Calls to make', all.filter(l => groupOf(l.status || 'Not called').key === 'call' && (!l.next || l.next <= today())).length.toLocaleString('en-US'), '#leads')}
-    ${stat('Follow-ups due', due.length, '#leads')}
-  </div>
-  <div class="grid g2 sec">
-    <div>
-      <div class="spread" style="margin-bottom:10px"><h2>Open now, call these next</h2><a href="#outbound" class="small">Start calling →</a></div>
-      ${callNext.length ? `<div class="list">${callNext.map(leadItem).join('')}</div>` : `<div class="empty"><h3>Nobody to call this minute</h3><p>${all.length ? 'Everyone left on your list is closed right now. Cole\'s call list shows when the next ones open.' : 'Import leads or find new ones with AI.'}</p></div>`}
-    </div>
-    <div>
-      <div class="spread" style="margin-bottom:10px"><h2>Follow-ups due</h2>${due.length > 8 ? `<a href="#leads" class="small">All ${due.length} →</a>` : ''}</div>
-      ${due.length ? `<div class="list">${due.slice(0, 8).map(leadItem).join('')}</div>` : `<div class="empty"><h3>No follow-ups due</h3><p>Set a “Next follow-up” date on a lead and it shows up here on that day.</p></div>`}
-      <div class="spread" style="margin:22px 0 10px"><h2>Client work · ${esc(new Date().toLocaleDateString('en-US', { month: 'long' }))}</h2><a href="#clients" class="small">Clients →</a></div>
-      ${clientWork.length ? `<div class="list">${clientWork.map(w => `<div class="item"><span class="score ${w.done >= w.of ? 'hi' : ''}">${w.done}/${w.of}</span><div><button class="linkbtn" data-act="openClient" data-id="${esc(w.c.id)}">${esc(w.c.name)}</button><div class="s">${esc(w.c.status)} · ${money(num(w.c.price))}/mo${w.open ? ` · <b style="color:var(--bad)">${plural(w.open, 'open request')}</b>` : ''}</div></div><span></span></div>`).join('')}</div>` : `<div class="empty"><h3>No clients yet</h3><p>When a lead says yes, open it and click “Make client”.</p></div>`}
-    </div>
-  </div>`;
-}
 const loadingCard = () => `<div class="empty"><h3><span class="spin"></span> Loading your leads and clients…</h3></div>`;
-const stat = (label, val, href) => `<a class="card" href="${href}" style="text-decoration:none;color:inherit;display:grid;gap:6px"><span class="mute small" style="font-weight:600">${esc(label)}</span><span class="big">${esc(val)}</span></a>`;
-function leadItem(l) {
-  const sc = score(l), ph = l.phone ? `<a href="tel:${esc(digits(l.phone))}">${esc(l.phone)}</a>` : '';
-  return `<div class="item"><span class="score ${scoreClass(sc)}" title="How well Meta ads fit them, 0 to 100">${sc}</span>
-    <div><button class="linkbtn" data-act="openLead" data-id="${esc(l.id)}">${esc(l.name)}</button>
-    <div class="s">${[esc(l.town), esc(l.trade), l.reviews != null ? esc(l.reviews) + ' reviews' : '', l.rating != null ? esc(l.rating) + '★' : ''].filter(Boolean).join(' · ')}</div>
-    <div class="s">${[ph, esc(when(l).text), l.next ? `next: ${esc(fmtDate(l.next))}` : ''].filter(Boolean).join(' · ')}</div></div>
-    <div class="acts">${stPill(l.status || 'Not called')}</div></div>`;
-}
 
 /* ======================================================================
    FIND LEADS (AI) + IMPORT
@@ -914,7 +846,7 @@ function dLead(id) {
       <div class="card"><b>The pitch</b><p>${esc(sp.pitch)}</p></div>
       ${Array.isArray(sp.questions) && sp.questions.length ? `<div class="card"><b>Ask</b><ul>${sp.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul></div>` : ''}
       <div class="card"><b>Close</b><p>${esc(sp.close)}</p></div>
-      <div class="card"><b>Voicemail (under 20 seconds)</b><p>${esc(sp.voicemail)}</p></div></div>` : `<p class="mute small">AI writes an opener from what we know about this lead, plus a voicemail.</p>`}
+      <div class="card"><b>Voicemail (under 20 seconds)</b><p>${esc(sp.voicemail)}</p></div></div>` : `<p class="mute small">AI writes an opener from what’s known about this lead, plus a voicemail.</p>`}
     <details style="margin-top:10px"><summary>Answers to common pushback</summary>${OBJ().map(([q, a]) => `<p><b>“${esc(q)}”</b><br>${esc(a)}</p>`).join('')}
       <div class="row" style="margin-top:8px"><input id="objq" placeholder="They said something else? Type it"><button class="sm" data-act="aiObj" data-id="${esc(id)}" ${cap.sample ? '' : 'disabled'}>Ask AI</button></div>
       ${S.ai['obj:' + id] ? `<p class="pre" style="margin-top:8px">${esc(S.ai['obj:' + id])}</p>` : ''}</details>
@@ -1380,7 +1312,7 @@ function dClient(id) {
     <div class="grid g2" style="gap:8px;margin-top:8px"><label>What they asked<input id="t_title" placeholder="Wants the ads paused for the holidays"></label><label>How<select id="t_ch"><option>Call</option><option>Text</option><option>Email</option><option>In person</option></select></label></div>
     <label style="margin-top:8px">Details<textarea id="t_detail" rows="3"></textarea></label>
     <div class="row" style="margin-top:8px"><button class="dark" data-act="addTicket" data-id="${esc(id)}">Log request</button></div>
-    <div class="log" style="margin-top:12px">${tickets.map(t => `<div><div class="spread"><b>${esc(t.title)}</b><select aria-label="Request status" data-ch="ticketSt" data-id="${esc(t.id)}" style="width:auto;min-height:34px;padding:2px 8px;font-size:14px">${['Open', 'Waiting on client', 'Done'].map(s => `<option ${s === t.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div><span class="mute">${esc(t.channel || '')} · ${esc(fmtWhen(t.createdAt))} · ${esc(t.by || '')}</span>${t.detail ? `<div class="pre" style="margin-top:6px;font-size:14px">${esc(t.detail)}</div>` : ''}${t.reply ? `<div class="small" style="margin-top:6px"><b>Our reply:</b> ${esc(t.reply)}</div>` : ''}<div class="row" style="margin-top:6px"><button class="sm" data-act="aiTicket" data-id="${esc(t.id)}" ${cap.sample ? '' : 'disabled'}>Draft a reply with AI</button></div></div>`).join('') || '<p class="mute small">No requests yet.</p>'}</div>
+    <div class="log" style="margin-top:12px">${tickets.map(t => `<div><div class="spread"><b>${esc(t.title)}</b><select aria-label="Request status" data-ch="ticketSt" data-id="${esc(t.id)}" style="width:auto;min-height:34px;padding:2px 8px;font-size:14px">${['Open', 'Waiting on client', 'Done'].map(s => `<option ${s === t.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div><span class="mute">${esc(t.channel || '')} · ${esc(fmtWhen(t.createdAt))} · ${esc(t.by || '')}</span>${t.detail ? `<div class="pre" style="margin-top:6px;font-size:14px">${esc(t.detail)}</div>` : ''}${t.reply ? `<div class="small" style="margin-top:6px"><b>Your reply:</b> ${esc(t.reply)}</div>` : ''}<div class="row" style="margin-top:6px"><button class="sm" data-act="aiTicket" data-id="${esc(t.id)}" ${cap.sample ? '' : 'disabled'}>Draft a reply with AI</button></div></div>`).join('') || '<p class="mute small">No requests yet.</p>'}</div>
   </section>
   <section class="sec"><h3>AI helpers for this client</h3>
     <div class="tabs" style="margin:8px 0">${[['ad', 'Write an ad'], ['lead', 'Text back a new lead'], ['report', 'Monthly report email']].map(([k, t]) => `<button aria-pressed="${(S.ai['ctab:' + id] || 'ad') === k}" data-act="ctab" data-id="${esc(id)}" data-v="${k}">${t}</button>`).join('')}</div>
@@ -1449,7 +1381,7 @@ const ACT = {
     const extra = miss ? LIB.missed(was) : { status: client ? was.status : d.st, next: set ? was.next : autoDay(text, was), nextAt: set ? was.nextAt : '' };
     if (!l.owner && S.me) extra.owner = S.me;
     logLead(d.id, text, extra, redo);
-    if (client || (miss && LIB.isWarm(extra))) toast(stays(extra, miss));
+    if (!d.quiet && (client || (miss && LIB.isWarm(extra)))) toast(stays(extra, miss));
   },
   adMark: d => { const l = S.leads[d.id]; if (l) saveLead(d.id, { adSt: (l.adSt || '') === d.v ? '' : d.v }); },
   aiScript: d => aiScript(d.id), aiObj: d => aiObj(d.id), makeClient: d => makeClient(d.id),
@@ -1529,9 +1461,9 @@ document.addEventListener('input', e => {
 const K = {
   S, LIB, cap, $, $$, esc, num, money, pad, ymd, today, monthKey, plural, fmtDate, fmtWhen, addDays, hash, rid, sum, lsGet, lsSet, emailOk, safeUrl,
   PEOPLE, STATUSES, GROUPS, CLIENT_ST, VIEWS,
-  toast, ask, refresh, banner, todayBody, openDrawer, closeDrawer, renderDrawer,
+  toast, ask, refresh, banner, openDrawer, closeDrawer, renderDrawer,
   put, del, saveDoc, logLead, dropLead, unwork, saveSettings, setClient, removeClient, mrrOf, totalMrr, exportCsv,
-  leads, leadId, groupOf, score, scoreClass, reasons, firstName, digits, when, leadItem, stPill, pushback: OBJ, suppressed, delivList, adLib, adWords, adToggle, adMock, planOf, callTime, AD_RULES, footer, contactIndex,
+  leads, leadId, groupOf, score, scoreClass, reasons, firstName, digits, when, stPill, pushback: OBJ, suppressed, delivList, adLib, adWords, adToggle, adMock, planOf, callTime, AD_RULES, footer, contactIndex,
   perf, timed, tool, askJSON, askText, adPlan, answerFor, calendarEvent, findBusinesses, addBusinesses, loadSheets, runImport, checkReplies, sentToday, plain, emailsIn, buildEmail, dueList, mailOne, mailed, addSuppress, parseCSV,
   views: {},     // view name -> render function
   acts: ACT,     // data-act click handlers

@@ -315,7 +315,7 @@ agent('ada', {
 - Everything goes into Meta switched off. It goes on after the owner said yes in writing and a test call went through.
 - Leads have to be called back within minutes. Slow callbacks make a good ad look bad.
 - The budget is the client's money. Never raise it without a yes.`,
-  tips: ['How are my clients\' ads doing?', 'What should we test next?', 'What photos should I ask for?'], can: 'the box in your workspace fills in a client\'s campaign, and the cards there change the ads, once the user presses them.',
+  tips: ['How are my clients\' ads doing?', 'What should I test next?', 'What photos should I ask for?'], can: 'the box in your workspace fills in a client\'s campaign, and the cards there change the ads, once the user presses them.',
   asks: w => K.camp.asks(w),
   extra: () => { const n = proposals().length; return n ? [{ text: `wants to change ${plural(n, 'ad')}. Read why, then say yes or no.`, label: 'Look' }] : []; },
   state() {
@@ -603,7 +603,7 @@ agent('mia', {
 - Never hint at results we don't have. New and honest beats big and fake.
 - Three good posts every week beat ten in one day and then nothing.
 - End with a question that's easy to answer. Answer every comment the same day.`,
-  tips: ['What should our page say about us?', 'Give me an idea for a clip I can film today'], can: 'the button in your workspace makes posts. You can\'t post on Facebook yourself.', asks: w => `${plural(w.reduce((n, c) => n + c.posts.length, 0), 'post')} ready. Save the picture, copy the words, post.`,
+  tips: ['What should my page say about me?', 'Give me an idea for a clip I can film today'], can: 'the button in your workspace makes posts. You can\'t post on Facebook yourself.', asks: w => `${plural(w.reduce((n, c) => n + c.posts.length, 0), 'post')} ready. Save the picture, copy the words, post.`,
   state() { return { s: 'idle', t: FL.doc('mia').week === week() ? 'This week\'s posts are done. More on Monday.' : 'Makes three posts for you every week.' }; },
   body() { const c = last(S.desk, x => x.a === 'mia' && x.status === 'done'); return sec('Make three more', `<div class="dkform one">${field('mia', 'topic', 'About what? (you can leave this empty)', '', 'placeholder="Why roofers should answer Facebook leads in 5 minutes"')}</div><div class="row">${btn('mia', 'miGo', 'Make three posts')}</div>`) + (c ? sec('Posted last', c.posts.map(p => row(`<b>${esc(p.big)}</b>`, clip(p.text, 140))).join('')) : ''); },
   facts() { return `${ourFacts()} Last posts: ${Object.values(S.desk).filter(c => c.a === 'mia').slice(-3).flatMap(c => c.posts.map(p => p.big)).join('; ') || 'none yet'}`; }

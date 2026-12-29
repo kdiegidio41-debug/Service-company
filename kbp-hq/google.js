@@ -75,7 +75,7 @@ async function read(quiet) {
   catch (e) { C.bad = Date.now(); C.err = e.message; return false; }
   finally { if (C.busy === 'cal') C.busy = ''; paint(); }
 }
-function paint() { for (const f of K.data) { try { f('cal'); } catch (e) { console.error(e); } } if (S.view !== 'jarvis') K.refresh(); }
+function paint() { for (const f of K.data) { try { f('cal'); } catch (e) { console.error(e); } } K.refresh(); }
 const stale = () => on() && !!K.cap.mcp && !job && Date.now() - Math.max(C.at, C.bad) > 20 * MIN;
 const waiting = () => on() && !C.at && !C.bad && !!C.first && Date.now() - C.first < 12e3; // the first brief of the day should know about today's meetings
 
@@ -196,14 +196,14 @@ const state = () => C.at ? '' : C.err ? bad(esc(C.err)) : `<p class="small">${sp
 const trouble = () => C.at ? bad([C.err ? `Couldn't refresh it: ${esc(C.err)}` : '', C.lost ? `${esc(plural(C.lost, 'calendar'))} couldn't be read.` : ''].filter(Boolean).join(' ')) : '';
 const again = cls => `<button class="${cls}" data-act="calNow" ${C.busy ? 'disabled' : ''}>${C.busy === 'cal' ? 'Reading…' : 'Refresh'}</button>`;
 const agenda = max => { const a = rows(today(), SHOW); return a.length ? a.slice(0, max).map(evRow).join('') + (a.length > max ? `<p class="calmore">and ${a.length - max} more in the next ${SHOW} days</p>` : '') : `<p class="calmore">Nothing in the next ${SHOW} days. That's room for meetings.</p>`; };
-/* Jarvis's side column: the next few things */
+/* page two: the next few things */
 function hudCard() {
   if (!K.cap.mcp) return '';
   if (!on()) return `<div class="hcard"><p class="hlab">Your calendar and email</p><p class="hsm">${PITCH}</p>${bad(esc(C.err))}<div style="margin-top:10px">${onBtn('go sm')}</div></div>`;
   return `<div class="hcard"><div class="calhead"><p class="hlab">Your calendar</p>${again('jvlink')}</div>${state() || agenda(4)}${trouble()}
     ${mailOn() ? '' : `<p class="calmore">Gmail isn't connected yet, so I can't tell you when a lead or client writes back.</p>${bad(esc(C.mailErr))}${onBtn('sm')}`}</div>`;
 }
-/* the Dashboard: the whole week */
+/* the Numbers: the whole week */
 function dashCard() {
   if (!K.cap.mcp) return '';
   if (!on()) return `<section class="card dbo2"><h3>Your calendar and email</h3><p class="mute" style="margin-top:0">${PITCH}</p>${bad(esc(C.err))}${onBtn('')}</section>`;
@@ -213,7 +213,7 @@ function dashCard() {
 function rows2() {
   if (!K.cap.mcp) return [{ t: 'Google', hint: 'Connections aren\'t available in this view. Open KBP HQ in Claude.', ctl: '' }];
   const row = (t, text, err, act, label, busy) => ({ t, hint: `${text}${bad(esc(err))}`, ctl: `<button class="sm" data-act="${act}" ${C.busy ? 'disabled' : ''}>${busy ? spinning('Checking…') : label}</button>` });
-  const cal = on() ? `Connected${C.who ? ` as ${esc(C.who)}` : ''}.${C.at ? ` ${plural(rows(today(), SHOW).length, 'event')} in the next ${SHOW} days, read at ${esc(clock(C.at))}.` : ''}` : 'Not connected yet. Your meetings show up in the command center and in Analytics.';
+  const cal = on() ? `Connected${C.who ? ` as ${esc(C.who)}` : ''}.${C.at ? ` ${plural(rows(today(), SHOW).length, 'event')} in the next ${SHOW} days, read at ${esc(clock(C.at))}.` : ''}` : 'Not connected yet. Your meetings show up next to everything that needs you, and in Numbers.';
   const mail = mailOn() ? `Connected${C.mail ? ` as ${esc(C.mail)}` : ''}. Replies from leads and clients are checked every 30 minutes while KBP HQ is open.` : 'Not connected yet. Brings in replies from leads and clients, and lets Jarvis look through your mail when you ask.';
   return [row('Google Calendar', cal, C.err, on() ? 'calNow' : 'gOn', on() ? 'Check now' : 'Connect', C.busy === 'cal' || C.busy === 'both'), row('Gmail', mail, C.mailErr, mailOn() ? 'mailNow' : 'gOn', mailOn() ? 'Check now' : 'Connect', C.busy === 'mail' || C.busy === 'both')];
 }

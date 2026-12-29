@@ -1,6 +1,6 @@
-/* KBP HQ, the sections: every agent on one page, projects, automations, insights, memory, files and settings, and the
-   work print and numbers at the head of each agent's workspace. The other screens keep their own files.
-   A module for app.js, loaded after center.js. Everything here is counted from what's saved. */
+/* KBP HQ, the screens around the team: automations, insights, memory, files and settings, and the work print and
+   numbers at the head of each agent's window. The other screens keep their own files.
+   A module for app.js, loaded after needs.js. Everything here is counted from what's saved. */
 (window.KBP_MODULES = window.KBP_MODULES || []).push(function sections(K) {
 'use strict';
 const { S, LIB, $, $$, esc, num, money, plural, today, sum, fmtDate, toast } = K, FL = K.floor, C = K.center, { ic, lamp, put } = K.os, DAY = 864e5;
@@ -38,48 +38,6 @@ function nums(id) {
 }
 K.team = { print, nums };
 
-/* ---------- AI Agents ---------- */
-function vAgents() {
-  const { all, st } = FL.look(), log = FL.lately(), d0 = day0(), T = Object.values(st), n = s => T.filter(x => x.s === s).length, jt = all.length ? `${plural(all.length, 'thing')} waiting for you across the team.` : J.nextMove();
-  const bits = [n('work') && `${n('work')} working now`, n('need') && `${n('need')} waiting for you`, n('off') && `${n('off')} switched off`].filter(Boolean);
-  const cell = a => {
-    const s = a.id === 'jarvis' ? { s: all.length ? 'need' : 'idle', t: jt } : st[a.id], mine = log.filter(x => x.a === a.id), t = mine.filter(x => x.at >= d0).length, q = K.os.QUICK[a.id], run = FL.F.run[a.id];
-    return `<li class="ag lit" id="dk_${a.id}" data-s="${s.s}" style="--c:${a.c}"><a class="aga" href="#${a.id}"><span class="print">${print(a.id, mine)}</span><span class="agn"><b>${esc(a.name)}</b><small>${esc(a.job)}${a.room ? `, ${esc(FL.ROOMS.find(r => r.id === a.room).name.toLowerCase())}` : ''}</small></span></a>
-      <p class="agt">${lamp(s.s)}<span>${esc(s.t)}</span></p>
-      <div class="agm"><span title="Jobs done in the last two weeks">${C.columns(C.byDay(mine.map(x => [x.at, 1])), 92, 22)}</span><span><b class="num">${t}</b> today</span><span><b class="num">${mine.length}</b> in 14 days</span></div>
-      <div class="agb">${link(a.id, 'Open')}${q ? `<button type="button" class="sm" data-act="osRun" data-id="${a.id}" ${run ? 'disabled' : ''}>${run ? '<span class="spin"></span> Working' : esc(q[0])}</button>` : a.id === 'jarvis' ? btn('jvBrief', 'Brief me', { go: 1 }) : ''}</div></li>`;
-  };
-  return `<header class="hd"><h1>${plural(FL.TEAM.length + 1, 'agent')}${bits.length ? `, ${bits.join(', ')}` : ', all standing by'}</h1><p class="mute">The ring shows the hours each one gets work done, with noon on top. Open one to see their work, talk to them or change how they do it.</p></header><ul class="roster">${[FL.by('jarvis'), ...FL.TEAM].map(cell).join('')}</ul>`;
-}
-
-/* ---------- Projects ---------- */
-const stage = l => K.groupOf(l.status || 'Not called').key, late = d => d && d < today();
-const steps = (done, n) => `<span class="stp" role="img" aria-label="${done} of ${n} steps done">${Array.from({ length: n }, (_, i) => `<i${i < done ? ' class="on"' : ''}></i>`).join('')}</span>`;
-function todos() {
-  const open = J.myTasks(), done = Object.values(S.tasks).filter(t => t.done && t.doneAt && K.ymd(new Date(t.doneAt)) === today()).sort((a, b) => b.doneAt - a.doneAt).slice(0, 4);
-  return `${open.length + done.length ? `<ul class="td">${[...open, ...done].map(t => `<li class="${t.done ? 'done' : ''}"><label class="check"><input type="checkbox" data-jtask="${esc(t.id)}" ${t.done ? 'checked' : ''}><span>${esc(t.text)}</span></label><time class="${!t.done && late(t.due) ? 'late' : ''}">${t.due === today() ? 'Today' : esc(fmtDate(t.due))}${t.time ? `, ${esc(J.clock12(t.time))}` : ''}</time></li>`).join('')}</ul>` : '<p class="mute">No to-dos.</p>'}`;
-}
-function vProjects() {
-  const all = K.leads(), cs = Object.values(S.clients).filter(c => c.status !== 'Cancelled').sort((a, b) => K.CLIENT_ST.indexOf(a.status) - K.CLIENT_ST.indexOf(b.status)), deals = all.filter(l => ['talking', 'trial'].includes(stage(l))).sort((a, b) => String(a.next || '9').localeCompare(String(b.next || '9'))), g = K.GROUPS.map(x => ({ ...x, n: all.filter(l => x.st.includes(l.status || 'Not called')).length }));
-  const client = c => {
-    const p = K.launch.before(c) || c.status === 'Trial' ? K.launch.progress(c) : null, t = Object.values(S.tickets).filter(x => x.clientId === c.id && x.status !== 'Done').length, live = K.ads.perDay(c), days = c.goLive ? Math.round((new Date(c.goLive + 'T12:00') - new Date(today() + 'T12:00')) / DAY) : null;
-    return `<article class="pj lit"><header><h3><button class="linkbtn" data-act="openClient" data-id="${esc(c.id)}">${esc(c.name)}</button></h3><span class="pill">${esc(c.status)}</span><span class="mute">${esc([c.trade, c.town].filter(Boolean).join(', '))}</span></header>
-      ${p && p.done < p.n ? `<div class="pjs">${steps(p.done, p.n)}<b class="num">${p.done} of ${p.n}</b></div><p><span class="mute">Next step:</span> ${esc(p.next)}</p>` : ''}
-      <dl class="kv"><div><dt>Price</dt><dd>${money(num(c.price) || 0)} a month</dd></div><div><dt>Ads</dt><dd>${live ? `${money(live)} a day` : c.goLive ? `${esc(fmtDate(c.goLive))}${days > 0 ? `, in ${plural(days, 'day')}` : ''}` : 'Not on yet'}</dd></div><div><dt>Ad account</dt><dd>${c.ad ? esc(c.ad.name || 'Linked') : 'Not linked'}</dd></div><div><dt>Open requests</dt><dd>${t || 'None'}</dd></div></dl>
-      <footer>${btn('openClient', 'Open', { id: c.id })}${link('ada', 'Set up their ads')}</footer></article>`;
-  };
-  const deal = l => `<tr class="click" data-act="openLead" data-id="${esc(l.id)}"><td><button class="linkbtn" data-act="openLead" data-id="${esc(l.id)}">${esc(l.name)}</button><small>${esc([l.trade, l.town].filter(Boolean).join(', '))}</small></td><td>${K.stPill(l.status)}</td><td class="${late(l.next) ? 'late' : ''}">${l.next ? `${l.next === today() ? 'Today' : esc(fmtDate(l.next))}${l.nextAt ? `, ${esc(J.clock12(l.nextAt))}` : ''}${late(l.next) ? '<small>Overdue</small>' : ''}` : 'No date'}</td><td>${K.planOf(l) ? 'Made' : `<a href="#cleo">Have Cleo make it</a>`}</td></tr>`;
-  const worth = deals.length * (num(S.settings.price) || 0);
-  return `<header class="hd"><h1>${plural(cs.length, 'client')}${deals.length ? `, ${plural(deals.length, 'deal')} in motion` : ''}</h1>${worth ? `<p class="mute">If every open deal says yes, that adds ${money(worth)} a month.</p>` : ''}</header>
-  <div class="two"><div class="col1">
-    <section><div class="spread"><h2>Clients</h2>${btn('newClient', 'Add client')}</div>${cs.length ? `<div class="pjs1">${cs.map(client).join('')}</div>` : '<div class="empty"><h3>No clients yet</h3><p>When a lead says yes, open it and press “Make client”.</p></div>'}</section>
-    <section><div class="spread"><h2>Deals in motion</h2>${link('leads', 'All leads')}</div>${deals.length ? `<div data-scroll class="scroll"><table class="stack dl"><thead><tr><th>Business</th><th>Stage</th><th>Next step on</th><th>Ad plan</th></tr></thead><tbody>${deals.slice(0, 12).map(deal).join('')}</tbody></table></div>` : '<div class="empty"><h3>Nobody is close yet</h3><p>Leads land here when they answer or agree to a call.</p></div>'}</section>
-    <section><h2>Pipeline</h2><ol class="pipe">${g.map(x => `<li${x.n ? '' : ' class="nil"'}><b class="num">${count(x.n)}</b><span>${esc(x.label)}</span></li>`).join('')}</ol></section></div>
-  <aside class="col2"><section class="card"><h2>To-dos</h2><div id="pjtodo">${todos()}</div>
-    <form id="taskform" class="taskadd"><label class="sr" for="tk_text">New to-do</label><input id="tk_text" placeholder="New to-do" autocomplete="off"><label class="sr" for="tk_due">Day</label><input id="tk_due" type="date" value="${today()}"><label class="sr" for="tk_time">Time, optional</label><input id="tk_time" type="time"><button class="sm" type="submit">Add</button></form></section></aside></div>`;
-}
-K.data.push(c => { if (c === 'tasks' && S.view === 'projects') put($('#pjtodo'), todos()); });
-
 /* ---------- Automations ---------- */
 const pc = t => { const d = new Date(t); return ((d.getHours() * 60 + d.getMinutes()) / 14.4).toFixed(2) + '%'; };
 const hmAt = v => { const m = /^(\d\d):(\d\d)$/.exec(v || ''); return m ? new Date().setHours(+m[1], +m[2], 0, 0) : null; };
@@ -104,6 +62,8 @@ function vAuto() {
 }
 
 /* ---------- Insights: what the saved numbers say, and the one thing to do about it ---------- */
+const stage = l => K.groupOf(l.status || 'Not called').key;
+const steps = (done, n) => `<span class="stp" role="img" aria-label="${done} of ${n} steps done">${Array.from({ length: n }, (_, i) => `<i${i < done ? ' class="on"' : ''}></i>`).join('')}</span>`;
 const bar = (rows, top = Math.max(1, ...rows.map(r => r[1]))) => `<div class="hb">${rows.map(([t, n, s]) => `<div><span>${esc(t)}</span><i style="--w:${(n / top * 100).toFixed(1)}%"></i><b class="num">${esc(s ?? count(n))}</b></div>`).join('')}</div>`;
 function found() {
   const out = [], all = K.leads(), p = J.plan(), price = num(S.settings.price) || 0, m = J.mrr(), g = J.goal(), warm = all.filter(l => ['talking', 'trial'].includes(stage(l))), wait = warm.filter(l => !l.next || l.next <= today()), calls = K.out.calls(), t = K.out.tally(calls), wk = K.out.tally(calls.filter(c => c.at > Date.now() - 7 * DAY)), N = K.dash.numbers();
@@ -176,7 +136,7 @@ const PANE = {
     ['What you sell', [A('offer', 'Your offer', 'Every script, email and ad the agents write starts from this.', 3)]]],
   look: () => { const l = K.os.look, set = matchMedia('(prefers-reduced-motion:reduce)').matches; return [['On this device', [
     R('lk_fs', 'data-lk="fs"', l.fs, .9, 1.25, .05, 'Text size', '', SAY.fs), R('lk_amb', 'data-lk="amb"', l.amb, 0, 1, .1, 'Background light', 'The soft light behind the window. It changes with the time of day.', SAY.amb),
-    SEL('lk_dense', 'data-lk="dense"', l.dense, [[1, 'Comfortable'], [.72, 'Compact']], 'Spacing', ''), SW('lk_move', 'data-lk="still"', !l.still && !set, 'Animations', set ? 'Your computer is set to reduce motion, so they stay off.' : 'Turn them off if you want it as quiet as possible.', set), SW('lk_rail', 'data-lk="rail"', l.rail, 'Small sidebar', 'Only the symbols.')]],
+    SEL('lk_dense', 'data-lk="dense"', l.dense, [[1, 'Comfortable'], [.72, 'Compact']], 'Spacing', ''), SW('lk_move', 'data-lk="still"', !l.still && !set, 'Animations', set ? 'Your computer is set to reduce motion, so they stay off.' : 'Turn them off if you want it as quiet as possible.', set)]],
     ['The window', [says('Full screen', 'Hides everything but KBP HQ.', document.fullscreenEnabled ? btn('shFull', document.fullscreenElement ? 'Leave full screen' : 'Go full screen') : '<span class="mute">Blocked here</span>')]]]; },
   jarvis: () => { const v = K.cap.tts; return [['Who he is', [F('jvName', 'Name'), P('address', 'What he calls you', '', 'text')]],
     ['Voice', v ? [line('pf_voice', 'Voice', '', `<span class="row"><select id="pf_voice" data-pf="voice">${J.voices.map(([x, t]) => `<option value="${x}" ${x === (J.prof().voice || '') ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>${btn('jvTestVoice', 'Test')}</span>`), SW('pf_speak', 'data-pf="speak"', J.prof().speak, 'Read answers out loud', '')] : [says('Voice', 'This view has no speech. Open KBP HQ in Claude to hear him.')]],
@@ -222,11 +182,11 @@ document.addEventListener('input', e => {
   if (t.type !== 'range') return; const say = SAY[t.dataset.lk || t.dataset.sf]; t.style.setProperty('--v', ((t.value - t.min) / (t.max - t.min) * 100).toFixed(1) + '%'); if (say) t.nextElementSibling.textContent = say(t.value);
   if (t.dataset.lk === 'amb') K.os.set('amb', Number(t.value));
 });
-K.change.push(el => { const k = el.dataset?.lk; if (!k) return false; K.os.set(k, k === 'still' ? !el.checked : k === 'rail' ? el.checked : Number(el.value)); K.os.paint(); return true; });
+K.change.push(el => { const k = el.dataset?.lk; if (!k) return false; K.os.set(k, k === 'still' ? !el.checked : Number(el.value)); K.os.paint(); return true; });
 K.after.push(v => { if (v === 'setup' || v === 'files') { const c = $('.pick [aria-current]'); if (c && c.parentElement.scrollWidth > c.parentElement.clientWidth) c.parentElement.scrollLeft = c.offsetLeft - 40; } });
 
 /* ---------- Today's work: the call list, the follow-ups and the clients' checklists ---------- */
-Object.assign(K.views, { agents: vAgents, projects: vProjects, automations: vAuto, insights: vInsights, memory: vMemory, files: vFiles, setup: vSetup });
+Object.assign(K.views, { automations: vAuto, insights: vInsights, memory: vMemory, files: vFiles, setup: vSetup });
 K.hotMods.sections = { save: () => ({ cat: ST.cat, dir: FI.dir }), load: d => { cat(d.cat); if (DIRS.some(x => x[0] === d.dir)) FI.dir = d.dir; } };
 K.sections = { CATS, cat, every, show, print, nums };
 });

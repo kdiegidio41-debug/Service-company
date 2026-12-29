@@ -1,6 +1,6 @@
 /* KBP HQ, the team: fifteen named agents in six teams with Jarvis over them, what each one is doing right now, the one
    list of what needs a person, and the work they pick up by themselves while KBP HQ is open. What each one can do is in
-   desks.js, the command center is in center.js, and the page with all of them in sections.js.
+   desks.js. The dashboard that shows them is in center.js, and the page with everything that needs a person in needs.js.
    A module for app.js, loaded after everything the agents work with.
    Saved: agents/{id} (switched off, how they should do it, what they keep), floor/{day} (what got done, and how many
    AI jobs that took), desk/{id} (work that waits for a person, and what became of it). */
@@ -29,7 +29,7 @@ const TEAM = [
   { id: 'brooke', name: 'Brooke', room: 'sales', job: 'Books meetings', does: 'Turns "sounds good" into a day and a time on your calendar.', self: 'Writes an answer with two open times when a lead emails back. You press send.', eg: 'Only after 4 PM on weekdays. Saturdays are fine.', views: [['inbox', 'Replies']] },
   { id: 'cole', name: 'Cole', room: 'sales', job: 'Sales', does: 'Gets you ready to close: who you\'re calling, what they\'ll say, and what you say back. Practice on him first.', self: 'Has a brief ready for every booked call.', eg: 'I hate sounding pushy. Keep it relaxed.', views: [['outbound', 'Start calling'], ['audit', 'Ad plans']] },
   { id: 'sunny', name: 'Sunny', room: 'front', job: 'Client support', does: 'Answers clients when you can\'t. Nothing goes out until you sign off on it.', self: 'Writes an answer to every client email, and a report for each client with ads every Monday. You press send.', eg: 'Always say when it will be done.', views: [['clients', 'Clients'], ['inbox', 'Replies']] },
-  { id: 'mia', name: 'Mia', room: 'front', job: 'Our marketing', does: 'Runs KBP\'s own Facebook and Instagram, so an owner who looks you up sees somebody who knows ads.', self: 'Has three posts ready for you every week, with the pictures.', eg: 'Mostly for roofers and tree crews. No hashtags.', views: [['groups', 'Facebook posts']] },
+  { id: 'mia', name: 'Mia', room: 'front', job: 'Your marketing', does: 'Runs KBP\'s own Facebook and Instagram, so an owner who looks you up sees somebody who knows ads.', self: 'Has three posts ready for you every week, with the pictures.', eg: 'Mostly for roofers and tree crews. No hashtags.', views: [['groups', 'Facebook posts']] },
   { id: 'deborah', name: 'Deborah', room: 'money', job: 'Bookkeeper', does: 'Keeps the books: what came in, what goes to taxes, what is yours to keep, and what is due when.', self: 'Watches the tax dates and puts a reminder on your list ten days before each one.', eg: 'Keep it short. Always say how much of it is mine.', views: [['revenue', 'Revenue']] }
 ].map(a => ({ ...a, c: ROOMS.find(r => r.id === a.room).c }));
 const BOSS = { id: 'jarvis', name: 'Jarvis', job: 'Manager', c: '#e9e9ee', does: 'Runs the team. Takes what you want done, gives it to the right one or does it himself, and keeps track of the goal.' };
@@ -54,7 +54,7 @@ function state(id, all = needs()) {
   let x = null; try { x = a.state?.(); } catch (e) { console.error(e); }
   if (w.length && x?.s !== 'work') return { s: 'need', t: a.asks ? a.asks(w) : `${plural(w.length, 'thing')} for you to look at.` };
   x = x || { s: 'idle', t: 'Ready.' };
-  return x.s === 'idle' && all.some(n => n.a === id) ? { ...x, s: 'need' } : x;
+  const n = x.s === 'idle' && all.find(y => y.a === id); return n ? { s: 'need', t: n.text } : x;
 }
 const states = (all = needs()) => Object.fromEntries(TEAM.map(a => [a.id, state(a.id, all)]));
 const loaded = () => !K.cap.db || ['leads', 'stock', 'prep', 'clients', 'desk', 'agents'].every(c => S.loaded[c]);
@@ -71,7 +71,7 @@ function needs() {
   const out = K.jv.alerts().filter(x => x.tone !== 'info' || x.act === 'jvGo').map(x => ({ a: 'jarvis', ...x, text: x.text.replace(/^Deborah: /, '') })), yes = (K.desks?.noTime() || []).map(l => l.name); let told = false;
   for (const t of K.jv.myTasks().filter(t => t.due <= today())) {
     const theirs = yes.length > 0 && yes.every(n => t.text.includes(n)); if (theirs) told = true;
-    out.push({ a: theirs ? 'brooke' : ownerOf(t.text), now: theirs, tone: t.due < K.addDays(-2) && !theirs ? 'info' : 'warn', text: t.text, sub: t.due < today() ? `Was for ${fmtDate(t.due)}` : 'For today', act: 'flDone', id: t.id, label: 'Done' });
+    out.push({ a: theirs ? 'brooke' : ownerOf(t.text), now: theirs, tone: t.due < K.addDays(-2) && !theirs ? 'info' : 'warn', text: t.text, sub: t.due < today() ? `Was for ${fmtDate(t.due)}` : 'For today', task: t.id });
   }
   for (const a of TEAM) {
     const w = cards(a.id); if (w.length) out.push({ a: a.id, tone: a.soft ? 'info' : 'warn', text: a.asks ? a.asks(w) : `${a.name} has ${plural(w.length, 'thing')} for you.`, act: 'jvGo', v: a.id, label: 'Look' });
@@ -84,28 +84,13 @@ function needs() {
 }
 /* the symbol of an agent, in the colour of their team */
 const mark = (id, cls = '') => { const a = by(id) || BOSS; return `<span class="gl ${cls}" style="--c:${a.c}"><svg aria-hidden="true"><use href="#i-${a.id}"/></svg></span>`; };
-const needBtn = x => x.act ? `<button class="sm" data-act="${esc(x.act)}" data-id="${esc(x.id || '')}" data-v="${esc(x.v || '')}">${esc(x.label)}</button>` : '';
-const needRow = x => { const a = by(x.a) || BOSS; return `<li class="nd" data-tone="${x.tone}">${mark(a.id)}<p><a href="#${a.id}">${esc(a.name)}</a> ${esc(x.text)}${x.sub ? ` <small>${esc(x.sub)}</small>` : ''}</p>${needBtn(x)}</li>`; };
-const teamIn = r => TEAM.filter(a => a.room === r.id);
 
 /* who's doing what, worked out once for everything that shows it in the same moment */
 let memo = null;
 function look() { if (!memo) { const all = needs(); memo = { all, st: states(all) }; setTimeout(() => { memo = null; }); } return memo; }
-/* where things stand, in one line */
-const headline = (st, n) => {
-  if (!loaded()) return 'Starting up…';
-  const w = Object.values(st).filter(x => x.s === 'work').length;
-  return `${n ? `${plural(n, 'thing')} ${n === 1 ? 'needs' : 'need'} you` : 'Nothing needs you right now'}${w ? `, ${w === 1 ? 'one agent is' : `${w} agents are`} at work` : ''}.`;
-};
-/* the command center changes in place, also while somebody types on it. True when that was all there was to do */
-const paint = () => { K.os?.paint(S.view); return S.view === 'floor' && !!K.center?.paint(); };
+/* a page changes in place, also while somebody types on it. True when that was all there was to do */
+const paint = () => { K.os?.paint(S.view); return !!K.os?.isPage(S.view) && !!(S.view === 'needs' ? K.needs : K.center)?.paint(); };
 const draw = () => { memo = null; if (!paint()) K.refresh(); };
-
-/* everything that needs a person, and what the team did: Jarvis's own list */
-function vNeeds() {
-  const { all, st } = look();
-  return `<h1>${esc(headline(st, all.length))}</h1>${!loaded() ? '<p class="mute"><span class="spin"></span> Loading…</p>' : all.length ? `<ul class="nlist">${all.map(needRow).join('')}</ul>` : `<p class="nnone">${esc(K.jv.nextMove())}</p>`}<section class="flfeed">${feed()}</section>`;
-}
 
 /* ---------- what they did ---------- */
 const dayWord = d => d === today() ? 'today' : d === K.addDays(-1) ? 'yesterday' : (Date.now() - new Date(d + 'T12:00:00')) < 6 * DAY ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' }) : fmtDate(d);
@@ -125,10 +110,6 @@ function lately(id) {
 }
 const when = t => { const d = K.ymd(new Date(t)); return `${d === today() ? '' : dayWord(d).replace(/^./, c => c.toUpperCase()) + ', '}${new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`; };
 const did = (a, who) => a.map(x => `<li>${who ? mark(x.a) : ''}<p>${who ? `<b>${esc((by(x.a) || BOSS).name)}</b> ` : ''}${esc(x.t)}</p><time>${esc(when(x.at))}</time></li>`).join('');
-function feed() {
-  const a = lately().slice(0, 8);
-  return `<div class="spread"><h2>What the team did</h2><a class="small mute" href="#setup">${used()} of ${limit()} AI jobs used today</a></div>${a.length ? `<ul class="did">${did(a, true)}</ul>` : `<p class="mute">${loaded() ? 'Nothing yet. The first jobs start a minute after you open KBP HQ.' : 'Loading…'}</p>`}`;
-}
 
 /* ---------- work ---------- */
 function log(a, text, n = 0) {
@@ -136,7 +117,7 @@ function log(a, text, n = 0) {
   S.floor[today()] = { ...next, id: today() };
   return K.put('floor/' + today(), next, false);
 }
-/* One piece of work. The command center shows it while it runs, and what `fn` returns goes in the day's log */
+/* One piece of work. The dashboard shows it while it runs, and what `fn` returns goes in the day's log */
 async function start(a, text, fn, auto = false) {
   if (F.run[a]) { if (!auto) toast(`${by(a).name} is busy: ${F.run[a].t}`); return false; }
   F.run[a] = { t: text, at: Date.now() }; delete F.err[a]; draw();
@@ -178,7 +159,8 @@ function next() {
   return null;
 }
 async function tick(now) {
-  if (F.busy || !K.cap.db || !K.cap.sample || !S.me || !NEED.every(c => S.loaded[c]) || Date.now() < F.wait || (!now && Date.now() - F.up < 20e3) || used() >= limit() || !next()) return;
+  if (F.busy || !K.cap.db || !K.cap.sample || !S.me || !NEED.every(c => S.loaded[c]) || Date.now() < F.wait || (!now && Date.now() - F.up < 20e3) || used() >= limit()) return;
+  K.center?.check(); if (!next()) return; // the wires on the dashboard light up once whenever Jarvis looks for work
   F.busy = true;
   try {
     const mine = await K.cap.db.doc('meta/floor').acquire({ holder: F.tab, ttlMs: 4 * MIN });
@@ -244,16 +226,13 @@ function vDesk(id) {
     ${done.length ? `<section class="card"><h2>Done lately</h2><ul class="did">${did(done)}</ul></section>` : ''}
     ${a.views.length ? `<section class="card"><h2>Screens</h2><div class="row">${a.views.map(([v, t]) => `<a class="btn sm" href="#${v}">${esc(t)}</a>`).join('')}</div></section>` : ''}</aside></div>`;
 }
-K.views.floor = () => K.center.view(); K.views.needs = vNeeds;
 for (const a of TEAM) K.views[a.id] = () => vDesk(a.id);
 for (const v of ['floor', 'needs', ...TEAM.map(a => a.id)]) if (!K.VIEWS.includes(v)) K.VIEWS.push(v);
 
-const stays = v => v === 'floor' || v === 'agents'; // the two you go back to all the time open where you left them
 K.after.push(() => { const c = $('#dkchat'); if (c) c.scrollTop = c.scrollHeight; });
 
 /* ---------- buttons and fields ---------- */
 Object.assign(K.acts, {
-  flDone: d => { const t = S.tasks[d.id]; if (t) { K.saveDoc('tasks', d.id, { done: true, doneAt: Date.now(), doneBy: S.me }); toast('Done.'); } },
   flAsk: d => askDesk(d.id, d.q),
   flClear: d => { F.chat[d.id] = []; saveChat(d.id); paintChat(d.id); },
   flOrder: d => { const id = S.view, was = orders(id), m = chat(id).find(x => x.t === d.v); if (m) m.kept = 1; delete form(id).orders; keep(id, { orders: `${was ? was + '\n' : ''}${d.v}`.slice(0, 1500) }); saveChat(id); paintChat(id); toast(`${by(id).name} will do it that way from now on.`); },
@@ -261,11 +240,10 @@ Object.assign(K.acts, {
   flCopy: async d => { const c = S.desk[d.id], t = c ? val(c, d.k || 'body') : d.v; try { await navigator.clipboard.writeText(t); toast('Copied.'); } catch { toast('Copy was blocked. Select the words and copy them instead.', true); } }
 });
 document.addEventListener('submit', e => {
-  if (e.target.id === 'fltell') { e.preventDefault(); const t = $('#flin')?.value.trim(); if (!t) return; F.tell = ''; location.hash = '#jarvis'; setTimeout(() => K.acts.jvAsk({ q: t }), 60); }
+  if (e.target.id === 'fltell') { e.preventDefault(); const t = $('#flin')?.value.trim(); if (!t) return; F.tell = $('#flin').value = ''; location.hash = '#jarvis'; setTimeout(() => K.acts.jvAsk({ q: t }), 60); }
   if (e.target.id === 'dkask') { e.preventDefault(); askDesk(e.target.dataset.id, $('#dkin')?.value); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && /^(flin|dkin)$/.test(e.target.id || '')) { e.preventDefault(); e.target.form.requestSubmit(); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !S.open && $('#modalwrap').hidden && !K.os.busy() && by(S.view)?.room && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) location.hash = '#agents'; });
 document.addEventListener('input', e => {
   const el = e.target, d = el.dataset || {};
   if (el.id === 'flin') F.tell = el.value;
@@ -300,9 +278,9 @@ function tell(what, id, text) {
   if (F.run[id]) return { out: { error: `${a.name} is busy: ${F.run[id].t}` } };
   const go = K.desks?.begin(id, text); if (!go || go.err) return { out: { error: go?.err || `${a.name} has no job you can start. The user can open their workspace.` } };
   Promise.resolve(go.run()).catch(e => console.error(e));
-  return { out: { ok: true, started: go.t, note: 'It runs in their workspace. The result shows up there and in the command center.' }, label: `${a.name}: ${go.t}` };
+  return { out: { ok: true, started: go.t, note: 'It runs in their workspace. The result shows up there and on the dashboard.' }, label: `${a.name}: ${go.t}` };
 }
 setInterval(() => tick().catch(e => console.error(e)), 15e3);
 setInterval(() => { memo = null; paint(); }, 30e3); // clocks, "today" and what became due
-K.floor = { tell, askBox, paintChat, TEAM, ROOMS, HOME, SWITCH, F, AUTO, KINDS, by, on, runs, orders, doc, keep, form, cards, addCard, shut, val, log, start, state, states, look, headline, needs, needRow, needBtn, mark, brain, sec, lately, did, when, dayWord, paint, stays, tick, next, draw, limit, used, askDesk, forJarvis, loaded };
+K.floor = { tell, askBox, paintChat, TEAM, ROOMS, HOME, SWITCH, F, AUTO, KINDS, by, on, runs, orders, doc, keep, form, cards, addCard, shut, val, log, start, state, states, look, needs, mark, brain, sec, lately, did, when, dayWord, paint, tick, next, draw, limit, used, askDesk, forJarvis, loaded };
 });

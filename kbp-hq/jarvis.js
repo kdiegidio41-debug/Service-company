@@ -202,12 +202,12 @@ function rules(tools = true) {
   const rem = myTasks().slice(0, 6).map(t => `${t.text} (due ${t.due}${t.time ? ' ' + t.time : ''}, id ${t.id})`).join('; ') || 'none';
   const mem = (S.memory || []).map(f => '- ' + f.text).join('\n') || '- nothing saved yet';
   const d = new Date();
-  return `You are ${NAME()}, the AI chief of staff inside KBP HQ, the command center of ${st.agency}: a one-person agency run by ${me()}. What it sells: ${st.offer}, at ${money(price())} a month per client.
+  return `You are ${NAME()}, the AI chief of staff inside KBP HQ, the app that runs ${st.agency}: a one-person agency run by ${me()}. What it sells: ${st.offer}, at ${money(price())} a month per client.
 You are talking with ${me()}. Call them "${addr()}" now and then, not in every sentence. There are no partners or employees. You manage a team of AI agents, listed below, and ${me()} has the last word.
 
 Your job is to grow monthly recurring revenue (MRR): more messages, texts and calls, more meetings, free trials turned into paying clients, and clients kept happy so they stay.
 
-${K.floor ? `Your team. Each one has a workspace of their own under AI Agents. The home screen is the command center:
+${K.floor ? `Your team. Each one has a window of their own, opened from the dashboard. KBP HQ has two pages: the dashboard with the numbers and the team, and "Needs you" with everything that needs ${me()}. Everything else opens in a window on top:
 ${K.floor.forJarvis()}
 ${tools ? `- When something is a teammate's job, give it to them with the team tool instead of doing it here: "start" gives them their job now, "order" changes how they do it from now on. Then say in one sentence who is on it.
 - When the user says how they want something done from now on ("always", "never", "no emails on Fridays"), save it as an order with whoever does that work.
@@ -661,8 +661,8 @@ function toolsFor(m) {
       return { ok: true };
     });
 
-  add('open_in_app', 'Open a lead or client\'s details, or go to a screen: floor (the command center, the home screen), agents (every agent at a glance), an agent\'s workspace by their id (deborah has the money: payments, costs, taxes, who may be charged), needs (everything that needs the user), today (who to call now and the follow-ups due), projects (clients, deals in motion, to-dos), automations (what runs by itself and when), insights (what the numbers say), memory (what you remember), files (everything the agents made), revenue (money in by month, who pays, what\'s coming, the Excel file), dashboard (analytics: MRR, ARR, clients this week, updates), outbound (call the businesses that are open now), find (lead finder and import), leads, audit (ad plan for a meeting: two ads you\'d run for them; pass a lead id to preselect it), groups (Facebook outreach: owners from local posts and from the lead list, messages to send, who answered), texts (texts to owners who said yes, who texted back, reminders for meetings), email (the cold email you send), engine (results of the outreach: who was contacted, who answered, meetings, by day and by trade), inbox (replies), clients, setup (settings).',
-    { what: { type: 'string', enum: ['lead', 'client', 'screen'] }, id: { type: 'string' }, screen: { type: 'string', enum: ['floor', 'needs', 'today', 'agents', 'projects', 'automations', 'insights', 'memory', 'files', ...(K.floor?.TEAM || []).map(a => a.id), 'revenue', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'groups', 'texts', 'email', 'engine', 'inbox', 'clients', 'setup'] } }, ['what'],
+  add('open_in_app', 'Open a lead or client\'s details, or go to a screen: floor (the dashboard, the home page: the numbers and the team), needs (the second page: who to call or answer, what to check and send, the to-dos), an agent\'s window by their id (deborah has the money: payments, costs, taxes, who may be charged), automations (what runs by itself and when), insights (what the numbers say), memory (what you remember), files (everything the agents made), revenue (money in by month, who pays, what\'s coming, the Excel file), dashboard (analytics: MRR, ARR, clients this week, updates), outbound (call the businesses that are open now), find (lead finder and import), leads, audit (ad plan for a meeting: two ads you\'d run for them; pass a lead id to preselect it), groups (Facebook outreach: owners from local posts and from the lead list, messages to send, who answered), texts (texts to owners who said yes, who texted back, reminders for meetings), email (the cold email you send), engine (results of the outreach: who was contacted, who answered, meetings, by day and by trade), inbox (replies), clients, setup (settings).',
+    { what: { type: 'string', enum: ['lead', 'client', 'screen'] }, id: { type: 'string' }, screen: { type: 'string', enum: ['floor', 'needs', 'automations', 'insights', 'memory', 'files', ...(K.floor?.TEAM || []).map(a => a.id), 'revenue', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'groups', 'texts', 'email', 'engine', 'inbox', 'clients', 'setup'] } }, ['what'],
     i => {
       if (i.what === 'lead') { const l = findLead(i.id); setTimeout(() => K.openDrawer('lead', l.id), 50); return { ok: true }; }
       if (i.what === 'client') { const c = findClient(i.id); setTimeout(() => K.openDrawer('client', c.id), 50); return { ok: true }; }
@@ -1010,19 +1010,6 @@ function aiNote() {
   if (cap.sample) return J.toolsOk && cap.maxTools ? '' : '<p class="jvnote">In this view I can answer, but I can\'t make changes. Open KBP HQ in Claude on a computer for the full version.</p>';
   return S.jv.capsTried ? '<p class="jvnote">AI isn\'t available in this view. Open KBP HQ inside Claude to talk to me.</p>' : '';
 }
-function planLine(p) {
-  if (!p.need) return `Goal reached. Raise it in Settings and I'll re-plan.`;
-  const src = p.cpmReal || p.mpcReal ? 'from your real numbers so far' : `a guess from Settings until you log more calls: ${plural(p.cpm, 'call')} per meeting, ${plural(p.mpc, 'meeting')} per client`;
-  return `To hit ${money(goal())}: ${plural(p.need, 'client')}, about ${plural(p.meetingsNeeded, 'meeting')}, about ${p.callsNeeded.toLocaleString('en-US')} calls. That's ${p.perDay} a day for 4 weeks if you only call (${src}). DMs and texts bring that down.`;
-}
-function alertHtml(a) {
-  return `<div class="alert ${a.tone}"><i aria-hidden="true"></i><span>${a.a && K.floor?.by(a.a) ? `<b>${esc(K.floor.by(a.a).name)}</b> ` : ''}${esc(a.text)}</span>${a.act ? `<button class="jvlink" data-act="${a.act}" data-id="${esc(a.id || '')}" data-v="${esc(a.v || '')}">${esc(a.label)}</button>` : ''}</div>`;
-}
-function taskHtml(t) {
-  const late = t.due < today(), now = t.due === today();
-  if (t.done) return `<label class="task done"><input type="checkbox" data-jtask="${esc(t.id)}" checked><span>${esc(t.text)}<small>done today</small></span></label>`;
-  return `<label class="task"><input type="checkbox" data-jtask="${esc(t.id)}"><span>${esc(t.text)}<small class="${late ? 'late' : ''}">${late ? 'overdue · ' : now ? 'today · ' : ''}${esc(fmtDate(t.due))}${t.time ? ', ' + esc(clock12(t.time)) : ''}</small></span></label>`;
-}
 function desktopCard() {
   const p = J.perms || {}, list = ['notifications', 'menu-bar', 'shortcuts'];
   if (J.install === 'available') return `<div class="hcard"><p class="hlab">On your computer</p><p class="hsm">Install ${esc(NAME())} as a desktop app for reminders as notifications, your MRR in the menu bar, and Alt+Shift+J to open it from anywhere.</p><button class="sm" data-act="jvInstall" style="margin-top:10px">Install as an app</button></div>`;
@@ -1032,24 +1019,6 @@ function desktopCard() {
     if (list.some(k => p[k] === 'denied')) return `<div class="hcard"><p class="hlab">Desktop extras</p><p class="hsm">Some extras are off.</p><button class="sm" data-act="jvManage" style="margin-top:10px">Manage permissions</button></div>`;
   }
   return '';
-}
-function hud() {
-  const p = plan(), m = mrr(), g = goal(), pct = Math.min(100, g ? m / g * 100 : 0), wk = weekGain();
-  const { dm, tx, c } = today3(), wait = K.texts?.fresh().length || 0, al = K.floor ? K.floor.needs().filter(a => a.act !== 'flDone') : alerts(), open = myTasks(); // the reminders have their own card below
-  const tasks = [...open.slice(0, 6), ...Object.values(S.tasks).filter(t => t.done && t.doneAt && K.ymd(new Date(t.doneAt)) === today()).sort((x, y) => y.doneAt - x.doneAt).slice(0, 3)];
-  const row = (v, name, n, of) => `<a class="hrow" href="#${v}"><span>${name}</span><span class="hbar"><i style="width:${Math.min(100, n / of * 100).toFixed(1)}%"></i></span><b>${n}/${of}</b></a>`;
-  return `<div class="hcard hmrr"><div class="jring" style="--p:${pct.toFixed(1)}" role="img" aria-label="${Math.round(pct)}% of goal"><div><b>${Math.round(pct)}%</b></div></div>
-      <div><p class="hlab">Monthly recurring revenue</p><p class="hbig">${esc(money(m))} <small>of ${esc(money(g))}</small></p><p class="hsm">${wk > 0 ? `<b class="up">+${esc(money(wk))}</b> this week` : wk < 0 ? `<b class="down">−${esc(money(-wk))}</b> this week` : 'No change this week'} · ${p.need ? `${plural(p.need, 'client')} to go` : 'goal hit'}</p><p class="hsm">ARR ${esc(money(m * 12))} · <a href="#dashboard">Analytics</a></p></div></div>
-    <div class="hcard"><p class="hlab">Today</p>
-      ${K.groups ? row('groups', 'DMs', dm, K.groups.CAP) : ''}${tx + wait ? row('texts', 'Texts', tx, tx + wait) : ''}${row('outbound', 'Calls', c, target(p))}
-      ${(q => q.all.length ? `<a class="hgo" href="#outbound">${plural(q.all.length, 'business', 'businesses')} open to call right now</a>` : '')(openNow())}
-      <p class="hsm">${esc(planLine(p))}</p></div>
-    ${al.length ? `<div class="hcard"><p class="hlab">Needs you</p>${al.slice(0, 5).map(alertHtml).join('')}</div>` : ''}
-    ${K.g?.hudCard() || ''}
-    <div class="hcard"><p class="hlab">Reminders</p>${tasks.length ? tasks.map(taskHtml).join('') : '<p class="hsm">None. Type one below, or tell me “remind me to…”.</p>'}
-      ${open.length > 6 ? `<p class="hsm">and ${open.length - 6} more</p>` : ''}
-      <form id="taskform" class="taskadd"><label class="sr" for="tk_text">New reminder</label><input id="tk_text" placeholder="New reminder" autocomplete="off" value="${esc(J.tk.text)}"><label class="sr" for="tk_due">Day</label><input id="tk_due" type="date" value="${esc(J.tk.due || today())}"><label class="sr" for="tk_time">Time, optional</label><input id="tk_time" type="time" value="${esc(J.tk.time)}"><button class="sm" type="submit">Add</button></form></div>
-    ${desktopCard()}`;
 }
 function onboarding() {
   const steps = [
@@ -1069,15 +1038,13 @@ function vJarvis() {
         <div class="jvbar"><button data-act="jvBrief" class="sm">Brief me</button>
           ${cap.tts ? `<button class="sm" data-act="jvVoice" aria-pressed="${prof().speak}">${ICON.spk} Voice ${prof().speak ? 'on' : 'off'}</button>` : ''}
           <button class="sm ghost" data-act="jvClear" id="jvnew" ${J.msgs.length ? '' : 'hidden'}>New chat</button><span id="jvhush">${hushBtn()}</span></div></header>
-      ${(b => b ? `<div class="jvnotes">${b}</div>` : '')(K.banner())}
       <div class="chat" id="chat">${chatHtml()}</div>
       <div id="jvlive" class="sr" aria-live="polite"></div>
       <footer class="jvfoot"><div class="jvchips">${suggestions().map(s => `<button class="chip" data-act="jvAsk" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
         <form class="askbox" id="askform"><label class="sr" for="jvin">Message ${esc(NAME())}</label>
           <textarea id="jvin" rows="1" placeholder="Ask ${esc(NAME())} anything, or tell him what to do">${esc(J.draft)}</textarea>
           <span id="askbtns">${askBtns()}</span></form>
-        ${aiNote()}</footer></section>
-    <aside class="hud" id="hud" aria-label="Today's numbers">${hud()}</aside></div>${onboarding()}`;
+        ${aiNote()}</footer></section></div>`;
 }
 function askBtns() {
   return `${cap.dict ? `<button type="button" class="mic" data-act="jvMic" aria-pressed="${J.listening}" aria-label="${J.listening ? 'Stop listening and send' : 'Talk instead of typing'}" title="${J.listening ? 'Stop and send' : 'Talk'}">${ICON.mic}</button>` : ''}${J.busy ? `<button type="button" class="send" data-act="jvStop" aria-label="Stop">${ICON.stop}</button>` : `<button type="submit" class="send" aria-label="Send">${ICON.send}</button>`}`;
@@ -1109,20 +1076,9 @@ function paintLive() {
   if (S.view !== 'jarvis' || liveQ) return;
   liveQ = setTimeout(() => {
     liveQ = 0;
-    paintHud();
     const s = $('#jvsub'); if (s) s.textContent = nextMove();
     const t = $('#jvhi'); if (t) t.textContent = hello();
   }, 250);
-}
-function paintHud() {
-  const h = $('#hud'); if (!h) return;
-  const a = h.contains(document.activeElement) ? document.activeElement : null;
-  J.hudPending = !!a && (/^(date|time)$/.test(a.type) || (a.id === 'tk_text' && !!a.value)); // someone is filling in a reminder
-  if (J.hudPending) return;
-  const d = a?.dataset || {};
-  const key = !a ? '' : a.id ? '#' + a.id : d.jtask ? `[data-jtask="${CSS.escape(d.jtask)}"]` : d.act ? `[data-act="${d.act}"]${d.id ? `[data-id="${CSS.escape(d.id)}"]` : ''}` : '';
-  h.innerHTML = hud();
-  if (key) h.querySelector(key)?.focus({ preventScroll: true });
 }
 function size(t) { t.style.height = 'auto'; t.style.height = Math.min(180, t.scrollHeight + 2) + 'px'; }
 
@@ -1201,7 +1157,7 @@ async function adsOut(id) {
 
 /* ---------- wiring into app.js ---------- */
 K.views.jarvis = vJarvis;
-K.jv = { goal, mrr, weekGain, trials, callsOn, plan, target, alerts, nextMove, unready, replied, dueLeads, myTasks, clock12, fmt, prof, saveProf, tick, addr, once, mailOut, readMail: () => autoMail(true), dict: () => cap.dict, suggestions, voices: VOICES, desktop: desktopCard }; // for the other modules
+K.jv = { goal, mrr, weekGain, trials, callsOn, plan, target, alerts, nextMove, unready, replied, dueLeads, myTasks, clock12, fmt, prof, saveProf, tick, addr, once, mailOut, readMail: () => autoMail(true), dict: () => cap.dict, suggestions, voices: VOICES, desktop: desktopCard, onboarding, tk: () => J.tk, quiet: () => J.talking && (hush(), true) }; // for the other modules
 Object.assign(K.acts, {
   /* from another screen, both open the conversation first */
   jvBrief: () => { if (S.view === 'jarvis') return brief(); location.hash = '#jarvis'; setTimeout(brief, 80); },
@@ -1234,7 +1190,6 @@ const checkMail = K.acts.checkReplies;
 K.acts.checkReplies = async () => { if (await checkMail()) markMail(); };
 K.change.push(el => {
   if (el.id === 'me') { setTimeout(() => { loadChat(); tick(); }, 0); return false; }
-  if (el.dataset?.jtask) { const t = S.tasks[el.dataset.jtask]; if (t) K.saveDoc('tasks', t.id, { done: el.checked, doneAt: Date.now(), doneBy: me() }); return true; }
   if (el.dataset?.pf) {
     const k = el.dataset.pf; let v = el.type === 'checkbox' ? el.checked : el.value;
     if (k === 'callGoal') v = num(v) || null;
@@ -1271,7 +1226,7 @@ document.addEventListener('submit', e => {
     const due = $('#tk_due')?.value || today(), time = $('#tk_time')?.value || '';
     K.saveDoc('tasks', 't' + K.rid(), { text: text.slice(0, 200), due, time: isTime(time) ? time : '', who: me(), done: false, by: me() }, true);
     J.tk = { text: '', due: '', time: '' };
-    $('#tk_text').value = ''; $('#tk_text').focus({ preventScroll: true }); paintHud(); return;
+    $('#tk_text').value = $('#tk_time').value = ''; $('#tk_due').value = today(); $('#tk_text').focus({ preventScroll: true }); if (due > today()) toast(`Saved for ${fmtDate(due)}.`); return;
   }
   if (f.id === 'memform') {
     e.preventDefault();
@@ -1294,7 +1249,7 @@ document.addEventListener('input', e => {
   if (t.id === 'jvin') { J.draft = t.value; if (J.listening) J.base = t.value; size(t); return; }
   if (t.dataset?.card) { const c = cardById(t.dataset.card); if (c) c[t.dataset.k] = t.value; }
 });
-document.addEventListener('focusout', () => setTimeout(() => { if (J.chatPending) paintChat(); if (J.hudPending) paintHud(); }, 300));
+document.addEventListener('focusout', () => setTimeout(() => { if (J.chatPending) paintChat(); }, 300));
 document.addEventListener('scroll', e => {
   if (e.target?.id !== 'chat') return;
   const c = e.target; J.stick = c.scrollTop + c.clientHeight >= c.scrollHeight - 40; J.scroll = c.scrollTop;
