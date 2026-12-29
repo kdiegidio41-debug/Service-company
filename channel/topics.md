@@ -37,7 +37,8 @@ again: one was wrong.
 - [x] 016-icerink: "Why ice rinks need *HOT* water" (Dec 31; it's the season). The script is new; the pictures are planned in `videos/016-icerink/plan.md`
 - [x] 011-deck: "why *decks* fall off houses" (Jan 1); opens on the deck coming down
 - [x] 009-waterheater: "It *FLEW* over a Taco Bell" (Jan 3, 40 s): the true story from 2001, and why a dripping valve must never be capped
-- [ ] garbagedisposal: "There are *no blades* in your garbage disposal" (impellers, grind ring, trap). **Next: Jan 4, slot 1. The water heater's caption promises it.** Everybody believes the thing with the blades, and everybody has one in the kitchen
+- [ ] garbagedisposal: "There are *no blades* in your garbage disposal" (impellers, grind ring, trap). **Partly checked:** blunt lugs on a spinning plate throw the food against a ring that stands still, and running water flushes it out ([InSinkErator](https://insinkerator.emerson.com/en-us/kitchen-better/how-a-garbage-disposal-works),
+  [Hunker](https://www.hunker.com/13715869/how-does-a-garbage-disposal-work)). Some plumbers still call the lugs "blades" and the ring has cutting edges, so don't say there's nothing sharp in it. Never put a hand in, even when it's off. **Next: Jan 4, slot 1. The water heater's caption promises it.** Everybody believes the thing with the blades, and everybody has one in the kitchen
 - [ ] garagedoor: "The most *dangerous* part of your garage" (torsion spring, cables, drums, opener). A warning people pass on
 - [ ] 010-retainingwall: opens on the wall falling over
 - [ ] 004-driveway

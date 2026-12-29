@@ -215,3 +215,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Caption: `He was only looking for his chickens 🐔 This really happened in Turkey in 1963. How many chickens can you spot down there? Next: the hole that sank the Titanic. #howitsbuilt #underground #truestory #history #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `He was only looking for his chickens 🐔 This really happened in Turkey in 1963. How many chickens can you spot down there? Next: the hole that sank the Titanic. #howitsbuilt #underground #truestory #history #didyouknow`
+
+## 033-quicksand: What quicksand really does
+
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/2b2e1296-a07a-4aa5-a945-03fc022fff03.mp4
+- Caption: `Movies lied. You can't go under in quicksand 😮 Getting back out is the hard part, and pulling is the wrong way to do it. There's a pink duck hiding in this one 👀 #howitsbuilt #quicksand #survival #science #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `Movies lied. You can't go under in quicksand 😮 Getting back out is the hard part, and pulling is the wrong way to do it. There's a pink duck hiding in this one 👀 #howitsbuilt #quicksand #survival #science #didyouknow`

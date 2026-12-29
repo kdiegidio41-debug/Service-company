@@ -48,6 +48,7 @@ Waiting for a free place (10 per channel). Already uploaded to Buffer, so only `
 | --- | --- | --- | --- | --- |
 | 025-bridge | 2027-01-03 | 1 | 6b3188923f34ab122830210d | a70f3c4c; its caption must end "Next: the water heater that flew over a Taco Bell." and not with the Titanic |
 | 009-waterheater (home) | 2027-01-03 | 2 | 6b3383626955cd1255333332 | 65a20b6a (voice 2, pink duck); its caption names the garbage disposal for Monday, slot 1 |
+| 033-quicksand | 2027-01-04 | 2 | 6b3384cfad5661ec9cd794ba | 2b2e1296 (voice 2, pink duck); its caption has no "Next:" yet, add the video for Tuesday, slot 1 |
 
 ## The plan for the coming days
 
@@ -66,7 +67,7 @@ One home build and one other video a day; the home build changes slots every day
 | Fri Jan 1 | **deck** (011) | elevator (020) | |
 | Sat Jan 2 | **frozen pipes** (031), 37 s | igloo (027), 30 s | |
 | Sun Jan 3 | bridge (025) | **water heater** (009), 40 s | create the posts, both files are uploaded; bridge: new "Next:" |
-| Mon Jan 4 | **garbage disposal** (new) | quicksand (033), 34 s | build the garbage disposal; the water heater's caption already names it |
+| Mon Jan 4 | **garbage disposal** (new) | quicksand (033), 34 s, uploaded | build the garbage disposal; the water heater's caption already names it |
 | Tue Jan 5 on | the next ones in `topics.md` | | the gas pump (026) needs a new first frame |
 
 The ball drop goes out the evening before New Year's Eve so it has a day to spread; the fireworks video says "at midnight", so it stays on Dec 31. The gas pump is finished (hosted file 63a298a8), but it
