@@ -25,7 +25,7 @@ function nextRun(k) {
   return `${d === today() ? (night ? 'tonight' : 'today') : d === K.addDays(1) ? 'tomorrow' : t.toLocaleDateString('en-US', { weekday: 'long' })} at ${t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
 }
 /* picking a business by typing its name */
-const label = x => `${x.name} (${x.town || 'no town'})`, some = () => [...Object.values(S.clients), ...Object.values(S.leadDocs).filter(l => !l.gone && l.name), ...K.leads().filter(l => l.packed).sort((a, b) => K.score(b) - K.score(a)).slice(0, 700)];
+const label = x => `${x.name} (${x.town || 'no town'})`, some = () => [...K.clientsNow(), ...Object.values(S.leadDocs).filter(l => !l.gone && l.name), ...K.leads().filter(l => l.packed).sort((a, b) => K.score(b) - K.score(a)).slice(0, 700)];
 const names = () => `<datalist id="dknames">${[...new Set(some().map(label))].map(t => `<option value="${esc(t)}">`).join('')}</datalist>`;
 const who = v => { const t = String(v || '').trim(); if (!t) return null; const c = Object.values(S.clients).find(x => label(x) === t || x.name === t); if (c) return { kind: 'client', id: c.id, x: c }; const l = K.leads().find(x => label(x) === t) || K.leads().find(x => x.name === t); return l ? { kind: 'lead', id: l.id, x: l } : null; };
 const sign = t => String(t || '').replaceAll('[ME]', S.me).replaceAll('[AGENCY]', S.settings.agency);
@@ -371,14 +371,14 @@ agent('cleo', {
   tips: ['Give me five first lines for a roofer', 'What photo works best for a detailer?'], can: 'the button in your workspace makes the ads.',
   state() { const n = noAds(), k = kept()[0]; return n.length ? { s: 'idle', t: `Next: two ads for ${n[0].name}.` } : { s: 'idle', t: k ? `Last made: two ads for ${k.title}.` : 'Tell her who needs an ad.' }; },
   body() {
-    const n = noAds(), a = kept().slice(0, 3), plans = Object.values(S.leadDocs).filter(l => !l.gone && K.planOf(l) && meetings().includes(l)).slice(0, 4), c1 = Object.values(S.clients)[0];
+    const n = noAds(), a = kept().slice(0, 3), plans = Object.values(S.leadDocs).filter(l => !l.gone && K.planOf(l) && meetings().includes(l)).slice(0, 4), c1 = K.clientsNow()[0];
     const one = c => `<article class="dkcard"><div class="spread"><b>${esc(c.title)}</b><span class="small mute">${esc(FL.dayWord(dayOf(c.at)))}</span></div><div class="dkads">${c.ads.map((x, i) => `<div>${K.adMock({ page: c.title, ...x })}<div class="row"><button data-act="clUse" data-id="${esc(c.id)}" data-i="${i}" ${S.clients[c.clientId] ? '' : 'disabled'}>Use this one</button><button class="ghost" data-act="flCopy" data-v="${esc(`${x.headline}\n\n${x.text}`)}">Copy</button></div></div>`).join('')}</div>
       ${c.film?.hook ? `<details class="plain"><summary>The clip to film: “${esc(c.film.hook)}”</summary><ol>${c.film.shots.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${c.film.say ? `<p>They say: “${esc(c.film.say)}”</p>` : ''}${small('Film it on a phone, held upright. Then give it to <a href="#eddie">Eddie</a>.')}</details>` : ''}</article>`;
     return sec('Make two ads', `<div class="dkform">${field('cleo', 'who', 'For which business', c1 ? label(c1) : '', 'list="dknames" placeholder="Start typing a name"')}${field('cleo', 'idea', 'What to push (you can leave this empty)', '', 'placeholder="Spring cleanups, booking now"')}</div>${names()}<div class="row">${btn('cleo', 'clGo', 'Make them')}</div>`)
       + (n.length || plans.length ? sec('For your meetings', n.map(l => row(open(l), 'No ads made yet. She does this by herself while the page is open.', btn('cleo', 'clPlan', 'Make them now', '', `data-id="${esc(l.id)}"`, !K.cap.web))).join('') + plans.map(l => row(open(l), 'Two ads and a plan, ready to show.', `<button data-act="auditFor" data-id="${esc(l.id)}">Open</button>`)).join('')) : '')
       + (a.length ? sec('Made lately', `<div class="cards">${a.map(one).join('')}</div>`) : '');
   },
-  facts() { return `Clients: ${Object.values(S.clients).map(c => `${c.name}, ${c.trade || ''}, ${c.town || ''}${K.launch?.facts(c) || ''}`).join(' | ').slice(0, 3000) || 'none'}. Made lately: ${kept().slice(0, 3).map(c => `${c.title}: ${c.ads.map(a => `"${a.headline}" ${a.text}`).join(' / ')}`).join(' | ') || 'nothing'}`; }
+  facts() { return `Clients: ${K.clientsNow().map(c => `${c.name}, ${c.trade || ''}, ${c.town || ''}${K.launch?.facts(c) || ''}`).join(' | ').slice(0, 3000) || 'none'}. Made lately: ${kept().slice(0, 3).map(c => `${c.title}: ${c.ads.map(a => `"${a.headline}" ${a.text}`).join(' / ')}`).join(' | ') || 'nothing'}`; }
 });
 
 /* ======================================================================
@@ -642,7 +642,7 @@ const BEGIN = {
     if (t && !/\b(check|numbers?|all|every)/i.test(t)) return { err: 'Say which client.' };
     return a.some(x => x.ad) ? { t: 'checking every client\'s ads', run: () => K.acts.adAll() } : { err: 'No client has an ad account linked yet, so there are no numbers to check.' };
   },
-  sunny: t => { const w = who(t) || closest(t), a = Object.values(S.clients), c = w?.kind === 'client' ? w.x : a.length === 1 ? a[0] : null; return c ? { t: `writing an update for ${c.name}`, run: () => K.acts.suUp({ id: c.id }) } : { err: 'Say which client.' }; },
+  sunny: t => { const w = who(t) || closest(t), a = K.clientsNow(), c = w?.kind === 'client' ? w.x : a.length === 1 ? a[0] : null; return c ? { t: `writing an update for ${c.name}`, run: () => K.acts.suUp({ id: c.id }) } : { err: 'Say which client.' }; },
   mia: t => ({ t: t ? `making three posts about ${cut(t, 80)}` : 'making three posts', run: () => FL.start('mia', 'Making three posts', () => posts(cut(t, 160))) })
 };
 

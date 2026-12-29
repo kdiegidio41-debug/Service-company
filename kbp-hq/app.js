@@ -21,7 +21,7 @@ const GROUPS = [
 ];
 const STOP = new Set(['Replied', 'Booking call', 'Free trial', 'Sold', 'Not interested', 'Wrong number']);
 const TRADES = ['Roofing', 'HVAC', 'Plumbing', 'Remodeling', 'Mobile detailing', 'Auto detailing', 'Ceramic coating', 'Lawn care', 'Landscaping', 'Tree service', 'House cleaning', 'Carpet cleaning', 'Window cleaning', 'Pressure washing', 'Gutter cleaning', 'Junk removal', 'Pest control', 'House painting', 'Garage door repair', 'Handyman', 'Fencing', 'Chimney sweep', 'Pool service', 'Epoxy garage floors', 'Cabinet refinishing', 'Moving company', 'Dog groomer', 'Barber shop', 'Hair salon', 'Chiropractor', 'Auto repair', 'Deck builder', 'Electrician'];
-const CLIENT_ST = ['Trial', 'Active', 'Paused', 'Cancelled'];
+const CLIENT_ST = ['Trial', 'Active', 'Paused', 'Cancelled'], clientsNow = () => Object.values(S.clients).filter(c => c.status !== 'Cancelled'); // everybody but the ones who left
 const DELIVERABLES = ['Put 2 new ads live', 'Check the ads every Monday and turn off what isn\'t working', 'Make sure every new lead gets a call or text back within an hour', 'Ask which leads turned into jobs', 'Get new job photos or a short video from them', 'Send the monthly report: spend, leads and cost per lead'];
 /* what we know about a lead's own Facebook ads, set by hand after a look in Facebook's ad library */
 const AD_ST = [['', 'Not checked'], ['none', 'Nothing running'], ['running', 'Running ads']];
@@ -1463,7 +1463,7 @@ const K = {
   PEOPLE, STATUSES, GROUPS, CLIENT_ST, VIEWS,
   toast, ask, refresh, banner, openDrawer, closeDrawer, renderDrawer,
   put, del, saveDoc, logLead, dropLead, unwork, saveSettings, setClient, removeClient, mrrOf, totalMrr, exportCsv,
-  leads, leadId, groupOf, score, scoreClass, reasons, firstName, digits, when, stPill, pushback: OBJ, suppressed, delivList, adLib, adWords, adToggle, adMock, planOf, callTime, AD_RULES, footer, contactIndex,
+  leads, leadId, groupOf, score, scoreClass, reasons, firstName, digits, when, stPill, pushback: OBJ, suppressed, delivList, adLib, adWords, adToggle, adMock, planOf, callTime, AD_RULES, footer, contactIndex, clientsNow,
   perf, timed, tool, askJSON, askText, adPlan, answerFor, calendarEvent, findBusinesses, addBusinesses, loadSheets, runImport, checkReplies, sentToday, plain, emailsIn, buildEmail, dueList, mailOne, mailed, addSuppress, parseCSV,
   views: {},     // view name -> render function
   acts: ACT,     // data-act click handlers

@@ -194,7 +194,7 @@ function clipRow(c, i) {
 }
 function desk() {
   if (!E.clips.length) return sec('Give him a clip', `${drop(true, 'edfile')}<ul class="edtips"><li>Hold the phone upright and stand close.</li><li>Best first shot: the worst "before", or the best "after".</li><li>Before and after photos work too. He turns them into a video.</li></ul>`);
-  const T = total(), rec = E.run?.record, films = E.clips.some(c => c.talk), type = best(), cs = Object.values(S.clients), long = T > 31;
+  const T = total(), rec = E.run?.record, films = E.clips.some(c => c.talk), type = best(), cs = K.clientsNow(), long = T > 31;
   return `<section class="dksec edwrap"><div class="edview"><div id="edstage" data-shape="${E.shape}"></div>
       <label class="sr" for="edrange">Where in the video</label><input type="range" id="edrange" min="0" max="${T}" step="0.05" value="${E.at}" ${E.run ? 'disabled' : ''}>
       <div class="row"><button data-act="${E.run ? 'edStop' : 'edPlay'}" ${E.opening ? 'disabled' : ''}>${E.run ? 'Stop' : 'Play it'}</button><span class="small mute" id="edtime">${clock(E.at)} of ${clock(T)}</span></div>
@@ -230,7 +230,7 @@ Object.assign(FL.by('eddie'), {
 function whose(id) { const c = S.clients[id]; E.who = id; Object.assign(E, c ? { name: c.name, phone: c.phone || '', line: 'Call for a quote', color: '#1457d9' } : id === '' ? { name: S.settings.agency, phone: S.settings.phone || '', line: 'Book a free call', color: '#d81560' } : { name: '', phone: '', line: 'Call for a quote', color: '#1457d9' }); }
 async function add(files) {
   const all = [...files].filter(f => /^(video|image)\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name)).slice(0, MAX - E.clips.length); if (!all.length || E.opening || E.run) { if (!all.length) toast('Choose a video or a photo.', true); return; }
-  if (E.who === null) whose(Object.keys(S.clients)[0] || '');
+  if (E.who === null) whose(K.clientsNow()[0]?.id || '');
   for (const [i, f] of all.entries()) { E.opening = `Opening ${all.length > 1 ? `${i + 1} of ${all.length}` : 'it'}…`; K.refresh(); try { E.clips.push(await open(f)); } catch (e) { toast(e.message, true); } }
   E.opening = ''; clean(); K.refresh();
 }

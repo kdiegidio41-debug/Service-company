@@ -36,7 +36,7 @@ The offer is the one on the booking page (`kbp-site/`): two ads made for their b
 
 > Hi, it's Kris from KBP Agency. Tell me three things and I'll make your two ads: your trade, your town, and the best number to reach you.
 
-## The clip to film (20 to 25 seconds, phone upright, outside in daylight)
+## The clip to film (25 to 30 seconds, phone upright, outside in daylight)
 
 Words on screen first: **Slow January?**
 
