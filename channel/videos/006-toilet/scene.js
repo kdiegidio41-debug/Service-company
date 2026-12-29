@@ -20,7 +20,8 @@ export function build(ctx) {
   const tPlop = W('stuck', 'nothing') + 0.1, tCup = W('cup', 'one'), tTrick = W('cup', 'trickles') - 0.1, tEls = W('cup', 'everything') - 0.1, tLook = W('cup', 'looking');
   const tBuck = W('rush', 'whole'), tFast = W('rush', 'fast') - 0.15, tFills = W('rush', 'fills'), tDown = W('siphon', 'falling') - 0.1, tPull = W('siphon', 'pulls'), tSi = W('siphon', 'siphon'), tDry = W('siphon', 'dry');
   const tSave = W('tank', 'tank'), tFull = W('tank', 'worth') + 0.05, tCut = W('tank', 'and') - 0.05, tH = W('tank', 'handle') + 0.12;
-  const tDrop = W('dye', 'food') + 0.1, tWait = W('dye', 'wait'), tBowl = W('dye', 'if', 1) - 0.1, tPink = W('dye', 'pink'), tLeak = W('dye', 'leaking'), tIce = W('end', 'icicles'), tFall = W('end', 'trouble') - 0.1;
+  const OLD = 1e3;   // the old ending with the "Next" card, cut off on Dec 28: it never comes
+  const tDrop = W('dye', 'food') + 0.1, tWait = W('dye', 'wait'), tBowl = W('dye', 'if', 1) - 0.1, tPink = W('dye', 'pink'), tLeak = W('dye', 'leaking'), tIce = OLD, tFall = OLD - 0.1;
 
   // =============== T: the bathroom ===============
   const T = K.group(), D = 0.9;
@@ -137,7 +138,6 @@ export function build(ctx) {
     { at: tCut, offset: 0, blend: 0.01, ...WIDE, push: 0.04 },
     { at: 'dye', offset: 0, blend: 0.01, pos: [-0.75, 4.7, 10.9], look: [-0.7, 3.85, -0.4], push: 0.04 },
     { at: tBowl, offset: 0, blend: 0.6, pos: [0.75, 3.6, 10.6], look: [0.72, 2.25, -0.4], push: 0.05 },
-    { at: 'end', offset: 0, blend: 0.01, pos: [0.3, 3.8, 17], look: [0.1, 3.25, -0.6], push: 0.05 },
   ]);
 
   // =============== levels ===============
@@ -147,8 +147,10 @@ export function build(ctx) {
   const tkL = keys([[S('tank') - 0.0005, 4.2], [S('tank'), 2.98], [tSave - 0.1, 3.2], [tFull, 4.2], [tH + 0.05, 4.2], [tH + 0.95, 2.95], [S('dye'), 2.95], [S('dye') + 0.001, 4.12]]);
   const blink = (t, a) => 1 - 0.92 * (1 - clamp01(Math.abs(t - a) / 0.09));
 
+  const pnk = K.pinkDuck(0.92, 5.42, -2.5, 0.36, Math.PI + 0.5);  // hides in the last shot; the caption says so
   return t => {
-    const inH = (t >= tHouse && t < S('trap')) || t >= S('end'); T.visible = !inH; H.visible = inH;
+    pnk.at(t, t >= S('dye'));
+    const inH = (t >= tHouse && t < S('trap')) || t >= OLD; T.visible = !inH; H.visible = inH;
 
     // ---- which toilet, and the pop between them
     const straight = t >= tPop1 && t < tPop2, sq = tp => (t < tp ? lerp(1, 0.4, smooth(tp - 0.1, tp, t)) : 0.4 + 0.6 * easeOutBack(clamp01((t - tp) / 0.3))), s = Math.abs(t - tPop1) < 0.4 ? sq(tPop1) : Math.abs(t - tPop2) < 0.4 ? sq(tPop2) : 1;
@@ -163,15 +165,15 @@ export function build(ctx) {
     legW.visible = !!f && still; let run = 0;
     if (f) { pB.constant = -lerp(2.05, -1.5, smooth(f[0], f[1], t)); pT.constant = lerp(2.05, -1.5, smooth(f[2] + 0.2, f[3], t)); run = smooth(f[1] - 0.1, f[1] + 0.05, t) * (1 - smooth(f[2] - 0.15, f[2] + 0.1, t)); }
     flow.flow(t * 5.2, Math.max(0.02, (dip.find(d => d[1] < L - 0.06) ?? dip[40])[0]), 0.98, still ? run : 0);
-    const tr = t < tF - 0.1 ? 1 : t >= tTrick && t < tFills ? smooth(tTrick, tTrick + 0.7, t) : t >= S('dye') && t < S('end') ? 1 : 0; over.visible = still && tr > 0.01; if (over.visible) over.range(0, t >= tTrick && t < tFills ? tr : 1);
+    const tr = t < tF - 0.1 ? 1 : t >= tTrick && t < tFills ? smooth(tTrick, tTrick + 0.7, t) : t >= S('dye') && t < OLD ? 1 : 0; over.visible = still && tr > 0.01; if (over.visible) over.range(0, t >= tTrick && t < tFills ? tr : 1);
     bub.mesh.visible = !!f && t < f[1] + 0.5; if (bub.mesh.visible) { for (let i = 0; i < 14; i++) { const u = clamp01((t - f[0] - i * 0.03) / 0.45); if (u <= 0 || u >= 1) bub.hide(i); else bub.set(i, -1.27 + 0.15 * Math.sin(i * 2.4 + t * 20), lerp(1.7, -1.5, u), 0.02, 0.7 + 0.8 * ((i * 0.37) % 1)); } bub.done(); }
 
     // ---- the tank
     const lv = tkL(t), dyeK = t >= S('dye') ? smooth(tDrop + 0.25, tWait + 0.4, t) : 0; tankW.scale.y = lv - 2.83; tankT.position.set(-1.45, lv, -D / 2 - 0.01); tankM.color.copy(blue).lerp(pinkC, dyeK); tankT.material.color.copy(mixColor('#a5dcff', '#ffb3d9', dyeK)); flo.position.y = lv + 0.02;
     const push = t >= S('tank') && t < S('dye') ? smooth(tH - 0.06, tH + 0.06, t) : 0, wig = t >= S('tease') && t < tMotor - 0.42 ? 0.22 * Math.sin((t - S('tease')) * 26) * (1 - smooth(tHandle + 0.05, tHandle + 0.4, t)) : 0; lever.rotation.z = -0.55 * push + wig; flap.rotation.z = 1.05 * smooth(tH, tH + 0.12, t) * push + (t >= S('dye') ? 0.09 : 0);
     const la = lever.rotation.z, fr = flap.rotation.z; chain.between([-0.67 - 0.5 * Math.cos(la), 4.32 - 0.5 * Math.sin(la), -0.25], [-1.32 + 0.4 * Math.cos(fr), 2.94 + 0.4 * Math.sin(fr), -0.25]);
-    const inT = t >= S('tank') && t < tCut; inlet.visible = inT || (t >= S('dye') && t < S('end')); if (inlet.visible) inlet.range(0, clamp01((4.45 - lv) / 1.6)); supM.emissiveIntensity = inT ? 0.9 * inOut(W('tank', 'pipe') - 0.1, W('tank', 'slow') + 0.2, t) * (0.6 + 0.4 * Math.sin(t * 14)) : 0;
-    const gush = push * (1 - smooth(tH + 0.85, tH + 1.05, t)), inD = t >= S('dye') && t < S('end'); passW.visible = still && gush > 0.1; passL.visible = leakS.visible = inD; passM.color.copy(mixColor('#45b1ff', '#ff3f9b', inD ? smooth(tWait - 0.1, tWait + 0.4, t) : 0)); if (inD) leakS.range(0, 1);
+    const inT = t >= S('tank') && t < tCut; inlet.visible = inT || (t >= S('dye') && t < OLD); if (inlet.visible) inlet.range(0, clamp01((4.45 - lv) / 1.6)); supM.emissiveIntensity = inT ? 0.9 * inOut(W('tank', 'pipe') - 0.1, W('tank', 'slow') + 0.2, t) * (0.6 + 0.4 * Math.sin(t * 14)) : 0;
+    const gush = push * (1 - smooth(tH + 0.85, tH + 1.05, t)), inD = t >= S('dye') && t < OLD; passW.visible = still && gush > 0.1; passL.visible = leakS.visible = inD; passM.color.copy(mixColor('#45b1ff', '#ff3f9b', inD ? smooth(tWait - 0.1, tWait + 0.4, t) : 0)); if (inD) leakS.range(0, 1);
     lid.visible = !inD || t >= tBowl + 0.7; if (inD) lid.visible = false;
 
     // ---- the bucket and the cup
@@ -204,7 +206,7 @@ export function build(ctx) {
     motor.visible = t >= tMotor - 0.42 && t < tWhat - 0.05; if (motor.visible) { motor.scale.setScalar(Math.max(0.01, easeOutBack(clamp01((t - tMotor + 0.36) / 0.3)))); fan.rotation.x = t * 22; motor.position.y = 0.58 + 0.012 * Math.sin(t * 60); }
     q1.show(inOut(tWhat, S('hole'), t), -0.2, 1.25, 0.5, 1 + 0.06 * Math.sin(t * 9)); siph.show(inOut(tSi - 0.06, S('tank'), t), 0.75, 2.95, 0.6);
     const g1 = t >= S('tank') && t < tCut ? smooth(tSave, tSave + 0.25, t) : 0; ghost.visible = g1 > 0.01; ghost.scale.setScalar(Math.max(0.01, 0.92 * easeOutBack(g1))); one.show(inOut(W('tank', 'buckets') - 0.1, tCut, t) * (t < tCut ? 1 : 0), -1.38, 3.32, 0.4);
-    slow.show(inOut(W('tank', 'slow') - 0.15, tSave + 0.1, t), -2.0, 2.72, 0.5); ten.show(inOut(tWait - 0.32, tBowl + 0.12, t), 0.5, 4.38, 0.4); leak.show(inOut(tLeak - 0.08, S('end'), t), 0.95, 1.05, 0.5);
+    slow.show(inOut(W('tank', 'slow') - 0.15, tSave + 0.1, t), -2.0, 2.72, 0.5); ten.show(inOut(tWait - 0.32, tBowl + 0.12, t), 0.5, 4.38, 0.4); leak.show(inOut(tLeak - 0.08, OLD, t), 0.95, 1.05, 0.5);
     const ck = inT || (inD && t >= tWait - 0.35 && t < tBowl + 0.6); clock.visible = ck; if (ck) { clock.position.set(inT ? -0.3 : 0.5, inT ? 5.62 : 5.2, -0.6); const cs = inT ? 1 : easeOutBack(clamp01((t - tWait + 0.35) / 0.3)); clock.scale.setScalar(Math.max(0.01, cs * 1.05)); const m = inT ? (t - S('tank')) * 9 : 2 * PI / 6 * smooth(tWait - 0.05, tWait + 0.55, t); hands[1].rotation.z = -m; hands[0].rotation.z = -0.9 - m / 12; }
 
     // ---- food coloring
@@ -213,9 +215,9 @@ export function build(ctx) {
     if (inD && dyeK > 0.01 && t < tBowl) cloud.at(t, -1.4, 4.05, -0.4, { on: (1 - smooth(tWait, tWait + 0.4, t)) * smooth(0, 0.2, dyeK), rise: -0.95, spread: 0.5, size: 0.24, life: 1.1 }); else cloud.mesh.visible = false;
 
     // ---- the house
-    lawn.visible = t < S('trap'); snowG.visible = snow.visible = !lawn.visible; const wnt = t >= S('end');
+    lawn.visible = t < S('trap'); snowG.visible = snow.visible = !lawn.visible; const wnt = t >= OLD;
     puffs.forEach(([q, p], i) => { if (inH && !wnt) q.at(t + i * 0.4, p[0], p[1], p[2], { on: smooth(tHouse - 0.5, tHouse + 0.35, t), rise: p[3], spread: 0.6, size: 0.42, life: 1.5, drift: 0.3 }); else q.mesh.visible = false; });
-    ice.mesh.visible = wnt; if (wnt) { const gr = lerp(0.25, 1, smooth(S('end') - 0.2, tIce + 0.35, t)); ICE.forEach(([x, l, r], i) => { const fall = i === 13 && t > tFall ? Math.min(1.42, 0.5 * 26 * (t - tFall) ** 2) : 0; ice.set(i, x, 3.0 - fall, 0.52 + (i === 13 ? 0.12 : 0), r * (i === 13 ? 1.5 : 1), 0, 0, i === 13 && t < tFall ? 0.05 * Math.sin(t * 40) * smooth(tFall - 0.35, tFall, t) : 0, l * gr, r * (i === 13 ? 1.5 : 1)); }); ice.done(); }
+    ice.mesh.visible = wnt; if (wnt) { const gr = lerp(0.25, 1, smooth(OLD - 0.2, tIce + 0.35, t)); ICE.forEach(([x, l, r], i) => { const fall = i === 13 && t > tFall ? Math.min(1.42, 0.5 * 26 * (t - tFall) ** 2) : 0; ice.set(i, x, 3.0 - fall, 0.52 + (i === 13 ? 0.12 : 0), r * (i === 13 ? 1.5 : 1), 0, 0, i === 13 && t < tFall ? 0.05 * Math.sin(t * 40) * smooth(tFall - 0.35, tFall, t) : 0, l * gr, r * (i === 13 ? 1.5 : 1)); }); ice.done(); }
     const tL = tFall + Math.sqrt(2 * 1.42 / 26); chips.at(wnt ? t - tL : -1, ICE[13][0], 0.15, 0.7);
 
     // ---- the duck
@@ -224,6 +226,6 @@ export function build(ctx) {
       const u = clamp01((t - tF) / 0.95);
       if (u <= 0) put(1.08 + 0.42 * Math.cos(t * 7), L - 0.16 + 0.05 * Math.sin(t * 15), -0.42 + 0.12 * Math.sin(t * 7), 0.95, -t * 9, 0.22 * Math.sin(t * 11));
       else { const p = way.getPointAt(u * u * (3 - 2 * u)), k = lerp(0.95, 0.46, smooth(0, 0.3, u)), a = -u * 11, c = 0.5 * k; put(p.x + c * Math.sin(a), p.y - c * Math.cos(a) + 0.9 * (1 - smooth(0, 0.2, u)), lerp(-0.4, 0.25, smooth(0, 0.15, u)), u < 1 ? k : 0, 0, a); }
-    } else if (t >= S('hole') && t < tHouse) { const lean = smooth(tPop1 + 0.35, tPop1 + 0.7, t); put(1.62 + 0.12 * lean, 0, 1.3, 1.02, PI - 0.35, -0.3 * lean); } else if (inH && !wnt) { const k = smooth(W('hole', 'sewer') - 0.05, W('hole', 'sewer') + 0.22, t); put(0.95, 0.02 + 0.3 * k, 1.7, 1.25, -0.6, 1.5 * k + 0.05 * Math.sin(t * 14) * (1 - k)); } else if (t >= tCut && t < S('dye')) { const u = clamp01((t - tH + 0.42) / 0.42); put(-0.2, lerp(7.6, 4.42 - 0.26 * push, u * u), -0.15, t > tH - 0.42 ? 0.72 : 0, PI, 0.12 * push); } else if (t >= tBowl && t < S('end')) { put(1.92, 2.78 + 0.1 * Math.abs(Math.sin((t - tPink) * 9)) * inOut(tPink, tPink + 0.7, t), -0.75, 0.82 * smooth(tBowl, tBowl + 0.02, t), PI + 0.25, 0.32 * smooth(tBowl + 0.2, tBowl + 0.5, t)); } else if (wnt) { const h = K.hop(tL, tL + 0.42, t); put(0.35 - 0.35 * smooth(tL, tL + 0.42, t), 0.02 + 0.75 * h, 1.1, 1.2, 0.25, 0.2 * h); } else put(0, -50, 0, 0);
+    } else if (t >= S('hole') && t < tHouse) { const lean = smooth(tPop1 + 0.35, tPop1 + 0.7, t); put(1.62 + 0.12 * lean, 0, 1.3, 1.02, PI - 0.35, -0.3 * lean); } else if (inH && !wnt) { const k = smooth(W('hole', 'sewer') - 0.05, W('hole', 'sewer') + 0.22, t); put(0.95, 0.02 + 0.3 * k, 1.7, 1.25, -0.6, 1.5 * k + 0.05 * Math.sin(t * 14) * (1 - k)); } else if (t >= tCut && t < S('dye')) { const u = clamp01((t - tH + 0.42) / 0.42); put(-0.2, lerp(7.6, 4.42 - 0.26 * push, u * u), -0.15, t > tH - 0.42 ? 0.72 : 0, PI, 0.12 * push); } else if (t >= tBowl && t < OLD) { put(1.92, 2.78 + 0.1 * Math.abs(Math.sin((t - tPink) * 9)) * inOut(tPink, tPink + 0.7, t), -0.75, 0.82 * smooth(tBowl, tBowl + 0.02, t), PI + 0.25, 0.32 * smooth(tBowl + 0.2, tBowl + 0.5, t)); } else if (wnt) { const h = K.hop(tL, tL + 0.42, t); put(0.35 - 0.35 * smooth(tL, tL + 0.42, t), 0.02 + 0.75 * h, 1.1, 1.2, 0.25, 0.2 * h); } else put(0, -50, 0, 0);
   };
 }

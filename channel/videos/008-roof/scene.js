@@ -19,7 +19,8 @@ export function build(ctx) {
   const tPast = W('edge', 'past') - 0.15, tNoH = W('edge', 'no') - 0.1, tIce = W('edge', 'freezes') - 0.1, tPile = W('dam', 'piling'), tUp = W('dam', 'up'), tWall = W('dam', 'wall'), tDam = W('dam', 'ice') - 0.1;
   const tHit = W('pond', 'hits') - 0.1, tSits = W('pond', 'sits'), tPond = W('pond', 'pond') - 0.35, tDown = W('under', 'runs') - 0.1, tBack = W('under', 'backs') - 0.1, tSlide = W('under', 'slides') - 0.1, tBed2 = W('under', 'now') - 0.04, tBed3 = W('under', 'bed') - 0.25;
   const h1 = W('smash', 'grab') + 0.1, h2 = W('smash', 'hammer') + 0.12, tNo = W('smash', 'no'), tBrk = W('smash', 'broken'), tF1 = W('fix', 'lights') - 0.05, tF2 = W('fix', 'pipes') - 0.05, tIns = W('fix', 'pile') - 0.1, tStay = W('fix', 'heat') - 0.15;
-  const tCold = W('cold', 'cold') - 0.3, tDropI = W('cold', 'icicles') - 0.1, tSk = W('end', 'cold') - 0.1, tRink = W('end', 'skating') - 0.1;
+  const OLD = 1e3;   // the old ending with the "Next" card, cut off on Dec 28: it never comes
+  const tCold = W('cold', 'cold') - 0.3, tDropI = W('cold', 'icicles') - 0.1, tSk = OLD - 0.1, tRink = OLD - 0.1;
 
   // =============== shared looks ===============
   const iceM = o => lib.std({ color: '#9adcff', roughness: 0.08, emissive: '#3fb0ff', emissiveIntensity: 0.34, transparent: true, opacity: 0.93, ...o }), snowM = lib.std({ color: '#ffffff', roughness: 0.9, emissive: '#ffffff', emissiveIntensity: 0.42 });
@@ -121,7 +122,6 @@ export function build(ctx) {
     { at: tStay, offset: 0, blend: 0.9, pos: [-0.1, 3.3, 10.4], look: [0.75, 2.6, -0.8], push: 0.04 },
     { at: 'cold', offset: 0, blend: 0.01, pos: [-1.3, 4.3, 11.6], look: [-0.15, 3.6, -0.8], push: 0.05 },
     { at: W('cold', 'and') - 0.2, offset: 0, blend: 0.7, pos: [-2.9, 3.3, 7.4], look: [-1.35, 2.55, -0.6], push: 0.05 },
-    { at: 'end', offset: 0, blend: 0.01, pos: [0.3, 5.6, 15.5], look: [0, 1.7, 0.6], push: 0.04 },
   ]);
 
   // =============== how far things are ===============
@@ -129,8 +129,10 @@ export function build(ctx) {
   const wl = keys([[tMelt, 0], [tMelt + 0.7, 1], [S('cold') - 0.0005, 1], [S('cold'), 0]]), lvl = keys([[tHit, 2.95], [tSits + 0.45, 3.4], [S('under') - 0.0005, 3.4], [S('under'), 2.9], [tBack, 2.95], [tBack + 0.75, 3.44], [tNo + 0.1, 3.4], [W('smash', 'got'), 2.9]]);
   const damK = t => (t >= S('cold') ? 0 : 0.34 * pop(tPile, t) + 0.33 * pop(tUp, t) + 0.33 * pop(tWall, t)), icL = keys([[tIce, 0.05], [tPile, 0.3], [tUp + 0.1, 0.55], [tWall + 0.35, 1], [S('cold') - 0.0005, 1], [S('cold'), 0.8]]);
 
+  const pnk = K.pinkDuck(1.3, 3.19, -0.1, 0.44, Math.PI + 0.55);  // hides in the last shot; the caption says so
   return t => {
-    const inX = t >= S('heat') && t < S('end'); X.visible = inX; H.visible = !inX; const end = t >= S('end'), hk = t < S('tease'), ts = t >= S('tease') && t < S('heat');
+    pnk.at(t, t >= S('cold'));
+    const inX = t >= S('heat') && t < OLD; X.visible = inX; H.visible = !inX; const end = t >= OLD, hk = t < S('tease'), ts = t >= S('tease') && t < S('heat');
     flakes(t, inX ? -9 : 1.2, inX ? -4 : 5); splI.mesh.visible = dripI.mesh.visible = false;
 
     // ---- the front of the house
@@ -143,7 +145,7 @@ export function build(ctx) {
       lens.visible = ts; if (ts) { const u = smooth(S('tease') + 0.6, tNoth - 0.1, t), x = lerp(-2.3, -1.3, u); put(x, 3.72 + 0.06 * Math.abs(Math.sin(t * 9)) * (u < 1 ? 1 : 0), -0.5, 1.15 * pop(S('tease') + 0.45, t), -0.25, 0.05 * Math.sin(t * 9)); lens.position.set(x + 0.75, 4.1, 0.25); lens.scale.setScalar(Math.max(0.01, pop(S('tease') + 0.5, t))); lens.rotation.z = 0.12 * Math.sin(t * 5); }
       const ck = ts ? smooth(tNoth, tNoth + 0.1, t) : 0; chk.visible = ck > 0.01; chk.scale.setScalar(lerp(1.8, 0.85, ck));
       const rk = end ? easeOutBack(clamp01((t - tSk) / 0.55)) : 0; rink.visible = rk > 0.01; rink.scale.set(Math.max(0.01, rk), 1, Math.max(0.01, rk)); boards.forEach((b, i) => { const k = pop(tSk + 0.35 + i * 0.07, t); b.visible = k > 0.01; b.scale.y = Math.max(0.01, k); b.position.y = 0.17 * k; }); shineR.forEach((s, i) => { s.scale.x = 0.7 + 0.3 * Math.sin(t * 3 + i * 2); });
-      if (end) { const u = clamp01((t - S('end')) / Math.max(0.5, tl.duration - S('end'))), a = tRink; if (t < a) put(-1.75, 0.02 + 0.5 * K.hop(tSk, tSk + 0.4, t), 2.7, 1.15, 0.1); else { const v = (t - a) * 1.75; put(-1.75 + Math.min(3.3, v), 0.07, 2.6 + 0.35 * Math.sin(v * 1.6), 1.15, -v * 2.6 + 0.1, 0.12 * Math.sin(v * 3)); } }
+      if (end) { const u = clamp01((t - OLD) / Math.max(0.5, tl.duration - OLD)), a = tRink; if (t < a) put(-1.75, 0.02 + 0.5 * K.hop(tSk, tSk + 0.4, t), 2.7, 1.15, 0.1); else { const v = (t - a) * 1.75; put(-1.75 + Math.min(3.3, v), 0.07, 2.6 + 0.35 * Math.sin(v * 1.6), 1.15, -v * 2.6 + 0.1, 0.12 * Math.sin(v * 3)); } }
       ctx.shake = 0; return;
     }
 

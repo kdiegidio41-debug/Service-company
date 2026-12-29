@@ -1,60 +1,54 @@
 {
- "title": "Why big icicles mean trouble",
- "tail": 0.9,
- "coldOpen": 0,
- "hook": "Why big icicles mean *TROUBLE*",
- "next": "a skating *rink* in your backyard",
- "nextLabel": "Next:",
- "caption": "Big icicles look pretty. They can also mean your roof is about to leak ❄️ And the real fix isn't even on the roof. Does your house grow them? Next: a skating rink in your backyard. #howitsbuilt #roof #winter #homeowner #learnontiktok",
- "captionIG": "Big icicles look pretty. They can also mean your roof is about to leak ❄️ And the real fix isn't even on the roof. Does your house grow them? Next: a skating rink in your backyard. #howitsbuilt #roof #winter #homeowner #diy",
- "lines": [
-  {
-   "beat": "hook",
-   "text": "If your house grows big icicles like these, your roof might already be leaking."
-  },
-  {
-   "beat": "tease",
-   "text": "And the weird part is, there's nothing wrong with the roof."
-  },
-  {
-   "beat": "heat",
-   "text": "See, heat sneaks out of your rooms into the attic, and warms the roof from below."
-  },
-  {
-   "beat": "melt",
-   "text": "So the snow up there melts, even when it's freezing outside, and the water runs down."
-  },
-  {
-   "beat": "edge",
-   "text": "But the edge hangs out past the house, where there's no heat, so there it freezes again."
-  },
-  {
-   "beat": "dam",
-   "text": "And it keeps piling up until it's a wall. That's an *ice dam*."
-  },
-  {
-   "beat": "pond",
-   "text": "Now the next water hits that wall and just sits there, like a pond on your roof."
-  },
-  {
-   "beat": "under",
-   "text": "And shingles only work when water runs *down*. When it backs up, it slides right under them, and now it's dripping on your bed."
-  },
-  {
-   "beat": "smash",
-   "text": "So you grab a hammer, right? No. Now you've got a dam and broken shingles."
-  },
-  {
-   "beat": "fix",
-   "text": "The real fix is in the attic. Seal the holes around the lights and pipes, pile on insulation, and the heat stays in your rooms."
-  },
-  {
-   "beat": "cold",
-   "text": "Then the roof stays cold, the snow just sits there, and the big icicles stop."
-  },
-  {
-   "beat": "end",
-   "text": "Next, how to turn all that cold into a skating *rink*."
-  }
- ]
+  "title": "Why big icicles mean trouble",
+  "tail": 0.42,
+  "coldOpen": 0,
+  "hook": "Why big icicles mean *TROUBLE*",
+  "caption": "Big icicles can mean your roof is about to leak ❄️ And there's a pink duck hiding in this one 👀 The real fix isn't even on the roof. Does your house grow them? Next: why we drop a ball on New Year's. #howitsbuilt #roof #winter #homeowner #learnontiktok",
+  "captionIG": "Big icicles can mean your roof is about to leak ❄️ And there's a pink duck hiding in this one 👀 The real fix isn't even on the roof. Does your house grow them? Next: why we drop a ball on New Year's. #howitsbuilt #roof #winter #homeowner #diy",
+  "lines": [
+    {
+      "beat": "hook",
+      "text": "If your house grows big icicles like these, your roof might already be leaking."
+    },
+    {
+      "beat": "tease",
+      "text": "And the weird part is, there's nothing wrong with the roof."
+    },
+    {
+      "beat": "heat",
+      "text": "See, heat sneaks out of your rooms into the attic, and warms the roof from below."
+    },
+    {
+      "beat": "melt",
+      "text": "So the snow up there melts, even when it's freezing outside, and the water runs down."
+    },
+    {
+      "beat": "edge",
+      "text": "But the edge hangs out past the house, where there's no heat, so there it freezes again."
+    },
+    {
+      "beat": "dam",
+      "text": "And it keeps piling up until it's a wall. That's an *ice dam*."
+    },
+    {
+      "beat": "pond",
+      "text": "Now the next water hits that wall and just sits there, like a pond on your roof."
+    },
+    {
+      "beat": "under",
+      "text": "And shingles only work when water runs *down*. When it backs up, it slides right under them, and now it's dripping on your bed."
+    },
+    {
+      "beat": "smash",
+      "text": "So you grab a hammer, right? No. Now you've got a dam and broken shingles."
+    },
+    {
+      "beat": "fix",
+      "text": "The real fix is in the attic. Seal the holes around the lights and pipes, pile on insulation, and the heat stays in your rooms."
+    },
+    {
+      "beat": "cold",
+      "text": "Then the roof stays cold, the snow just sits there, and the big icicles stop."
+    }
+  ]
 }

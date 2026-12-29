@@ -20,7 +20,8 @@ export function build(ctx) {
   const tTilt = W('slope', 'isnt') - 0.1, tPud = W('slope', 'puddle') - 0.3, tPool = W('slope', 'pool') - 0.3, tShove = W('burst', 'shoves') - 0.25, tStake = W('burst', 'stake') - 0.15, tPop = W('burst', 'pop') - 0.02, tNei = W('burst', 'neighbor') - 0.25;
   const tFz = W('thin', 'freezes') - 0.1, tNight = W('thin', 'after') - 0.15, tMorn = W('thin', 'looks') - 0.35, tReady = W('thin', 'looks') - 0.1, tNot = W('thin', 'not') - 0.08, tWait = W('crack', 'wait') - 0.1, tThree = W('crack', 'three'), tThick = W('crack', 'thick');
   const tSnows = W('snow', 'snows') - 0.45, tShov = W('snow', 'shovel') - 0.15, tBlk = W('snow', 'because') - 0.05, tKeep = W('snow', 'keeps') - 0.15, tHere = W('bumpy', 'heres') - 0.1, tHotB = W('bumpy', 'hot') - 0.1;
-  const tCF = W('cold', 'freezes') - 0.05, tTrap = W('cold', 'traps') - 0.1, tRun = W('hot', 'runs') - 0.2, tClear = W('hot', 'clear') - 0.2, tGlass = W('hot', 'glass') - 0.2, tDecks = W('end', 'decks') - 0.05, tFall = W('end', 'fall') - 0.1;
+  const OLD = 1e3;   // the old ending with the "Next" card, cut off on Dec 28: it never comes
+  const tCF = W('cold', 'freezes') - 0.05, tTrap = W('cold', 'traps') - 0.1, tRun = W('hot', 'runs') - 0.2, tClear = W('hot', 'clear') - 0.2, tGlass = W('hot', 'glass') - 0.2, tDecks = OLD - 0.05, tFall = OLD - 0.1;
 
   // =============== shared looks ===============
   const snowM = lib.std({ color: '#ffffff', roughness: 0.9, emissive: '#ffffff', emissiveIntensity: 0.4 }), wood = '#d9a868';
@@ -122,7 +123,6 @@ export function build(ctx) {
     { at: 'hot', offset: 0, blend: 0.01, pos: [0.1, 3.00, 7.8], look: [0.1, 1.42, -0.7], push: 0.04 },
     { at: tClear - 0.1, offset: 0, blend: 0.8, pos: [0.3, 3.55, 10.4], look: [0, 1.60, -0.9], push: 0.05 },
     { at: 'machine', offset: 0, blend: 0.01, pos: [0.9, 3.40, 11.0], look: [0, 1.75, -1.0], push: 0.05 },
-    { at: 'end', offset: 0, blend: 0.01, pos: [0.3, 3.82, 12.2], look: [0.05, 2.87, -0.6], push: 0.05 },
   ]);
 
   // =============== how deep, how thick, how tilted ===============
@@ -131,8 +131,10 @@ export function build(ctx) {
   const thk = keys([[cutK('liner'), TF], [S('liner'), 0], [cutK('white'), 0], [S('white'), TF], [tMelt, TF], [tBelow + 0.25, 0.09], [cutK('slope'), 0.09], [S('slope'), 0], [tFz, 0], [tNight + 0.6, 0.1], [tWait, 0.1], [tThick + 0.1, 0.44], [cutK('bumpy'), 0.44], [S('bumpy'), TF]]);
   const tilt = keys([[tTilt, 0], [tTilt + 0.7, A], [cutK('burst'), A], [S('burst'), 0]]);
 
+  const pnk = K.pinkDuck(-0.25, 3.5, -11.1, 0.5, Math.PI + 0.5);  // hides in the last shot; the caption says so
   return t => {
-    const end = t >= S('end'); Z.visible = end; Y.visible = !end; const beat = b => t >= S(b) && t < E(b), hk = t < S('swamp'), sw = beat('swamp'), li = beat('liner'), wh = beat('white'), sl = beat('slope'), bu = beat('burst'), th = beat('thin'), cr = beat('crack'), sn = beat('snow'), bm = beat('bumpy'), co = beat('cold'), ho = beat('hot'), ma = beat('machine');
+    pnk.at(t, t >= S('machine'));
+    const end = t >= OLD; Z.visible = end; Y.visible = !end; const beat = b => t >= S(b) && t < E(b), hk = t < S('swamp'), sw = beat('swamp'), li = beat('liner'), wh = beat('white'), sl = beat('slope'), bu = beat('burst'), th = beat('thin'), cr = beat('crack'), sn = beat('snow'), bm = beat('bumpy'), co = beat('cold'), ho = beat('hot'), ma = beat('machine');
     ctx.shake = 0.05 * [tPop, tNot, S('crack'), tCF, tFall + 0.35].reduce((q, b) => q + (t >= b && t < b + 0.3 ? 1 - (t - b) / 0.3 : 0), 0) + (bm && t < tHere ? 0.012 : 0);
     for (const m of [splI.mesh, steam.mesh, steam2.mesh, KT, strm, strH, frog]) m.visible = false; dk2.group.visible = false; snork.visible = sl; shades.visible = bu; boots.visible = !(li || sl || end || ma);
 

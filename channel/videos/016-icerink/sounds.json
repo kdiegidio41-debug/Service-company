@@ -113,17 +113,9 @@
   {"play": "chimes", "at": "hot:glass", "until": "machine", "db": -1, "in": 0.3},
   {"play": "ding", "at": "hot:glass+0.32", "db": 3, "speed": 1.2},
   {"play": "whoosh-low", "at": "machine-0.06", "db": 2},
-  {"play": "engine", "at": "machine", "until": "end", "db": 4, "in": 0.05},
-  {"play": "hiss", "at": "machine", "until": "end", "db": 0},
+  {"play": "engine", "at": "machine", "until": "finish", "db": 4, "in": 0.05},
+  {"play": "hiss", "at": "machine", "until": "finish", "db": 0},
   {"play": "body-thud", "at": "machine:big", "db": 4},
   {"play": "duck-squeak", "at": "machine:doing", "db": 2},
-  {"play": "duck-honk", "at": "machine:too", "db": 5},
-  {"play": "whoosh-low", "at": "end-0.06", "db": 2},
-  {"play": "sizzle", "at": "end", "until": "end:fall", "db": 1},
-  {"play": "birds", "at": "end", "until": "finish", "db": -1},
-  {"play": "groan", "at": "end:decks-0.05", "db": 3},
-  {"play": "crack", "at": "end:fall-0.1", "db": 7, "pan": -0.3},
-  {"play": "duck-honk", "at": "end:off", "db": 4},
-  {"play": "boom", "at": "end:fall+0.3", "db": 5, "pan": -0.2},
-  {"play": "crunch", "at": "end:fall+0.34", "db": 5, "pan": -0.2}
+  {"play": "duck-honk", "at": "machine:too", "db": 5}
 ]

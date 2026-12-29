@@ -1,29 +1,54 @@
 {
-  "title": "How a water heater works",
-  "voice": "am_michael",
-  "speed": 1.2,
-  "gap": 0.15,
-  "tail": 1.4,
-  "cover": 64.0,
-  "openAt": 56.9,
-  "caption": "The metal rod that saves your water heater 🔥🚿 How a water heater works: glass lining, dip tube, anode rod and relief valve. When did you last drain yours? #howitsbuilt #waterheater #plumbing #howitworks #learnontiktok",
-  "captionIG": "The metal rod that saves your water heater 🔥🚿 How a water heater works: glass lining, dip tube, anode rod and relief valve. When did you last drain yours? #howitsbuilt #waterheater #plumbing #howitworks #diy",
-  "hook": "The metal rod that *saves* your water heater",
+  "title": "The water heater that flew over a Taco Bell",
+  "voice": "vox:vx-youtube-man",
+  "hook": "It *FLEW* over a Taco Bell",
+  "coldOpen": 0,
+  "hookUntil": 3.0,
+  "tail": 0.3,
+  "minTotal": 20,
+  "cover": 0.4,
   "lines": [
-    { "beat": "hook",       "text": "Every hot shower you take starts in a tank that's been keeping water hot all day." },
-    { "beat": "tank",       "text": "So you start with a big steel tank, often fifty gallons." },
-    { "beat": "rust",       "text": "But bare steel rusts when it sits in water." },
-    { "beat": "glass",      "text": "So the inside gets coated with a thin layer of *glass*." },
-    { "beat": "burner",     "text": "Then a gas *burner* underneath heats the water, and the hot exhaust rises through a pipe up the middle, warming it even more." },
-    { "beat": "mix",        "text": "But cold water coming in would mix right into the hot water at the top." },
-    { "beat": "dip",        "text": "So a *dip tube* carries it straight down to the bottom, and the hot water rises to the outlet on top." },
-    { "beat": "thermostat", "text": "A *thermostat* turns the burner off once the water is hot enough." },
-    { "beat": "cracks",     "text": "But the glass gets tiny cracks, and rust starts eating the steel." },
-    { "beat": "anode",      "text": "So you hang an *anode rod* inside, a metal stick that rusts away instead of the tank." },
-    { "beat": "pressure",   "text": "But if the thermostat ever fails, the water keeps heating, and the pressure keeps climbing." },
-    { "beat": "valve",      "text": "So a *relief valve* pops open and lets it out before the tank can burst." },
-    { "beat": "sediment",   "text": "And minerals settle on the bottom as *sediment*, so you drain some out once a year." },
-    { "beat": "foam",       "text": "Then you wrap it all in foam, so the heat stays in." },
-    { "beat": "end",        "text": "Congratulations, you just built a *water heater*." }
-  ]
+    {
+      "beat": "hook",
+      "text": "In 2001, a water heater flew over a Taco Bell."
+    },
+    {
+      "beat": "roof",
+      "text": "It shot through a roof near Seattle, and landed four hundred feet away, at a Pizza Hut."
+    },
+    {
+      "beat": "how",
+      "text": "So how does a tank of water turn into a *rocket*?"
+    },
+    {
+      "beat": "boil",
+      "text": "Water boils at two twelve. But if it's *trapped*, it can't. It just keeps getting hotter."
+    },
+    {
+      "beat": "valve",
+      "text": "So every tank has a little valve, that lets the pressure out."
+    },
+    {
+      "beat": "cap",
+      "text": "But sometimes it drips, so people get annoyed, and *cap* it. And somebody had capped this one."
+    },
+    {
+      "beat": "rip",
+      "text": "So it got hotter, and hotter, until the tank ripped open."
+    },
+    {
+      "beat": "flash",
+      "text": "And right then, some of that water turned to *steam*, which needs a thousand times the room."
+    },
+    {
+      "beat": "up",
+      "text": "And when the bottom blows out, there's only one way to go. *Up*."
+    },
+    {
+      "beat": "end",
+      "text": "So go check yours tonight. There's a valve, with a pipe pointing *down*. And if somebody plugged it, don't forget,"
+    }
+  ],
+  "caption": "",
+  "captionIG": ""
 }

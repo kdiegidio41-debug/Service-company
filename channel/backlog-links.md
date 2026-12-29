@@ -39,10 +39,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 006-toilet: How a toilet flushes
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/fdccbec0-e5ee-4e5c-a6ec-1ec7d23e981b.mp4
-- Caption: `Your toilet is hiding something 🚽 Dump in a bucket of water and it flushes itself, no handle. So what's doing the work? Does yours ever run all night? Next: why big icicles mean trouble. #howitsbuilt #toilet #plumbing #homeowner #learnontiktok`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/bddafc71-ad26-4b4e-bb74-8d7ce94b6bd8.mp4
+- Caption: `Your toilet is hiding something 🚽 And this video is hiding a pink duck 👀 Dump in a bucket of water and it flushes itself, no handle. So what's doing the work? Next: why big icicles mean trouble. #howitsbuilt #toilet #plumbing #homeowner #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
-- Instagram caption: `Your toilet is hiding something 🚽 Dump in a bucket of water and it flushes itself, no handle. So what's doing the work? Does yours ever run all night? Next: why big icicles mean trouble. #howitsbuilt #toilet #plumbing #homeowner #diy`
+- Instagram caption: `Your toilet is hiding something 🚽 And this video is hiding a pink duck 👀 Dump in a bucket of water and it flushes itself, no handle. So what's doing the work? Next: why big icicles mean trouble. #howitsbuilt #toilet #plumbing #homeowner #diy`
 
 ## 007-pond: How a backyard pond cleans itself
 
@@ -53,10 +53,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 008-roof: Why big icicles mean trouble
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/df59d366-5df0-4774-89f4-e2437c7c679e.mp4
-- Caption: `Big icicles look pretty. They can also mean your roof is about to leak ❄️ And the real fix isn't even on the roof. Does your house grow them? Next: a skating rink in your backyard. #howitsbuilt #roof #winter #homeowner #learnontiktok`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/c1731d31-0516-4b0a-b2a8-9ae7347c1091.mp4
+- Caption: `Big icicles can mean your roof is about to leak ❄️ And there's a pink duck hiding in this one 👀 The real fix isn't even on the roof. Does your house grow them? Next: why we drop a ball on New Year's. #howitsbuilt #roof #winter #homeowner #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
-- Instagram caption: `Big icicles look pretty. They can also mean your roof is about to leak ❄️ And the real fix isn't even on the roof. Does your house grow them? Next: a skating rink in your backyard. #howitsbuilt #roof #winter #homeowner #diy`
+- Instagram caption: `Big icicles can mean your roof is about to leak ❄️ And there's a pink duck hiding in this one 👀 The real fix isn't even on the roof. Does your house grow them? Next: why we drop a ball on New Year's. #howitsbuilt #roof #winter #homeowner #diy`
 
 ## 009-waterheater: How a water heater works
 
@@ -105,10 +105,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 
 ## 016-icerink: Why ice rinks need hot water
 
-- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/7ae92f1e-539c-4a64-a7dd-432e1ee21f98.mp4
-- Caption: `Why do ice rinks need HOT water? ⛸️ Flood your backyard in January and you don't get a rink, you get a swamp. Would you build one? Next: why decks fall off houses. #howitsbuilt #icerink #hockey #backyard #learnontiktok`
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/29eb6d8d-a0d3-4d68-920c-2fe15b81a0d3.mp4
+- Caption: `Why do ice rinks need HOT water? ⛸️ And where's the pink duck hiding? 👀 Flood your backyard in January and you don't get a rink, you get a swamp. Next: why decks fall off houses. #howitsbuilt #icerink #hockey #backyard #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
-- Instagram caption: `Why do ice rinks need HOT water? ⛸️ Flood your backyard in January and you don't get a rink, you get a swamp. Would you build one? Next: why decks fall off houses. #howitsbuilt #icerink #hockey #backyard #diy`
+- Instagram caption: `Why do ice rinks need HOT water? ⛸️ And where's the pink duck hiding? 👀 Flood your backyard in January and you don't get a rink, you get a swamp. Next: why decks fall off houses. #howitsbuilt #icerink #hockey #backyard #diy`
 
 ## 017-frenchdrain: How a French drain fixes a soggy yard
 

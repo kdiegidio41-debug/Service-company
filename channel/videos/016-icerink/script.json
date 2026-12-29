@@ -1,12 +1,10 @@
 {
   "title": "Why ice rinks need hot water",
-  "tail": 0.9,
+  "tail": 0.42,
   "coldOpen": 0,
   "hook": "Why ice rinks need *HOT* water",
-  "next": "why *decks* fall off houses",
-  "nextLabel": "Next:",
-  "caption": "Why do ice rinks need HOT water? ⛸️ Flood your backyard in January and you don't get a rink, you get a swamp. Would you build one? Next: why decks fall off houses. #howitsbuilt #icerink #hockey #backyard #learnontiktok",
-  "captionIG": "Why do ice rinks need HOT water? ⛸️ Flood your backyard in January and you don't get a rink, you get a swamp. Would you build one? Next: why decks fall off houses. #howitsbuilt #icerink #hockey #backyard #diy",
+  "caption": "Why do ice rinks need HOT water? ⛸️ And where's the pink duck hiding? 👀 Flood your backyard in January and you don't get a rink, you get a swamp. Next: why decks fall off houses. #howitsbuilt #icerink #hockey #backyard #learnontiktok",
+  "captionIG": "Why do ice rinks need HOT water? ⛸️ And where's the pink duck hiding? 👀 Flood your backyard in January and you don't get a rink, you get a swamp. Next: why decks fall off houses. #howitsbuilt #icerink #hockey #backyard #diy",
   "lines": [
     {
       "beat": "hook",
@@ -59,10 +57,6 @@
     {
       "beat": "machine",
       "text": "That's what the big machine at a real rink is doing, too."
-    },
-    {
-      "beat": "end",
-      "text": "Next, why *decks* fall off houses."
     }
   ]
 }

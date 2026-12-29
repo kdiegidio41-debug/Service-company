@@ -1,7 +1,7 @@
 // Building blocks for the object and machine scenes (Christmas lights, elevators, claw machines...):
 // quick shapes, glows, text tags, sparks, smoke, fire, water spray, a studio backdrop and crowds of ducks.
 // Everything here is a pure function of the time you pass in, like the scenes themselves.
-import { THREE, clamp01, lerp, smooth, rng, shapeOf, instanced } from './engine.js';
+import { THREE, clamp01, lerp, smooth, rng, shapeOf, instanced, makeDuck } from './engine.js';
 import { RoundedBoxGeometry } from '../node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export function makeKit(ctx) {
@@ -219,6 +219,12 @@ export function makeKit(ctx) {
       for (let i = 0; i < n; i++) { K2.hide(i); K2.tint(i, body); K2.hatColor(i, '#ff4d6d'); }
       K2.done();
       return K2;
+    },
+    // the little pink duck that hides once in every video (the caption says it's there): no hat, stands still, blinks now and then with .at(t)
+    pinkDuck(x, y, z, s = 0.4, ry = 0, parent = scene) {
+      const d = makeDuck(ctx), g = d.group; parent.add(g); d.tint('#ff3f9b', 1); g.children.slice(-3).forEach(m => { m.visible = false; });
+      g.position.set(x, y, z); g.scale.setScalar(s); g.rotation.y = ry;
+      return { group: g, at(t, on = true) { g.visible = on; g.rotation.z = 0.05 * Math.sin(t * 2.4); g.rotation.y = ry + 0.12 * Math.sin(t * 1.1); } };
     },
     // points along a path, evenly spaced, for moving dots: .show(from, to, t) etc.
     dots(path, n, { r = 0.07, color = '#fff27a', parent = scene, samples = 1600 } = {}) {

@@ -1,0 +1,50 @@
+{
+  "title": "What quicksand really does",
+  "voice": "vox:vx-youtube-man",
+  "hook": "Movies *LIED* about quicksand",
+  "coldOpen": 0,
+  "hookUntil": 3.0,
+  "tail": 0.3,
+  "minTotal": 20,
+  "cover": 0.4,
+  "lines": [
+    {
+      "beat": "hook",
+      "text": "Movies lied about quicksand. You *can't* go under."
+    },
+    {
+      "beat": "float",
+      "text": "It's just sand and water, but it's twice as heavy as you. So you sink to your waist, and then you *float*."
+    },
+    {
+      "beat": "out",
+      "text": "The problem is getting *out*."
+    },
+    {
+      "beat": "pack",
+      "text": "When you move, the sand goes loose, and you drop. When you stop, it packs down tight around your legs."
+    },
+    {
+      "beat": "car",
+      "text": "Now pulling one foot out takes about as much force as lifting a *car*."
+    },
+    {
+      "beat": "tide",
+      "text": "But that's not what kills people. A lot of quicksand is by the sea, and the *tide* comes back in."
+    },
+    {
+      "beat": "lean",
+      "text": "So don't pull. Lean *back*, like you're floating, and wiggle your legs in little circles."
+    },
+    {
+      "beat": "water",
+      "text": "Every wiggle lets water run down along your leg, and the sand lets *go*."
+    },
+    {
+      "beat": "end",
+      "text": "So you come up, inch by inch, until you're lying on the stuff that was supposed to swallow you. Because"
+    }
+  ],
+  "caption": "",
+  "captionIG": ""
+}
