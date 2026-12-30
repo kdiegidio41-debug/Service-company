@@ -47,7 +47,10 @@ def link(u):
     try: p = urlparse(s(u))
     except ValueError: return ''
     return s(u) if p.scheme == 'https' and '.' in (p.hostname or '') and not LISTS.search(p.hostname) else ''
-NOTSAY = [(r'google', 'mentions Google'), (r'[$%]|\bprice|\bcosts?\b', 'talks about money'), (r'guarantee|promise|results|more closings', 'promises something'), (r"\b(we|we're|we'll|we've|our|ours)\b", 'says "we", and Kris is one person. Say "I"'), (r'[—–]', 'has a long dash'), (r"(aren't|not|never) (running|ran|run) (any )?(facebook |online )?ads|you(r|'re| are) (running )?ads", 'says something about their ads, and nobody checked'), (r'other (agents|teams|realtors)', 'hints at clients nobody has')]
+NOTSAY = [(r'google', 'mentions Google'), (r'[$%]|\bprice|\bcosts?\b', 'talks about money'), (r'guarantee|promise|results|more closings', 'promises something'), (r"\b(we|we're|we'll|we've|our|ours)\b", 'says "we", and Kris is one person. Say "I"'), (r'[—–]', 'has a long dash'), (r"(aren't|not|never) (running|ran|run) (any )?(facebook |online )?ads|you(r|'re| are) (running )?ads", 'says something about their ads, and nobody checked'), (r'other (agents|teams|realtors)', 'hints at clients nobody has'),
+          (r"\bI(?:'ve| have| was)?(?: just| also)? (?:read|reading|looked|looking|checked|checking|watched|watching|came across|browsed|browsing|went through|visited|found)\b", "says that Kris read or looked at something, and Kris hasn't. Say what it says instead, like \"Your site says\"")]
+# how many homes they sell decides whether they can pay for this, so every card says it
+SOLD = re.compile(r'\d[\d,]*\+?(?: [a-z-]+){0,2} (?:homes?|houses|sales|sides|deals|properties|transactions|sold listings)\b|no sales count', re.I)
 S, P = [], []
 for i, x in enumerate(rows, 1):
     name, person, town, st, phone, why = s(x.get('name')), s(x.get('person')), s(x.get('town')), s(x.get('state')).upper(), ten(x.get('phone')), []
@@ -63,6 +66,7 @@ for i, x in enumerate(rows, 1):
     if mail and not re.fullmatch(r'[^\s@]+@[^\s@]+\.[a-z]{2,}', mail): why.append('email is not an address, leave it empty')
     if x.get('alive') not in ('active', 'unclear'): why.append('alive must be active or unclear. Leave out anybody who stopped selling')
     if not 20 <= len(facts) <= 200: why.append(f'facts has {len(facts)} characters, not 20 to 200')
+    if not SOLD.search(facts): why.append('facts must say how many homes they sold and in which time, or "No sales count found"')
     if not 12 <= words(opener) <= 45 or len(opener) > 300: why.append(f'opener has {words(opener)} words, not 12 to 45')
     if 'Kris with KBP Agency' not in opener: why.append('opener must say "Kris with KBP Agency"')
     if not opener.endswith('?'): why.append('opener must end with one easy question')

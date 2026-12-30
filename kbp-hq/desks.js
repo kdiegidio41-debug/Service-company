@@ -76,8 +76,8 @@ Look these up with web search, one after the other:
 ${list.map((l, i) => `${i + 1}. ${l.name}${l.trade ? `, ${l.trade}` : ''}, ${town(l)}${l.phone ? `, ${l.phone}` : ''}${l.website ? `, ${l.website}` : ''}`).join('\n')}
 For each one:
 - "owner": the owner's name, or "" when you can't tell.
-- "facts": what you found, at most 45 words, and how sure you are of the owner.
-- "opener": what to say when they pick up the phone, 2 or 3 short sentences. Greet them by name if you have it, then "it's [ME] with [AGENCY]", then one true detail about them, then one easy question about getting more business like that. Write [ME] and [AGENCY] exactly like that.
+- "facts": what you found, at most 45 words, and how sure you are of the owner.${list.some(LIB.isEstate) ? ' For real estate, always how many homes they sold in the last 12 months, or that you found no count.' : ''}
+- "opener": what to say when they pick up the phone, 2 or 3 short sentences. Greet them by name if you have it, then "it's [ME] with [AGENCY]", then one true detail about them, then one easy question about getting more business like that. Write [ME] and [AGENCY] exactly like that. Say what their site shows ("Your site says ..."), never that [ME] read or watched it, because [ME] hasn't.
 - "line": one true sentence about them that could start an email, under 25 words.
 - "email": only one they publish themselves, with the https page it's on in "email_source". Otherwise "".
 - "alive": "active", "unclear" or "closed".
