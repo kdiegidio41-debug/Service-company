@@ -222,3 +222,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Caption: `Movies lied. You can't go under in quicksand 😮 Getting back out is the hard part, and pulling is the wrong way to do it. There's a pink duck hiding in this one 👀 #howitsbuilt #quicksand #survival #science #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `Movies lied. You can't go under in quicksand 😮 Getting back out is the hard part, and pulling is the wrong way to do it. There's a pink duck hiding in this one 👀 #howitsbuilt #quicksand #survival #science #didyouknow`
+
+## 034-secretroom: How to hide a whole room behind a bookcase
+
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/d93c62d5-a29d-4cc2-b092-7ef9e75fa8e3.mp4
+- Caption: `There's a whole room behind this bookcase 📚 Would you build one? The wall doesn't hold it up, and the handle is a book. There's a pink duck hiding in this one 👀 Next: what quicksand really does to you. #howitsbuilt #secretroom #hiddendoor #dreamhome #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `There's a whole room behind this bookcase 📚 Would you build one? The wall doesn't hold it up, and the handle is a book. There's a pink duck hiding in this one 👀 Next: what quicksand really does to you. #howitsbuilt #secretroom #hiddendoor #dreamhome #homedesign`

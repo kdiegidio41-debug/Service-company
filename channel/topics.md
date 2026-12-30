@@ -38,7 +38,7 @@ again: one was wrong.
 - [x] 011-deck: "why *decks* fall off houses" (Jan 1); opens on the deck coming down
 - [x] 009-waterheater: "It *FLEW* over a Taco Bell" (Jan 3, 40 s): the true story from 2001, and why a dripping valve must never be capped
 - [ ] garbagedisposal: "There are *no blades* in your garbage disposal" (impellers, grind ring, trap). **Partly checked:** blunt lugs on a spinning plate throw the food against a ring that stands still, and running water flushes it out ([InSinkErator](https://insinkerator.emerson.com/en-us/kitchen-better/how-a-garbage-disposal-works),
-  [Hunker](https://www.hunker.com/13715869/how-does-a-garbage-disposal-work)). Some plumbers still call the lugs "blades" and the ring has cutting edges, so don't say there's nothing sharp in it. Never put a hand in, even when it's off. **Next: Jan 4, slot 1. The water heater's caption promises it.** Everybody believes the thing with the blades, and everybody has one in the kitchen
+  [Hunker](https://www.hunker.com/13715869/how-does-a-garbage-disposal-work)). Some plumbers still call the lugs "blades" and the ring has cutting edges, so don't say there's nothing sharp in it. Never put a hand in, even when it's off. After the dream-home parts (moved back on Dec 29, because all sends so far belong to things people want at home). Everybody believes the thing with the blades, and everybody has one in the kitchen
 - [ ] garagedoor: "The most *dangerous* part of your garage" (torsion spring, cables, drums, opener). A warning people pass on
 - [ ] 010-retainingwall: opens on the wall falling over
 - [ ] 004-driveway
@@ -52,13 +52,13 @@ New ones, **facts not checked yet**. Dream-home parts and winter first:
 - [ ] hottub: "What's *inside* a hot tub" (pump, heater, jets that suck in air, insulation)
 - [ ] sauna: "Why a sauna doesn't *burn* you" (dry air, hot stones, vents, the bench height)
 - [ ] treehouse: "How a treehouse lets the *tree grow*" (floating brackets, beams, room for the trunk)
-- [ ] heateddriveway: "The driveway that *melts* snow" (pipes in the slab, warm water, sensor, slope)
+- [ ] heateddriveway: "The driveway that *melts* snow" (pipes in the slab, warm water, sensor, slope). **Next: Jan 5, slot 2, number 036. The lake's caption promises it**
 - [ ] furnace: "Why your furnace *blows cold* first" (burner, heat exchanger, blower, flue)
 - [ ] trampoline: "What's *under* an in-ground trampoline" (retaining ring, vented pad, drain)
 - [ ] winecellar: "How to dig a wine cellar *under your kitchen*"
 - [ ] washer: "Why your washer *walks* across the floor" (drum, suspension, spin, pump)
 - [ ] solar: "Why solar panels go dead in a *blackout*" (cells, inverter, meter, grid)
-- [ ] secretdoor: "How a *secret* bookcase door works" (pivot hinge, hidden latch, why the books matter)
+- [x] 034-secretroom: "How to hide a *WHOLE ROOM*" (Jan 4, 38.7 s)
 - [ ] fence: "Why your fence *leans*" (posts, frost, gravel, concrete, gate sag)
 
 ## The other video of the day: strongest first

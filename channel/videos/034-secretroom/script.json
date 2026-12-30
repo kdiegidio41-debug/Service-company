@@ -1,0 +1,54 @@
+{
+  "title": "How to hide a whole room behind a bookcase",
+  "voice": "vox:vx-youtube-man",
+  "hook": "How to hide a *WHOLE ROOM*",
+  "coldOpen": 0,
+  "hookUntil": 3.0,
+  "tail": 0.3,
+  "minTotal": 20,
+  "cover": 0.4,
+  "lines": [
+    {
+      "beat": "hook",
+      "text": "You can hide a whole *room* behind a bookcase. But get it wrong, and it gives itself away."
+    },
+    {
+      "beat": "sag",
+      "text": "Full of books, it weighs over four *hundred* pounds. Normal hinges sag, so the corner drags, and scratches a line straight to your secret."
+    },
+    {
+      "beat": "wheel",
+      "text": "So people add a *wheel*. But floors aren't flat, so it gets stuck."
+    },
+    {
+      "beat": "deep",
+      "text": "And it's a foot *deep*. So when it turns, the corner slams into the frame."
+    },
+    {
+      "beat": "pin",
+      "text": "So the good ones don't hang at *all*. They stand on a steel pin, a few inches in from the edge."
+    },
+    {
+      "beat": "finger",
+      "text": "Now the *floor* carries the weight, and one finger opens it."
+    },
+    {
+      "beat": "gap",
+      "text": "The gap it needs to turn? A strip of wood covers that."
+    },
+    {
+      "beat": "book",
+      "text": "And the handle is a *book*. Tilt it, and a wire lifts the latch."
+    },
+    {
+      "beat": "inside",
+      "text": "Just make sure it opens from the *inside* too. Because nobody knows you're in there."
+    },
+    {
+      "beat": "end",
+      "text": "So never tell anybody that"
+    }
+  ],
+  "caption": "There's a whole room behind this bookcase 📚 Would you build one? The wall doesn't hold it up, and the handle is a book. There's a pink duck hiding in this one 👀 Next: what quicksand really does to you. #howitsbuilt #secretroom #hiddendoor #dreamhome #learnontiktok",
+  "captionIG": "There's a whole room behind this bookcase 📚 Would you build one? The wall doesn't hold it up, and the handle is a book. There's a pink duck hiding in this one 👀 Next: what quicksand really does to you. #howitsbuilt #secretroom #hiddendoor #dreamhome #homedesign"
+}
