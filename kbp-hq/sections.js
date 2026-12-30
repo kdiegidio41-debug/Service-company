@@ -133,7 +133,7 @@ const SAY = { teamJobs: v => Number(v) ? `${v} a day` : 'None', dailyCap: v => `
 /* what each category holds: groups of rows, or a piece of its own */
 const PANE = {
   general: () => [['Your agency', [F('agency', 'Agency name'), F('phone', 'Business number', 'Goes on ad plans, emails and texts.', 'tel'), F('website', 'Website or Instagram link'), F('page', 'Booking page', 'Where people pick a time on your calendar. The call list gives you a text with this link to send after a call.', 'url', 'placeholder="https://"')]],
-    ['What you sell', [A('offer', 'Your offer', 'Every script, email and ad the agents write starts from this.', 3)]]],
+    ['What you sell', [A('offer', 'Your offer', 'Every script, email and ad the agents write starts from this.', 3), F('sellTo', 'Who you sell to', 'The call list, the searches and everything the agents write go by this. Leave it empty for any local business.', 'text', 'maxlength="120" placeholder="real estate agents and teams"')]]],
   look: () => { const l = K.os.look, set = matchMedia('(prefers-reduced-motion:reduce)').matches; return [['On this device', [
     R('lk_fs', 'data-lk="fs"', l.fs, .9, 1.25, .05, 'Text size', '', SAY.fs), R('lk_amb', 'data-lk="amb"', l.amb, 0, 1, .1, 'Background light', 'The soft light behind the window. It changes with the time of day.', SAY.amb),
     SEL('lk_dense', 'data-lk="dense"', l.dense, [[1, 'Comfortable'], [.72, 'Compact']], 'Spacing', ''), SW('lk_move', 'data-lk="still"', !l.still && !set, 'Animations', set ? 'Your computer is set to reduce motion, so they stay off.' : 'Turn them off if you want it as quiet as possible.', set)]],

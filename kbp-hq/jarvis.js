@@ -202,7 +202,7 @@ function rules(tools = true) {
   const rem = myTasks().slice(0, 6).map(t => `${t.text} (due ${t.due}${t.time ? ' ' + t.time : ''}, id ${t.id})`).join('; ') || 'none';
   const mem = (S.memory || []).map(f => '- ' + f.text).join('\n') || '- nothing saved yet';
   const d = new Date();
-  return `You are ${NAME()}, the AI chief of staff inside KBP HQ, the app that runs ${st.agency}: a one-person agency run by ${me()}. What it sells: ${st.offer}, at ${money(price())} a month per client.
+  return `You are ${NAME()}, the AI chief of staff inside KBP HQ, the app that runs ${st.agency}: a one-person agency run by ${me()}. What it sells: ${st.offer}, at ${money(price())} a month per client. It sells to ${K.sells()}, so that is who you look for, talk about and write to.${K.about()}
 You are talking with ${me()}. Call them "${addr()}" now and then, not in every sentence. There are no partners or employees. You manage a team of AI agents, listed below, and ${me()} has the last word.
 
 Your job is to grow monthly recurring revenue (MRR): more messages, texts and calls, more meetings, free trials turned into paying clients, and clients kept happy so they stay.
@@ -419,7 +419,7 @@ function toolsFor(m) {
     });
 
   add('add_lead', 'Add a new lead. Skips it if the same phone, or the same name and town, is already a lead, and returns that lead instead. For an owner the user found on Facebook, fill in the facebook fields too: they then show up in Hunter\'s workspace with your message ready to paste.',
-    { name: { type: 'string' }, phone: { type: 'string' }, email: { type: 'string' }, town: { type: 'string' }, state: { type: 'string' }, trade: { type: 'string' }, ask_for: { type: 'string', description: 'Owner or contact name' }, notes: { type: 'string' }, facebook_group: { type: 'string', description: 'The group they posted in, if known' }, facebook_post: { type: 'string', description: 'What they posted, in their own words' }, facebook_message: { type: 'string', description: 'A private message you write for the user to paste: 55 words at most, starts with "Hi" and their first name, says which post you mean and "I run Facebook ads for local service businesses", never "we", offers two ads for their business on a 15-minute call, ends with one easy question. No link, no price' }, already_messaged: { type: 'boolean', description: 'The user has written to them on Facebook already' } }, ['name'],
+    { name: { type: 'string' }, phone: { type: 'string' }, email: { type: 'string' }, town: { type: 'string' }, state: { type: 'string' }, trade: { type: 'string' }, ask_for: { type: 'string', description: 'Owner or contact name' }, notes: { type: 'string' }, facebook_group: { type: 'string', description: 'The group they posted in, if known' }, facebook_post: { type: 'string', description: 'What they posted, in their own words' }, facebook_message: { type: 'string', description: 'A private message you write for the user to paste: 55 words at most, starts with "Hi" and their first name, says which post you mean and "I run Facebook ads for ' + K.sells('local service businesses') + '", never "we", offers two ads for their business on a 15-minute call, ends with one easy question. No link, no price' }, already_messaged: { type: 'boolean', description: 'The user has written to them on Facebook already' } }, ['name'],
     i => {
       const l = { name: str(i.name, 120), phone: str(i.phone, 30), email: K.emailOk(i.email) ? str(i.email, 120) : '', town: str(i.town, 60), state: str(i.state, 20), trade: str(i.trade, 60), askFor: str(i.ask_for, 80), notes: str(i.notes, 1500) };
       if (!l.name) throw new Error('A business name is needed.');
@@ -630,12 +630,12 @@ function toolsFor(m) {
       return { count: S.inbox.threads.length, replies: S.inbox.threads.slice(0, 8).map(t => ({ from: t.from, name: t.who?.name || '', kind: t.who?.kind || '', subject: str(t.subject, 120), snippet: str(t.snippet, 160), date: t.date })) };
     });
 
-  add('find_new_leads', 'Search the web for real local businesses that are still operating and worth running Facebook ads for (good reviews, jobs big enough to pay for the ads), and add the new ones as leads. Give a trade and an area, or just a time_zone and a good trade and city are picked for you (useful late in the day: further west is still open). Runs in the background for 30-90 seconds; the user sees progress in the chat, so do not wait for it.',
+  add('find_new_leads', 'Search the web for ' + K.sells('real local businesses') + ' that are still operating and worth running Facebook ads for (good reviews, sales big enough to pay for the ads), and add the new ones as leads. Give a trade and an area, or just a time_zone and a good trade and city are picked for you (useful late in the day: further west is still open). Runs in the background for 30-90 seconds; the user sees progress in the chat, so do not wait for it.',
     { trade: { type: 'string' }, area: { type: 'string', description: 'Town and state, county, or zip' }, time_zone: { type: 'string', enum: LIB.ZONES.map(z => z.name) }, count: { type: 'number', description: 'Up to 10' }, min_reviews: { type: 'number', description: 'Only businesses with at least this many reviews; default 10' } }, [],
     i => {
       const auto = K.out.nextSearch(LIB.ZONES.find(z => z.name === i.time_zone)?.k || ''), trade = str(i.trade, 60) || auto.trade, area = str(i.area, 80) || auto.area, n = Math.max(3, Math.min(10, num(i.count) || 10));
       if (!K.cap.web) throw new Error('Web search is not available in this view, so I can\'t look up real businesses. Use Import on Skye\'s “Find leads” screen instead.');
-      bg(m, `Searching the web for ${trade} businesses in ${area}`, async () => {
+      bg(m, `Searching the web for ${K.bizWords(trade)} in ${area}`, async () => {
         const list = await K.findBusinesses({ trade, area, n, min: num(i.min_reviews) ?? 10, email: true });
         const made = K.addBusinesses(list.filter(b => b.alive !== 'closed'), `${NAME()} (AI finder)`);
         const names = made.slice(0, 3).map(id => S.leads[id]?.name).filter(Boolean).join(', ');

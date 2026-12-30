@@ -112,12 +112,13 @@ function mins(t) {
 }
 const hhmm = m => m === 'any' ? '24h' : m == null ? '' : `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
 /* the part of their day when a cold call is OK: inside their own hours, and never before 8 AM or
-   after 8 PM where they are (several states end sales calls at 8). No hours listed: 8 to 5. */
-const LEGAL = [480, 1200];
+   after 8 PM where they are (several states end sales calls at 8). No hours listed: 8 to 5, and 8 to 7 for
+   real estate agents, who work evenings. */
+const LEGAL = [480, 1200], ESTATE = /real ?estate|realt(or|y)/i, isEstate = l => ESTATE.test(l?.trade || l?.name || '');
 function windowOf(l) {
   const o = mins(l.open), c = mins(l.close);
   if (o === 'any' || c === 'any') return { from: LEGAL[0], to: LEGAL[1], any: true, cap: true };
-  if (o == null || c == null) return { from: LEGAL[0], to: 1020, guess: true };
+  if (o == null || c == null) return { from: LEGAL[0], to: isEstate(l) ? 1140 : 1020, guess: true };
   const end = c <= o ? 1440 : c;
   return { from: clamp(o, ...LEGAL), to: clamp(end, ...LEGAL), cap: end > LEGAL[1] };
 }
@@ -293,9 +294,11 @@ function unpack(doc, id) {
 }
 /* Every lead, put together the same way everywhere. Untouched ones come out of the nightly batches in
    `stock`. The worked ones have their own document and win over the batch copy. */
+/* The newest 14 nightly batches, and every small one: a weekday's research adds about 15 leads, and those must
+   not push anybody out */
 function fromStock(stock, skip) {
-  const rules = parseSkip(skip), map = {}; let n = 0;
-  for (const p of Object.values(stock).sort((a, b) => String(a.day || '').localeCompare(String(b.day || ''))))
+  const rules = parseSkip(skip), map = {}; let n = 0, big = 0;
+  for (const p of Object.values(stock).sort((a, b) => String(b.day || '').localeCompare(String(a.day || ''))).filter(p => (p.leads || []).length <= 40 || big++ < 14).reverse())
     for (const l of unpack(p, p.id)) { if (skipped(l, rules)) n++; else map[l.id] = l; }
   return { map, n };
 }
@@ -334,7 +337,7 @@ function withWorked(map, worked, prep, skip) {
    Businesses with no reviews are the hard sell here. */
 const HIGH = /roof|hvac|heat|cool|plumb|electric|remodel|kitchen|bath|landscap|lawn|tree|paint|pest|garage|fence|deck|pool|solar|concrete|paving|mason|siding|gutter|window|floor|clean|junk|pressure|power ?wash|handyman|contract|build|auto|detail|chiro|dent|spa|salon|barber|vet|groom|mov/i;
 /* trades where one job is worth enough that a couple of sales can cover our fee and the ad budget */
-const BIG = /roof|hvac|heating|cooling|furnace|plumb|electric|remodel|kitchen|bath|cabinet|landscap|hardscap|\btree|paint|fenc|\bdeck|patio|\bpool|solar|concrete|paving|asphalt|mason|siding|garage|epoxy|floor|foundation|waterproof|restor|insulat|build|construct|contractor|\bmov(er|ing)|junk|pest|extermin|wildlife|ceramic|coating|septic|\bdent(al|ist)/i;
+const BIG = /roof|hvac|heating|cooling|furnace|plumb|electric|remodel|kitchen|bath|cabinet|landscap|hardscap|\btree|paint|fenc|\bdeck|patio|\bpool|solar|concrete|paving|asphalt|mason|siding|garage|epoxy|floor|foundation|waterproof|restor|insulat|build|construct|contractor|\bmov(er|ing)|junk|pest|extermin|wildlife|ceramic|coating|septic|\bdent(al|ist)|real ?estate|realt(or|y)/i;
 const adTrade = l => BIG.test(`${l.trade || ''} ${l.name || ''}`);
 function score(l) {
   if (l.alive === 'closed') return 0;
@@ -375,6 +378,7 @@ const fbLink = (u, text) => { const c = fbChat(u); return c ? `https://m.me/${c.
 
 /* ---------- who to write to on Facebook next ---------- */
 const TRADE_SETS = [
+  ['estate', 'Real estate agents', ESTATE],
   ['roof', 'Roofing and siding', /roof|siding/i], ['hvac', 'HVAC, plumbing, electric', /hvac|heating|cooling|air cond|furnace|plumb|electric/i],
   ['car', 'Detailing and coatings', /detail|ceramic|tint/i], ['clean', 'Cleaning and washing', /clean|wash/i],
   ['home', 'Remodeling and painting', /remodel|kitchen|bath|cabinet|paint|handyman|floor|epoxy|garage|chimney|concrete|mason|insulat|construct|contractor/i],
@@ -382,8 +386,11 @@ const TRADE_SETS = [
   ['haul', 'Junk removal and moving', /junk|haul|\bmov(er|ing)/i], ['pest', 'Pest control', /pest|extermin|wildlife/i], ['other', 'Everything else', /./]
 ];
 const tradeSet = l => TRADE_SETS.find(([, , re]) => re.test(l.trade || l.name || '-'))[0];
-/* what somebody set on the Facebook screen: trades (none means all) and a zone "Z:PT" or a state "S:OH" */
-const fbFits = (l, set) => (!set?.trades?.length || set.trades.includes(tradeSet(l))) && (!set?.where || (set.where[0] === 'Z' ? zoneOf(l) : stateOf(l)) === set.where.slice(2));
+/* "Who you sell to" in Settings, as the groups it names. None means everybody */
+const nicheOf = t => TRADE_SETS.filter(([k, , re]) => k !== 'other' && re.test(String(t || ''))).map(([k]) => k);
+const inNiche = (l, niche) => !niche?.length || niche.includes(tradeSet(l));
+/* `niche` is who we sell to. The rest is what somebody set on the Facebook screen: trades (none means all) and a zone "Z:PT" or a state "S:OH" */
+const fbFits = (l, set) => inNiche(l, set?.niche) && inNiche(l, set?.trades) && (!set?.where || (set.where[0] === 'Z' ? zoneOf(l) : stateOf(l)) === set.where.slice(2));
 const FB_DAY = 864e5, FB_KEEP = 14 * FB_DAY; // a message that waited two weeks gets written again
 /* Owners near the person who writes come first, and their message may say so. `set.near` holds the towns, saved with
    the Facebook settings as "springfield, OH" */
@@ -423,13 +430,15 @@ const CITIES = {
   AK: ['Anchorage, AK', 'Wasilla, AK', 'Fairbanks, AK'],
   HI: ['Honolulu, HI', 'Hilo, HI', 'Kahului, HI', 'Kailua-Kona, HI']
 };
-const LIKE = ['Roofing', 'HVAC', 'Plumbing', 'Remodeling', 'Landscaping', 'Tree service', 'House painting', 'Fencing', 'Pest control', 'Garage door repair', 'Epoxy garage floors', 'Deck builder', 'Junk removal'];
+const LIKE = ['Roofing', 'HVAC', 'Plumbing', 'Remodeling', 'Landscaping', 'Tree service', 'House painting', 'Fencing', 'Pest control', 'Garage door repair', 'Epoxy garage floors', 'Deck builder', 'Junk removal'], LIKE_ESTATE = ['Real estate team', 'Real estate agent'];
+/* what to search for when we only sell to some */
+const likeFor = niche => { const a = !niche?.length ? LIKE : [...(niche.includes('estate') ? LIKE_ESTATE : []), ...LIKE.filter(trade => niche.includes(tradeSet({ trade })))]; return a.length ? a : LIKE; };
 /* the next `n` searches in these zones, one a zone in turn: where we have the fewest leads, then in another order every day */
-function searches(leads, zones, n, day) {
-  const have = {}, out = [], key = (t, a) => `${t}|${a}`.toLowerCase();
+function searches(leads, zones, n, day, like = LIKE) {
+  const have = {}, out = [], few = like.length < n, key = (t, a) => `${t}|${a}`.toLowerCase();
   for (const l of leads) { const k = key(l.trade, `${l.town}, ${stateOf(l)}`); have[k] = (have[k] || 0) + 1; }
-  const by = zones.map(z => CITIES[z].flatMap(a => LIKE.map(trade => ({ trade, area: a, n: have[key(trade, a)] || 0, o: hash(day + trade + a) }))).sort((a, b) => a.n - b.n || (a.o < b.o ? -1 : 1)));
-  for (let i = 0; out.length < n && i < 60; i++) { const x = by[i % zones.length].find(o => !out.some(y => y.area === o.area || y.trade === o.trade)); if (x) out.push(x); }
+  const by = zones.map(z => CITIES[z].flatMap(a => like.map(trade => ({ trade, area: a, n: have[key(trade, a)] || 0, o: hash(day + trade + a) }))).sort((a, b) => a.n - b.n || (a.o < b.o ? -1 : 1)));
+  for (let i = 0; out.length < n && i < 60; i++) { const x = by[i % zones.length].find(o => !out.some(y => y.area === o.area || (!few && y.trade === o.trade))); if (x) out.push(x); }
   return out.map(({ trade, area }) => { const [town, st] = area.split(', '); return { trade, town, state: st }; });
 }
 
@@ -443,7 +452,7 @@ const tabDay = (name, now = new Date()) => {
 root.KBP_LIB = {
   PEOPLE, STATUSES, ZONES, ZONE, num, digits, hash, phoneKey, leadKey, leadId, stateOf, areaZone, zoneOf, zoneClock, gap, fmtMin, fmtSpan, mins, hhmm, windowOf, callState, closes, outcome, answered, REST, tries, retry, isWarm, isClient, onRetry, ahead, missed,
   holiday, noCalls, workday, parseSkip, skipped, askName, cellVal, rowsToLeads, slim, pack, unpack, tabDay, STATE_NAME,
-  fromStock, withWorked, adTrade, score, fbPage, fbChat, fbLink, TRADE_SETS, tradeSet, fbFits, fbReady, fbNext, fbNear, townKey, firstName, fbFacts,
-  emailOk, freeMail, mailFree, mailWaits, CITIES, LIKE, searches
+  fromStock, withWorked, adTrade, score, fbPage, fbChat, fbLink, TRADE_SETS, tradeSet, isEstate, nicheOf, inNiche, fbFits, fbReady, fbNext, fbNear, townKey, firstName, fbFacts,
+  emailOk, freeMail, mailFree, mailWaits, CITIES, LIKE, likeFor, searches
 };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -7,7 +7,7 @@
    A module for app.js, loaded after ads.js. It shows the steps ads.js would show until the ads are on. */
 (window.KBP_MODULES = window.KBP_MODULES || []).push(function launch(K) {
 'use strict';
-const { S, $, esc, num, money, plural, safeUrl, toast } = K, A = K.ads;
+const { S, LIB, $, esc, num, money, plural, safeUrl, toast } = K, A = K.ads;
 const RUNS = new Set(['Trial', 'Active']);
 const U = S.launchui = {}; // what this person has open, per client
 const ui = id => (U[id] = U[id] || { ask: false, told: false });
@@ -38,8 +38,19 @@ const QS = [
   { k: 'no', q: 'What should we never say or show?', ph: 'Example: no prices, no photos of customers\' homes', ai: 'Never say or show' },
   { k: 'pics', q: 'Where are their photos and videos?', ph: 'A link, or who is sending them', team: 1 }
 ];
+/* a real estate agent earns a lot on few people, and most of those move months later, so some questions change */
+const RE = {
+  job: { q: 'Do you want more sellers, more buyers or both?', ph: 'Example: people who want to sell their home' },
+  who: { q: 'Who calls a new name back, and how fast?', ph: 'Example: the team leader, within 5 minutes' },
+  gain: { q: 'What do you take home on one closing, after your brokerage and your team?', tip: 'Dollars, on average.', ph: 'Example: 6000' },
+  close: { n: 100, q: 'Out of 100 people who leave their name online, how many close with you?', tip: 'If they don\'t know, count on 1.', ph: 'Example: 1' },
+  offer: { q: 'What can people get from you for free?', ph: 'Example: a look at what their home is worth' },
+  lic: { q: 'What are your brokerage\'s name and phone number, the way they have to show in an ad?', tip: 'Many states want both in every ad. Ask if the broker has to see it first.', ph: 'Example: ABC Realty, 555-0100' },
+  no: { ph: 'Example: no prices, no photos of a home without the seller\'s OK' }
+};
+const asks = c => LIB.isEstate(c) ? QS.map(q => ({ ...q, ...RE[q.k] })) : QS;
 const said = (c, k) => { const v = c?.launch?.a?.[k]; return v !== undefined && v !== null && String(v).trim() !== '' && v !== 0; };
-const missing = c => QS.filter(q => q.must && !said(c, q.k));
+const missing = c => asks(c).filter(q => q.must && !said(c, q.k));
 
 /* ---------- the steps, in order ---------- */
 const pageUrl = c => c.page?.id ? `https://www.facebook.com/${encodeURIComponent(c.page.id)}` : '';
@@ -65,15 +76,16 @@ function progress(c) { const a = steps(c), i = a.findIndex(x => !x.ok); return {
 /* ---------- does it pay for itself? ----------
    What the owner makes has to cover KBP's fee and the ad budget before anybody is better off. v: the answers on screen */
 function payback(c, v = of(c).a) {
-  const gain = num(v.gain), close = num(v.close), day = num(v.day), cap = num(v.cap), fee = num(c.price) || 0;
-  if (!(gain > 0 && close > 0 && close <= 10 && day > 0)) return null;
-  const spend = day * 30, need = Math.ceil((fee + spend) / gain), leads = Math.ceil(need * 10 / close);
-  return { fee, spend, need, leads, each: Math.floor(spend / leads), close, room: cap > 0 ? Math.floor(cap * 52 / 12) : 0 };
+  const gain = num(v.gain), close = num(v.close), day = num(v.day), cap = num(v.cap), fee = num(c.price) || 0, re = LIB.isEstate(c), of10 = re ? 100 : 10, mon = re ? 12 : 1; // one closing pays for months, so theirs is counted over a year
+  if (!(gain > 0 && close > 0 && close <= of10 && day > 0)) return null;
+  const spend = day * 30, need = Math.ceil((fee + spend) * mon / gain), leads = Math.ceil(need * of10 / close);
+  return { fee, spend, need, leads, each: Math.floor(spend * mon / leads), close, of10, mon, room: cap > 0 ? Math.floor(cap * 52 / 12 * mon) : 0 };
 }
 function math(c, v) {
   const p = payback(c, v);
   if (!p) return '<span class="mute">Fill in what they make on a customer, how many hire them, and the daily budget. Then you see what these ads have to do to pay for themselves.</span>';
   const tight = p.room && p.need > p.room;
+  if (p.mon > 1) return `<b>${plural(p.need, 'closing')} a year, or this loses them money.</b> That covers ${p.fee ? `${money(p.fee)} a month for KBP and ` : ''}${money(p.spend)} a month of ads. With ${p.close} in ${p.of10} closing, it takes about ${plural(p.leads, 'name')} a year, at ${money(p.each)} each or less. Most of them move months later, so judge the first month by calls and appointments.`;
   return `<b>${plural(p.need, 'new customer')} a month, or this loses them money.</b> That covers ${p.fee ? `${money(p.fee)} for KBP and ` : ''}${money(p.spend)} of ads. With ${p.close} in 10 saying yes, it takes about ${plural(p.leads, 'person', 'people')} asking for a price, at ${money(p.each)} each or less.${tight ? ` <b>They said they can only take about ${p.room} a month, so this can't work as it is.</b> Push a bigger job, or don't take them on.` : ''}`;
 }
 
@@ -91,12 +103,12 @@ function out(c) {
 }
 /* only what they haven't answered yet */
 function letter(c) {
-  const name = String(c.contact || '').trim().split(/[\s(,]/)[0], a = QS.filter(q => !q.team && !said(c, q.k));
-  return `Hi${name ? ` ${name}` : ''}, a few questions so your ads bring in the right jobs. Text me the answers, or we'll go through them on a call.
+  const name = String(c.contact || '').trim().split(/[\s(,]/)[0], a = asks(c).filter(q => !q.team && !said(c, q.k));
+  return `Hi${name ? ` ${name}` : ''}, a few questions so your ads bring in the right ${LIB.isEstate(c) ? 'people' : 'jobs'}. Text me the answers, or we'll go through them on a call.
 
-${a.map((q, i) => `${i + 1}. ${q.q}${q.k === 'gain' ? ' Count the whole first year if they come back.' : q.k === 'day' ? ' It goes to Meta, on your own card.' : ''}`).join('\n')}
+${a.map((q, i) => `${i + 1}. ${q.q}${q.k === 'gain' ? LIB.isEstate(c) ? '' : ' Count the whole first year if they come back.' : q.k === 'day' ? ' It goes to Meta, on your own card.' : ''}`).join('\n')}
 
-Please also send 3 to 5 real photos or a short video of you or your crew at work.${S.me ? `\n\n${S.me}, ${S.settings.agency}` : ''}`;
+Please also send 3 to 5 real photos or a short video of ${LIB.isEstate(c) ? 'you, your team or homes you sold' : 'you or your crew at work'}.${S.me ? `\n\n${S.me}, ${S.settings.agency}` : ''}`;
 }
 
 /* ---------- on the client's page ---------- */
@@ -110,9 +122,9 @@ function field(c, q) {
   return `<label>${esc(q.q)}${q.n ? `<input type="number" min="0" max="${q.n}" step="any" inputmode="decimal" ${at} value="${esc(v || '')}">` : `<textarea rows="2" maxlength="600" ${at}>${esc(v)}</textarea>`}${q.tip ? `<span class="small mute lntip">${esc(q.tip)}</span>` : ''}</label>`;
 }
 const questions = c => `<div class="lnask" id="lnask">
-    <p class="flab">Before you build an ad</p><div class="adtwo">${QS.filter(q => q.must).map(q => field(c, q)).join('')}</div>
+    <p class="flab">Before you build an ad</p><div class="adtwo">${asks(c).filter(q => q.must).map(q => field(c, q)).join('')}</div>
     <p class="note lnmath" id="lnmath" aria-live="polite">${math(c)}</p>
-    <p class="flab">Makes the ad better</p><div class="adtwo">${QS.filter(q => !q.must).map(q => field(c, q)).join('')}</div>
+    <p class="flab">Makes the ad better</p><div class="adtwo">${asks(c).filter(q => !q.must).map(q => field(c, q)).join('')}</div>
     <label>Heads-up<textarea rows="2" maxlength="600" data-ln="watch" data-id="${esc(c.id)}" placeholder="Anything to know before you touch this client">${esc(of(c).watch)}</textarea></label></div>`;
 const askBtn = (c, open, label) => btn('lnAsk', c.id, open ? 'Hide the questions' : label, open ? 'ghost' : 'dark', `aria-expanded="${open}" aria-controls="lnask"`);
 function panel(c) {
@@ -149,7 +161,7 @@ const flush = () => { clearTimeout(wait); const p = pending; pending = null; if 
 /* saved a moment after the last key, so an answer typed during a call is never lost with the page */
 function typed(el) {
   const { ln, id, v } = el.dataset, c = S.clients[id]; if (!c) return;
-  const q = QS.find(x => x.k === v), val = ln === 'watch' ? String(el.value).trim().slice(0, 600) : clean(q, el.value);
+  const q = asks(c).find(x => x.k === v), val = ln === 'watch' ? String(el.value).trim().slice(0, 600) : clean(q, el.value);
   if (ln === 'watch' ? val !== of(c).watch : val !== (of(c).a[v] ?? (q?.n ? 0 : ''))) save(id, ln === 'watch' ? { watch: val } : { a: { [v]: val } });
 }
 document.addEventListener('input', e => {

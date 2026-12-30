@@ -20,7 +20,7 @@ const GROUPS = [
   { key: 'lost', label: 'Lost', st: ['Not interested', 'Wrong number'] }
 ];
 const STOP = new Set(['Replied', 'Booking call', 'Free trial', 'Sold', 'Not interested', 'Wrong number']);
-const TRADES = ['Roofing', 'HVAC', 'Plumbing', 'Remodeling', 'Mobile detailing', 'Auto detailing', 'Ceramic coating', 'Lawn care', 'Landscaping', 'Tree service', 'House cleaning', 'Carpet cleaning', 'Window cleaning', 'Pressure washing', 'Gutter cleaning', 'Junk removal', 'Pest control', 'House painting', 'Garage door repair', 'Handyman', 'Fencing', 'Chimney sweep', 'Pool service', 'Epoxy garage floors', 'Cabinet refinishing', 'Moving company', 'Dog groomer', 'Barber shop', 'Hair salon', 'Chiropractor', 'Auto repair', 'Deck builder', 'Electrician'];
+const TRADES = ['Real estate team', 'Real estate agent', 'Roofing', 'HVAC', 'Plumbing', 'Remodeling', 'Mobile detailing', 'Auto detailing', 'Ceramic coating', 'Lawn care', 'Landscaping', 'Tree service', 'House cleaning', 'Carpet cleaning', 'Window cleaning', 'Pressure washing', 'Gutter cleaning', 'Junk removal', 'Pest control', 'House painting', 'Garage door repair', 'Handyman', 'Fencing', 'Chimney sweep', 'Pool service', 'Epoxy garage floors', 'Cabinet refinishing', 'Moving company', 'Dog groomer', 'Barber shop', 'Hair salon', 'Chiropractor', 'Auto repair', 'Deck builder', 'Electrician'];
 const CLIENT_ST = ['Trial', 'Active', 'Paused', 'Cancelled'], clientsNow = () => Object.values(S.clients).filter(c => c.status !== 'Cancelled'); // everybody but the ones who left
 const DELIVERABLES = ['Put 2 new ads live', 'Check the ads every Monday and turn off what isn\'t working', 'Make sure every new lead gets a call or text back within an hour', 'Ask which leads turned into jobs', 'Get new job photos or a short video from them', 'Send the monthly report: spend, leads and cost per lead'];
 /* what we know about a lead's own Facebook ads, set by hand after a look in Facebook's ad library */
@@ -28,6 +28,7 @@ const AD_ST = [['', 'Not checked'], ['none', 'Nothing running'], ['running', 'Ru
 const DEF = {
   agency: 'KBP Agency',
   offer: 'Facebook and Instagram ads for local businesses. We make the ads, run them and report the leads, billed monthly',
+  sellTo: '', // who we sell to, like "real estate agents and teams". Empty means any local business
   price: 300, goal: 2400, dailyCap: 25, mode: 'draft',
   fromEmail: '', // cold email waits unless this Gmail is the connected one. The address itself is saved from Settings, since this code is public
   address: '', phone: '', website: '', page: '', bizId: '', // bizId: our Meta business portfolio, so a client can give us access
@@ -40,7 +41,7 @@ const NUMS = ['price', 'goal', 'dailyCap', 'trialDays', 'callsPerMeeting', 'meet
 const VIEWS = ['jarvis', 'dashboard', 'outbound', 'find', 'leads', 'audit', 'email', 'groups', 'texts', 'engine', 'inbox', 'clients', 'revenue', 'setup']; // floor.js adds the dashboard and a workspace for each agent, needs.js the list of what needs a person
 const COLS = ['leads', 'clients', 'tickets', 'campaigns', 'sends', 'suppress', 'tasks', 'events', 'people', 'stock', 'prep', 'batches', 'fbgroups', 'ledger', 'months', 'money', 'agents', 'floor', 'desk'];
 const PRIVATE = new Set(['ledger', 'months', 'money']); // Deborah's records. The db rules only let the owner read them
-const NEWEST = { stock: 14, prep: 90, floor: 21, desk: 250 }; // kept on screen, newest first by `day`; a lead someone worked never drops out
+const NEWEST = { stock: 60, prep: 90, floor: 21, desk: 250 }; // kept on screen, newest first by `day`; a lead someone worked never drops out
 const PACKS = new Set(['stock', 'prep']); // the ones S.leads is built from
 const PAGE = 50;
 
@@ -355,12 +356,21 @@ function calendarEvent({ title, date, time, minutes = 30, notes = '', reminders 
 
 /* ---------- lead logic ---------- */
 const leads = () => Object.values(S.leads);
+/* Who we sell to, in the words from Settings. The call list, the lead search and everything the agents write go by it */
+const sells = (d = 'local businesses') => String(S.settings.sellTo || '').replace(/\s+/g, ' ').trim().slice(0, 120) || d;
+let nmemo = { t: null, v: [] };
+const niche = () => { const t = sells(''); if (nmemo.t !== t) nmemo = { t, v: LIB.nicheOf(t) }; return nmemo.v; };
+/* real estate works differently from a trade. Of one lead or client, or with nobody given, of who we sell to */
+const estate = l => l ? LIB.isEstate(l) : niche().includes('estate');
+/* "Looking for …" in words, for whatever trade somebody typed */
+const bizWords = t => { const s = /^hvac$/i.test(t || '') ? 'HVAC' : String(t || '').trim().toLowerCase(); return !LIB.isEstate({ trade: s }) ? `${s} businesses`.trim() : /(team|agent|realtor)s?$/.test(s) ? s.replace(/s?$/, 's') : 'real estate agents'; };
+const about = l => estate(l) ? `\nWhat is different about real estate agents: one closing is worth thousands to them, but most people who answer an online ad buy or sell months later. So calling a new name back within five minutes and keeping in touch counts for more than how many names come in. Their brokerage's name and phone number belong in every ad, and the broker may want to see it first. Facebook treats real estate ads as housing, so no ad may say or hint who a home is for. Our price is a flat monthly fee, never a cut of a closing. Never promise closings.` : '';
 const groupOf = st => GROUPS.find(g => g.st.includes(st)) || GROUPS[0];
 function reasons(l) {
   const out = [], r = num(l.reviews), g = num(l.rating);
   if (l.adSt === 'none') out.push('No Facebook ads running');
   if (l.adSt === 'running') out.push('Already runs Facebook ads');
-  if (adTrade(l)) out.push('Bigger jobs, so one sale can cover the ads');
+  if (adTrade(l)) out.push(LIB.isEstate(l) ? 'One closing can cover the ads' : 'Bigger jobs, so one sale can cover the ads');
   if (r != null && r >= 40) out.push(`${r} reviews, so strangers will trust the ad`);
   else if (r === 0) out.push('No reviews yet, a harder sell');
   else if (r != null && r < 10) out.push(`Only ${plural(r, 'review')}, a harder sell`);
@@ -471,14 +481,14 @@ function vFind() {
     : !cap.web ? `<div class="note warn"><b>Web search is off for your account here,</b> so AI can only answer from memory. That's not reliable for real phone numbers and review counts, so the finder stays off. Use Import below, or open KBP HQ in claude.ai on a computer.</div>` : '';
   const res = F.results;
   return `
-  <div class="spread" style="margin-bottom:18px"><div><h1>Find leads</h1><p class="mute" style="max-width:68ch">AI searches the web for local businesses that are <b>still operating</b> and <b>worth running Facebook ads for</b>: owner-run, good reviews, and jobs big enough that one sale can pay for the ads.</p></div></div>
+  <div class="spread" style="margin-bottom:18px"><div><h1>Find leads</h1><p class="mute" style="max-width:68ch">AI searches the web for ${estate() ? '<b>teams and agents who sell a lot of homes</b>, with a number of their own. The busiest ones can pay for ads, and one closing covers them.' : 'local businesses that are <b>still operating</b> and <b>worth running Facebook ads for</b>: owner-run, good reviews, and jobs big enough that one sale can pay for the ads.'}</p></div></div>
   <div class="grid g2">
     <div class="card">
       <h3>AI lead finder</h3>
       ${aiNote}
       <div class="grid" style="margin-top:10px">
         <div class="grid g2" style="gap:10px">
-          <label>Trade<input id="f_trade" list="tradelist" placeholder="Mobile detailing" value="${esc(F.trade || '')}"></label>
+          <label>Trade<input id="f_trade" list="tradelist" placeholder="${estate() ? 'Real estate team' : 'Mobile detailing'}" value="${esc(F.trade ?? (estate() ? 'Real estate team' : ''))}"></label>
           <label>Town, county or zip<input id="f_area" placeholder="Tucson, AZ" value="${esc(F.area || '')}"></label>
         </div>
         <datalist id="tradelist">${TRADES.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
@@ -541,20 +551,22 @@ async function runFind() {
 }
 /* web search for real, operating businesses that Meta ads could pay off for (also used by Jarvis) */
 async function findBusinesses({ trade, area, n = 10, min = 10, email = true, wants = '' }) {
+  const re = LIB.isEstate({ trade });
   const known = leads().filter(l => (l.town || '').toLowerCase().includes(area.split(',')[0].toLowerCase().trim())).map(l => l.name).slice(0, 80);
   // search terms can reach outside search providers, so nothing about the agency goes in here
-  const prompt = `You research leads for a small agency that runs Facebook and Instagram ads for local businesses.
-Find ${n} real local businesses that are operating today.
+  const prompt = `You research leads for a small agency that runs Facebook and Instagram ads for ${re ? 'real estate agents and teams' : 'local businesses'}.
+Find ${n} ${re ? 'real estate teams or agents who really exist and are selling homes' : 'real local businesses that are operating'} today.
 Trade: ${trade}
 Area: ${area}
-Look for owner-run businesses that ads could pay off for: ${min ? `${min} or more public reviews, ` : ''}a rating of 4.3 or better, and jobs where one new customer is worth real money.${wants ? `\nWhat we want most: ${String(wants).replace(/\s+/g, ' ').slice(0, 600)}` : ''}
+${re ? 'Look for teams of two or more agents, and single agents who sell about 15 homes a year or more, with a website or a Facebook page of their own. Working under a national brokerage is fine.' : `Look for owner-run businesses that ads could pay off for: ${min ? `${min} or more public reviews, ` : ''}a rating of 4.3 or better, and jobs where one new customer is worth real money.`}${wants ? `\nWhat we want most: ${String(wants).replace(/\s+/g, ' ').slice(0, 600)}` : ''}
 Rules:
 - Use web search. Include only businesses you actually found in search results. Never invent a business, phone number, email, review count or rating.
-- Use null for anything you did not find.${email === 'must' ? ' Include only businesses with an email address published on their own website, their own Facebook page or an official listing, and give that address. Skip any business where you can\'t find one, even if that means returning fewer. Most small ones show it on their Facebook page, so search for pages on facebook.com, worded like this: tree service Boise Idaho small business page with email address and phone number.' : email ? ' Include an email only if it is published on their own website, their own Facebook page or an official listing.' : ' Set email to null.'}
+- Use null for anything you did not find.${email === 'must' ? ' Include only businesses with an email address published on their own website, their own Facebook page or an official listing, and give that address. Skip any business where you can\'t find one, even if that means returning fewer. Most small ones show it on their Facebook page, so search for pages on facebook.com, worded like this: ' + (re ? 'real estate team' : 'tree service') + ' Boise Idaho small business page with email address and phone number.' : email ? ' Include an email only if it is published on their own website, their own Facebook page or an official listing.' : ' Set email to null.'}
 - "alive": "active" only if you saw evidence of activity in the last 6 months (a recent review, a recent social post, a current website, listed hours). "closed" if a listing says permanently closed. Otherwise "unclear". Put that evidence in "evidence".
 - "facebook": the full address of their Facebook page, only if you found it.
-- Skip national chains and franchises.${known.length ? `\n- Skip these, we already have them (never search for this list): ${known.join('; ')}.` : ''}
-- "why": one plain sentence on why ads could pay off for them, from what you found (the jobs they do, their reviews, the area they cover). Never say whether they already run ads. You can't see that.
+${re ? `- "name" is the team or the agent, not the brokerage. "phone" is the number they publish themselves, never the brokerage's front desk. "owner_name" is the team leader or the agent. "trade" is "Real estate team" or "Real estate agent". Reviews and rating can come from Zillow or Google.
+- Skip whole brokerages, property managers, lenders, builders, and teams of more than 20 agents.` : '- Skip national chains and franchises.'}${known.length ? `\n- Skip these, we already have them (never search for this list): ${known.join('; ')}.` : ''}
+- "why": one plain sentence on why ads could pay off for them, from what you found (${re ? 'the homes they sell' : 'the jobs they do'}, their reviews, the area they cover). Never say whether they already run ads. You can't see that.
 Return JSON only, in this shape:
 {"businesses":[{"name":"","trade":"","town":"","state":"","phone":null,"email":null,"website":null,"facebook":null,"owner_name":null,"reviews":null,"rating":null,"alive":"active","evidence":"","why":"","sources":["https://"]}]}`;
   const out = await askJSON(prompt, true);
@@ -790,8 +802,23 @@ function renderDrawer() {
   const html = S.open.kind === 'lead' ? dLead(S.open.id) : S.open.kind === 'client' ? dClient(S.open.id) : '';
   $('#drawer').innerHTML = html || '<p>Not found. It may have been deleted.</p><button data-act="closeDrawer">Close</button>';
 }
-const OBJ = () => {
+const OBJ = l => {
   const p = money(num(S.settings.price) || 300), free = num(S.settings.trialDays) || 7;
+  if (estate(l)) return [
+    ['My business comes from referrals.', 'That’s the best kind, and ads don’t replace it. They’re for the people around here who don’t know an agent to ask. Would a second source help in the slow months?'],
+    ['I tried online leads. They were junk.', 'Most of them are months away from moving, so they feel like junk. It only pays when somebody calls a new name within five minutes and keeps in touch. When one comes in, who on your team would call?'],
+    ['I already buy leads from Zillow.', 'Keep it if it pays. What does one closing from there cost you? With your own ads the names come to you alone, and people get to know your face instead of a website’s.'],
+    ['How much is it?', `${p} a month, and my work is free for the first ${free} days. The ad budget is separate. It goes on your own card, straight to Facebook, and I’d start around $20 to $30 a day. You can stop it any time.`],
+    ['That’s a lot.', 'It can be. What’s one closing worth to you? If one or two more a year wouldn’t cover it, I’ll tell you not to do it.'],
+    ['Can’t you just take a cut when I close?', 'No, it’s a flat monthly fee. Paying a share of a commission to somebody without a license can get you and your broker in trouble, so I stay away from it.'],
+    ['My broker decides that.', 'Makes sense. Your brokerage’s name and phone number go in the ad, and your broker can look at it before anything runs. Can I show it to both of you?'],
+    ['My brokerage does my marketing.', 'Good. Do they run ads just for you, with the names coming straight to your phone? If yes, keep them. If not, let me show you two ads and you can compare.'],
+    ['Can you guarantee me closings?', 'No, and I’d be careful with anyone who does. People from an ad often buy or sell six months later, or longer. What I can promise is you’ll see every dollar spent and every name that came in, and you can stop whenever you want.'],
+    ['Who else do you do this for?', clientsNow().some(LIB.isEstate) ? 'A few agents, and I won’t share their numbers without asking them, just like I won’t share yours. You can judge me by your own first month.' : `You’d be one of my first agents, and I won’t pretend otherwise. That’s why my work is free for the first ${free} days. You see everything I do, and then you decide.`],
+    ['How did you get my number?', 'It’s the number you publish for people to call. If you don’t want calls from me, say so and I won’t call again.'],
+    ['Just send me an email.', 'Happy to. What’s the best address? I’ll send two ads I’d run for you, so there’s something real to look at. When’s a good time to call after you’ve seen them?'],
+    ['I’m with a client right now.', 'No problem. Is later today or tomorrow morning better? It takes five minutes.']
+  ];
   return [
     ['We tried Facebook ads. They didn’t work.', 'That happens a lot. What were you running, and what happened when somebody clicked? Often it was a boosted post, or people reached out and nobody got back to them that day. I’d want to see what you ran before I say we’d do better.'],
     ['I already boost my posts.', 'A boost usually gets you likes. What we set up asks for one thing, a call or a quote request, and only from people close enough to hire you. Want to see the difference with your own photos?'],
@@ -847,7 +874,7 @@ function dLead(id) {
       ${Array.isArray(sp.questions) && sp.questions.length ? `<div class="card"><b>Ask</b><ul>${sp.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul></div>` : ''}
       <div class="card"><b>Close</b><p>${esc(sp.close)}</p></div>
       <div class="card"><b>Voicemail (under 20 seconds)</b><p>${esc(sp.voicemail)}</p></div></div>` : `<p class="mute small">AI writes an opener from what’s known about this lead, plus a voicemail.</p>`}
-    <details style="margin-top:10px"><summary>Answers to common pushback</summary>${OBJ().map(([q, a]) => `<p><b>“${esc(q)}”</b><br>${esc(a)}</p>`).join('')}
+    <details style="margin-top:10px"><summary>Answers to common pushback</summary>${OBJ(l).map(([q, a]) => `<p><b>“${esc(q)}”</b><br>${esc(a)}</p>`).join('')}
       <div class="row" style="margin-top:8px"><input id="objq" placeholder="They said something else? Type it"><button class="sm" data-act="aiObj" data-id="${esc(id)}" ${cap.sample ? '' : 'disabled'}>Ask AI</button></div>
       ${S.ai['obj:' + id] ? `<p class="pre" style="margin-top:8px">${esc(S.ai['obj:' + id])}</p>` : ''}</details>
   </section>
@@ -870,7 +897,7 @@ async function aiScript(id) {
   const prompt = `Write a short cold-call script for ${S.me || 'a caller'} from ${st.agency}. We sell: ${st.offer}, ${money(num(st.price) || 300)} a month. Our work is free for the first ${num(st.trialDays) || 7} days. The ad budget is separate: it goes on the client's own card, paid straight to Meta.
 Business: ${l.name}. Trade: ${l.trade || 'local service'}. Town: ${l.town || ''}. Reviews: ${l.reviews ?? 'unknown'}. Rating: ${l.rating ?? 'unknown'}. Ask for: ${l.askFor || 'the owner'}.
 Their Facebook ads: ${adWords(l)}.
-What we know: ${[l.why, ...reasons(l), l.notes].filter(Boolean).join('. ')}
+What we know: ${[l.why, ...reasons(l), l.notes].filter(Boolean).join('. ')}${about(l)}
 Rules: sound like a real person, plain words, no hype. Use only the facts above. Never promise leads, sales or a result. Say whether they run ads only if it was checked; if it wasn't, ask them. The opener is under 25 words and about their own business.
 Return JSON: {"opener":"","pitch":"2-3 sentences","questions":["3 short discovery questions"],"close":"ask for a 15-minute meeting where we show two ads we'd run for them","voicemail":"under 20 seconds"}`;
   try { const r = { ...await askJSON(prompt), kind: 'ads' }; S.ai['script:' + id] = r; await saveLead(id, { script: r }); } catch (e) { toast(e.message, true); }
@@ -879,7 +906,7 @@ Return JSON: {"opener":"","pitch":"2-3 sentences","questions":["3 short discover
 async function aiObj(id) {
   const q = $('#objq')?.value.trim(); if (!q) return;
   const l = S.leads[id]; S.ai['obj:' + id] = 'Thinking…'; renderDrawer();
-  try { S.ai['obj:' + id] = await askText(`I'm on a cold call selling ${S.settings.offer} at ${money(num(S.settings.price) || 300)}/month to ${l.name}, a ${l.trade || 'local business'} in ${l.town || 'town'}. They just said: "${q}". Give me one calm, honest answer I can say out loud (2-3 sentences), then one question that keeps the conversation going. The ad budget is separate and goes on their own card, paid to Meta. No hype, and never promise a number of leads.`); } catch (e) { S.ai['obj:' + id] = e.message; }
+  try { S.ai['obj:' + id] = await askText(`I'm on a cold call selling ${S.settings.offer} at ${money(num(S.settings.price) || 300)}/month to ${l.name}, a ${l.trade || 'local business'} in ${l.town || 'town'}. They just said: "${q}". Give me one calm, honest answer I can say out loud (2-3 sentences), then one question that keeps the conversation going. The ad budget is separate and goes on their own card, paid to Meta. No hype, and never promise a number of leads.${about(l)}`); } catch (e) { S.ai['obj:' + id] = e.message; }
   renderDrawer();
 }
 async function makeClient(id) {
@@ -959,6 +986,10 @@ function pickAuditLead() {
 const AD_RULES = `- Use only facts you were given or found. Never invent a price, discount, guarantee, license, award, review or years in business.
 - Plain words, spoken to one customer. The first line of "text" has to make sense on its own. "text" is under 45 words, "headline" is under 40 characters.
 - No emoji, no hashtags, no all caps, and nothing that points at something personal about the reader (age, health, money, religion, family). Meta rejects those.`;
+/* the same rules, and what the law and Facebook ask of an ad for real estate */
+const adRules = c => AD_RULES + (estate(c) ? `
+- This is real estate, which Facebook treats as housing. Never say or hint who a home is for: no families, ages, religion or background, and no "safe", "quiet" or "exclusive" area. Talk about the home, the town or the work.
+- "text" ends with their brokerage's name and phone number, because the law in most states wants both in the ad. If you don't know them, write [brokerage name and phone] there.` : '');
 async function runAudit() {
   const A = S.audit, l = pickAuditLead();
   const name = l ? l.name : A.name, town = l ? [l.town, l.state].filter(Boolean).join(', ') : A.town;
@@ -971,20 +1002,21 @@ async function runAudit() {
   A.busy = false; renderMain();
 }
 async function adPlan({ name, town, trade, phone, website, fb, wants = '' }) {
+  const re = LIB.isEstate({ trade, name });
   const d = await askJSON(`Plan Facebook and Instagram ads for this local business, for a first meeting with the owner.
 Business: ${name}
 Town: ${town || 'unknown'}
 Trade: ${trade || 'unknown'}${phone ? `\nPhone: ${phone}` : ''}${website ? `\nWebsite: ${website}` : ''}${fb ? `\nFacebook page: ${fb}` : ''}${wants ? `\nHow we want our ads: ${String(wants).replace(/\s+/g, ' ').slice(0, 600)}` : ''}
 Use web search to learn what they really do: their services, the towns they cover, what their reviews praise, any offer on their site.
 Rules for the two ads:
-${AD_RULES}
+${adRules({ trade, name })}
 - Make the two ads different: one leads with a problem the customer has, the other with proof of good work.
-- "button" is "Call now" or "Get quote". "photo" is one picture the owner could take with a phone this week.
+- "button" is ${re ? '"Learn more" or "Call now"' : '"Call now" or "Get quote"'}. "photo" is one picture the owner could take with a phone this week.
 Rules for the rest:
-- "daily_budget": whole dollars from 15 to 50, higher when one job in this trade is worth more.
+- "daily_budget": whole dollars from 15 to 50, higher when one ${re ? 'closing in this town' : 'job in this trade'} is worth more.
 - Never predict calls, leads, sales or a cost per lead, and never say whether they already run ads. You can't see that.
 Return JSON only:
-{"business":"","town":"","what_they_do":"under 12 words","ads":[{"headline":"","text":"","button":"Call now","photo":""},{"headline":"","text":"","button":"Call now","photo":""}],"who_sees_them":["3 short lines: where, how far out, what ages"],"daily_budget":25,"need_from_them":["3 or 4 short things, like access to their Facebook Page and 5 job photos"],"first_7_days":["5 short steps"],"talking_points":["4 points"],"questions_to_ask":["4 questions, one about what a good job is worth"],"objections":[{"they_say":"","you_say":""}],"sources":["https://"]}`, true);
+{"business":"","town":"","what_they_do":"under 12 words","ads":[{"headline":"","text":"","button":"Call now","photo":""},{"headline":"","text":"","button":"Call now","photo":""}],"who_sees_them":["3 short lines: where, how far out, ${re ? 'and that everybody from 18 up sees it' : 'what ages'}"],"daily_budget":25,"need_from_them":["3 or 4 short things, like access to their Facebook Page and ${re ? '5 photos of the team or of homes they sold' : '5 job photos'}"],"first_7_days":["5 short steps"],"talking_points":["4 points"],"questions_to_ask":["4 questions, one about what a ${re ? 'closing is worth, one about who calls a new name back within five minutes' : 'good job is worth'}"],"objections":[{"they_say":"","you_say":""}],"sources":["https://"]}`, true);
   if (!d || typeof d !== 'object' || !Array.isArray(d.ads) || !d.ads.some(a => a?.text)) throw new Error('AI didn\'t return a usable ad plan. Try again.');
   return { ...d, business: d.business || name, town: d.town || town, kind: 'ads' };
 }
@@ -1006,7 +1038,7 @@ async function dlAudit() {
 const TPL = () => ({
   name: 'Facebook ads intro',
   steps: [
-    { wait: 0, subject: 'two ads for {{business}}', body: `Hi {{first_name}},\n\n{{opener}}\n\nAt {{agency}} we run Facebook and Instagram ads for local businesses. We make the ads, show them only to people around {{town}}, and the calls come straight to you.\n\nIt's {{price}} a month, and our work is free for the first {{free_days}} days. The ad budget is separate and stays on your own card, so you control it.\n\nWant to see two ads I'd run for {{business}}? No call needed. Just reply "yes".\n\n{{sender}}` },
+    { wait: 0, subject: 'two ads for {{business}}', body: `Hi {{first_name}},\n\n{{opener}}\n\nAt {{agency}} we run Facebook and Instagram ads for ${sells()}. We make the ads, show them only to people around {{town}}, and the ${estate() ? 'names' : 'calls'} come straight to you.\n\nIt's {{price}} a month, and our work is free for the first {{free_days}} days. The ad budget is separate and stays on your own card, so you control it.\n\nWant to see two ads I'd run for {{business}}? No call needed. Just reply "yes".\n\n{{sender}}` },
     { wait: 3, subject: '', body: `Hi {{first_name}}, floating this back up. I can send two ads written for {{business}}, so you can see exactly what people around {{town}} would see. Want them?\n\n{{sender}}` },
     { wait: 5, subject: '', body: `Hi {{first_name}}, I haven't heard back, so I'll guess now isn't the right time. If you want more calls coming in later on, reply "ads" and I'll send the two I'd start with.\n\n{{sender}}` }
   ]
@@ -1021,7 +1053,7 @@ function defaultOpener(l) {
   if (l.adSt === 'none') return `I looked up ${l.name} in Facebook's ad library and didn't see any ads running right now.`;
   if (l.adSt === 'running') return `I saw that ${l.name} is running ads on Facebook, and I had an idea for getting more calls out of them.`;
   if (r != null && r >= 40 && g != null && g >= 4.5) return `I looked up ${l.name} and saw ${r} reviews at ${g} stars. That's the kind of business ads work well for.`;
-  return `I came across ${l.name} while looking at ${(l.trade || 'local businesses').toLowerCase()} in ${town}.`;
+  return `I came across ${l.name} while looking at ${LIB.isEstate(l) ? 'real estate agents' : (l.trade || 'local businesses').toLowerCase()} in ${town}.`;
 }
 function footer() {
   const st = S.settings;
@@ -1068,7 +1100,7 @@ async function aiOpeners() {
     for (let i = 0; i < todo.length; i += 12) {
       const batch = todo.slice(i, i + 12);
       const data = batch.map(l => ({ id: l.id, business: l.name, trade: l.trade, town: l.town, reviews: l.reviews, rating: l.rating, facebook_ads: adWords(l), notes: [l.why, l.evidence].filter(Boolean).join(' ') }));
-      const out = await askJSON(`Write the first line of a cold email to each local business below, from a small agency that runs Facebook and Instagram ads for local businesses.
+      const out = await askJSON(`Write the first line of a cold email to each local business below, from a small agency that runs Facebook and Instagram ads for ${sells()}.
 Each line: one sentence, under 28 words, about something specific and true from the data given (the work they do, the town, good reviews, or their Facebook ads if they were checked). Friendly, plain, no flattery, no exclamation marks, no claims beyond the data. Never bring up a low rating. Don't mention the agency.
 Data: ${JSON.stringify(data)}
 Return JSON: {"openers":{"<id>":"sentence"}}`);
@@ -1336,8 +1368,8 @@ async function runClientAi(id, k) {
   const who = `${c.name}, a ${c.trade || 'local business'} in ${c.town || 'town'}`;
   if (k === 'ad') { if (!v('ca_text')) { toast('Say what the ad should push.', true); return; } prompt = `Write 2 versions of a Facebook and Instagram ad for ${who}. What it should push: ${v('ca_text')}.${K.launch?.facts(c) || ''}
 Rules:
-${AD_RULES}
-For each version give four lines: Headline, Text, Button (Call now or Get quote), Photo (what the picture should show). Label them Version 1 and Version 2.`; }
+${adRules(c)}
+For each version give four lines: Headline, Text, Button (${estate(c) ? 'Learn more or Call now' : 'Call now or Get quote'}), Photo (what the picture should show). Label them Version 1 and Version 2.`; }
   else if (k === 'lead') { if (!v('ca_text')) { toast('Say what the lead asked for.', true); return; } prompt = `Write the text message the owner of ${who} should send right now to a new lead from their Facebook ad. The lead asked: "${v('ca_text')}". Rules: under 45 words, friendly, says who it's from, one question that moves it to a visit or a call, no invented prices or times, no emoji. Then write a second text for the next day if they don't answer, under 30 words. Label them First text and Next day.`; }
   else prompt = `Write a short, friendly monthly report email from ${S.me} at ${S.settings.agency} to ${c.contact || 'the owner'} at ${c.name} for ${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}. Numbers this month from their Facebook and Instagram ads: ad spend ${v('ca_spend') ? '$' + v('ca_spend') : 'n/a'}, leads ${v('ca_leads') || 'n/a'}, calls ${v('ca_calls') || 'n/a'}, jobs booked ${v('ca_jobs') || 'n/a'}. Extra notes: ${v('ca_text') || 'none'}. Rules: plain text, under 160 words, start with the number the owner cares about most, give a cost per lead only if both spend and leads are given, say it plainly if a number is bad, say what we'll do next month, don't invent numbers or comparisons, include a subject line at the top.`;
   S.ai['cbusy:' + id] = true; renderDrawer();
@@ -1463,7 +1495,7 @@ const K = {
   PEOPLE, STATUSES, GROUPS, CLIENT_ST, VIEWS,
   toast, ask, refresh, banner, openDrawer, closeDrawer, renderDrawer,
   put, del, saveDoc, logLead, dropLead, unwork, saveSettings, setClient, removeClient, mrrOf, totalMrr, exportCsv,
-  leads, leadId, groupOf, score, scoreClass, reasons, firstName, digits, when, stPill, pushback: OBJ, suppressed, delivList, adLib, adWords, adToggle, adMock, planOf, callTime, AD_RULES, footer, contactIndex, clientsNow,
+  leads, sells, niche, estate, about, bizWords, leadId, groupOf, score, scoreClass, reasons, firstName, digits, when, stPill, pushback: OBJ, suppressed, delivList, adLib, adWords, adToggle, adMock, planOf, callTime, AD_RULES, adRules, footer, contactIndex, clientsNow,
   perf, timed, tool, askJSON, askText, adPlan, answerFor, calendarEvent, findBusinesses, addBusinesses, loadSheets, runImport, checkReplies, sentToday, plain, emailsIn, buildEmail, dueList, mailOne, mailed, addSuppress, parseCSV,
   views: {},     // view name -> render function
   acts: ACT,     // data-act click handlers

@@ -220,7 +220,7 @@ Object.assign(FL.by('eddie'), {
 - Fill the screen: tall for Reels and Stories, 4 by 5 for the feed.
 - End on one thing to do, with the phone number big.
 - Real footage only. Light and color can change. Nobody's face, words or work gets changed.`,
-  tips: ['What should I film at a job tomorrow?', 'Give me a 20 second script for a roofer'], can: 'the buttons in your workspace do the cutting.',
+  tips: ['What should I film at a job tomorrow?', 'Give me a 20 second script'], can: 'the buttons in your workspace do the cutting.',
   state() { return E.clips.length ? E.out ? { s: 'idle', t: `Your ${Math.round(E.out.secs)}-second video is ready to save.` } : { s: 'idle', t: `Has ${plural(E.clips.length, 'clip')} open, ${Math.round(total())} seconds cut.` } : { s: 'idle', t: 'Hand him a clip from your phone.' }; },
   body: desk,
   facts() { return E.clips.length ? `Open now: ${E.clips.map(c => `${c.name}, ${c.kind}, ${Math.round(c.dur)} seconds`).join('; ')}. The cut is ${Math.round(total())} seconds for ${SHAPES[E.shape][0]}. For ${E.name}. First words: "${E.hook}". Said in it: "${E.words.slice(0, 900)}". Last screen: ${E.line}, ${E.phone}` : 'No clip is open.'; }

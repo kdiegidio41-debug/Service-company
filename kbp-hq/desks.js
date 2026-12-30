@@ -40,18 +40,23 @@ async function addPrep(by, got) {
    EMAIL TEAM
    ====================================================================== */
 const batch = () => last(S.stock), best = () => { const b = batch(); return b ? K.leads().filter(l => l.packed === b.id).sort((x, y) => K.score(y) - K.score(x)).slice(0, 5) : []; };
-const scout = o => FL.start('skye', `Looking for ${o.trade.toLowerCase()} businesses in ${o.area}`, async () => {
+const scout = o => FL.start('skye', `Looking for ${K.bizWords(o.trade)} in ${o.area}`, async () => {
   const got = (await K.findBusinesses({ trade: o.trade, area: o.area, n: 10, min: 10, email: o.mail ? 'must' : true, wants: FL.orders('skye') })).filter(b => b.alive !== 'closed' && (!o.mail || emailOk(b.email))), ids = K.addBusinesses(got, 'Skye');
   F.out.skye = { ids, what: `${o.trade} in ${o.area}` };
   return ids.length ? `Found ${biz(ids.length)} in ${o.area}` : `Looked in ${o.area} and found nothing new`;
 });
 agent('skye', {
-  skill: `- The best fit is an owner who still does the work, with 10 to 300 reviews at 4.3 stars or better. People like them already, so an ad has something to show.
+  skill: () => K.estate() ? `- The best fit is a team of two or more agents, or one agent who sells about 15 homes a year or more. They can pay for ads, and one closing covers them.
+- They run their own website or Facebook page and publish a number of their own, not only the brokerage's front desk.
+- Agents work evenings and weekends, but call them on weekdays like everybody else.
+- Skip whole brokerages, property managers, lenders, builders, teams of more than 20, and anybody new with only a few sales.
+- A team that is hiring agents needs more people to talk to. That's a good sign.`
+    : `- The best fit is an owner who still does the work, with 10 to 300 reviews at 4.3 stars or better. People like them already, so an ad has something to show.
 - One job has to be worth real money: roofing, tree work, fencing, HVAC, plumbing, remodeling, painting, landscaping, floors, coatings.
 - Work you can photograph beats work you can't.
 - Skip franchises, chains, places marked closed, and anybody whose owner can't be reached.
 - A business that is hiring or just added a truck has room for more jobs. One that's full for months doesn't need ads.`,
-  tips: ['Which trades should I go after first?', 'Where should I look next?'], can: 'the form in your workspace starts a search.',
+  tips: ['Who should I go after first?', 'Where should I look next?'], can: 'the form in your workspace starts a search.',
   state() { const b = batch(), n = nextRun('stock'); return { s: 'idle', t: b ? `Added ${count(b)} ${FL.dayWord(dayOf(b.at))}.${n ? ` More ${n}.` : ''}` : 'Ready. Tell her who to look for.' }; },
   body() {
     const f = FL.form('skye'), d = K.out.nextSearch(''), r = F.out.skye, list = (r?.ids || []).map(id => S.leads[id]).filter(Boolean), b = best();
@@ -63,7 +68,7 @@ agent('skye', {
   facts() { const by = {}; for (const l of K.leads()) by[l.trade || 'other'] = (by[l.trade || 'other'] || 0) + 1; return `Leads on the list: ${K.leads().length}. By trade: ${Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, n]) => `${k} ${n}`).join(', ')}. With an email address: ${K.leads().filter(l => emailOk(l.email)).length}. Never call: ${S.settings.skip || 'no rules'}. Last batch: ${count(batch())} businesses.`; }
 });
 
-const studied = () => last(S.prep, d => !d.kind && count(d) && !/^Wren/.test(d.by || '')), lookNext = () => K.out.queue().all.map(x => x.l).concat(K.leads()).filter((l, i, a) => l.phone && !l.prep && l.alive !== 'closed' && !LIB.isWarm(l) && a.indexOf(l) === i).slice(0, 3);
+const studied = () => last(S.prep, d => !d.kind && count(d) && !/^Wren/.test(d.by || '')), lookNext = () => K.out.queue().all.map(x => x.l).concat(K.leads().filter(l => LIB.inNiche(l, K.niche()))).filter((l, i, a) => l.phone && !l.prep && l.alive !== 'closed' && !LIB.isWarm(l) && a.indexOf(l) === i).slice(0, 3);
 const research = list => FL.start('reese', `Looking up ${list.length === 1 ? list[0].name : `${list.length} businesses`}`, async () => {
   const r = await K.askJSON(`${FL.brain('reese', true)}
 
@@ -72,7 +77,7 @@ ${list.map((l, i) => `${i + 1}. ${l.name}${l.trade ? `, ${l.trade}` : ''}, ${tow
 For each one:
 - "owner": the owner's name, or "" when you can't tell.
 - "facts": what you found, at most 45 words, and how sure you are of the owner.
-- "opener": what to say when they pick up the phone, 2 or 3 short sentences. Greet them by name if you have it, then "it's [ME] with [AGENCY]", then one true detail about them, then one easy question about getting more of that work. Write [ME] and [AGENCY] exactly like that.
+- "opener": what to say when they pick up the phone, 2 or 3 short sentences. Greet them by name if you have it, then "it's [ME] with [AGENCY]", then one true detail about them, then one easy question about getting more business like that. Write [ME] and [AGENCY] exactly like that.
 - "line": one true sentence about them that could start an email, under 25 words.
 - "email": only one they publish themselves, with the https page it's on in "email_source". Otherwise "".
 - "alive": "active", "unclear" or "closed".
@@ -85,10 +90,10 @@ Return JSON only: {"businesses":[{"n":1,"owner":"","website":"","email":"","emai
 agent('reese', {
   skill: `- Start with the owner's name: their own site, a license lookup, or reviews that name them. A name found only in reviews may be a worker, so say that.
 - Find one true thing worth saying: the year they started, a job they're proud of, what reviews keep praising, a town they cover.
-- Check that they're alive: a review, a post or listed hours from the last six months.
+- Check that they're alive: a review, a post, a listing or listed hours from the last six months.
 - Take an email only from a page they run themselves. Never guess one from a pattern.
 - When sources disagree, say so.`,
-  tips: ['Who are my three best calls today, and why?', 'What should I open with for a roofer?'], can: 'the button in your workspace looks up more businesses.',
+  tips: ['Who are my three best calls today, and why?', 'What should I open with?'], can: 'the button in your workspace looks up more businesses.',
   state() { const d = studied(), n = nextRun('prep'); return { s: 'idle', t: d ? `Looked up ${count(d)} ${FL.dayWord(dayOf(d.at))}.${n ? ` Next: ${n}.` : ''}` : 'Ready to look somebody up.' }; },
   body() {
     const up = lookNext(), recent = K.leads().filter(l => l.prep?.facts && !LIB.isWarm(l) && (l.status || 'Not called') === 'Not called').sort((a, b) => b.prep.at - a.prep.at || K.score(b) - K.score(a)).slice(0, 6);
@@ -100,7 +105,7 @@ agent('reese', {
 
 /* a business Wren can write to: an address, something true to say, and nothing written yet */
 const saidOf = l => l.prep?.facts || [l.evidence, l.why].filter(Boolean).join(' ');
-const toWrite = () => K.leads().filter(l => LIB.mailFree(l) && l.phone && !K.suppressed(l.email) && !l.prep?.mail && saidOf(l)).sort((a, b) => K.score(b) - K.score(a));
+const toWrite = () => K.leads().filter(l => LIB.mailFree(l) && LIB.inNiche(l, K.niche()) && l.phone && !K.suppressed(l.email) && !l.prep?.mail && saidOf(l)).sort((a, b) => K.score(b) - K.score(a));
 const writeMail = (list, auto) => (auto ? f => f() : f => FL.start('wren', `Writing ${plural(list.length, 'email')}`, f))(async () => {
   const r = await K.askJSON(`${FL.brain('wren')}
 
@@ -108,7 +113,7 @@ Write a first email to each of these owners. They have never heard of ${S.me}.
 ${list.map((l, i) => `${i + 1}. ${l.name}, ${l.trade || ''}, ${town(l)}${l.askFor ? `. Owner or contact: ${l.askFor}` : ''}${l.reviews != null ? `. ${plural(l.reviews, 'review')} at ${l.rating}` : ''}. ${cut(saidOf(l), 420)}`).join('\n')}
 Each email:
 - Starts with "Hi" and the first name, or "Hi there," without one. Blank lines between paragraphs.
-- Says in one sentence that ${S.settings.agency} makes and runs Facebook and Instagram ads for local businesses, and offers to make two sample ads for them, free.
+- Says in one sentence that ${S.settings.agency} makes and runs Facebook and Instagram ads for ${K.sells()}, and offers to make two sample ads for them, free.
 - Ends with one easy question, then a blank line and "${S.me}". Nothing after that: the address and the way to say stop are added later.
 - Doesn't say whether they run ads now. Nobody checked.
 - The three to five emails don't sound like the same letter with the name changed.
@@ -124,7 +129,7 @@ agent('wren', {
 - Offer something small and real: two sample ads, free, so they can judge.
 - No links, no attachments and no price in a first email.
 - A follow-up brings something new. It never says "just checking in".`,
-  tips: ['Write me a shorter version of the best one', 'Give me five subject lines for tree crews'], can: 'the button in your workspace writes the next batch.',
+  tips: ['Write me a shorter version of the best one', 'Give me five subject lines'], can: 'the button in your workspace writes the next batch.',
   state() { const n = K.reach.waiting().length; return { s: 'idle', t: n ? `${plural(n, 'email')} written${K.mailer.on() && !K.reach.todo().todo ? ' and next to go out' : ', waiting for the mailbox'}.` : 'Nothing to write. She needs businesses with an email.' }; },
   body() {
     const a = toWrite(), n = Math.min(5, a.length);
@@ -172,17 +177,17 @@ agent('milo', {
 /* ======================================================================
    OUTREACH
    ====================================================================== */
-const ASK = ['need help with facebook ads', 'looking for a marketing company', 'who does your marketing', 'how do I get more customers', 'recommend someone to run my ads'];
+const ASK = () => K.estate() ? ['realtor facebook ads help', 'real estate agent needs leads', 'how do realtors get leads', 'recommend someone for real estate ads', 'real estate team hiring marketing'] : ['need help with facebook ads', 'looking for a marketing company', 'who does your marketing', 'how do I get more customers', 'recommend someone to run my ads'];
 const SPOTS = [['Facebook', q => `https://www.facebook.com/search/posts/?q=${q}`], ['Reddit', q => `https://www.reddit.com/search/?q=${q}&sort=new`], ['X', q => `https://x.com/search?q=${q}&f=live`], ['Threads', q => `https://www.threads.net/search?q=${q}`], ['LinkedIn', q => `https://www.linkedin.com/search/results/content/?keywords=${q}&sortBy=%22date_posted%22`], ['Nextdoor', q => `https://nextdoor.com/search/?query=${q}`]];
 const seen = () => Object.values(S.desk).filter(c => c.a === 'hunter' && c.url).map(c => c.url);
 const once = async (id, k, v, fn) => { const was = FL.doc(id)[k] || ''; FL.keep(id, { [k]: v }); try { return await fn(); } catch (e) { FL.keep(id, { [k]: was }); throw e; } }; // marked before it starts, so a second open copy leaves it alone, and put back when it fails
 const hunt = () => once('hunter', 'last', today(), async () => {
   const old = seen(), r = await K.askJSON(`${FL.brain('hunter', true)}
 
-Find owners of local service businesses in the United States who are asking for help with ads or marketing right now. Search the web at least five times, in different words. What tends to show up: projects on Freelancer.com, gigs on Craigslist, public job posts for a marketing person, posts on trade forums (roofing, landscaping, tree work, HVAC, plumbing, painting, cleaning, detailing, junk removal, pest control), and "marketing help wanted" pages.
-Good: an owner, or somebody hiring for one, who wants Facebook or Instagram ads, more leads, or a person to do the marketing.
+Find ${K.sells('owners of local service businesses')} in the United States who are asking for help with ads or marketing right now. Search the web at least five times, in different words. What tends to show up: projects on Freelancer.com, gigs on Craigslist, public job posts for a marketing person, ${K.estate() ? 'posts by agents on forums (Reddit, ActiveRain, BiggerPockets), real estate teams hiring a marketing person' : 'posts on trade forums (roofing, landscaping, tree work, HVAC, plumbing, painting, cleaning, detailing, junk removal, pest control)'}, and "marketing help wanted" pages.
+Good: ${K.estate() ? 'an agent, a team leader' : 'an owner'}, or somebody hiring for one, who wants Facebook or Instagram ads, more leads, or a person to do the marketing.
 Not good: agencies and freelancers selling their own service, online shops, software companies, anything outside the United States, anything older than 60 days.
-For each good one, search again to find out which business it is and its public phone number. Use null when you can't tell. Never guess.
+For each good one, search again to find out which business it is and its public phone number. Use null when you can't tell. Never guess.${K.estate() ? '\n- "trade": "Real estate agent" or "Real estate team".' : ''}
 - "said": their own words from the post, at most 40.
 - "posted": the date or age shown, or null.
 - "url": the https address of the post itself.
@@ -191,7 +196,7 @@ For each good one, search again to find out which business it is and its public 
 ${old.length ? `Skip these, they've been seen: ${old.slice(-40).join(' ')}\n` : ''}Return JSON only, best first, at most 6: {"found":[{"business":null,"person":null,"trade":"","town":null,"state":null,"phone":null,"website":null,"site":"where it was posted","said":"","posted":null,"url":"https://","why":"","say":""}]}`, true, NEW);
   const got = (Array.isArray(r?.found) ? r.found : []).filter(x => safeUrl(x?.url) && cut(x.said) && !old.includes(safeUrl(x.url))).slice(0, 6);
   for (const x of got) FL.addCard('hunter', 'lead', { title: cut(x.business, 120), who: cut(x.person, 60), trade: cut(x.trade, 60), town: cut(x.town, 60), state: cut(x.state, 20), phone: LIB.phoneKey(cut(x.phone, 30)).length === 10 ? cut(x.phone, 30) : '', web: safeUrl(x.website), site: cut(x.site, 40), said: cut(x.said, 400), posted: cut(x.posted, 40), url: safeUrl(x.url), why: cut(x.why, 240), body: para(sign(x.say), 700) }, 'h' + K.hash(safeUrl(x.url)));
-  return got.length ? `Found ${plural(got.length, 'person', 'people')} asking for help with ads` : 'Looked for owners asking for help. Nothing new today';
+  return got.length ? `Found ${plural(got.length, 'person', 'people')} asking for help with ads` : 'Looked for people asking for help. Nothing new today';
 });
 const answerPost = text => FL.start('hunter', 'Writing your answer', async () => {
   const r = await K.askJSON(`${FL.brain('hunter')}
@@ -221,9 +226,9 @@ agent('hunter', {
   tips: ['What do I write under a post like that?', 'Which Facebook groups should I join?'], can: 'the button in your workspace starts a search.', asks: w => `${plural(w.length, 'person', 'people')} asked for help with ads. Answer them today.`,
   state() { const n = K.groups.hot().length + K.groups.onUs().length; if (n) return { s: 'need', t: K.groups.onUs().length ? `${plural(K.groups.onUs().length, 'owner')} answered on Facebook.` : `${plural(n, 'owner')} asked for help in a Facebook group.` }; const r = K.groups.ready().length; return { s: 'idle', t: FL.doc('hunter').last === today() ? `Looked today. ${r ? `${plural(r, 'owner')} ready to message.` : 'Again tomorrow.'}` : r ? `${plural(r, 'owner')} ready to message on Facebook.` : 'Looks once a day while this is open.' }; },
   body() {
-    const q = FL.form('hunter').q || ASK[0], e = encodeURIComponent(q), ready = K.groups.ready().length, ans = K.groups.onUs().length;
+    const q = FL.form('hunter').q || ASK()[0], e = encodeURIComponent(q), ready = K.groups.ready().length, ans = K.groups.onUs().length;
     return sec('Look now', `<p>He searches job boards, gigs and public posts for owners who want help with ads. It takes a minute or two.</p><div class="row">${btn('hunter', 'huGo', 'Look now', 'go', '', !K.cap.web)}</div>${wantWeb()}`)
-      + sec('Look where he can\'t', `<p>Facebook, Reddit and the others don't let AI search them. You can, in one tap. Pick what to search, then the place.</p><div class="jvchips">${ASK.map(t => `<button class="chip" data-act="huQ" data-q="${esc(t)}" aria-pressed="${t === q}">${esc(t)}</button>`).join('')}</div><div class="row dkspots">${SPOTS.map(([n, u]) => away(u(e), n)).join('')}</div>
+      + sec('Look where he can\'t', `<p>Facebook, Reddit and the others don't let AI search them. You can, in one tap. Pick what to search, then the place.</p><div class="jvchips">${ASK().map(t => `<button class="chip" data-act="huQ" data-q="${esc(t)}" aria-pressed="${t === q}">${esc(t)}</button>`).join('')}</div><div class="row dkspots">${SPOTS.map(([n, u]) => away(u(e), n)).join('')}</div>
         <div class="dkform one">${area('hunter', 'post', 'Found one? Paste it here', 4, 'Paste the post')}</div><div class="row">${btn('hunter', 'huPost', 'Write my answer', '')}</div>`)
       + sec('Owners on Facebook', row(`<b>${ans ? `${plural(ans, 'owner')} answered you` : ready ? `${plural(ready, 'owner')} with a message written` : 'Nobody lined up'}</b>`, ans ? 'Answer them first.' : ready ? 'You open the chat and press send. 10 a day at most, so your account stays safe.' : `He finds more ${nextRun('fb') || 'every weekday afternoon'}.`, '<a class="btn" href="#groups">Open</a>'));
   },
@@ -340,14 +345,14 @@ async function adsFor(c, idea) {
   const before = kept().filter(x => x.clientId === c.id).slice(0, 3).flatMap(x => x.ads.map(a => a.headline));
   const r = await K.askJSON(`${FL.brain('cleo')}
 
-Make two Facebook and Instagram ads and one short clip to film for ${c.name}, a ${c.trade || 'local business'}${c.town ? ` in ${c.town}` : ''}. ${idea ? `What to push: ${idea}.` : 'Pick the job people in this trade call about most at this time of year.'}${K.launch?.facts(c) || ''}${c.notes ? `\nNotes about them: ${cut(c.notes, 600)}` : ''}
+Make two Facebook and Instagram ads and one short clip to film for ${c.name}, a ${c.trade || 'local business'}${c.town ? ` in ${c.town}` : ''}. ${idea ? `What to push: ${idea}.` : LIB.isEstate(c) ? 'Pick what people in this town want most from an agent at this time of year.' : 'Pick the job people in this trade call about most at this time of year.'}${K.launch?.facts(c) || ''}${c.notes ? `\nNotes about them: ${cut(c.notes, 600)}` : ''}
 Rules for the words:
-${K.AD_RULES}
+${K.adRules(c)}
 - The two ads start from different ideas: one from a problem the customer has, the other from proof of good work.
-- "button" is "Call now" or "Get quote". "photo" is one picture the owner can take with a phone this week.
+- "button" is ${LIB.isEstate(c) ? '"Learn more" or "Call now"' : '"Call now" or "Get quote"'}. "photo" is one picture the owner can take with a phone this week.
 - "film" is a clip of 15 to 25 seconds the owner can film on a phone. "hook": the words on screen in the first two seconds, under 8 words. "shots": 3 to 5 things to film, in order. "say": what they say, under 50 words.
 ${before.length ? `- Not these headlines again: ${JSON.stringify(before)}\n` : ''}Return JSON only: {"ads":[{"headline":"","text":"","button":"Call now","photo":""},{"headline":"","text":"","button":"Call now","photo":""}],"film":{"hook":"","shots":[""],"say":""}}`, false, NEW);
-  const ads = (Array.isArray(r?.ads) ? r.ads : []).filter(a => cut(a?.text)).slice(0, 2).map(a => ({ headline: cut(a.headline, 60), text: para(a.text, 400), button: /quote/i.test(a.button) ? 'Get quote' : 'Call now', photo: cut(a.photo, 160) })); if (!ads.length) throw new Error('That came back empty. Try again.');
+  const ads = (Array.isArray(r?.ads) ? r.ads : []).filter(a => cut(a?.text)).slice(0, 2).map(a => ({ headline: cut(a.headline, 60), text: para(a.text, 400), button: /quote/i.test(a.button) ? 'Get quote' : /learn/i.test(a.button) ? 'Learn more' : 'Call now', photo: cut(a.photo, 160) })); if (!ads.length) throw new Error('That came back empty. Try again.');
   const film = { hook: cut(r.film?.hook, 80), shots: (Array.isArray(r.film?.shots) ? r.film.shots : []).map(x => cut(x, 140)).filter(Boolean).slice(0, 5), say: para(r.film?.say, 400) };
   FL.addCard('cleo', 'ads', { status: 'kept', clientId: c.id, title: c.name, ads, film });
   return `Made two ads for ${c.name}`;
@@ -362,19 +367,19 @@ const meetings = () => Object.values(S.leadDocs).filter(l => !l.gone && l.status
 const noAds = () => meetings().filter(l => !K.planOf(l)), noTime = () => meetings().filter(l => !l.nextAt && (!l.next || l.next <= today())), list3 = a => a.length > 3 ? `${a.slice(0, 2).join(', ')} and ${a.length - 2} more` : a.join(', ').replace(/, ([^,]*)$/, ' and $1');
 agent('cleo', {
   skill: `- The first line has to stop the right person: name the problem, the job or the town.
-- One ad, one thing to do: call, or ask for a quote.
+- One ad, one thing to do: call, or leave a name and number.
 - Real photos of real work, taken with a phone, beat stock photos.
 - Show proof they really have: a before and after, what reviews say, how long they've been at it.
-- Say who it's for and where. "Roof leaks in Dayton" beats "quality roofing services".
+- Say what it is and where. "Roof leaks in Dayton" beats "quality roofing services".
 - Give a true reason to act now: a season, a slow week, a free check. Never an invented deadline.
 - Two ads differ in the idea, not in a few words. Otherwise you learn nothing.`,
-  tips: ['Give me five first lines for a roofer', 'What photo works best for a detailer?'], can: 'the button in your workspace makes the ads.',
+  tips: ['Give me five first lines for an ad', 'What photo works best?'], can: 'the button in your workspace makes the ads.',
   state() { const n = noAds(), k = kept()[0]; return n.length ? { s: 'idle', t: `Next: two ads for ${n[0].name}.` } : { s: 'idle', t: k ? `Last made: two ads for ${k.title}.` : 'Tell her who needs an ad.' }; },
   body() {
     const n = noAds(), a = kept().slice(0, 3), plans = Object.values(S.leadDocs).filter(l => !l.gone && K.planOf(l) && meetings().includes(l)).slice(0, 4), c1 = K.clientsNow()[0];
     const one = c => `<article class="dkcard"><div class="spread"><b>${esc(c.title)}</b><span class="small mute">${esc(FL.dayWord(dayOf(c.at)))}</span></div><div class="dkads">${c.ads.map((x, i) => `<div>${K.adMock({ page: c.title, ...x })}<div class="row"><button data-act="clUse" data-id="${esc(c.id)}" data-i="${i}" ${S.clients[c.clientId] ? '' : 'disabled'}>Use this one</button><button class="ghost" data-act="flCopy" data-v="${esc(`${x.headline}\n\n${x.text}`)}">Copy</button></div></div>`).join('')}</div>
       ${c.film?.hook ? `<details class="plain"><summary>The clip to film: “${esc(c.film.hook)}”</summary><ol>${c.film.shots.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${c.film.say ? `<p>They say: “${esc(c.film.say)}”</p>` : ''}${small('Film it on a phone, held upright. Then give it to <a href="#eddie">Eddie</a>.')}</details>` : ''}</article>`;
-    return sec('Make two ads', `<div class="dkform">${field('cleo', 'who', 'For which business', c1 ? label(c1) : '', 'list="dknames" placeholder="Start typing a name"')}${field('cleo', 'idea', 'What to push (you can leave this empty)', '', 'placeholder="Spring cleanups, booking now"')}</div>${names()}<div class="row">${btn('cleo', 'clGo', 'Make them')}</div>`)
+    return sec('Make two ads', `<div class="dkform">${field('cleo', 'who', 'For which business', c1 ? label(c1) : '', 'list="dknames" placeholder="Start typing a name"')}${field('cleo', 'idea', 'What to push (you can leave this empty)', '', `placeholder="${K.estate() ? 'Selling your home this spring?' : 'Spring cleanups, booking now'}"`)}</div>${names()}<div class="row">${btn('cleo', 'clGo', 'Make them')}</div>`)
       + (n.length || plans.length ? sec('For your meetings', n.map(l => row(open(l), 'No ads made yet. She does this by herself while the page is open.', btn('cleo', 'clPlan', 'Make them now', '', `data-id="${esc(l.id)}"`, !K.cap.web))).join('') + plans.map(l => row(open(l), 'Two ads and a plan, ready to show.', `<button data-act="auditFor" data-id="${esc(l.id)}">Open</button>`)).join('')) : '')
       + (a.length ? sec('Made lately', `<div class="cards">${a.map(one).join('')}</div>`) : '');
   },
@@ -466,11 +471,11 @@ agent('brooke', {
   facts() { return `Meetings: ${meetings().map(l => `${l.name} (${l.trade}, ${town(l)}): ${l.nextAt ? whenIs(l) : 'no time set'}${l.notes ? `, notes: ${tail(l.notes, 220)}` : ''}`).join(' | ') || 'none'}. Waiting for an answer: ${K.jv.replied().map(l => l.name).join(', ') || 'nobody'}. Open times: ${K.reach.openTimes(4).map(x => `${x.day} ${x.t}`).join(', ')}`; }
 });
 
-const OWNERS = { busy: ['Friendly but busy', 'You like people but you are up on a job right now and only have two minutes. You will book a time if the caller is quick and gives you a clear reason.'], burned: ['Burned by ads before', 'You paid somebody $900 for Facebook ads last year and got two calls. You think it is all a scam. You soften only if the caller asks what happened and doesn\'t get defensive.'], price: ['Only asks about price', 'You want the price in the first ten seconds, and it is too much whatever it is. You come around if the caller gets you talking about what one good job is worth to you.'], word: ['Lives on word of mouth', 'You have been in business 20 years, all referrals, and you are proud of it. You admit winters are slow only if you are asked about it.'] };
+const OWNERS = { busy: ['Friendly but busy', 'You like people but you are in the middle of work right now and only have two minutes. You will book a time if the caller is quick and gives you a clear reason.'], burned: ['Burned by ads before', 'You paid somebody $900 for Facebook ads last year and nobody who called was serious. You think it is all a scam. You soften only if the caller asks what happened and doesn\'t get defensive.'], price: ['Only asks about price', 'You want the price in the first ten seconds, and it is too much whatever it is. You come around if the caller gets you talking about what one new customer is worth to you.'], word: ['Lives on word of mouth', 'You have been in business 20 years, all referrals, and you are proud of it. You admit winters are slow only if you are asked about it.'] };
 const G = () => F.out.cole = F.out.cole || { who: '', msgs: [], note: '' };
 const play = async text => {
   const g = G(); if (!g.who || F.asking) return; if (text) g.msgs.push({ r: 'me', t: text.slice(0, 600) }); F.asking = 'practice'; paintPlay();
-  const pushy = OWNERS[g.who], how = `You are playing the owner of a small ${g.trade || 'roofing'} business. Somebody is cold calling you to sell Facebook and Instagram ads. ${pushy[1]}
+  const pushy = OWNERS[g.who], how = `You are playing ${LIB.isEstate(g) ? 'a real estate agent who leads a small team. A customer to you is somebody who buys or sells a home with you' : `the owner of a small ${g.trade || 'roofing'} business`}. Somebody is cold calling you to sell Facebook and Instagram ads. ${pushy[1]}
 Stay in character the whole time. Talk like a real person on the phone: one to three short sentences, no stage directions, no lists. Don't help the caller, don't coach, and don't agree to anything they haven't earned. If they do well, warm up a little. If they agree on an exact day and time with you, say goodbye.${text ? '' : '\nYou just picked up the phone. Say only what you say when you answer.'}`;
   try { g.msgs.push({ r: 'ai', t: para(await K.askText([{ role: 'user', content: how }, ...g.msgs.slice(-16).map(m => ({ role: m.r === 'me' ? 'user' : 'assistant', content: m.t }))]), 800) || '…' }); } catch (e) { g.msgs.push({ r: 'ai', t: `(${e.message})` }); }
   F.asking = ''; paintPlay();
@@ -496,7 +501,7 @@ const briefOf = l => {
 };
 agent('cole', {
   skill: `- Talk less than they do. Ask, then wait.
-- Find out what one good job is worth to them before you say a price.
+- Find out what one good job, or one closing, is worth to them before you say a price.
 - Say the price once, plainly, and stop talking.
 - An objection is a question. Agree with the part that's true, then ask what's behind it.
 - Show the two ads early. People buy what they can see.
@@ -563,16 +568,16 @@ agent('sunny', {
 });
 
 const week = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return K.ymd(d); };
-const ourFacts = () => { const st = S.settings, n = Object.values(S.clients).filter(c => c.status === 'Active').length; return `${st.agency} is one person, ${S.me}. ${st.offer}. ${money(num(st.price))} a month, free for the first ${num(st.trialDays) || 7} days, the ad budget is separate and goes on the owner's own card. ${n ? `${plural(n, 'client')} paying.` : 'The agency is new and has no results to show yet. Never hint at any.'}${/^https:/.test(st.page || '') ? ` People can book a call at ${st.page}` : ''}`; };
+const ourFacts = () => { const st = S.settings, n = Object.values(S.clients).filter(c => c.status === 'Active').length; return `${st.agency} is one person, ${S.me}. ${st.offer}. It sells to ${K.sells()}. ${money(num(st.price))} a month, free for the first ${num(st.trialDays) || 7} days, the ad budget is separate and goes on the owner's own card. ${n ? `${plural(n, 'client')} paying.` : 'The agency is new and has no results to show yet. Never hint at any.'}${/^https:/.test(st.page || '') ? ` People can book a call at ${st.page}` : ''}`; };
 async function posts(topic, weekly) {
   if (weekly) return once('mia', 'week', week(), () => posts(topic));
   const old = Object.values(S.desk).filter(c => c.a === 'mia').sort((a, b) => b.at - a.at).slice(0, 4).flatMap(c => c.posts.map(p => p.big));
   const r = await K.askJSON(`${FL.brain('mia')}
 
-Write three posts for ${S.settings.agency}'s own Facebook and Instagram, and one short clip ${S.me} can film. Owners of local service businesses read them.${topic ? ` This time about: ${topic}.` : ''}
+Write three posts for ${S.settings.agency}'s own Facebook and Instagram, and one short clip ${S.me} can film. The people who read them are ${K.sells('owners of local service businesses')}.${topic ? ` This time about: ${topic}.` : ''}
 What's true: ${ourFacts()}
 - One teaches one thing an owner can do today about photos, answering leads or their Facebook page.
-- One shows the craft: take a dull ad line that businesses in one trade use, and show a better one next to it. Say it's an example.
+- One shows the craft: take a dull ad line that ${K.estate() ? 'most agents' : 'businesses in one trade'} use, and show a better one next to it. Say it's an example.
 - One asks owners a question they like to answer, or says what ${S.me} is doing this week to get better at this.
 - "text": 35 to 80 words. The first line has to make sense alone. Written as "I".
 - "big": the words on the picture, 3 to 8 words. "small": one line under it, up to 10 words, or "".
@@ -597,7 +602,7 @@ function paintPost(cv, p, i) {
 KINDS.posts = c => `<article class="dkcard"><b>${esc(c.title)}</b><div class="dkposts">${c.posts.map((p, i) => `<div><canvas data-mia="${esc(c.id)}" data-i="${i}" width="1080" height="1350" role="img" aria-label="Picture with the words: ${esc(p.big)}. ${esc(p.small)}"></canvas><p class="small">${esc(p.text)}</p><div class="row"><button data-act="miSave" data-id="${esc(c.id)}" data-i="${i}" ${K.cap.dl ? '' : 'disabled'}>Save picture</button><button data-act="flCopy" data-v="${esc(p.text)}">Copy words</button></div></div>`).join('')}</div>
   ${c.film?.say ? `<details class="plain"><summary>A clip to film yourself: “${esc(c.film.hook)}”</summary><p>${esc(c.film.say)}</p>${c.film.show ? small(esc(c.film.show)) : ''}</details>` : ''}<div class="row"><button class="go" data-act="miDone" data-id="${esc(c.id)}">All posted</button><button class="ghost" data-act="flSkip" data-id="${esc(c.id)}">Skip these</button></div></article>`;
 agent('mia', {
-  soft: true, skill: `- Talk to one owner in one trade. "Roofers" beats "businesses".
+  soft: true, skill: `- Talk to one kind of person. "Roofers" or "real estate agents" beats "businesses".
 - Teach one small thing they can use today. People remember who helped.
 - Show the craft: a weak line and a better one, and why.
 - Never hint at results we don't have. New and honest beats big and fake.
@@ -605,7 +610,7 @@ agent('mia', {
 - End with a question that's easy to answer. Answer every comment the same day.`,
   tips: ['What should my page say about me?', 'Give me an idea for a clip I can film today'], can: 'the button in your workspace makes posts. You can\'t post on Facebook yourself.', asks: w => `${plural(w.reduce((n, c) => n + c.posts.length, 0), 'post')} ready. Save the picture, copy the words, post.`,
   state() { return { s: 'idle', t: FL.doc('mia').week === week() ? 'This week\'s posts are done. More on Monday.' : 'Makes three posts for you every week.' }; },
-  body() { const c = last(S.desk, x => x.a === 'mia' && x.status === 'done'); return sec('Make three more', `<div class="dkform one">${field('mia', 'topic', 'About what? (you can leave this empty)', '', 'placeholder="Why roofers should answer Facebook leads in 5 minutes"')}</div><div class="row">${btn('mia', 'miGo', 'Make three posts')}</div>`) + (c ? sec('Posted last', c.posts.map(p => row(`<b>${esc(p.big)}</b>`, clip(p.text, 140))).join('')) : ''); },
+  body() { const c = last(S.desk, x => x.a === 'mia' && x.status === 'done'); return sec('Make three more', `<div class="dkform one">${field('mia', 'topic', 'About what? (you can leave this empty)', '', 'placeholder="Why a new lead needs a call within 5 minutes"')}</div><div class="row">${btn('mia', 'miGo', 'Make three posts')}</div>`) + (c ? sec('Posted last', c.posts.map(p => row(`<b>${esc(p.big)}</b>`, clip(p.text, 140))).join('')) : ''); },
   facts() { return `${ourFacts()} Last posts: ${Object.values(S.desk).filter(c => c.a === 'mia').slice(-3).flatMap(c => c.posts.map(p => p.big)).join('; ') || 'none yet'}`; }
 });
 
@@ -632,7 +637,7 @@ AUTO.push(
 const closest = v => { const t = String(v || '').trim().toLowerCase(), hit = x => String(x.name || '').toLowerCase().includes(t); if (!t) return null; const c = Object.values(S.clients).find(hit); if (c) return who(c.name); const l = K.leads().find(hit); return l ? { kind: 'lead', id: l.id, x: l } : null; };
 const noWeb = 'Web search is off in this view. Open KBP HQ in Claude.';
 const BEGIN = {
-  skye: t => { const m = /^(.+?)\s+(?:in|near|around)\s+(.+)$/i.exec(t), d = K.out.nextSearch(''), o = { trade: cut(m ? m[1] : t || d.trade, 60), area: cut(m ? m[2] : d.area, 80), mail: false }; return K.cap.web ? { t: `looking for ${o.trade.toLowerCase()} businesses in ${o.area}`, run: () => scout(o) } : { err: noWeb }; },
+  skye: t => { const m = /^(.+?)\s+(?:in|near|around)\s+(.+)$/i.exec(t), d = K.out.nextSearch(''), o = { trade: cut(m ? m[1] : t || d.trade, 60), area: cut(m ? m[2] : d.area, 80), mail: false }; return K.cap.web ? { t: `looking for ${K.bizWords(o.trade)} in ${o.area}`, run: () => scout(o) } : { err: noWeb }; },
   reese: t => { const w = t && (who(t) || closest(t)), a = w?.kind === 'lead' ? [w.x] : t ? [] : lookNext(); return !K.cap.web ? { err: noWeb } : a.length ? { t: `looking up ${a.map(l => l.name).join(', ')}`, run: () => research(a) } : { err: t ? 'That business isn\'t on the list of leads.' : 'Everybody at the front of the list has been looked up.' }; },
   wren: () => { const a = toWrite().slice(0, 5); return a.length ? { t: `writing ${plural(a.length, 'cold email')}`, run: () => writeMail(a) } : { err: 'Every business with an email address has a letter already. Skye can find more.' }; },
   hunter: () => K.cap.web ? { t: 'looking for owners who asked for help with ads', run: () => K.acts.huGo() } : { err: noWeb },
@@ -685,7 +690,7 @@ Object.assign(K.acts, {
   suGo: () => { const c = S.clients[FL.form('sunny').who] || Object.values(S.clients).find(x => /^(Active|Trial|Paused)$/.test(x.status)), said = val('sunny', 'said'); return c && said.length > 3 ? answerPaste('sunny', { kind: 'client', id: c.id, x: c }, c.name, said, FL.form('sunny').via || 'Text') : say('Paste what they said first.'); },
   suUp: d => { const c = S.clients[d.id]; if (c) return FL.start('sunny', `Writing to ${c.name}`, () => writeFor(c, `Write a short update from ${S.me} to this client: what was done, what their numbers say if there are any, what happens next, and the one thing ${S.me} needs from them, if anything. If nothing has started yet, say what comes first and when.`)); },
   suDone: d => { const t = S.tickets[d.id]; if (t) { K.saveDoc('tickets', d.id, { status: 'Done' }); FL.log('sunny', `Closed: ${cut(t.title, 80)}`); toast('Closed.'); } },
-  clPlay: d => { const m = meetings()[0]; F.out.cole = { who: d.v, trade: String(m?.trade || 'roofing').toLowerCase(), msgs: [], note: '' }; K.refresh(); setTimeout(() => play(''), 260); },
+  clPlay: d => { const m = meetings()[0]; F.out.cole = { who: d.v, trade: String(m?.trade || (K.estate() ? 'real estate team' : 'roofing')).toLowerCase(), msgs: [], note: '' }; K.refresh(); setTimeout(() => play(''), 260); },
   clStop: () => { F.out.cole = null; K.refresh(); }, clGrade: grade,
   miGo: () => FL.start('mia', 'Making three posts', () => posts(val('mia', 'topic'))),
   miDone: d => { const c = S.desk[d.id]; FL.shut(d.id); FL.log('mia', `${plural(c?.posts.length || 3, 'post')} went up`); toast('Good. Answer every comment today.'); },

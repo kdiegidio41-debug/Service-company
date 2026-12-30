@@ -9,9 +9,9 @@
 const { S, LIB, $, esc, num, money, today, plural, safeUrl, toast, ask } = K, FL = K.floor, { F, sec } = FL, A = K.ads, { sm, get, list, lost, dig, outcome } = A.api;
 const cut = (v, n = 300) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n), para = (v, n) => String(v ?? '').trim().slice(0, n), low = v => cut(v).toLowerCase(), spin = t => `<span class="spin"></span> ${t}`;
 const MOST = 5, MILES = [10, 15, 20, 25, 30, 40, 50], ROOM = 96e4; // one call to a connector takes 1 MiB, pictures and all
-/* Facebook counts home repairs as "housing": the ad has to be marked, everyone 18 and up has to be able to see
+/* Facebook counts home repairs and real estate as "housing": the ad has to be marked, everyone 18 and up has to be able to see
    it, and the circle can't be smaller than 25 km. So 20 miles is the smallest choice here */
-const REPAIR = /\b(roof|siding|gutter|hvac|heating|cooling|air condition|furnace|plumb|drains?\b|water heater|septic|electric|remodel|renovat|kitchen|bath(room|tub)?s?\b|basement|foundation|waterproof|restoration|water damage|mold|insulat|chimney|handyman|home (repair|improvement)|garage door|general contract|painting|painters?\b)/i, WIDE = 20;
+const REPAIR = /\b(roof|siding|gutter|hvac|heating|cooling|air condition|furnace|plumb|drains?\b|water heater|septic|electric|remodel|renovat|kitchen|bath(room|tub)?s?\b|basement|foundation|waterproof|restoration|water damage|mold|insulat|chimney|handyman|home (repair|improvement)|garage door|general contract|painting|painters?\b|real ?estate|realt(or|y))/i, WIDE = 20;
 const WHERE = [['auto', 'Everywhere it\'s cheapest'], ['main', 'Only feeds, stories and reels']], MAIN = { platforms: ['facebook', 'instagram'], facebook_positions: ['feed', 'story', 'facebook_reels'], instagram_positions: ['stream', 'story', 'reels'] };
 const NEW = { pics: [], vids: [] }, N = () => { const n = FL.form('ada'); for (const k in NEW) n[k] = Array.isArray(n[k]) ? n[k] : []; return n; }; // what's being handed to her now
 const B = {}, W = {}, b = id => (B[id] = B[id] || { busy: '', bad: [], forms: null }); // per sheet: what's going on, and what's typed but not saved yet
@@ -93,14 +93,14 @@ What there is to show, one ad for each, in this order:
 ${what}
 
 Rules for the words:
-${K.AD_RULES}
+${K.adRules(c)}
 - Write about what is really in that photo or video, not about something nobody sees. Each ad starts from another idea: a problem the customer has, proof of good work, or how easy it is to get them out there.
 - "line" is the small line under the headline, under 27 characters: the town, or an offer they really have.
 - "warn" is empty, or one short sentence when something in a photo shouldn't be in an ad: a customer's face, a house number, a license plate, another company's logo, too dark, blurry.
 - "photo" is empty when there is a photo or a video. Otherwise: one picture the owner can take with a phone this week.
 Rules for the settings:
 - "goal": "calls" when somebody picks up most of the day, "form" when they can't. If you don't know, "calls".
-- "towns": 1 to 5 towns they want, each as "Town, ST". "miles": 10 to 50 around each one, small enough to stay out of the towns they skip.${f.housing ? '\n- Facebook counts this trade as home repairs: everybody from 18 up sees it, and at least 20 miles around. So leave "ages" empty.' : '\n- "ages": [youngest, oldest], between 18 and 65, for who hires a business like this.'}
+- "towns": 1 to 5 towns they want, each as "Town, ST". "miles": 10 to 50 around each one, small enough to stay out of the towns they skip.${f.housing ? `\n- Facebook counts ${LIB.isEstate(c) ? 'real estate as housing' : 'this trade as home repairs'}: everybody from 18 up sees it, and at least 20 miles around. So leave "ages" empty.` : '\n- "ages": [youngest, oldest], between 18 and 65, for who hires a business like this.'}
 - "day": whole dollars a day. ${told ? `The owner agreed to ${told}, so that's it.` : `If how ${S.me} wants it done names a budget, use that. Otherwise ${f.day}.`} Never over ${most()}.
 - "name": what the campaign pushes, 2 to 5 words.
 - "why": one reason for each setting, under 14 words, said plainly to ${S.me}.
@@ -133,7 +133,7 @@ async function words(id, n) {
 Write one Facebook and Instagram ad for ${c.name}, a ${c.trade || 'local business'}${c.town ? ` in ${c.town}` : ''}. People who see it ${cur(k).f.goal === 'form' ? 'fill in a short form' : 'tap a button to call'}.${k.note ? `\nWhat ${S.me} says about this campaign: ${k.note}` : ''}${K.launch?.facts(c) || ''}
 It shows ${images.length ? 'the attached photo. Write about what is really in it' : a.show || a.hint || 'a photo of their work'}.
 Rules:
-${K.AD_RULES}
+${K.adRules(c)}
 - "line" is the small line under the headline, under 27 characters.
 - Start from another idea than these: ${JSON.stringify(cur(k).ads.map(x => x.headline).filter(Boolean))}
 Return JSON only: {"headline":"","text":"","line":""}`, false, { ...(images.length ? { images } : {}), cache: false });
@@ -184,7 +184,7 @@ async function payload(c, k) {
   const { f, ads } = k, call = f.goal === 'calls', page = { page_id: c.page.id }, room = Math.floor(ROOM / Math.max(1, ads.filter(a => a.pic).length)), spots = placed(k).map(x => x.p), rows = [];
   for (const [i, a] of ads.entries()) rows.push({
     name: cut(`${i + 1}. ${a.headline}`, 80), status: 'ENABLED', platform_settings: { ...page, multi_advertiser_ads: 'OPT_OUT' },
-    creative: { headlines: [cut(a.headline, 60)], descriptions: [para(a.text, 400)], ...(cut(a.line) ? { link_descriptions: [cut(a.line, 40)] } : {}), call_to_action: call ? 'CALL_NOW' : 'GET_QUOTE', ...(call ? { phone_number: '+1' + ten(f.phone) } : { lead_gen_form_id: f.formId }),
+    creative: { headlines: [cut(a.headline, 60)], descriptions: [para(a.text, 400)], ...(cut(a.line) ? { link_descriptions: [cut(a.line, 40)] } : {}), call_to_action: call ? 'CALL_NOW' : LIB.isEstate(c) ? 'LEARN_MORE' : 'GET_QUOTE', ...(call ? { phone_number: '+1' + ten(f.phone) } : { lead_gen_form_id: f.formId }),
       ...(a.pic ? { asset_type: 'image', asset_data: await heavy(a.pic, room) } : { asset_type: 'video', asset_url: a.video, video_title: cut(`${c.name}: ${a.show || a.headline}`, 80) }) }
   });
   return {
@@ -247,7 +247,7 @@ async function makeForm(id) {
   const k = S.desk[id], c = clientOf(k), url = safeUrl(cur(k).f.policy), u = b(id); if (!c?.ad || !c.page) return toast('Link their Page and ad account first.', true);
   if (!url) return toast('Facebook wants a link to their privacy policy. Paste it first.', true);
   if (u.busy || !(await ask('Make a form on their Page?', `It asks for a name, a phone number and what they need help with. Nobody sees it until an ad uses it.`, 'Make the form'))) return;
-  const name = `${c.name} quote, ${monthly()} ${K.rid().slice(-3)}`, one = phone => sm('manage_campaign', { ds_id: 'FA', account_id: c.ad.id, lead_form: { name, page_id: c.page.id, privacy_policy_url: url, headline: `Get a quote from ${c.name}`, description: `Leave your name and number, and ${c.name} calls you back.`, fields: ['FULL_NAME', phone], custom_questions: [{ question: 'What do you need help with?', required: false }], thank_you_message: `Thanks! ${c.name} will call you soon.` } });
+  const re = LIB.isEstate(c), name = `${c.name} ${re ? 'form' : 'quote'}, ${monthly()} ${K.rid().slice(-3)}`, one = phone => sm('manage_campaign', { ds_id: 'FA', account_id: c.ad.id, lead_form: { name, page_id: c.page.id, privacy_policy_url: url, headline: re ? `Talk to ${c.name}` : `Get a quote from ${c.name}`, description: `Leave your name and number, and ${c.name} calls you back.`, fields: ['FULL_NAME', phone], custom_questions: [{ question: re ? 'Are you thinking about buying, selling or both?' : 'What do you need help with?', required: false }], thank_you_message: `Thanks! ${c.name} will call you soon.` } });
   u.busy = 'form'; K.refresh();
   try {
     let o; try { o = outcome(await one('PHONE')); } catch (e) { if (!/phone/i.test(e.message)) throw e; o = { state: 'refused', why: [e.message] }; }
@@ -274,7 +274,7 @@ ${ads.map((a, i) => `${ads.length > 1 ? `Ad ${i + 1}` : 'The ad'}${a.video ? ' (
 Is everything right? Text me "yes" and I'll turn them on. If something is off, tell me what to change.`;
 }
 const opts = (a, v) => a.map(([x, t]) => `<option value="${esc(x)}" ${String(x) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('');
-const mock = (c, k, a) => K.adMock({ page: c.page?.name || c.name, text: a.text || 'The words show up here.', headline: a.headline || 'The headline', line: a.line, button: cur(k).f.goal === 'calls' ? 'Call now' : 'Get quote', kind: a.video ? 'Video' : 'Photo', photo: a.show || a.hint || 'A real photo of their work', img: a.pic ? src(a.pic) : '' });
+const mock = (c, k, a) => K.adMock({ page: c.page?.name || c.name, text: a.text || 'The words show up here.', headline: a.headline || 'The headline', line: a.line, button: cur(k).f.goal === 'calls' ? 'Call now' : LIB.isEstate(c) ? 'Learn more' : 'Get quote', kind: a.video ? 'Video' : 'Photo', photo: a.show || a.hint || 'A real photo of their work', img: a.pic ? src(a.pic) : '' });
 const costs = (c, f) => `About ${cash(c, (num(f.day) || 0) * 7)} a week, on ${c.name}'s own card.${num(f.day) < 15 ? ' Under $15 a day it takes Facebook long to find the right people.' : ''}`;
 const drop = (id, text, slim) => `<label class="shdrop ${slim ? 'slim' : ''}" data-to="${id}"><input type="file" accept="image/jpeg,image/png,image/webp,video/*" multiple data-shp="${id}" ${B.take ? 'disabled' : ''}><b>${B.take ? spin('Adding…') : text}</b><span>JPG or PNG, up to ${MOST}</span></label>`;
 const video = (id, k) => { const v = N(); return `<details class="plain" id="shv_${id}"><summary>Add a video</summary><div class="dkform"><label>Google Drive link to one video<input data-ff="vid" data-id="ada" type="url" value="${esc(v.vid || '')}" placeholder="https://drive.google.com/file/d/…"></label><label>What it shows<input data-ff="show" data-id="ada" value="${esc(v.show || '')}" maxlength="200" placeholder="${esc(k || 'The owner treating a kitchen for ants')}"></label></div><p class="small mute">In Google Drive: Share, then “Anyone with the link”, then copy the link. Facebook fetches the video from there.</p><button type="button" data-act="shVid" data-id="${id}">Add the video</button></details>`; };
@@ -316,7 +316,7 @@ FL.KINDS.camp = card => {
       ${row('Budget a day', why.day, `<div class="shcash"><span aria-hidden="true">$</span>${inp('day', 'number', 'min="5" max="500" step="1" inputmode="numeric"')}</div><p class="small mute" id="shc_${id}">${esc(costs(c, f))}</p>`, at('day'))}
       ${row('First day', ahead(f.start) ? why.start : '', `${inp('start', 'date', `min="${today()}"`)}<p class="small mute">${ahead(f.start) ? 'You still turn it on. Then it waits for this day.' : 'Empty means the moment you turn it on.'}</p>`, at('start'))}
       ${row('Last day', '', `${inp('end', 'date', `min="${today()}"`)}<p class="small mute">Empty means it runs until you stop it.</p>`, at('end'))}
-      ${row('Special category', f.housing ? 'Facebook counts home repairs as housing: everybody from 18 up sees it, at least 20 miles around.' : '', `<label class="check"><input type="checkbox" data-sh="housing" data-id="${id}" ${f.housing ? 'checked' : ''}> Housing, for home repairs</label><p class="small mute">Roofing, heating and air, plumbing, electrical, remodeling. Facebook can turn those down when they aren't marked. It doesn't say whether painting counts, so she marks that too.</p>`)}
+      ${row('Special category', f.housing ? `Facebook counts ${LIB.isEstate(c) ? 'real estate' : 'home repairs'} as housing: everybody from 18 up sees it, at least 20 miles around.` : '', `<label class="check"><input type="checkbox" data-sh="housing" data-id="${id}" ${f.housing ? 'checked' : ''}> Housing, for ${LIB.isEstate(c) ? 'real estate' : 'home repairs'}</label><p class="small mute">${LIB.isEstate(c) ? 'Every ad about homes, buying or selling needs this, or Facebook turns it down.' : `Roofing, heating and air, plumbing, electrical, remodeling. Facebook can turn those down when they aren't marked. It doesn't say whether painting counts, so she marks that too.`}</p>`)}
       ${row('Bidding', '', 'As many leads as the budget gets')}</section>
     <section class="shsec"><h4>Who sees it</h4>
       ${row('Towns, one on each line', why.towns, `<textarea id="${at('towns')}" data-sh="towns" data-id="${id}" rows="2" placeholder="Springfield, OH">${esc(f.towns)}</textarea><div id="shg_${id}" aria-live="polite">${spots(k)}</div>`, at('towns'))}

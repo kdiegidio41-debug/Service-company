@@ -14,32 +14,33 @@ const read = f => JSON.parse(fs.readFileSync(f, 'utf8')), done = (x, code = 0) =
 const col = c => { const d = path.join(dir, c); return !fs.existsSync(d) ? {} : Object.fromEntries(fs.readdirSync(d).filter(f => f.endsWith('.json')).map(f => [f.slice(0, -5), { ...read(path.join(d, f)), id: f.slice(0, -5) }])); };
 const off = L.holiday(day) || { '12-24': 'Christmas Eve', '12-31': 'New Year\'s Eve' }[day.slice(5)] || ([0, 6].includes(new Date(day + 'T12:00:00Z').getUTCDay()) ? 'the weekend' : '');
 
-const low = e => String(e || '').trim().toLowerCase(), set = () => col('meta').settings || {}, stopped = () => new Set(Object.values(col('suppress')).map(x => low(x.email)));
+const low = e => String(e || '').trim().toLowerCase(), set = () => col('meta').settings || {}, niche = L.nicheOf(set().sellTo), stopped = () => new Set(Object.values(col('suppress')).map(x => low(x.email)));
 function leads() {
-  const newest = Object.fromEntries(Object.entries(col('stock')).sort(([, x], [, y]) => String(y.day).localeCompare(String(x.day))).slice(0, 14)), no = stopped(), skip = set().skip;
-  return Object.values(L.withWorked(L.fromStock(newest, skip).map, col('leads'), col('prep'), skip)).filter(l => !no.has(low(l.email)));
+  const no = stopped(), skip = set().skip;
+  return Object.values(L.withWorked(L.fromStock(col('stock'), skip).map, col('leads'), col('prep'), skip)).filter(l => !no.has(low(l.email)));
 }
 /* Cold emails only get written when KBP HQ can send them by itself, or they'd just lie there. Two days'
    worth of its limit is enough. New businesses, out West first: that's where the mailbox is still open
    when Pennsylvania's afternoon starts. */
 const STATE = Object.fromEntries(Object.entries(L.STATE_NAME).map(([name, k]) => [k, name])), FREE = l => /^(Not called|No answer)$/.test(l.status || 'Not called') && !l.seq && !l.clientId && !L.mailWaits(l);
 function emails(all) {
-  const s = set(), m = col('meta').mailer || {}, a = s.mailAuto || {}, have = all.filter(l => L.mailWaits(l) && L.mailFree(l)).length, need = Math.min(25, 2 * (L.num(m.max) || 5)) - have;
+  const s = set(), m = col('meta').mailer || {}, a = s.mailAuto || {}, have = all.filter(l => L.mailWaits(l) && L.mailFree(l) && L.inNiche(l, niche)).length, need = Math.min(25, 2 * (L.num(m.max) || 5)) - have;
   const why = !a.on ? 'switched off' : m.pause ? 'stopped until somebody looks at it' : !L.emailOk(s.fromEmail) || L.freeMail(s.fromEmail) || !s.address ? 'not set up' : need < 3 ? `${have} are written already` : '';
   if (why) return { need: 0, why };
-  return { need, sign: a.who || L.PEOPLE[0], searches: L.searches(all, ['PT', 'MT', 'CT', 'AZ'], Math.ceil(need / 4) + 2, day).map(x => ({ ...x, search: `${x.trade.toLowerCase()} company ${x.town} ${STATE[x.state]} small business page with email address and phone number`,
-    leave_out: all.filter(l => String(l.town || '').toLowerCase() === x.town.toLowerCase() && L.stateOf(l) === x.state && (l.email || !FREE(l))).map(l => l.name).slice(0, 25) })) };
+  return { need, sign: a.who || L.PEOPLE[0], searches: L.searches(all, ['PT', 'MT', 'CT', 'AZ'], Math.ceil(need / 4) + 2, day, L.likeFor(niche)).map(x => ({ ...x, search: `${x.trade.toLowerCase()}${L.isEstate(x) ? '' : ' company'} ${x.town} ${STATE[x.state]} small business page with email address and phone number`,
+    leave_out: all.filter(l => String(l.town || '').toLowerCase() === x.town.toLowerCase() && L.stateOf(l) === x.state && L.inNiche(l, niche) && (l.email || !FREE(l))).map(l => l.name).slice(0, 25) })) };
 }
 function pick() {
   if (off) done(`STOP: it's ${off}.`);
-  const all = leads(), people = col('people'), used = new Set(), mail = emails(all), out = { day, people: {}, emails: mail };
+  const all = leads(), people = col('people'), used = new Set(), mail = emails(all), out = { day, sells_to: set().sellTo || 'local service businesses', people: {}, emails: mail };
   for (const who of L.PEOPLE) {
     if (!people[who]) continue;
-    const s = { trades: [], where: '', n: 10, on: true, ...(people[who].fb || {}) }, have = all.filter(l => L.fbReady(l, who, now) && L.fbFits(l, s)).length, need = (L.num(s.n) || 10) - have;
+    const s = { trades: [], where: '', n: 10, on: true, ...(people[who].fb || {}), niche }, near = l => L.fbNear(l, s), ready = all.filter(l => L.fbReady(l, who, now) && L.fbFits(l, s));
+    const next = L.fbNext(all, { who, set: s, now, mail: set().mailAuto?.on === true }).filter(l => !used.has(l.id)), have = (next.some(near) ? ready.filter(near) : ready).length, need = (L.num(s.n) || 10) - have; // local owners come first, so far ones that wait don't fill the day while there are local ones left
     if (!s.on || need < 1) { out.people[who] = { need: 0, why: s.on ? `${have} are lined up already` : 'switched off' }; continue; }
-    const some = L.fbNext(all, { who, set: s, now, mail: set().mailAuto?.on === true }).filter(l => !used.has(l.id)).slice(0, Math.ceil(need * 1.7) + 1); // about one in three has no page
+    const some = next.slice(0, Math.ceil(need * 1.7) + 1), home = String(s.area || '').replace(/,?\s*[A-Za-z]{2}\s*$/, '').trim(); // about one in three has no page
     for (const l of some) used.add(l.id);
-    out.people[who] = { need, look_up: some.map(l => ({ id: l.id, ...L.fbFacts(l, who), state: l.state || '', phone: l.phone || '', ...(L.fbPage(l.fb) ? { known_page: L.fbPage(l.fb) } : {}) })) };
+    out.people[who] = { need, ...(home ? { home } : {}), look_up: some.map(l => ({ id: l.id, ...L.fbFacts(l, s), state: l.state || '', phone: l.phone || '', ...(L.fbPage(l.fb) ? { known_page: L.fbPage(l.fb) } : {}) })) };
   }
   fs.writeFileSync(path.join(dir, 'picks.json'), JSON.stringify(out, null, 1));
   if (!mail.need && !Object.values(out.people).some(p => p.look_up?.length)) done('STOP: nobody to look up. ' + (Object.entries(out.people).map(([k, p]) => `${k}: ${p.why || 'nobody left who fits'}.`).join(' ') || 'Nobody has opened KBP HQ yet.') + ` Emails: ${mail.why}.`);
@@ -48,7 +49,8 @@ function pick() {
 
 /* a message has to be short, true and theirs. Numbers in it must be ones we were given */
 const NOTSAY = [[/https?:|www\.|\.com\b/i, 'has a link'], [/[$%]|\bprice|\bcost/i, 'talks about money'], [/google/i, 'mentions Google'], [/guarantee|promise|results|more leads/i, 'promises something'], [/[—–]/, 'has a long dash'], [/!.*!/s, 'has more than one exclamation mark'],
-  [/your page|your facebook|your website|your ads|came across|stumbled|noticed|i saw/i, 'claims we looked at them'], [/hope this (finds|message)|reach(ing)? out|quick question|elevate|boost|unlock|take your .{0,20}to the next/i, 'sounds like a template']];
+  [/your page|your facebook|your website|your ads|came across|stumbled|noticed|i saw/i, 'claims we looked at them'], [/hope this (finds|message)|reach(ing)? out|quick question|elevate|boost|unlock|take your .{0,20}to the next/i, 'sounds like a template'],
+  [/\b(we|we're|we'll|we've|our|ours)\b/i, 'says "we", and one person writes this. Say "I"']];
 function wrong(x, f, who, seen) {
   const t = String(x.message || '').trim(), g = String(x.again || '').trim(), n = s => s.split(/\s+/).filter(Boolean).length, bad = [];
   if (!L.fbPage(x.facebook)) bad.push('facebook is not a link to a page'); else if (seen.has(L.fbPage(x.facebook).toLowerCase())) bad.push('that page is already used for another business');
@@ -58,6 +60,7 @@ function wrong(x, f, who, seen) {
   if (!t.includes(who) || !t.includes('KBP Agency')) bad.push(`message must say that it's ${who} with KBP Agency`);
   if (!t.endsWith('?')) bad.push('message must end with one easy question');
   if (!f.called && /\bcalled\b|missed you|tried you/i.test(t + g)) bad.push('says we called, and nobody did');
+  if (!f.local && /\b(local|nearby|close by|around here) too\b|\bI('?m| am) (also )?(local|nearby|close by|around here|just down)|\b(your|fellow) neighbor\b/i.test(t + ' ' + g)) bad.push('says that we are local, and "local" isn\'t given');
   if (n(g) < 6 || n(g) > 40) bad.push(`again has ${n(g)} words, not 6 to 40`);
   const given = new Set([f.reviews, f.stars, 2, ...String(f.business + ' ' + (x.about || '')).match(/\d+(\.\d+)?/g) || []].map(String)), odd = (t + ' ' + g).match(/\d+(\.\d+)?/g)?.filter(d => !given.has(d));
   if (odd?.length) bad.push(`has a number nobody gave you: ${odd.join(', ')}`);
@@ -69,6 +72,7 @@ function wrongMail(x, sign, { by, mine, no, rules }, seen) {
   const s = v => String(v ?? '').trim(), n = t => t.split(/\s+/).filter(Boolean).length, bad = [], b = s(x.body), t = s(x.subject), mail = low(x.email), l = by[x.id], hi = `Hi ${s(x.owner) || 'there'},`;
   if (!s(x.business) || L.digits(x.phone).length < 10) bad.push('needs a name and a phone number');
   if (!s(x.trade) || !s(x.town) || !STATE[s(x.state)]) bad.push('needs a trade, a town and a state like OR');
+  if (!L.inNiche({ name: x.business, trade: x.trade }, niche)) bad.push(`the agency sells to ${set().sellTo} now, leave this one out`);
   if (!L.fbPage(x.page)) bad.push('page is not a link to a page on Facebook');
   if (!L.emailOk(mail)) bad.push('that isn\'t an email address'); else if (no.has(mail)) bad.push('they asked for no more email, leave them out'); else if ((mine[mail] || x.id) !== x.id || seen.has(mail)) bad.push('that address belongs to another business already');
   if (l && !FREE(l)) bad.push('somebody is on this one already, leave it out');

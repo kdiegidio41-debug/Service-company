@@ -243,7 +243,7 @@ const arrived = () => mine().flatMap(c => (c.ads?.got || []).filter(g => Date.no
 const COMMON = new Set(('the and llc inc company service services pro pros group ads agency page local best home homes county american family brothers bros sons north south east west '
   + 'pest control exterminating extermination exterminators wildlife tree trees lawn landscape landscaping landscapes outdoor roof roofing roofs siding gutter gutters window windows fence fencing deck decks patio pool pools '
   + 'plumbing plumber hvac heating cooling air electric electrical electrician solar paint painting painters concrete paving masonry construction contractor contractors contracting remodeling restoration design build builders kitchen bath floor floors flooring epoxy '
-  + 'garage door doors junk removal hauling moving movers cleaning cleaners carpet pressure washing care repair handyman auto mobile detailing detail ceramic coating').split(' '));
+  + 'garage door doors junk removal hauling moving movers cleaning cleaners carpet pressure washing care repair handyman auto mobile detailing detail ceramic coating real estate realty realtor realtors team properties').split(' '));
 const wordsOf = t => String(t || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2 && !COMMON.has(w));
 /* the one in the list that shares the most of this client's own name, or nothing; never one another client already has */
 function closest(c, a, k) {

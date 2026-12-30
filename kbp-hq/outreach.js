@@ -43,7 +43,7 @@ function handed(id) { // the hand-off a lead went out in, or ''
 }
 
 /* ---------- who can get a first email ---------- */
-const canMail = l => LIB.mailFree(l) && !K.suppressed(l.email) && !handed(l.id);
+const canMail = l => LIB.mailFree(l) && LIB.inNiche(l, K.niche()) && !K.suppressed(l.email) && !handed(l.id);
 const byScore = (a, b) => K.score(b) - K.score(a);
 function pool() {
   const P = R.pick, seen = new Set();
@@ -316,7 +316,7 @@ async function findMail() {
   if (R.busy) return;
   if (!K.cap.web) { toast('Web search isn\'t available in this view. Open KBP HQ in Claude.', true); return; }
   const { trade, area } = K.out.nextSearch('');
-  R.busy = 'find'; R.finding = `${trade} businesses in ${area}`; K.refresh();
+  R.busy = 'find'; R.finding = `${K.bizWords(trade)} in ${area}`; K.refresh();
   try {
     const got = (await K.findBusinesses({ trade, area, n: 10, min: 10, email: 'must' })).filter(b => emailOk(b.email) && b.alive !== 'closed'), n = K.addBusinesses(got, 'Mass outreach (AI finder)').length;
     toast(n ? `Added ${biz(n)} with an email address in ${area}.` : `Nothing new with an email in ${area}. Press it again for another town.`);
@@ -327,7 +327,7 @@ async function writeB() {
   const c = camp(); if (!c || R.busy) return;
   R.busy = 'b'; K.refresh();
   try {
-    const a = c.steps[0], r = await K.askJSON(`Here is a cold email a small agency sends to local businesses to sell Facebook and Instagram ads.
+    const a = c.steps[0], r = await K.askJSON(`Here is a cold email a small agency sends to ${K.sells()} to sell Facebook and Instagram ads.
 Subject: ${a.subject}
 ${a.body}
 
