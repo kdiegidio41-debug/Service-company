@@ -302,7 +302,8 @@ function fromStock(stock, skip) {
 /* What the research run found (`prep`) fills in blanks: owner, email, website, what to say and the first
    line of an email. The booking agents also leave a whole email there, which waits for an OK. `owners`
    were looked up for Facebook: their page and a message for each (`fbp`). `none` have no page we could find.
-   A batch of kind "mail" can also hold businesses that are new to us. Those become leads (`found`). */
+   A batch of kind "mail" can also hold businesses that are new to us. Those become leads (`found`).
+   A lead marked `first` goes ahead of the other researched ones until somebody has called it. */
 function withWorked(map, worked, prep, skip) {
   const m = { ...map }, s = (v, n) => String(v ?? '').trim().slice(0, n), rules = parseSkip(skip);
   for (const [id, l] of Object.entries(worked)) { if (l.gone) delete m[id]; else m[id] = l; }
@@ -316,7 +317,7 @@ function withWorked(map, worked, prep, skip) {
     each(d.leads, (p, l) => {
       const mail = s(p.subject, 160) && s(p.body, 3000) ? { subject: s(p.subject, 160), body: s(p.body, 3000), src: safeUrl(p.emailSource), at } : l.prep?.mail;
       return { askFor: l.askFor || askName(s(p.owner, 80)), website: l.website || safeUrl(p.website), email: l.email || (emailOk(p.email) ? s(p.email, 120) : ''), alive: l.alive || (['active', 'unclear', 'closed'].includes(p.alive) ? p.alive : ''),
-        opener: l.opener || s(p.line, 300), prep: { at, facts: s(p.facts, 500), opener: s(p.opener, 500), ...(mail ? { mail } : {}) } };
+        opener: l.opener || s(p.line, 300), prep: { at, facts: s(p.facts, 500), opener: s(p.opener, 500), ...(mail ? { mail } : {}), ...(p.first === true || l.prep?.first ? { first: true } : {}) } };
     });
     let i = 0;
     each(d.owners, (p, l) => {

@@ -37,10 +37,11 @@ const lastCall = l => (l.log || []).find(x => LIB.outcome(x.text)); // the histo
 /* they picked a time and it's here: call even if their listed hours say closed, 8 AM to 9 PM their time */
 const isDue = (l, day, t) => /^(Call back|Booking call)$/.test(l.status) && l.next === day && !!l.nextAt && l.nextAt <= t;
 /* The queue: people we're already talking with come first, on the day they're due, then the ones who went quiet after
-   a text they said yes to, then owners from Facebook, spotted lately or messaged and quiet, then leads the research run looked into this week, because knowing
-   something about them gets more yeses. Then whoever closes soonest, best fit for ads first. Then the
-   ones listed as open 24 hours, who'll still be there later, then the ones where it's already past
-   6 PM, and last anyone about to lock up. */
+   a text they said yes to, then owners from Facebook, spotted lately or messaged and quiet. Then the businesses
+   marked to go first, whoever closes soonest, then leads the research run looked into this week, because knowing
+   something about them gets more yeses. Then whoever closes soonest, best fit for ads first. Then the ones listed
+   as open 24 hours, who'll still be there later, then the ones where it's already past 6 PM, and last anyone about
+   to lock up. */
 let memo = { key: '' };
 function queue(at = new Date()) {
   const day = K.ymd(at), key = [S.rev, Math.floor(at / 60000)].join('|');
@@ -52,8 +53,8 @@ function queue(at = new Date()) {
     const w = warm(l), c = LIB.callState(l, at), due = isDue(l, day, t) && c.min >= 480 && c.min < 1260;
     if (!due && (off || !c.open)) { if (!off && c.opensIn != null) later++; continue; }
     const n = tries(l), lastMin = n ? LIB.zoneClock(c.z, new Date(lastCall(l).at)).min : null;
-    const tx = l.status === 'Messaged' && !!l.txt?.sent && !l.txt.no, fb = !tx && !n && !!K.groups?.warm(l), studied = !n && !!l.prep?.opener && at - l.prep.at < 6 * 864e5 && c.left >= 15 && c.min < 1080;
-    const bucket = studied ? -5 : c.left < 15 ? 6 : c.min >= 1080 ? 5 : c.any ? 4 : c.left <= 60 ? 0 : c.left <= 120 ? 1 : c.left <= 240 ? 2 : 3;
+    const tx = l.status === 'Messaged' && !!l.txt?.sent && !l.txt.no, fb = !tx && !n && !!K.groups?.warm(l), studied = !n && !!l.prep?.opener && (l.prep.first || at - l.prep.at < 6 * 864e5) && c.left >= 15 && c.min < 1080;
+    const bucket = studied ? (l.prep.first ? -5.5 + Math.min(c.left, 900) / 4000 : -5) : c.left < 15 ? 6 : c.min >= 1080 ? 5 : c.any ? 4 : c.left <= 60 ? 0 : c.left <= 120 ? 1 : c.left <= 240 ? 2 : 3;
     all.push({ l, c, n, warm: w, due, tx, fb, studied, rank: due ? -10 : w ? -9 : tx ? -8 : fb ? (l.fbg.sent ? -6 : -7) : bucket + (n ? 0.3 : 0) + (lastMin != null && Math.abs(lastMin - c.min) < 90 ? 0.6 : 0), sc: K.score(l) });
     zones[c.z] = (zones[c.z] || 0) + 1;
   }
@@ -339,7 +340,7 @@ function upNext(q) {
 }
 /* what the scheduled runs do, from meta/auto, with the last thing each one left here */
 function autopilot() {
-  const newest = (o, f = x => x) => Object.values(o).filter(f).sort((a, b) => (num(b.at) || 0) - (num(a.at) || 0))[0], st = newest(S.stock), pr = newest(S.prep, p => p.leads), fb = newest(S.prep, p => p.owners);
+  const newest = (o, f = x => x) => Object.values(o).filter(f).sort((a, b) => (num(b.at) || 0) - (num(a.at) || 0))[0], st = newest(S.stock), pr = newest(S.prep, p => p.leads && !p.kind), fb = newest(S.prep, p => p.owners);
   const last = {
     stock: st && `Last: ${st.label}, ${plural((st.leads || []).length, 'lead')}, saved ${fmtWhen(st.at)}.${String(st.day) < today() ? ' Nothing for today yet.' : ''}`,
     prep: pr && `Last: ${plural(pr.leads.length, 'lead')}, ${fmtWhen(pr.at)}.`,
