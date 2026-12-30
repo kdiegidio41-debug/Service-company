@@ -339,17 +339,23 @@ const HIGH = /roof|hvac|heat|cool|plumb|electric|remodel|kitchen|bath|landscap|l
 /* trades where one job is worth enough that a couple of sales can cover our fee and the ad budget */
 const BIG = /roof|hvac|heating|cooling|furnace|plumb|electric|remodel|kitchen|bath|cabinet|landscap|hardscap|\btree|paint|fenc|\bdeck|patio|\bpool|solar|concrete|paving|asphalt|mason|siding|garage|epoxy|floor|foundation|waterproof|restor|insulat|build|construct|contractor|\bmov(er|ing)|junk|pest|extermin|wildlife|ceramic|coating|septic|\bdent(al|ist)|real ?estate|realt(or|y)/i;
 const adTrade = l => BIG.test(`${l.trade || ''} ${l.name || ''}`);
+/* Somebody who sells homes has another yardstick: how many a year (`sold`), because one more sale has to carry a fee and an ad
+   budget. Around 30 to 100 is best. Above that they tend to have people for marketing, and under 15 it gets tight, unless the
+   homes are expensive (`price`). A team can call a new name back while its leader shows a house */
+const isTeam = l => /\b(team|group)\b/i.test(`${l.trade || ''} ${l.name || ''}`);
+const soldPoints = l => { const n = num(l.sold), e = n * (num(l.price) >= 7e5 ? 1.5 : 1); return n == null ? 12 : e < 10 ? 2 : e < 15 ? 12 : e < 20 ? 22 : e < 30 ? 32 : e <= 100 ? 40 : e <= 150 ? 30 : e <= 200 ? 18 : 6; };
 function score(l) {
   if (l.alive === 'closed') return 0;
-  let s = adTrade(l) ? 24 : HIGH.test(l.trade || '') ? 14 : 8;
-  const r = num(l.reviews), g = num(l.rating);
-  s += r == null ? 12 : r < 10 ? 4 : r < 25 ? 12 : r < 40 ? 18 : r < 150 ? 28 : r < 400 ? 22 : 10; // the very big ones have an agency
+  const r = num(l.reviews), g = num(l.rating), estate = isEstate(l);
+  let s = estate ? soldPoints(l) + (isTeam(l) ? 14 : 5) : adTrade(l) ? 24 : HIGH.test(l.trade || '') ? 14 : 8;
+  s += estate ? (r == null ? 8 : r < 10 ? 2 : r < 25 ? 7 : 14)
+    : r == null ? 12 : r < 10 ? 4 : r < 25 ? 12 : r < 40 ? 18 : r < 150 ? 28 : r < 400 ? 22 : 10; // the very big ones have an agency
   s += g == null ? 7 : g >= 4.7 ? 16 : g >= 4.4 ? 12 : g >= 4 ? 5 : 0;
   s += l.alive === 'active' ? 12 : l.alive === 'unclear' ? 3 : 7;
   if (digits(l.phone).length >= 10) s += 6;
   if (emailOk(l.email)) s += 4;
   s += l.adSt === 'none' ? 8 : l.adSt === 'running' ? 5 : 3;
-  return Math.min(100, Math.round(s));
+  return Math.min(estate && soldPoints(l) < 20 ? 65 : 100, Math.round(s)); // good reviews don't make up for sales that are too few, or that nobody knows
 }
 
 /* ---------- a business's Facebook page ---------- */
@@ -430,6 +436,9 @@ const CITIES = {
   AK: ['Anchorage, AK', 'Wasilla, AK', 'Fairbanks, AK'],
   HI: ['Honolulu, HI', 'Hilo, HI', 'Kahului, HI', 'Kailua-Kona, HI']
 };
+const FLORIDA = ['Naples, FL', 'Boca Raton, FL', 'Tampa, FL', 'Orlando, FL', 'St. Petersburg, FL', 'Melbourne, FL', 'Fort Lauderdale, FL', 'Lakeland, FL', 'Punta Gorda, FL', 'Daytona Beach, FL', 'Vero Beach, FL', 'Kissimmee, FL'];
+/* realtors in the East are looked for in Florida */
+const townsIn = (zone, niche) => zone === 'ET' && niche?.includes('estate') ? FLORIDA : CITIES[zone];
 const LIKE = ['Roofing', 'HVAC', 'Plumbing', 'Remodeling', 'Landscaping', 'Tree service', 'House painting', 'Fencing', 'Pest control', 'Garage door repair', 'Epoxy garage floors', 'Deck builder', 'Junk removal'], LIKE_ESTATE = ['Real estate team', 'Real estate agent'];
 /* what to search for when we only sell to some */
 const likeFor = niche => { const a = !niche?.length ? LIKE : [...(niche.includes('estate') ? LIKE_ESTATE : []), ...LIKE.filter(trade => niche.includes(tradeSet({ trade })))]; return a.length ? a : LIKE; };
@@ -452,7 +461,7 @@ const tabDay = (name, now = new Date()) => {
 root.KBP_LIB = {
   PEOPLE, STATUSES, ZONES, ZONE, num, digits, hash, phoneKey, leadKey, leadId, stateOf, areaZone, zoneOf, zoneClock, gap, fmtMin, fmtSpan, mins, hhmm, windowOf, callState, closes, outcome, answered, REST, tries, retry, isWarm, isClient, onRetry, ahead, missed,
   holiday, noCalls, workday, parseSkip, skipped, askName, cellVal, rowsToLeads, slim, pack, unpack, tabDay, STATE_NAME,
-  fromStock, withWorked, adTrade, score, fbPage, fbChat, fbLink, TRADE_SETS, tradeSet, isEstate, nicheOf, inNiche, fbFits, fbReady, fbNext, fbNear, townKey, firstName, fbFacts,
-  emailOk, freeMail, mailFree, mailWaits, CITIES, LIKE, likeFor, searches
+  fromStock, withWorked, adTrade, isTeam, score, fbPage, fbChat, fbLink, TRADE_SETS, tradeSet, isEstate, nicheOf, inNiche, fbFits, fbReady, fbNext, fbNear, townKey, firstName, fbFacts,
+  emailOk, freeMail, mailFree, mailWaits, CITIES, townsIn, LIKE, likeFor, searches
 };
 })(typeof window === 'undefined' ? globalThis : window);

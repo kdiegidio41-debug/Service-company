@@ -237,7 +237,7 @@ function nextSearch(zone) {
   const z = CITIES[zone] ? zone : bestZone(), have = {};
   for (const l of K.leads()) { const k = `${l.trade}|${l.town}`.toLowerCase(); have[k] = (have[k] || 0) + 1; }
   const opts = []; // spread out: fewest leads we already have, then in a different order each day
-  for (const area of CITIES[z]) for (const trade of LIB.likeFor(K.niche())) opts.push({ trade, area, z, n: have[`${trade}|${area.split(',')[0]}`.toLowerCase()] || 0, o: K.hash(today() + trade + area) });
+  for (const area of LIB.townsIn(z, K.niche())) for (const trade of LIB.likeFor(K.niche())) opts.push({ trade, area, z, n: have[`${trade}|${area.split(',')[0]}`.toLowerCase()] || 0, o: K.hash(today() + trade + area) });
   return opts.sort((a, b) => a.n - b.n || a.o.localeCompare(b.o))[0];
 }
 async function findMore(zone) {

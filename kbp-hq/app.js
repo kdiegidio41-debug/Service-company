@@ -370,7 +370,11 @@ function reasons(l) {
   const out = [], r = num(l.reviews), g = num(l.rating);
   if (l.adSt === 'none') out.push('No Facebook ads running');
   if (l.adSt === 'running') out.push('Already runs Facebook ads');
-  if (adTrade(l)) out.push(LIB.isEstate(l) ? 'One closing can cover the ads' : 'Bigger jobs, so one sale can cover the ads');
+  if (LIB.isEstate(l)) {
+    const n = num(l.sold), dear = num(l.price) >= 7e5;
+    out.push(n == null ? 'Homes sold unknown, so ask how many they sell a year' : n > 200 ? `About ${n} homes a year, so they may have people for marketing` : n >= 15 || (dear && n >= 10) ? `About ${n} homes a year${dear ? ', and expensive ones' : ''}, so one more sale can carry the ads` : `Only about ${n} homes a year, a harder sell`);
+    out.push(LIB.isTeam(l) ? 'A team, so somebody can call new names back' : 'Works alone, so ask who calls new names back');
+  } else if (adTrade(l)) out.push('Bigger jobs, so one sale can cover the ads');
   if (r != null && r >= 40) out.push(`${r} reviews, so strangers will trust the ad`);
   else if (r === 0) out.push('No reviews yet, a harder sell');
   else if (r != null && r < 10) out.push(`Only ${plural(r, 'review')}, a harder sell`);
@@ -558,23 +562,24 @@ async function findBusinesses({ trade, area, n = 10, min = 10, email = true, wan
 Find ${n} ${re ? 'real estate teams or agents who really exist and are selling homes' : 'real local businesses that are operating'} today.
 Trade: ${trade}
 Area: ${area}
-${re ? 'Look for teams of two or more agents, and single agents who sell about 15 homes a year or more, with a website or a Facebook page of their own. Working under a national brokerage is fine.' : `Look for owner-run businesses that ads could pay off for: ${min ? `${min} or more public reviews, ` : ''}a rating of 4.3 or better, and jobs where one new customer is worth real money.`}${wants ? `\nWhat we want most: ${String(wants).replace(/\s+/g, ' ').slice(0, 600)}` : ''}
+${re ? 'Look for teams of 2 to 20 agents and for single agents who sell about 15 to 200 homes a year, with a website or a Facebook page of their own. Working under a national brokerage is fine. Search for their sales too, because that decides whether they are a good fit.' : `Look for owner-run businesses that ads could pay off for: ${min ? `${min} or more public reviews, ` : ''}a rating of 4.3 or better, and jobs where one new customer is worth real money.`}${wants ? `\nWhat we want most: ${String(wants).replace(/\s+/g, ' ').slice(0, 600)}` : ''}
 Rules:
 - Use web search. Include only businesses you actually found in search results. Never invent a business, phone number, email, review count or rating.
 - Use null for anything you did not find.${email === 'must' ? ' Include only businesses with an email address published on their own website, their own Facebook page or an official listing, and give that address. Skip any business where you can\'t find one, even if that means returning fewer. Most small ones show it on their Facebook page, so search for pages on facebook.com, worded like this: ' + (re ? 'real estate team' : 'tree service') + ' Boise Idaho small business page with email address and phone number.' : email ? ' Include an email only if it is published on their own website, their own Facebook page or an official listing.' : ' Set email to null.'}
 - "alive": "active" only if you saw evidence of activity in the last 6 months (a recent review, a recent social post, a current website, listed hours). "closed" if a listing says permanently closed. Otherwise "unclear". Put that evidence in "evidence".
 - "facebook": the full address of their Facebook page, only if you found it.
 ${re ? `- "name" is the team or the agent, not the brokerage. "phone" is the number they publish themselves, never the brokerage's front desk. "owner_name" is the team leader or the agent. "trade" is "Real estate team" or "Real estate agent". Reviews and rating can come from Zillow or Google.
+- "homes_sold": how many homes they sold in the last 12 months, as a number, from Zillow, Homes.com, RateMyAgent or their own site. A Homes.com total covers about five years, so divide it by five. Use null when nothing shows it.
 - Skip whole brokerages, property managers, lenders, builders, and teams of more than 20 agents.` : '- Skip national chains and franchises.'}${known.length ? `\n- Skip these, we already have them (never search for this list): ${known.join('; ')}.` : ''}
 - "why": one plain sentence on why ads could pay off for them, from what you found (${re ? 'the homes they sell' : 'the jobs they do'}, their reviews, the area they cover). Never say whether they already run ads. You can't see that.
 Return JSON only, in this shape:
-{"businesses":[{"name":"","trade":"","town":"","state":"","phone":null,"email":null,"website":null,"facebook":null,"owner_name":null,"reviews":null,"rating":null,"alive":"active","evidence":"","why":"","sources":["https://"]}]}`;
+{"businesses":[{"name":"","trade":"","town":"","state":"","phone":null,"email":null,"website":null,"facebook":null,"owner_name":null,"reviews":null,"rating":null,${re ? '"homes_sold":null,' : ''}"alive":"active","evidence":"","why":"","sources":["https://"]}]}`;
   const out = await askJSON(prompt, true);
   const list = Array.isArray(out?.businesses) ? out.businesses : Array.isArray(out) ? out : [];
-  return list.filter(b => b && b.name).map(b => ({
+  return list.filter(b => b && b.name && !(re && num(b.homes_sold) != null && (num(b.homes_sold) < 10 || num(b.homes_sold) > 200))).map(b => ({
     name: String(b.name).slice(0, 120), trade: String(b.trade || trade).slice(0, 60), town: String(b.town || '').slice(0, 60), state: String(b.state || '').slice(0, 20),
     phone: b.phone ? String(b.phone).slice(0, 30) : '', email: emailOk(b.email) ? String(b.email).trim() : '', website: safeUrl(b.website), fb: safeUrl(b.facebook),
-    ownerName: b.owner_name ? String(b.owner_name).slice(0, 60) : '', reviews: num(b.reviews), rating: num(b.rating),
+    ownerName: b.owner_name ? String(b.owner_name).slice(0, 60) : '', reviews: num(b.reviews), rating: num(b.rating), ...(re && num(b.homes_sold) != null ? { sold: Math.round(num(b.homes_sold)) } : {}),
     alive: ['active', 'unclear', 'closed'].includes(b.alive) ? b.alive : 'unclear', evidence: String(b.evidence || '').slice(0, 300), why: String(b.why || '').slice(0, 300),
     sources: Array.isArray(b.sources) ? b.sources.map(String).slice(0, 5) : []
   }));
@@ -584,7 +589,7 @@ function addBusinesses(list, source) {
   const rules = LIB.parseSkip(S.settings.skip), made = [];
   for (const b of list) {
     const id = leadId(b); if (S.leads[id] || LIB.skipped(b, rules)) continue;
-    saveDoc('leads', id, { name: b.name, trade: b.trade, town: b.town, state: b.state, phone: b.phone, email: b.email, website: b.website, ownerName: b.ownerName, askFor: b.ownerName, reviews: b.reviews, rating: b.rating, alive: b.alive, evidence: b.evidence, fb: b.fb, why: b.why, sources: b.sources.map(safeUrl).filter(Boolean), status: 'Not called', owner: S.me || '', source }, true);
+    saveDoc('leads', id, { name: b.name, trade: b.trade, town: b.town, state: b.state, phone: b.phone, email: b.email, website: b.website, ownerName: b.ownerName, askFor: b.ownerName, reviews: b.reviews, rating: b.rating, ...(b.sold != null ? { sold: b.sold } : {}), alive: b.alive, evidence: b.evidence, fb: b.fb, why: b.why, sources: b.sources.map(safeUrl).filter(Boolean), status: 'Not called', owner: S.me || '', source }, true);
     made.push(id);
   }
   return made;
