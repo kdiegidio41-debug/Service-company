@@ -116,6 +116,7 @@ Each email:
 - Says in one sentence that ${S.settings.agency} makes and runs Facebook and Instagram ads for ${K.sells()}, and offers to make two sample ads for them, free.
 - Ends with one easy question, then a blank line and "${S.me}". Nothing after that: the address and the way to say stop are added later.
 - Doesn't say whether they run ads now. Nobody checked.
+- Comes from one person: "I", never "we", "us" or "our". It says what their site or reviews show ("Your site has ..."), never that ${S.me} saw or read it.
 - The three to five emails don't sound like the same letter with the name changed.
 Return JSON only: {"emails":[{"n":1,"subject":"","body":""}]}`, false, NEW);
   const got = (Array.isArray(r?.emails) ? r.emails : []).map(e => ({ s: cut(e?.subject, 120), b: para(e?.body), l: list[num(e?.n) - 1] })).filter(x => x.l && x.s && x.b.split(/\s+/).length > 15 && x.b.split(/\s+/).length < 140 && !/[\[\]{}]|https?:|www\./.test(x.b)); if (!got.length) throw new Error('Those came back wrong. Press the button again.');
