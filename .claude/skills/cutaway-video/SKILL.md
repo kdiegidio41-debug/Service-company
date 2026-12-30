@@ -50,7 +50,7 @@ sign the system is failing. Soften or cut what two sources don't agree on. A wro
 Copy `videos/003-basement/script.json` for a home build and `videos/030-antcolony/script.json` for the rest, and follow the format:
 
 - **Home build: a length test is running.** 54 to 58 seconds (basement, foundation), about 47 (toilet, roof, ice rink: 180 to 195 words) and under 40 (pond, septic tank, deck, frozen pipes: about 150 words). Compare the seconds and the share watched
-  on Jan 6 and keep the best. On TikTok people watch 12 to 23 seconds, however long the video is. **Anything else: 105 to 150 words, 30 to 40 seconds.** Length hasn't decided anything so far: people watched the 54-second chimney for 25
+  on Jan 6 and keep the best. On TikTok people watch 12 to 23 seconds, however long the video is. **Short test (Jan 1): the heated driveway (036) and the plane door (038) get 80 to 95 words, 22 to 26 seconds**, because the views follow the share watched on both accounts (see log.md, Dec 29). One twist instead of three, and the answer at about 15 seconds. **Anything else: 105 to 150 words, 30 to 40 seconds.** Length alone hasn't decided anything so far: people watched the 54-second chimney for 25
   seconds and the 35-second claw machine for 5. Leave `voice`, `speed` and `gap` out: the channel's voice is set once, at the top of `tools/voice.py`.
 - **`hook`: the headline on screen for the first 3 seconds, on two lines at most** (about 16 characters fit on a line). One `*word*` turns yellow. It asks something people have really wondered about, or claims something they won't believe (26 to 34% skipped), not something nobody ever asked ("Why your house doesn't sink", 40%). It's what a muted viewer decides on: "Why fireplace smoke
   goes *UP*", "Why isn't your basement *a pool?*". Both three-line headlines did badly, and a third line covers the picture. Look at the first still: wide words wrap sooner than you think.
@@ -109,6 +109,13 @@ Start from `videos/003-basement/scene.js` (home build, one cutaway that grows), 
   - `"openAt": 1000`: the scene draws an opening picture of its own when `t >= 1000` (see `003-basement` and `007-pond`);
   - `"coldOpen": 0`: the story itself starts with the disaster (see `005-foundation` and `002-septic`).
 - Cartoon physics sell the idea: fake crash then rewind, a giant X, a stamp, a duck reacting.
+- **Things that look like mistakes on a phone:**
+  - Two surfaces in the same plane shimmer. Keep them 0.03 apart. Two blocks of ground on top of each other: let them overlap and set the upper one 0.003 back, or a dotted line shows where they meet.
+  - A hole in a ground plate (`shape.holes`) needs its points in the opposite direction of the outline, or the wall of the hole is drawn black.
+  - A dark sheet over a room (lights off) needs `depthTest: false`, or some of the ducks stay bright.
+  - Something that sinks or falls has to be on screen when its word is said: time the end of the fall to the word, not the start.
+  - Small things in the color of the sky look like holes in whatever is behind them.
+  - A label that belongs to one shot goes away before the camera leaves it, or it slides under the captions.
 
 Framing (9:16). Visible height and width at distance D: fov 34 → 0.61 D and 0.34 D; fov 36 → 0.65 D and 0.37 D; fov 40 → 0.73 D and 0.41 D.
 The headline covers 12–33% from the top for 3 s, captions sit at 44–50%, TikTok's buttons cover the bottom 20% and the right edge.

@@ -20,11 +20,19 @@ def save():
 def pairs(args):
     return {k: v if k == 'at' else float(v) if '.' in v else int(v) for k, v in (a.split('=') for a in args)}
 
+def rho(a, b):
+    """How strongly two lists go up and down together, by rank: 1 = always, 0 = nothing to do with each other, -1 = one goes up when the other goes down."""
+    rank = lambda x: [sum(v < u for v in x) + sum(v == u for v in x) / 2 for u in x]
+    a, b = rank(a), rank(b)
+    return st.correlation(a, b) if len(set(a)) > 1 and len(set(b)) > 1 else 0
+
+SIZES = ((28, 'under 28 s'), (42, '28 to 42 s'), (50, '42 to 50 s'), (60, '50 to 60 s'), (1e9, 'over a minute'))
+
 def show():
     rows = []
     for p in D['posts']:
         v, c = D['videos'][p['id']], p['checks'][-1]; age = (datetime.datetime.fromisoformat(c['at']) - datetime.datetime.fromisoformat(p['posted'])).total_seconds() / 3600
-        rows.append(dict(v, id=p['id'], on=p['on'], posted=p['posted'], age=age, size='over a minute' if v['len'] > 60 else 'under a minute', share=100 * c['watch'] / v['len'], **c))
+        rows.append(dict(v, id=p['id'], on=p['on'], posted=p['posted'], age=age, size=next(n for top, n in SIZES if v['len'] <= top), pink=bool(v.get('duck')), share=100 * c['watch'] / v['len'], **c))
     for on in ('instagram', 'tiktok'):
         R = sorted((r for r in rows if r['on'] == on), key=lambda r: -r['views'])
         if not R: continue
@@ -33,12 +41,17 @@ def show():
             print(f"{r['id']:20}{r['posted'][5:]:>13}{r['age']:>6.0f}h{r['views']:>7}{(str(r['skip']) + '%') if 'skip' in r else '-':>7}{r['watch']:>6}s {100 * r['watch'] / r['len']:>3.0f}%{r['likes']:>7}{r.get('shares', 0):>7}{r.get('saves', 0):>7}"
                   f"  {r['kind']}; {r['open']}; {r['lines']}-line headline; {r['len']:.0f}s; {r['voice']}{'; sound' if r['sound'] else ''}{'; follow card' if r['next'] is True else '; next card' if r['next'] else ''}")
         print('  what goes with it (middle value; few posts, so a lead and not proof):')
-        for trait, name in (('kind', 'topic'), ('open', 'first frame'), ('lines', 'headline lines'), ('size', 'length'), ('voice', 'voice'), ('sound', 'sound effects'), ('next', 'follow card')):
+        for trait, name in (('kind', 'topic'), ('open', 'first frame'), ('lines', 'headline lines'), ('size', 'length'), ('voice', 'voice'), ('sound', 'sound effects'), ('next', 'follow card'), ('pink', 'pink duck')):
             G = {}
             for r in R: G.setdefault(r[trait], []).append(r)
             if len(G) > 1:
                 cell = lambda k, g: f"{k}: {st.median(r['views'] for r in g):.0f} views" + (f", {st.median(r['skip'] for r in g if 'skip' in r):.0f}% skip" if any('skip' in r for r in g) else '') + f", {st.median(r['share'] for r in g):.0f}% watched ({len(g)})"
                 print(f"    {name:15}" + '   |   '.join(cell(k, g) for k, g in sorted(G.items(), key=lambda kg: -st.median(r['views'] for r in kg[1]))))
+        old = [r for r in R if r['age'] >= 12]
+        if len(old) > 4:
+            views = [r['views'] for r in old]
+            print('    views follow   ' + '   |   '.join(f"{name} {rho([r[k] for r in old], views):+.2f}" for k, name in (('share', 'share watched'), ('watch', 'seconds watched'), ('len', 'length'), ('skip', 'swiped away'))
+                  if all(k in r for r in old)) + '     (+1 = always together, 0 = nothing to do with each other, -1 = the opposite)')
         bad = [r['id'] for r in R if r.get('skip', 0) > 55]
         if bad: print(f"  opening failed (over 55% swiped away): {', '.join(bad)}. Don't repeat that kind of first second.")
         good = [r['id'] for r in R if r['views'] >= 1000]

@@ -49,7 +49,7 @@ again: one was wrong.
 New ones, **facts not checked yet**. Dream-home parts and winter first:
 
 - [x] 031-frozenpipes: "Ice *DOESN'T* burst pipes" (Jan 2, 37 s)
-- [ ] naturalpool: "This pool has *NO* chlorine". **Next after the driveway: Jan 6, slot 1, number 037.** The cross between the pool and the pond, which got three of our first four sends and three of the first six saves. **Facts checked (Dec 29):** a wall splits
+- [ ] naturalpool: "This pool has *NO* chlorine". **Next after the short test: Jan 6, slot 1, number 037.** The cross between the pool and the pond, which got three of our first four sends and three of the first six saves. **Facts checked (Dec 29):** a wall splits
   the water in two; one side is for swimming, the other, about as big, is gravel with plants and no soil ([HGTV](https://www.hgtv.com/outdoors/outdoor-spaces/pools-and-water-features/natural-swimming-pools-101)); a pump pulls the water down through the gravel and
   back; bacteria on the gravel and the roots eat the dirt, and the plants take up what's left, so algae go hungry ([Bob Vila](https://www.bobvila.com/articles/natural-swimming-pools/), [Fast Company](https://www.fastcompany.com/3044621/this-natural-pool-cleans-itself-with-plants-not-chlorine));
   frogs and bugs stay on the plants' side, a designer's claim ([Houzz](https://www.houzz.com/magazine/natural-swimming-pools-more-beauty-no-chemicals-stsetivw-vs~25802335)); about twice the room of a normal pool. Chain: chlorine kills everything, but it also stings; so plants, but plants alone are too slow;
@@ -57,10 +57,11 @@ New ones, **facts not checked yet**. Dream-home parts and winter first:
 - [ ] hottub: "What's *inside* a hot tub" (pump, heater, jets that suck in air, insulation)
 - [ ] sauna: "Why a sauna doesn't *burn* you" (dry air, hot stones, vents, the bench height)
 - [ ] treehouse: "How a treehouse lets the *tree grow*" (floating brackets, beams, room for the trunk)
-- [ ] heateddriveway: "The driveway that *melts* snow" (pipes in the slab, warm water, sensor, slope). **Next: Jan 5, slot 2, number 036. The lake's caption promises it**. **Facts checked (Dec 29):**
+- [ ] heateddriveway: "The driveway that *melts* snow" (pipes in the slab, warm water, sensor, slope). **Next: number 036, to build on Dec 30, 80 to 95 words (22 to 26 s, the short test). Goes out on Jan 1, slot 1, in the deck's place.** So use only two or three of these facts. **Facts checked (Dec 29):**
   warm fluid runs through plastic tubes in the concrete, 6 to 8 inches apart ([PM Magazine](https://www.pmmag.com/articles/89602-ten-meltdown-strategies), [Bob Vila](https://www.bobvila.com/articles/outdoor-radiant-heat/)), so 1,000 square feet need
   about 1,500 to 2,000 feet of tube (own sum: 1,000 / 0.67 or 0.5); plain water would freeze in there, so it's 25 to 50% antifreeze ([Watts](https://www.watts.com/solutions/systems/snow-melting)); foam goes under the slab because heat also goes down (no
-  number: sources say anything from 3% to half); the surface only gets to about 38 to 40 °F, **as cold as the inside of a fridge**, and that's enough, because snow melts at 32; a sensor in the concrete switches it on only when it's **wet and under 38 °F at the
+  number: sources say anything from 3% to half); the surface only gets to about 38 °F, **as cold as the inside of a fridge**, and that's enough, because snow melts at 32 (38 is the usual target in a list the search quoted from [PM Engineer](https://digitaledition.pmmag.com/pme-october-2023/feature-2-snow-melt) or
+  [ACHR News](https://www.achrnews.com/articles/103593-the-many-ways-to-melt-snow), neither page opens from here; a fridge should be at 40 or below, [FDA](https://www.fda.gov/food/buy-store-serve-safe-food/refrigerator-thermometers-cold-facts-about-food-safety); say "about" in the script); a sensor in the concrete switches it on only when it's **wet and under 38 °F at the
   same time** ([WarmlyYours](https://warmlyyours.com/en-US/products/code/SLAB-SS)); it needs 100 to 150 BTU an hour per square foot ([HomeGuide](https://homeguide.com/costs/heated-driveway-cost)), so for 1,000 square feet about as much as the furnace of a whole
   house; the melted snow runs down and **freezes again at the street**, so there's a drain at the bottom, with the warm tube around it ([Heating Help](https://forum.heatinghelp.com/discussion/66241/snowmelt-question-oyph)); a winter costs $120 to $600 to run
   ([Angi](https://www.angi.com/articles/are-heated-driveways-worth-cost.htm)). Hook idea: "This driveway melts snow, and it's as cold as your *fridge*". Chain: tubes, but water freezes; so antifreeze, but heat goes down; so foam, but running it all winter costs too much;
@@ -90,7 +91,7 @@ A topic gets its number when it's built. **034 is the secret room, 035 the lake;
 - [ ] termites: "The bug house with *free AC*" (chimneys, tunnels, fungus garden; check what's still debated)
 - [ ] colosseum: "The *trapdoors* under the Colosseum" (tunnels, cages, hand-turned lifts)
 - [ ] volcano: "What's *under* a volcano" (magma chamber, gas pressure, why some explode and some ooze)
-- [ ] planedoor: "Can you open a plane door in the *SKY*?" **Next: Jan 6, slot 2, number 038** (**facts checked:** the door has to come inward first, and the air inside holds it shut with
+- [ ] planedoor: "Can you open a plane door in the *SKY*?" **Next: number 038, to build on Dec 30 or 31, 80 to 95 words (the short test). Goes out on Jan 1, slot 2, in the elevator's place.** (**facts checked:** the door has to come inward first, and the air inside holds it shut with
   over 20,000 pounds, an estimate that depends on the plane, [Live Science](https://www.livescience.com/59750-can-you-open-plane-door-midflight.html). The twist: in 2023 a
   passenger did open one, but only about 700 feet up, where the pressure is nearly even, [Al Jazeera](https://www.aljazeera.com/news/2023/5/26/chaos-as-passenger-opens-south-korea-aeroplane-door-mid-flight), [AFAR](https://www.afar.com/magazine/is-it-possible-to-open-an-airplane-door-mid-flight))
 - [ ] hooverdam: "Are there bodies *INSIDE* the Hoover Dam?" (**facts checked:** no. It was poured in blocks five feet high, a few inches at a time, with men

@@ -68,13 +68,20 @@ One home build and one other video a day; the home build changes slots every day
 | Tue Dec 29 | Titanic (daylight opening since Dec 25) | **toilet** (006), 43 s: the first shorter home build, and the first with a pink duck | |
 | Wed Dec 30 | **roof and ice dams** (008), 45 s | ball drop (sunset opening) |  |
 | Thu Dec 31 | fireworks (opens on the cut-open shell) | **ice rink** (016), 46 s |  |
-| Fri Jan 1 | **deck** (011) | elevator (020) | |
+| Fri Jan 1 | **heated driveway** (036, to build, 22 to 26 s) once it's finished; the deck (011) until then | plane door (038, to build, 22 to 26 s) once it's finished; the elevator (020) until then | **the short test**, see the swap list below |
 | Sat Jan 2 | **frozen pipes** (031), 37 s | igloo (027), 30 s | |
 | Sun Jan 3 | bridge (025) | **water heater** (009), 40 s | |
 | Mon Jan 4 | **secret room behind a bookcase** (034, new) | quicksand (033), 34 s, uploaded | both finished and uploaded; the water heater's caption already names the secret room |
-| Tue Jan 5 | the oil rig that drained a lake (035, new), the follow-up to the Titanic | **heated driveway** (036, to build) | the lake's caption promises the driveway |
-| Wed Jan 6 | **the pool without chlorine** (037, to build) | the plane door (038, to build) | the driveway's caption promises the pool; facts for all three are in `topics.md` |
+| Tue Jan 5 | the oil rig that drained a lake (035, new), the follow-up to the Titanic | **deck** (011) once the driveway has its place; otherwise the driveway (036) | the lake's caption names the driveway now and has to name the deck then |
+| Wed Jan 6 | **the pool without chlorine** (037, to build) | elevator (020) once the plane door has its place; otherwise the plane door (038) | facts for all three new ones are in `topics.md` |
 | Thu Jan 7 on | the next ones in `topics.md` | | the gas pump (026) needs a new first frame |
+
+**Swap list for the short test (Jan 1).** Why: on both accounts the views follow the share of a video people watch, and people stay 16 to 18 seconds however long it is (`log.md`, Dec 29). Each swap only when the new video is finished and checked, at the latest in the run of Dec 31:
+1. **036 heated driveway takes Jan 1, slot 1** (`edit_post` with asset and text on 6b318d15ff2c8162da9369a2 and 6b31c8bc463a1e3678ab92c6). The ice rink's posts (6b3180b2ff2c8162da8e657f, 6b3180b27b4f623d929d7042) then end with "Next: the driveway that melts its own snow." instead of "Next: why decks fall off houses.".
+   The deck (asset 6b318d0999ac07dd4d3e44db) waits for Jan 5, slot 2, and ends with "Next: the pool without chlorine."; the lake's caption then ends with "Next: why decks fall off houses.".
+2. **038 plane door takes Jan 1, slot 2** (6b31c8eeff2c8162daa96246 and 6b31c8efcd21efd262d9fe84) and ends with "Next: why frozen pipes burst where there's no ice.". The driveway (or the deck, if it's still there) ends with "Next: can you open a plane door in the sky?". The elevator (asset 6b31d174c2cd4dec1cd85354)
+   waits for Jan 6, slot 2; its caption names whatever comes after it, and the pool's caption ends with "Next: a woman falls 75 floors in an elevator, and lives.".
+3. If the underground city is still far behind on TikTok on Wednesday, the TikTok files of both short videos get the old voice (`"voice"` in script.json, as in `videos/028-titanic/script.json`), so a bad result there can't be the voice's fault. Instagram keeps voice 2.
 
 The ball drop goes out the evening before New Year's Eve so it has a day to spread; the fireworks video says "at midnight", so it stays on Dec 31. The gas pump is finished (hosted file 63a298a8), but it
 opens without anything going wrong, so it waits until its first frame is better.
