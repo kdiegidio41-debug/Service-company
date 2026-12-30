@@ -101,7 +101,7 @@ def main(vid):
     natural_voice, rests = ":" in voice, None            # "program:voice", one of the natural voices (tools/natural.py)
     if natural_voice:
         import natural
-        take, take_sr, rests = natural.read(out, [clean(ln["text"]) for ln in lines], voice, trim)
+        take, take_sr, rests = natural.read(out, [clean(ln["text"]) for ln in lines], voice, trim, [spec["seed"]] if "seed" in spec else None)
     else:
         from kokoro_onnx import Kokoro
         kokoro = Kokoro(str(ROOT / ".cache/kokoro-v1.0.int8.onnx"), str(ROOT / ".cache/voices-v1.0.bin"))

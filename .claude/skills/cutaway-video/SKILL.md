@@ -83,7 +83,8 @@ Copy `videos/003-basement/script.json` for a home build and `videos/030-antcolon
 
 Then run `python3 channel/tools/voice.py <id>`. It writes the narration and the timeline, then `tools/align.py` pins every
 word to where a speech-to-text model hears it, so captions and pictures land on the voice. It names words that may sound blurred; add a clearer
-pronunciation to `SAY` in `voice.py` if one really is wrong. A recording takes 3 to 6 minutes and up to 12 GB of memory, so never run it during a full render. It prints the words a minute: 215 to 250 is right.
+pronunciation to `SAY` in `voice.py` if one really is wrong. A recording takes 3 to 6 minutes and up to 12 GB of memory, so never run it during a full render. It prints the words a minute: 215 to 250 is right. Every take it read stays in `out/<id>/take-*.wav`. When the one it picked drags (the lake: 204 words a minute),
+  another may be just as clear: `"seed": 7`, `11`, `23` or `5` in script.json uses that take, and running voice.py again then takes seconds. The last words of a looping script never count as heard; check them with the start of the video joined on.
 It also reads again by itself when the voice comes out higher or lower than its own recording. **Before recording, do the sum on every number that stands next to another one** (the igloo script had 40 below plus 60 degrees melting ice).
 
 ## 3. Build the scene (`channel/videos/<id>/scene.js`)

@@ -165,13 +165,13 @@ def soften(a, sr):
     return a
 
 
-def read(out, lines, voice, trim):
+def read(out, lines, voice, trim, seeds=None):
     """One clip per line of the script, the sample rate, and the voice's own pauses between the lines (None for the old voice: voice.py sets them)."""
     import align
     program, _, name = voice.partition(":")
     tokens = [[t for t in ln.split()] for ln in lines]
     text, flat, best = " ".join(lines), [t for ln in tokens for t in ln], None
-    for seed in SEEDS:
+    for seed in seeds or SEEDS:
         key = f"{name}|{seed}|{STYLE}|{text}" if program == "qwen" else f"{voice}|{seed}|{text}"
         wav = out / f"take-{hashlib.sha1(key.encode()).hexdigest()[:10]}.wav"
         if not wav.exists():

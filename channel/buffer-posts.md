@@ -44,17 +44,20 @@ sound effects (`videos/<id>/sounds.json`). The files below are the current ones.
 | 025-bridge | 2027-01-03 | 1 | 6b346c17f825697b228ccccd | 6b346c17929979eff78fc9ee | a70f3c4c |
 | 009-waterheater (home) | 2027-01-03 | 2 | 6b346c18816c717eb76d5562 | 6b346c18816c717eb76d5563 | 65a20b6a (voice 2, pink duck) |
 
+**Checking the queue:** ask `list_posts` for one status at a time (`["scheduled"]`, then `["sent"]`, then `["error"]`) or for a range of `dueAt`. On Dec 29 four at once came back as an empty list although all 20 posts were there.
+
 Waiting for a free place (10 per channel). Already uploaded to Buffer, so only `create_post` is left:
 
 | Video | Date | Slot | Buffer asset | Version (hosted file) |
 | --- | --- | --- | --- | --- |
 | 034-secretroom (home) | 2027-01-04 | 1 | 6b34716d18d990040cb32348 | d93c62d5 (voice 2, pink duck) |
-| 033-quicksand | 2027-01-04 | 2 | 6b3384cfad5661ec9cd794ba | 2b2e1296 (voice 2, pink duck); its caption has no "Next:" yet, add the video for Tuesday, slot 1 |
+| 033-quicksand | 2027-01-04 | 2 | 6b3384cfad5661ec9cd794ba | 2b2e1296 (voice 2, pink duck); its caption in script.json now names the lake |
+| 035-lake | 2027-01-05 | 1 | 6b347679aefc9099d1d089c4 | 0c20e05c (voice 2, pink duck); its caption names the heated driveway (036) |
 
 ## The plan for the coming days
 
 One home build and one other video a day; the home build changes slots every day. A home build may only go out after the one that promises it. Every other video names the one in the next slot in its caption, so
-**swapping two slots means changing the caption of the video before each of them:** ant nest → pond → septic → underground city → Titanic → toilet → roof, ball drop → fireworks → ice rink → deck → elevator → frozen pipes → igloo → bridge → water heater → secret room → quicksand → the drained lake. Since Dec 27 nothing has a "Follow for" card any more, and since Dec 28 nothing has a "Next" line or card either: only the caption names the next one.
+**swapping two slots means changing the caption of the video before each of them:** ant nest → pond → septic → underground city → Titanic → toilet → roof, ball drop → fireworks → ice rink → deck → elevator → frozen pipes → igloo → bridge → water heater → secret room → quicksand → the drained lake → heated driveway → pool without chlorine → plane door. Since Dec 27 nothing has a "Follow for" card any more, and since Dec 28 nothing has a "Next" line or card either: only the caption names the next one.
 
 | Date | Slot 1 (4 PM / 6 PM) | Slot 2 (7 PM / 9 PM) | Still to do |
 | --- | --- | --- | --- |
@@ -70,7 +73,8 @@ One home build and one other video a day; the home build changes slots every day
 | Sun Jan 3 | bridge (025) | **water heater** (009), 40 s | |
 | Mon Jan 4 | **secret room behind a bookcase** (034, new) | quicksand (033), 34 s, uploaded | both finished and uploaded; the water heater's caption already names the secret room |
 | Tue Jan 5 | the oil rig that drained a lake (035, new), the follow-up to the Titanic | **heated driveway** (036, to build) | the lake's caption promises the driveway |
-| Wed Jan 6 on | the next ones in `topics.md` | | the gas pump (026) needs a new first frame |
+| Wed Jan 6 | **the pool without chlorine** (037, to build) | the plane door (038, to build) | the driveway's caption promises the pool; facts for all three are in `topics.md` |
+| Thu Jan 7 on | the next ones in `topics.md` | | the gas pump (026) needs a new first frame |
 
 The ball drop goes out the evening before New Year's Eve so it has a day to spread; the fireworks video says "at midnight", so it stays on Dec 31. The gas pump is finished (hosted file 63a298a8), but it
 opens without anything going wrong, so it waits until its first frame is better.

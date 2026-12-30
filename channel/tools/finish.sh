@@ -5,12 +5,14 @@
 #   2. render, encode, voice and sound effects (videos/<id>/sounds.json): out/<id>/final.mp4
 #   3. out/<id>/sheet.jpg: 16 pictures spread over the video, then the first frame, 0.5 s, 1.5 s and the last frame. Look at it.
 #   4. tools/heard.py: are the captions on the voice, and is every word clear? tools/ears.py: does any sound effect sound like something it shouldn't?
+#   RENDERED=1 skips steps 1 and the render: the pictures are fine and only the sound changed or a mark in sounds.json was wrong.
 # Upload only after it says DONE: each upload link takes one file.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 fail=0
 for id in "$@"; do
   o="out/$id"; mkdir -p "$o"
+  if [ "${RENDERED:-}" != 1 ]; then
   node tools/render.js "$id" --tags 1 --workers 1 > "$o/tags.log" 2>&1 & a=$!
   node tools/render.js "$id" --flicker 1 --workers 1 > "$o/flicker.log" 2>&1 & b=$!
   node tools/render.js "$id" --pops 1 --workers 2 > "$o/pops.log" 2>&1 & c=$!
@@ -19,7 +21,8 @@ for id in "$@"; do
     echo "CHECK $id"; tail -n 6 "$o/tags.log"; tail -n 6 "$o/flicker.log"; grep "RIGHT AFTER A CUT" "$o/pops.log" || head -n 3 "$o/pops.log"; fail=1
     [ "${FORCE:-}" = 1 ] || continue
   fi
-  if ! { node tools/render.js "$id" --workers 3 && bash tools/mux.sh "$id"; } > "$o/render.log" 2>&1; then
+  fi
+  if ! { { [ "${RENDERED:-}" = 1 ] || node tools/render.js "$id" --workers 3; } && bash tools/mux.sh "$id"; } > "$o/render.log" 2>&1; then
     echo "FAILED $id"; tail -8 "$o/render.log"; fail=1; continue
   fi
   n=$(find "$o/frames" -name 'f*.jpg' | wc -l); t=$(mktemp -d); k=0

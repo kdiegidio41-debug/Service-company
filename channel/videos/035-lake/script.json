@@ -1,0 +1,24 @@
+{
+  "title": "The oil rig that drained a whole lake",
+  "voice": "vox:vx-youtube-man",
+  "seed": 7,
+  "hook": "They pulled the *PLUG* on a lake",
+  "coldOpen": 0,
+  "hookUntil": 3.0,
+  "tail": 0.3,
+  "minTotal": 20,
+  "cover": 0.4,
+  "lines": [
+    {"beat": "hook", "text": "An oil drill once pulled the plug on a whole *lake*. And fifty people were working under it."},
+    {"beat": "mine", "text": "This was Louisiana, in 1980. The lake was ten feet deep, but below it was a giant *salt* mine."},
+    {"beat": "drill", "text": "And the drill went straight in. The hole was only as wide as a *pizza*."},
+    {"beat": "grow", "text": "But water dissolves salt. So the hole kept *growing*, and the lake started to spin."},
+    {"beat": "gulp", "text": "It swallowed the drill rig. Then eleven barges. Then sixty-five *acres* of land."},
+    {"beat": "canal", "text": "It pulled so hard, a canal ran *backwards*, and became the tallest waterfall in the state."},
+    {"beat": "miners", "text": "And the miners? One of them saw water coming, and the lights flashed three times. That meant *run*."},
+    {"beat": "lift", "text": "But the elevator only held *eight*."},
+    {"beat": "end", "text": "So they went up eight at a time, and every single one got out. Days later, nine barges popped back up, like *corks*. All because"}
+  ],
+  "caption": "An oil drill pulled the plug on a whole lake 🌀 Louisiana, 1980, with fifty people in the salt mine under it. And there's a pink duck hiding in this one 👀 Next: the driveway that melts its own snow. #howitsbuilt #truestory #louisiana #engineering #learnontiktok",
+  "captionIG": "An oil drill pulled the plug on a whole lake 🌀 Louisiana, 1980, with fifty people in the salt mine under it. And there's a pink duck hiding in this one 👀 Next: the driveway that melts its own snow. #howitsbuilt #truestory #louisiana #engineering #didyouknow"
+}

@@ -26,7 +26,8 @@
     "032-basementcity": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 35.9, "voice": "voice 2 (new)", "sound": true, "next": false},
     "009-waterheater": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 40.3, "voice": "voice 2 (new)", "sound": true, "next": false, "duck": true},
     "033-quicksand": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 33.9, "voice": "voice 2 (new)", "sound": true, "next": false, "duck": true},
-    "034-secretroom": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 38.7, "voice": "voice 2 (new)", "sound": true, "next": false, "duck": true}
+    "034-secretroom": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 38.7, "voice": "voice 2 (new)", "sound": true, "next": false, "duck": true},
+    "035-lake": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 39.7, "voice": "voice 2 (new)", "sound": true, "next": false, "duck": true}
   },
   "posts": [
     {"id": "001-pool", "on": "instagram", "posted": "2026-12-22 13:41", "checks": [
