@@ -81,7 +81,7 @@ One home build and one other video a day; the home build changes slots every day
    The deck (asset 6b318d0999ac07dd4d3e44db) waits for Jan 5, slot 2, and ends with "Next: the pool without chlorine."; the lake's caption then ends with "Next: why decks fall off houses.".
 2. **038 plane door takes Jan 1, slot 2** (6b31c8eeff2c8162daa96246 and 6b31c8efcd21efd262d9fe84) and ends with "Next: why frozen pipes burst where there's no ice.". The driveway (or the deck, if it's still there) ends with "Next: can you open a plane door in the sky?". The elevator (asset 6b31d174c2cd4dec1cd85354)
    waits for Jan 6, slot 2; its caption names whatever comes after it, and the pool's caption ends with "Next: a woman falls 75 floors in an elevator, and lives.".
-3. If the underground city is still far behind on TikTok on Wednesday, the TikTok files of both short videos get the old voice (`"voice"` in script.json, as in `videos/028-titanic/script.json`), so a bad result there can't be the voice's fault. Instagram keeps voice 2.
+3. If the underground city is still far behind on TikTok on Wednesday, the TikTok files of both short videos get the old voice: a copy of the video's folder under `videos/936-…` with `"voice": "qwen:aiden"` in its script.json (the scene follows the new word times by itself; check the sheet again), so a bad result there can't be the voice's fault. Instagram keeps voice 2.
 
 The ball drop goes out the evening before New Year's Eve so it has a day to spread; the fireworks video says "at midnight", so it stays on Dec 31. The gas pump is finished (hosted file 63a298a8), but it
 opens without anything going wrong, so it waits until its first frame is better.
