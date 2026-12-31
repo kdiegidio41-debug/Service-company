@@ -70,7 +70,7 @@ function paint(l) {
   x.fillStyle = '#eff2f1'; x.fillRect(0, foot, W, H - foot); const bw = 262, room = W - 2 * P - bw - 32;
   x.fillStyle = soft; x.fillText(fit(x, a.broker || 'Your brokerage\'s name and number', s2 => `400 ${s2}px ${BODY}`, 30, 26, room), P, foot + 74);
   x.fillStyle = ink; x.fillText(fit(x, a.foot, s2 => `700 ${s2}px ${BODY}`, 38, 30, room), P, foot + 122);
-  x.fillStyle = '#d9dfdc'; x.beginPath(); x.roundRect(W - P - bw, foot + 44, bw, 88, 16); x.fill();
+  x.fillStyle = '#d9dfdc'; x.beginPath(); x.roundRect ? x.roundRect(W - P - bw, foot + 44, bw, 88, 16) : x.rect(W - P - bw, foot + 44, bw, 88); x.fill();
   x.fillStyle = ink; x.font = `700 34px ${BODY}`; x.textAlign = 'center'; x.fillText('Learn more', W - P - bw / 2, foot + 100);
   return cv;
 }
@@ -80,16 +80,17 @@ function pic(l) {
   if (!memo.has(k)) { if (memo.size > 40) memo.delete(memo.keys().next().value); memo.set(k, paint(l).toDataURL('image/jpeg', .9)); }
   return memo.get(k);
 }
-const img = l => { const a = ad(l); return `<img src="${pic(l)}" width="1080" height="1350" decoding="sync" alt="${esc(`The ad for ${a.name}: ${a.big} ${a.small}`)}">`; };
+/* '' when this browser can't draw it. The card has to work either way */
+const img = l => { let src = ''; try { src = pic(l); } catch (e) { console.warn('The ad could not be drawn.', e); } const a = ad(l); return src && `<img src="${src}" width="1080" height="1350" decoding="sync" alt="${esc(`The ad for ${a.name}: ${a.big} ${a.small}`)}">`; };
 
 /* ---------- on the call card ---------- */
 function give(l) {
-  const on = A.big === l.id;
-  return `<div class="obsay adgive${on ? ' big' : ''}"><button class="townpic" data-act="taBig" data-id="${esc(l.id)}" aria-expanded="${on}" aria-label="${on ? 'Make the ad smaller' : 'See the ad bigger'}">${img(l)}</button>
-    <div><p class="jclab">Bring this</p><p>“${esc(ask(l))}”</p><p class="small">Also when they're busy. ${on ? 'Tap the ad to make it small again.' : 'Tap the ad to read it.'}</p></div></div>`;
+  const on = A.big === l.id, im = img(l);
+  return `<div class="obsay adgive${on || !im ? ' big' : ''}">${im && `<button class="townpic" data-act="taBig" data-id="${esc(l.id)}" aria-expanded="${on}" aria-label="${on ? 'Make the ad smaller' : 'See the ad bigger'}">${im}</button>`}
+    <div><p class="jclab">Bring this</p><p>“${esc(ask(l))}”</p><p class="small">Also when they're busy. ${!im ? `The ad says: ${esc(words(l))}` : on ? 'Tap the ad to make it small again.' : 'Tap the ad to read it.'}</p></div></div>`;
 }
 /* ---------- with the text, once they said yes ---------- */
-const attach = l => `<div class="adwith"><div class="townpic">${img(l)}</div><div><p><b>Send the picture with it</b></p><p class="small mute">Hold it to copy it, then paste it into the text. Or save it and add it there.</p><button class="sm" data-act="taSave" data-id="${esc(l.id)}" ${K.cap.dl ? '' : 'disabled'}>Save picture</button></div></div>`;
+const attach = l => !img(l) ? '' : `<div class="adwith"><div class="townpic">${img(l)}</div><div><p><b>Send the picture with it</b></p><p class="small mute">Hold it to copy it, then paste it into the text. Or save it and add it there.</p><button class="sm" data-act="taSave" data-id="${esc(l.id)}" ${K.cap.dl ? '' : 'disabled'}>Save picture</button></div></div>`;
 
 Object.assign(K.acts, {
   taBig: d => { A.big = A.big === d.id ? '' : d.id; K.refresh(); },
