@@ -206,6 +206,12 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
 .obsay p.small{font-size:max(13px,0.875rem);color:var(--soft)}
 .obsay .jclab{margin:0;font-size:max(13px,0.75rem)}
 .obhint{margin:0;color:var(--soft)}
+.adgive,.adwith{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:start}
+.townpic,button.townpic,button.townpic:hover{display:block;width:100%;max-width:400px;min-height:0;padding:0;border:0;background:none;box-shadow:none;line-height:0}
+.townpic img{display:block;width:100%;height:auto;border-radius:8px}
+.adgive.big{grid-template-columns:minmax(0,1fr)}
+.adwith{padding:12px 0}
+.adwith p{margin:0 0 6px}
 .obout{display:grid;gap:10px;border-top:1px solid rgb(255 255 255 / .14);padding-top:14px}
 .obhow{margin:0;font-weight:600}
 .obbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}

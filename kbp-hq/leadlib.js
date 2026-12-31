@@ -210,6 +210,9 @@ function skipped(l, rules) {
 /* The sheet's contact names were picked out of reviews by a script, and some aren't names:
    "Everything (in 2 reviews)". Better to ask for the owner than for Everything. */
 const NOT_NAMES = new Set('christmas everything everyone everybody someone somebody anyone nobody mount lego pats they their them these those this that there the our your his her have had has with when what where which from very really highly great good best super amazing awesome excellent fantastic wonderful professional quick fast thanks thank please owner manager scheduling service services team crew company business google yelp facebook house home yard lawn tree pool window windows truck garage car detail pressure power monday tuesday wednesday thursday friday saturday sunday january february march july september october november december thanksgiving halloween easter'.split(' '));
+/* In California a caller who offers something below its regular price has to register with the state and post a bond first
+   (Business and Professions Code 17511.1). So the free month stays out of a cold call there, and comes up when we meet */
+const noFree = l => !!l && stateOf(l) === 'CA';
 const askName = ask => { const s = String(ask || '').trim(); return NOT_NAMES.has(s.split(/[\s(,]/)[0].toLowerCase()) ? '' : s; };
 
 /* who to ask for, as they'd be greeted: "Tommy (owner)" is Tommy, and "there" when nobody knows */
@@ -341,13 +344,14 @@ const BIG = /roof|hvac|heating|cooling|furnace|plumb|electric|remodel|kitchen|ba
 const adTrade = l => BIG.test(`${l.trade || ''} ${l.name || ''}`);
 /* Somebody who sells homes has another yardstick: how many a year (`sold`), because one more sale has to carry a fee and an ad
    budget. Around 30 to 100 is best. Above that they tend to have people for marketing, and under 15 it gets tight, unless the
-   homes are expensive (`price`). A team can call a new name back while its leader shows a house */
+   homes are expensive (`price`). A team can call a new name back while its leader shows a house, and somebody who mostly helps
+   buyers (`buy`, `sell`) has the most room for more sellers */
 const isTeam = l => /\b(team|group)\b/i.test(`${l.trade || ''} ${l.name || ''}`);
 const soldPoints = l => { const n = num(l.sold), e = n * (num(l.price) >= 7e5 ? 1.5 : 1); return n == null ? 12 : e < 10 ? 2 : e < 15 ? 12 : e < 20 ? 22 : e < 30 ? 32 : e <= 100 ? 40 : e <= 150 ? 30 : e <= 200 ? 18 : 6; };
 function score(l) {
   if (l.alive === 'closed') return 0;
   const r = num(l.reviews), g = num(l.rating), estate = isEstate(l);
-  let s = estate ? soldPoints(l) + (isTeam(l) ? 14 : 5) : adTrade(l) ? 24 : HIGH.test(l.trade || '') ? 14 : 8;
+  let s = estate ? soldPoints(l) + (isTeam(l) ? 14 : 5) + (num(l.sell) >= 5 && num(l.buy) >= num(l.sell) ? 6 : 0) : adTrade(l) ? 24 : HIGH.test(l.trade || '') ? 14 : 8;
   s += estate ? (r == null ? 8 : r < 10 ? 2 : r < 25 ? 7 : 14)
     : r == null ? 12 : r < 10 ? 4 : r < 25 ? 12 : r < 40 ? 18 : r < 150 ? 28 : r < 400 ? 22 : 10; // the very big ones have an agency
   s += g == null ? 7 : g >= 4.7 ? 16 : g >= 4.4 ? 12 : g >= 4 ? 5 : 0;
@@ -436,17 +440,23 @@ const CITIES = {
   AK: ['Anchorage, AK', 'Wasilla, AK', 'Fairbanks, AK'],
   HI: ['Honolulu, HI', 'Hilo, HI', 'Kahului, HI', 'Kailua-Kona, HI']
 };
-const FLORIDA = ['Naples, FL', 'Boca Raton, FL', 'Tampa, FL', 'Orlando, FL', 'St. Petersburg, FL', 'Melbourne, FL', 'Fort Lauderdale, FL', 'Lakeland, FL', 'Punta Gorda, FL', 'Daytona Beach, FL', 'Vero Beach, FL', 'Kissimmee, FL'];
-/* realtors in the East are looked for in Florida */
-const townsIn = (zone, niche) => zone === 'ET' && niche?.includes('estate') ? FLORIDA : CITIES[zone];
+/* Where realtors are looked for: towns full of single homes, in states whose rules for sales calls are about calls to consumers or
+   leave out calls to a business. The daily search has a longer list of the same kind in realtors.py */
+const ESTATE_TOWNS = {
+  ET: ['Naples, FL', 'Worcester, MA', 'Rochester, NY', 'Morristown, NJ', 'Raleigh, NC', 'Ann Arbor, MI', 'Lancaster, PA', 'Milford, CT', 'Pittsburgh, PA', 'Boca Raton, FL', 'Saratoga Springs, NY', 'Charlotte, NC'],
+  CT: ['Madison, WI', 'Franklin, TN', 'Omaha, NE', 'St. Charles, MO', 'Green Bay, WI', 'Murfreesboro, TN', 'Lincoln, NE', 'Columbia, MO', 'Brookfield, WI', 'Hendersonville, TN'],
+  PT: ['Sacramento, CA', 'San Diego, CA', 'Pasadena, CA', 'Fresno, CA', 'Walnut Creek, CA', 'Riverside, CA', 'Santa Rosa, CA', 'Long Beach, CA', 'Roseville, CA', 'Irvine, CA', 'Bakersfield, CA', 'Ventura, CA']
+};
+/* none for a zone where we don't look for them */
+const townsIn = (zone, niche) => (niche?.includes('estate') ? ESTATE_TOWNS : CITIES)[zone] || [];
 const LIKE = ['Roofing', 'HVAC', 'Plumbing', 'Remodeling', 'Landscaping', 'Tree service', 'House painting', 'Fencing', 'Pest control', 'Garage door repair', 'Epoxy garage floors', 'Deck builder', 'Junk removal'], LIKE_ESTATE = ['Real estate team', 'Real estate agent'];
 /* what to search for when we only sell to some */
 const likeFor = niche => { const a = !niche?.length ? LIKE : [...(niche.includes('estate') ? LIKE_ESTATE : []), ...LIKE.filter(trade => niche.includes(tradeSet({ trade })))]; return a.length ? a : LIKE; };
 /* the next `n` searches in these zones, one a zone in turn: where we have the fewest leads, then in another order every day */
-function searches(leads, zones, n, day, like = LIKE) {
+function searches(leads, zones, n, day, like = LIKE, niche = null) {
   const have = {}, out = [], few = like.length < n, key = (t, a) => `${t}|${a}`.toLowerCase();
   for (const l of leads) { const k = key(l.trade, `${l.town}, ${stateOf(l)}`); have[k] = (have[k] || 0) + 1; }
-  const by = zones.map(z => CITIES[z].flatMap(a => like.map(trade => ({ trade, area: a, n: have[key(trade, a)] || 0, o: hash(day + trade + a) }))).sort((a, b) => a.n - b.n || (a.o < b.o ? -1 : 1)));
+  const by = zones.map(z => townsIn(z, niche).flatMap(a => like.map(trade => ({ trade, area: a, n: have[key(trade, a)] || 0, o: hash(day + trade + a) }))).sort((a, b) => a.n - b.n || (a.o < b.o ? -1 : 1)));
   for (let i = 0; out.length < n && i < 60; i++) { const x = by[i % zones.length].find(o => !out.some(y => y.area === o.area || (!few && y.trade === o.trade))); if (x) out.push(x); }
   return out.map(({ trade, area }) => { const [town, st] = area.split(', '); return { trade, town, state: st }; });
 }
@@ -460,7 +470,7 @@ const tabDay = (name, now = new Date()) => {
 
 root.KBP_LIB = {
   PEOPLE, STATUSES, ZONES, ZONE, num, digits, hash, phoneKey, leadKey, leadId, stateOf, areaZone, zoneOf, zoneClock, gap, fmtMin, fmtSpan, mins, hhmm, windowOf, callState, closes, outcome, answered, REST, tries, retry, isWarm, isClient, onRetry, ahead, missed,
-  holiday, noCalls, workday, parseSkip, skipped, askName, cellVal, rowsToLeads, slim, pack, unpack, tabDay, STATE_NAME,
+  holiday, noCalls, workday, parseSkip, skipped, noFree, askName, cellVal, rowsToLeads, slim, pack, unpack, tabDay, STATE_NAME,
   fromStock, withWorked, adTrade, isTeam, score, fbPage, fbChat, fbLink, TRADE_SETS, tradeSet, isEstate, nicheOf, inNiche, fbFits, fbReady, fbNext, fbNear, townKey, firstName, fbFacts,
   emailOk, freeMail, mailFree, mailWaits, CITIES, townsIn, LIKE, likeFor, searches
 };

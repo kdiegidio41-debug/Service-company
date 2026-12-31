@@ -65,15 +65,21 @@ function two(l) {
   return a.length > 1 ? `Does ${a[0]} or ${a[1]}${z && LIB.gap(z) ? ' your time' : ''} work?` : 'What day works for you?';
 }
 const hey = l => { const n = K.firstName(l); return `Hi${n === 'there' ? '' : ' ' + n}`; };
+/* a realtor gets the ad itself, as a picture. Its headline is in the words too, in case the picture doesn't go along */
+const adFor = l => K.townAd?.has(l) ? K.townAd.ad(l) : null;
+const whose = a => `for ${a.town ? a.town + ' homeowners' : 'homeowners near you'}`;
 function first(l) {
-  const hi = `${hey(l)}, it's ${me()} with ${S.settings.agency}`, t = l.txt || {}, d = dayOf(t.ok), show = `I'd like to show you the two Facebook ads I'd run for ${biz(l)}. It takes 15 minutes. ${two(l)}`;
-  if (t.how === 'talked') return `${hi}. We talked about Facebook ads for ${biz(l)}. I'd still like to show you the two I'd run. It takes 15 minutes. ${two(l)}`;
+  const a = adFor(l), hi = `${hey(l)}, it's ${me()} with ${S.settings.agency}`, t = l.txt || {}, d = dayOf(t.ok), show = a ? `Here's the ad I've got ready ${whose(a)}, with your name on it: “${a.big}” Can I walk you through it in 15 minutes? ${two(l)}` : `I'd like to show you the two Facebook ads I'd run for ${biz(l)}. It takes 15 minutes. ${two(l)}`;
+  if (t.how === 'talked') return `${hi}. We talked about Facebook ads for ${biz(l)}. ${a ? show : `I'd still like to show you the two I'd run. It takes 15 minutes. ${two(l)}`}`;
   if (t.how === 'dm') return `${hi}, from Facebook. ${show}`;
   if (t.how === 'first') return `${hi}. Thanks for the text. ${show}`;
   if (t.how === 'call') return `${hi}. ${d === today() ? 'Thanks for picking up just now.' : d === K.addDays(-1) ? 'We talked on the phone yesterday.' : `We talked on the phone on ${fmtDate(num(t.ok))}.`} ${show}`;
   return `${hi}. You said a text is fine. ${show}`;
 }
-const follow = l => `${hey(l)}, ${me()} again. I can still show you the two ads for ${biz(l)}. ${two(l)} A no is fine too.`;
+function follow(l) {
+  const a = adFor(l), got = a && String(l.txt?.msg || '').includes(a.big); // only when it really went out
+  return `${hey(l)}, ${me()} again. ${got ? `What did you think of the ad ${whose(a)}? I can walk you through it in 15 minutes.` : `I can still show you the two ads for ${biz(l)}.`} ${two(l)} A no is fine too.`;
+}
 const val = (l, k) => T.edit[l.id]?.[k] ?? (l.txt?.[k] || (k === 'msg' ? first(l) : k === 'again' ? follow(l) : ''));
 /* for a meeting that's set: what to text so they remember it */
 function remind(l) {
@@ -138,8 +144,8 @@ function no(id) {
 }
 /* what the AI gets to know: the talk on Messenger first, then this one, and what was noted about them */
 function brief(l) {
-  const t = l.txt, notes = String(l.notes || '').trim().slice(-700), why = { call: `They said on the phone that ${me()} can text them.`, dm: 'They said on Messenger that a text is fine.', talked: `${me()} talked with them on the phone before.`, first: `They texted ${me()} first.`, other: 'They said that a text is fine.' }[t.how] || '';
-  return K.groups.about(l, { how: 'by text message', talk: [...(l.fbg && !l.fbg.no ? l.fbg.talk || [] : []), ...talk(l)], more: `${why}${t.note ? ` What they said: ${JSON.stringify(t.note)}.` : ''}${notes ? `\n${me()}'s notes about them, the newest last: ${JSON.stringify(notes)}` : ''}` });
+  const a = adFor(l), t = l.txt, notes = String(l.notes || '').trim().slice(-700), why = { call: `They said on the phone that ${me()} can text them.`, dm: 'They said on Messenger that a text is fine.', talked: `${me()} talked with them on the phone before.`, first: `They texted ${me()} first.`, other: 'They said that a text is fine.' }[t.how] || '';
+  return K.groups.about(l, { how: 'by text message', talk: [...(l.fbg && !l.fbg.no ? l.fbg.talk || [] : []), ...talk(l)], more: `${why}${t.note ? ` What they said: ${JSON.stringify(t.note)}.` : ''}${notes ? `\n${me()}'s notes about them, the newest last: ${JSON.stringify(notes)}` : ''}${a ? `\n${me()} has an ad ready ${whose(a)} with their name on it, and sends it as a picture with the first text. Its headline: ${JSON.stringify(a.big)}` : ''}` });
 }
 const LATER = 'If the notes or their words name a better time, like after a holiday, go by that and ask which day then works, instead of offering those two.';
 async function write(id, k) {
@@ -148,7 +154,7 @@ async function write(id, k) {
   try {
     const r = await K.askJSON(`${brief(l)}
 
-${k === 'msg' ? `Write the first text to them, 45 words at most. Start with "Hi"${K.firstName(l) === 'there' ? '' : ' and their first name'} and say who it is: ${me()} with ${S.settings.agency}. Say in a few words where they know ${me()} from.` : 'They went quiet. Write one short follow-up text, two sentences at most, that picks up where the talk stopped and is easy to say no to.'} Offer ${RC.offer(l) || 'two times for a 15-minute call'}, and ask which one works. ${LATER} No link and no price.
+${k === 'msg' ? `Write the first text to them, 45 words at most. Start with "Hi"${K.firstName(l) === 'there' ? '' : ' and their first name'} and say who it is: ${me()} with ${S.settings.agency}. Say in a few words where they know ${me()} from.${adFor(l) ? ' Say that the ad is here, with its headline word for word.' : ''}` : 'They went quiet. Write one short follow-up text, two sentences at most, that picks up where the talk stopped and is easy to say no to.'} Offer ${RC.offer(l) || 'two times for a 15-minute call'}, and ask which one works. ${LATER} No link and no price.
 ${K.groups.HOW}
 Return JSON: {"text":""}`, false, NEW);
     if (!para(r?.text, 900)) throw new Error('That came back empty. Try again.');
@@ -203,7 +209,8 @@ const sms = (l, words) => `sms:+1${LIB.phoneKey(to(l))}?&body=${encodeURICompone
 const link = (l, k, cls, text = 'Open Messages') => `<a class="${cls}" href="${esc(sms(l, k === 'mind' ? remind(l) : val(l, k)))}" data-txm data-id="${esc(l.id)}" data-k="${k}">${text}</a>`;
 /* the same clock as for calls: 8 AM to 8 PM where they are */
 function hours(l) {
-  const q = K.groups.quiet(today()), m = LIB.zoneClock(LIB.zoneOf(l) || 'ET').min;
+  const now = l.txt?.how === 'call' && dayOf(l.txt.ok) === today(); // they picked up today and want it, holiday or not
+  const q = now ? '' : K.groups.quiet(today()), m = LIB.zoneClock(LIB.zoneOf(l) || 'ET').min;
   const t = q ? `It's ${q}. Let people have the day, and text them on the next workday.` : m < 480 || m >= 1200 ? `It's ${LIB.fmtMin(m)} there. Text them after 8 in the morning, their time.` : '';
   return t ? `<p class="note">${esc(t)}</p>` : '';
 }
@@ -221,7 +228,7 @@ function card(l) {
   if (!l?.txt) return '';
   const id = esc(l.id);
   return `<article class="rcmail fgown">${head(l, `<span class="pill ok">${esc(HOW[l.txt.how] || HOW.other)}</span>`)}${quote(l.txt.note)}
-    ${T.busy === 'msg' + l.id ? `<p class="mute">${spin('Writing…')}</p>` : box(l, 'msg', 'The text')}${hours(l)}${send(l, 'msg', 'txSent')}
+    ${T.busy === 'msg' + l.id ? `<p class="mute">${spin('Writing…')}</p>` : box(l, 'msg', 'The text')}${adFor(l) ? K.townAd.attach(l) : ''}${hours(l)}${send(l, 'msg', 'txSent')}
     <div class="row fgmin">${ai(l, 'msg')}<button class="ghost sm" data-act="txBack" data-id="${id}">They didn't say yes</button></div></article>`;
 }
 const saidBox = l => { const id = esc(l.id); return `<div class="fgbox"><label for="tx_said_${id}">What did they write?</label><textarea id="tx_said_${id}" rows="3" data-txe="said" data-id="${id}" placeholder="Paste or type their text">${esc(T.edit[l.id]?.said || '')}</textarea><div class="row"><button class="go" data-act="txAnswer" data-id="${id}" ${T.busy ? 'disabled' : ''}>Write my answer</button><button class="ghost" data-act="txNo" data-id="${id}">Not interested</button><button class="ghost" data-act="txStop" data-id="${id}">They said stop</button></div></div>`; };

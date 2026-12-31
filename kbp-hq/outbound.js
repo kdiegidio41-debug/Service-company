@@ -140,7 +140,7 @@ function bookLink(l) {
 const twoDays = () => { const d = (K.reach?.openTimes(3) || []).map(x => new Date(x.day + 'T12:00:00')).filter(x => x.getDay() !== 6).slice(0, 2).map(x => x.toLocaleDateString('en-US', { weekday: 'long' })); return d.length > 1 ? `Is ${d[0]} good, or is ${d[1]} better?` : 'What day works for you?'; };
 function say(l) {
   const re = LIB.isEstate(l), n = K.firstName(l), name = n === 'there' ? '' : n, st = S.settings;
-  const who = me() || 'your name', price = money(num(st.price) || 300), free = num(st.trialDays) || 7, back = st.phone || 'this number';
+  const who = me() || 'your name', price = money(num(st.price) || 300), free = num(st.trialDays) || 7, back = st.phone || 'this number', bring = K.townAd?.has(l) ? K.townAd.ask(l) : '';
   const hi = `${name ? `Hi, is this ${name}?` : `Hi, is the ${re ? 'team leader' : 'owner'} around?`} It's ${who} with ${st.agency}.`;
   // say what they run only when somebody looked it up; otherwise ask them
   const ads = l.adSt === 'none' ? 'I looked in Facebook\'s ad library and you\'ve got nothing running right now. Did you turn your ads off, or never try it?'
@@ -154,11 +154,12 @@ function say(l) {
     : ` again, about Facebook ads for ${l.name}. I'd like to show you the two I'd run for you. It takes 15 minutes. ${twoDays()}`;
   return {
     opener: again ? `Hi${name ? ' ' + name : ''}, it's ${who} with ${st.agency}${again}` : fb ? `${hi} ${fb}` : l.adSt ? `${hi} ${ads}` : l.prep?.opener || (l.script?.kind === 'ads' && l.script.opener) || `${hi} ${ads}`,
-    pitch: re ? `I make and run Facebook and Instagram ads for homeowners ${l.town ? `around ${l.town}` : 'where you sell'} who wonder what their house is worth. When somebody answers one, their name and number come straight to you, and winning the listing is your part. It's ${price} a month, and my work is free for the first ${free} days. The ad budget is separate and stays on your own card, so you control it.`
+    pitch: re ? `I make and run Facebook and Instagram ads for homeowners ${l.town ? `around ${l.town}` : 'where you sell'} who wonder what their house is worth. When somebody answers one, their name and number come straight to you, and winning the listing is your part. It's ${price} a month${LIB.noFree(l) ? '' : `, and my work is free for the first ${free} days`}. The ad budget is separate and stays on your own card, so you control it.`
       : `We run Facebook and Instagram ads for local businesses. We make the ads, show them only to people ${l.town ? `around ${l.town}` : 'close enough to hire you'}, and the calls come straight to you. It's ${price} a month, and our work is free for the first ${free} days. The ad budget is separate and stays on your own card, so you control it.`,
-    close: `Can I show you two ads I'd run for ${re ? 'your team' : 'you'}? It takes 15 minutes. Is tomorrow at 4 good, or is the day after better?`,
-    busy: 'No problem. Can I text you two times, and you just pick one? Is this the best number for a text?',
-    voicemail: `Hi${name ? ' ' + name : ''}, it's ${who} with ${st.agency}${again ? ` again. I'm calling about Facebook ads for ${l.name}.` : `. I've got two Facebook ads in mind for ${l.name} and I'd like to show you them.`} Call or text me back at ${back}. Again, ${who}, ${back}. Thanks.`
+    bring,
+    close: `Can I ${bring ? 'walk you through the ad and how I\'d run it' : 'show you two ads I\'d run for you'}? It takes 15 minutes. Is tomorrow at 4 good, or is the day after better?`,
+    busy: bring ? `No problem. ${bring}` : 'No problem. Can I text you two times, and you just pick one? Is this the best number for a text?',
+    voicemail: `Hi${name ? ' ' + name : ''}, it's ${who} with ${st.agency}${again ? ` again. I'm calling about Facebook ads for ${l.name}.` : bring ? `. I've got an ad ready for homeowners ${l.town ? `in ${l.town}` : 'where you sell'}, with your name on it, and I'd like to send it to you.` : `. I've got two Facebook ads in mind for ${l.name} and I'd like to show you them.`} Call or text me back at ${back}. Again, ${who}, ${back}. Thanks.`
   };
 }
 
@@ -230,14 +231,15 @@ async function addCal() {
 }
 
 /* ---------- finding more where it's still open ---------- */
-const { CITIES } = LIB;
+const towns = z => LIB.townsIn(z, K.niche());
 /* the furthest west that still has over an hour of business left; tomorrow's safest bet if nowhere does */
-const bestZone = () => ['PT', 'AZ', 'MT', 'CT', 'ET', 'AK', 'HI'].find(k => { const m = LIB.zoneClock(k).min; return m >= 480 && m <= 945; }) || 'PT';
+const bestZone = () => ['PT', 'AZ', 'MT', 'CT', 'ET', 'AK', 'HI'].find(k => { const m = LIB.zoneClock(k).min; return towns(k).length && m >= 480 && m <= 945; }) || 'PT';
+const zoneFor = z => towns(z).length ? z : bestZone();
 function nextSearch(zone) {
-  const z = CITIES[zone] ? zone : bestZone(), have = {};
+  const z = zoneFor(zone), have = {};
   for (const l of K.leads()) { const k = `${l.trade}|${l.town}`.toLowerCase(); have[k] = (have[k] || 0) + 1; }
   const opts = []; // spread out: fewest leads we already have, then in a different order each day
-  for (const area of LIB.townsIn(z, K.niche())) for (const trade of LIB.likeFor(K.niche())) opts.push({ trade, area, z, n: have[`${trade}|${area.split(',')[0]}`.toLowerCase()] || 0, o: K.hash(today() + trade + area) });
+  for (const area of towns(z)) for (const trade of LIB.likeFor(K.niche())) opts.push({ trade, area, z, n: have[`${trade}|${area.split(',')[0]}`.toLowerCase()] || 0, o: K.hash(today() + trade + area) });
   return opts.sort((a, b) => a.n - b.n || a.o.localeCompare(b.o))[0];
 }
 async function findMore(zone) {
@@ -287,6 +289,7 @@ function card(q) {
   const fb = K.texts?.why(l) || (l.repliedAt ? '' : K.groups?.why(l)), why = [l.town && l.state ? `${l.town}, ${l.state}` : l.town || l.state, l.trade, l.reviews != null ? plural(num(l.reviews), 'review') : '', l.rating != null ? `${l.rating}★` : ''].filter(Boolean).join(' · ');
   const told = x.warm ? esc(String(l.notes || '').trim().split('\n').filter(Boolean).slice(-3).join('\n').slice(-400)).replace(/\n/g, '<br>') : '';
   const hours = !c.known ? 'I don\'t know their time zone, so check before you dial.' : c.guess ? `No hours listed. I'm assuming 8 to ${LIB.isEstate(l) ? 7 : 5}.` : c.any ? 'Listed as open 24 hours. Fine to call until 8 PM their time.' : c.min >= 1080 ? `It's ${LIB.fmtMin(c.min)} there, so you may reach them at home. Keep it short.` : '';
+  const quiet = LIB.isEstate(l) && LIB.noFree(l) ? 'California: don\'t mention the free month on a cold call. Callers who offer a price below their regular one have to register there first.' : '';
   return `<section class="obcard" aria-label="Call this one now">
     <div class="spread"><span class="obzone">${esc(zname(c.z))} · ${esc(LIB.fmtMin(c.min))} there</span><span class="obleft${c.left < 30 && !x.due ? ' soon' : ''}">${x.due ? 'They picked this time' : c.open ? esc(cap1(LIB.closes(c))) : 'Closed now'}</span></div>
     <div><h2>${esc(l.name)}</h2><p class="obsub">${esc(why)}</p></div>
@@ -295,8 +298,9 @@ function card(q) {
     <a class="obcall" data-dial="${esc(l.id)}" href="tel:+1${esc(K.digits(l.phone).slice(-10))}">Call ${esc(l.phone)}</a>
     <div class="row obtools"><button class="sm" data-act="obCopy" data-v="${esc(l.phone)}">Copy number</button><a class="btn sm" href="${esc(K.adLib(l.name))}" target="_blank" rel="noopener">See their ads</a><button class="sm" data-act="openLead" data-id="${esc(l.id)}">Full details</button><button class="sm" data-act="obSkip" data-id="${esc(l.id)}">Skip for now</button></div>
     ${K.adToggle(l)}
-    <div class="obsay"><p class="jclab">Say this</p><p>“${esc(w.opener)}”</p>${l.prep?.facts ? `<p class="small">${esc(l.prep.facts)}</p>` : ''}<p class="small"><b>If they're busy:</b> “${esc(w.busy)}”</p></div>
-    ${hours ? `<p class="small obhint">${esc(hours)}</p>` : ''}
+    <div class="obsay"><p class="jclab">Say this</p><p>“${esc(w.opener)}”</p>${l.prep?.facts ? `<p class="small">${esc(l.prep.facts)}</p>` : ''}${w.bring ? '' : `<p class="small"><b>If they're busy:</b> “${esc(w.busy)}”</p>`}</div>
+    ${w.bring ? K.townAd.give(l) : ''}
+    ${hours || quiet ? `<p class="small obhint">${esc([hours, quiet].filter(Boolean).join(' '))}</p>` : ''}
     <div class="obout"><p class="obhow">${O.dialed?.id === l.id ? 'How did it go?' : 'After the call, tap what happened'}</p>
       <label class="sr" for="obnote">Note about the call</label><input id="obnote" data-ob="note" placeholder="Note: what they said (optional)" autocomplete="off" value="${esc(O.note)}">
       <div class="obbtns">${outBtn('none', 'No answer')}${outBtn('vm', 'Left voicemail')}${outBtn('back', 'Call back')}${outBtn('text', 'They said “text me”')}${outBtn('no', 'Not interested')}${outBtn('wrong', 'Wrong number')}${outBtn('booked', 'Booked a meeting', 'go')}</div>
@@ -323,7 +327,7 @@ function onlyLine() {
   if (!K.niche().length) return '';
   return `<p class="small mute obonly">${O.wide ? 'Showing everybody on your list.' : `Only ${esc(only())}, plus anybody you already talk with.`} <button class="linkbtn" data-act="obWide">${O.wide ? `Only ${esc(LIB.TRADE_SETS.filter(([k]) => K.niche().includes(k)).map(x => x[1].toLowerCase()).join(', '))}` : 'Show everybody'}</button></p>`;
 }
-const findBtn = (z, cls = '') => K.cap.web ? `<button class="${cls}" data-act="obFind" data-k="${esc(z || '')}" ${O.finding ? 'disabled' : ''}>${O.finding ? '<span class="spin"></span> Searching…' : `Find 10 more in ${esc(zname(CITIES[z] ? z : bestZone()))}`}</button>` : '';
+const findBtn = (z, cls = '') => K.cap.web ? `<button class="${cls}" data-act="obFind" data-k="${esc(z || '')}" ${O.finding ? 'disabled' : ''}>${O.finding ? '<span class="spin"></span> Searching…' : `Find 10 more in ${esc(zname(zoneFor(z)))}`}</button>` : '';
 function lastLine() {
   const x = O.last; if (!x) return '';
   const cal = x.kind === 'booked' ? (x.cal === 'done' ? '<span class="small">On your calendar.</span>' : `<button class="sm" data-act="obCal" ${x.cal ? 'disabled' : ''}>${x.cal ? '<span class="spin"></span> Adding…' : 'Add to Google Calendar'}</button><button class="sm" data-act="obAudit" data-id="${esc(x.id)}">Build their ad plan</button>`) : '';
@@ -340,7 +344,7 @@ function heat() {
   const row = z => have[z.k] || !K.cap.web ? hs.map(h => cell(z.k, h)).join('') : `<td class="none" colspan="${hs.length}">No leads yet. <button class="linkbtn" data-act="obFind" data-k="${z.k}" ${O.finding ? 'disabled' : ''}>Find 10</button></td>`;
   return `<section class="card obheat"><div class="spread" style="margin-bottom:10px"><h3 style="margin:0">${esc(day)}</h3>${two ? `<div class="tabs" role="group" aria-label="Part of the day"><button class="sm" aria-pressed="${part === 'am'}" data-act="obPart" data-k="am">Before 3 PM</button><button class="sm" aria-pressed="${part === 'pm'}" data-act="obPart" data-k="pm">After 3 PM</button></div>` : ''}</div>
     <table class="heat" style="max-width:${84 + hs.length * 74}px"><caption class="sr">Businesses on your list that are open, by their time zone and the hour in your time</caption><thead><tr><th scope="col"><span class="sr">Time zone</span></th>${hs.map(h => h === g.h0 ? '<th scope="col" class="now">Now</th>' : `<th scope="col">${h % 12 || 12}<small>${h < 12 ? 'AM' : 'PM'}</small></th>`).join('')}</tr></thead>
-    <tbody>${LIB.ZONES.map(z => `<tr><th scope="row"><button data-act="obZone" data-k="${z.k}" aria-pressed="${O.zone === z.k}">${z.name}</button></th>${row(z)}</tr>`).join('')}
+    <tbody>${LIB.ZONES.filter(z => have[z.k] || towns(z.k).length).map(z => `<tr><th scope="row"><button data-act="obZone" data-k="${z.k}" aria-pressed="${O.zone === z.k}">${z.name}</button></th>${row(z)}</tr>`).join('')}
     <tr class="tot"><th scope="row">All</th>${hs.map(h => `<td>${total(g, h) || 0}</td>`).join('')}</tr></tbody></table>
     <p class="small mute" style="margin-bottom:0">How many are open, by the hour in your time. ${O.zone ? `Now showing only ${esc(zname(O.zone))}. <button class="linkbtn" data-act="obZone" data-k="">Show all</button>` : 'Tap a time zone to call only there.'}${isSat(g.day) ? ' It\'s a Saturday, so some of these will be closed or answer from the job.' : ''}</p></section>`;
 }
@@ -353,9 +357,10 @@ function upNext(q) {
 /* what the scheduled runs do, from meta/auto, with the last thing each one left here */
 function autopilot() {
   const newest = (o, f = x => x) => Object.values(o).filter(f).sort((a, b) => (num(b.at) || 0) - (num(a.at) || 0))[0], st = newest(S.stock), pr = newest(S.prep, p => p.leads && !p.kind), fb = newest(S.prep, p => p.owners);
+  const n = (o, x) => K.sum(Object.values(o).filter(y => y.day === x.day && y.leads && !y.kind), y => y.leads.length); // the search saves one batch for each time zone
   const last = {
-    stock: st && `Last: ${st.label}, ${plural((st.leads || []).length, 'lead')}, saved ${fmtWhen(st.at)}.${String(st.day) < today() ? ' Nothing for today yet.' : ''}`,
-    prep: pr && `Last: ${plural(pr.leads.length, 'lead')}, ${fmtWhen(pr.at)}.`,
+    stock: st && `Last: ${st.label}, ${plural(n(S.stock, st), 'lead')}, saved ${fmtWhen(st.at)}.${String(st.day) < today() ? ' Nothing for today yet.' : ''}`,
+    prep: pr && `Last: ${plural(n(S.prep, pr), 'lead')}, ${fmtWhen(pr.at)}.`,
     fb: fb && `Last: ${plural(fb.owners.length, 'owner')}, ${fmtWhen(fb.at)}.`
   };
   const mail = K.reach?.waiting().length || 0, on = !!K.mailer?.on();
@@ -376,7 +381,7 @@ function working() {
 }
 function progress() {
   const t = K.jv?.target?.() || 10, d = tally(calls().filter(x => x.at >= midnight()));
-  return `<div class="obprog"><div class="spread"><b>${d.calls} of ${t} calls today</b><span class="mute small">${d.calls ? `${d.answered} answered · ${d.booked} booked` : 'Tap Call to start'}</span></div><div class="meter" role="img" aria-label="${d.calls} of ${t} calls"><i style="width:${Math.min(100, d.calls / t * 100).toFixed(1)}%"></i></div></div>`;
+  return `<div class="obprog"><div class="spread"><b>${d.calls} of ${t} calls today</b><span class="mute small">${d.calls ? `${d.answered} answered · ${d.booked} booked` : grid().ahead || !grid().pool ? 'Tap Call to start' : `${grid().pool} lined up. Tap Call to start`}</span></div><div class="meter" role="img" aria-label="${d.calls} of ${t} calls"><i style="width:${Math.min(100, d.calls / t * 100).toFixed(1)}%"></i></div></div>`;
 }
 function vOutbound() {
   if (!K.leads().length) return `<h1>Outbound</h1>${K.cap.db && !S.loaded.stock ? '<div class="empty" style="margin-top:16px"><h3><span class="spin"></span> Loading your leads…</h3></div>' : `<div class="empty" style="margin-top:16px"><h3>No leads yet</h3><p>Bring in your leads sheet and this turns into your call list, sorted by who's open.</p><a href="#find">Import leads</a></div>`}`;

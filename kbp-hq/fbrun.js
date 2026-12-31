@@ -27,7 +27,7 @@ function emails(all) {
   const s = set(), m = col('meta').mailer || {}, a = s.mailAuto || {}, have = all.filter(l => L.mailWaits(l) && L.mailFree(l) && L.inNiche(l, niche)).length, need = Math.min(25, 2 * (L.num(m.max) || 5)) - have;
   const why = !a.on ? 'switched off' : m.pause ? 'stopped until somebody looks at it' : !L.emailOk(s.fromEmail) || L.freeMail(s.fromEmail) || !s.address ? 'not set up' : need < 3 ? `${have} are written already` : '';
   if (why) return { need: 0, why };
-  return { need, sign: a.who || L.PEOPLE[0], searches: L.searches(all, ['PT', 'MT', 'CT', 'AZ'], Math.ceil(need / 4) + 2, day, L.likeFor(niche)).map(x => ({ ...x, search: `${x.trade.toLowerCase()}${L.isEstate(x) ? '' : ' company'} ${x.town} ${STATE[x.state]} small business page with email address and phone number`,
+  return { need, sign: a.who || L.PEOPLE[0], searches: L.searches(all, ['PT', 'MT', 'CT', 'AZ'], Math.ceil(need / 4) + 2, day, L.likeFor(niche), niche).map(x => ({ ...x, search: `${x.trade.toLowerCase()}${L.isEstate(x) ? '' : ' company'} ${x.town} ${STATE[x.state]} small business page with email address and phone number`,
     leave_out: all.filter(l => String(l.town || '').toLowerCase() === x.town.toLowerCase() && L.stateOf(l) === x.state && L.inNiche(l, niche) && (l.email || !FREE(l))).map(l => l.name).slice(0, 25) })) };
 }
 function pick() {

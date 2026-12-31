@@ -808,18 +808,18 @@ function renderDrawer() {
   $('#drawer').innerHTML = html || '<p>Not found. It may have been deleted.</p><button data-act="closeDrawer">Close</button>';
 }
 const OBJ = l => {
-  const p = money(num(S.settings.price) || 300), free = num(S.settings.trialDays) || 7;
+  const p = money(num(S.settings.price) || 300), free = num(S.settings.trialDays) || 7, say = !LIB.noFree(l); // no word about the free month on a cold call in California
   if (estate(l)) return [
     ['My business comes from referrals.', 'That’s the best kind, and ads don’t replace it. They’re for the people around here who don’t know an agent to ask. Would a second source help in the slow months?'],
     ['I tried online leads. They were junk.', 'Most of them are months away from moving, so they feel like junk. It only pays when somebody calls a new name within five minutes and keeps in touch. When one comes in, who on your team would call?'],
     ['I already buy leads from Zillow.', 'Keep it if it pays. What does one closing from there cost you? With your own ads the names come to you alone, and people get to know your face instead of a website’s.'],
-    ['How much is it?', `${p} a month, and my work is free for the first ${free} days. The ad budget is separate. It goes on your own card, straight to Facebook, and I’d start around $20 to $30 a day. You can stop it any time.`],
+    ['How much is it?', `${p} a month${say ? `, and my work is free for the first ${free} days` : ''}. The ad budget is separate. It goes on your own card, straight to Facebook, and I’d start around $20 to $30 a day. You can stop it any time.`],
     ['That’s a lot.', 'It can be. What’s one closing worth to you? If one or two more a year wouldn’t cover it, I’ll tell you not to do it.'],
     ['Can’t you just take a cut when I close?', 'No, it’s a flat monthly fee. Paying a share of a commission to somebody without a license can get you and your broker in trouble, so I stay away from it.'],
     ['My broker decides that.', 'Makes sense. Your brokerage’s name and phone number go in the ad, and your broker can look at it before anything runs. Can I show it to both of you?'],
     ['My brokerage does my marketing.', 'Good. Do they run ads just for you, with the names coming straight to your phone? If yes, keep them. If not, let me show you two ads and you can compare.'],
     ['Can you guarantee me closings?', 'No, and I’d be careful with anyone who does. People from an ad often buy or sell six months later, or longer. What I can promise is you’ll see every dollar spent and every name that came in, and you can stop whenever you want.'],
-    ['Who else do you do this for?', clientsNow().some(LIB.isEstate) ? 'A few agents, and I won’t share their numbers without asking them, just like I won’t share yours. You can judge me by your own first month.' : `You’d be one of my first agents, and I won’t pretend otherwise. That’s why my work is free for the first ${free} days. You see everything I do, and then you decide.`],
+    ['Who else do you do this for?', clientsNow().some(LIB.isEstate) ? 'A few agents, and I won’t share their numbers without asking them, just like I won’t share yours. You can judge me by your own first month.' : `You’d be one of my first agents, and I won’t pretend otherwise. ${say ? `That’s why my work is free for the first ${free} days. ` : ''}You see everything I do, and then you decide.`],
     ['How did you get my number?', 'It’s the number you publish for people to call. If you don’t want calls from me, say so and I won’t call again.'],
     ['Just send me an email.', 'Happy to. What’s the best address? I’ll send two ads I’d run for you, so there’s something real to look at. When’s a good time to call after you’ve seen them?'],
     ['I’m with a client right now.', 'No problem. Is later today or tomorrow morning better? It takes five minutes.']
@@ -899,7 +899,7 @@ async function aiScript(id) {
   const l = S.leads[id]; if (!l) return;
   S.ai['busy:' + id] = true; renderDrawer();
   const st = S.settings;
-  const prompt = `Write a short cold-call script for ${S.me || 'a caller'} from ${st.agency}. We sell: ${st.offer}, ${money(num(st.price) || 300)} a month. Our work is free for the first ${num(st.trialDays) || 7} days. The ad budget is separate: it goes on the client's own card, paid straight to Meta.
+  const prompt = `Write a short cold-call script for ${S.me || 'a caller'} from ${st.agency}. We sell: ${st.offer}, ${money(num(st.price) || 300)} a month.${estate(l) && LIB.noFree(l) ? '' : ` Our work is free for the first ${num(st.trialDays) || 7} days.`} The ad budget is separate: it goes on the client's own card, paid straight to Meta.
 Business: ${l.name}. Trade: ${l.trade || 'local service'}. Town: ${l.town || ''}. Reviews: ${l.reviews ?? 'unknown'}. Rating: ${l.rating ?? 'unknown'}. Ask for: ${l.askFor || 'the owner'}.
 Their Facebook ads: ${adWords(l)}.
 What we know: ${[l.why, ...reasons(l), l.notes].filter(Boolean).join('. ')}${about(l)}
