@@ -38,11 +38,11 @@ const SETTINGS = {
   ringBefore: 10,            // minutes of warning before a booked call
   hello: 'Sir, it\'s Jarvis.',
   voice: 'Polly.Brian-Neural',
-  neverRing: [],             // emails that should never ring you, like your partners: ['one@example.com', 'two@example.com']
+  neverRing: [],             // emails that should never ring you: ['one@example.com', 'two@example.com']
   alwaysRing: [],            // emails that should always ring you
 
   // Owners who get each new lead by email within minutes, even while your phone stays quiet. The name has to match
-  // the sheet: a sheet called "KBP leads: Smith Roofing" goes with 'Smith Roofing': 'owner@example.com'
+  // the sheet: a sheet called "KBP leads: The Smith Team" goes with 'The Smith Team': 'owner@example.com'
   owners: {}
 };
 
@@ -99,9 +99,9 @@ function doPost(e) {
   try { sent = JSON.parse(e.postData.contents); } catch (err) { sent = null; }
   if (!sent || typeof sent !== 'object') return json_({ ok: false, code: 'bad', message: 'That did not go through. Please try again.' });
   const lock = LockService.getScriptLock(); // one booking at a time, so nobody gets the same slot
-  if (!lock.tryLock(20000)) return json_({ ok: false, code: 'busy', message: 'We are a little busy. Please press the button again.' });
+  if (!lock.tryLock(20000)) return json_({ ok: false, code: 'busy', message: 'Somebody else is booking right now. Please press the button again.' });
   try { return json_(book_(sent)); }
-  catch (err) { console.error(err); return json_({ ok: false, code: 'error', message: 'Something went wrong on our side. Please try again in a minute.' }); }
+  catch (err) { console.error(err); return json_({ ok: false, code: 'error', message: 'Something went wrong on my side. Please try again in a minute.' }); }
   finally { lock.releaseLock(); }
 }
 
@@ -196,7 +196,7 @@ function book_(sent) {
   };
   if (clean_(sent.extra, 5)) return { ok: false, code: 'bad', message: 'That did not go through. Please reload the page and try again.' }; // a box people can't see, so only robots fill it in
   if (p.name.length < 2 || link.test(p.name)) return no('name', 'Please add your name.');
-  if (p.business.length < 2 || link.test(p.business)) return no('business', 'Please add the name of your business.');
+  if (p.business.length < 2 || link.test(p.business)) return no('business', 'Please add your team or brokerage.');
   if (!/^[2-9]\d\d[2-9]\d{6}$/.test(p.phone)) return no('phone', 'Please enter a 10-digit US phone number.');
   if (!EMAIL.test(p.email)) return no('email', 'Please check your email address.');
 
@@ -209,7 +209,7 @@ function book_(sent) {
     cache_().remove('times');
     return { ok: false, code: 'taken', message: 'That time was just taken. Here are the ones still open.', times: openTimes_(events) };
   }
-  if (Number(P.getProperty(count)) >= 20) return { ok: false, code: 'full', message: 'We have had a lot of bookings today. Please try again tomorrow.' };
+  if (Number(P.getProperty(count)) >= 20) return { ok: false, code: 'full', message: 'I can\'t take more bookings today. Please try again tomorrow.' };
 
   const theirs = when_(p.slot, p.zone), mine = when_(p.slot, S.zone);
   const facts = [
@@ -235,12 +235,12 @@ function book_(sent) {
       'Hi ' + firstName_(p.name) + ',', '',
       'You\'re booked. I\'ll call you at ' + phone_(p.phone) + ' on ' + theirs + '.', '',
       'Before we talk I\'ll make two ads for ' + p.business + ', so you have something real to look at. The call takes about ' + S.minutes + ' minutes and costs nothing.', '',
-      'Have a few photos of your work? Reply with them and I\'ll use them in the ads.', '',
+      'Want your headshot and logo on them? Reply with both, and with your brokerage\'s name and phone number.', '',
       'Need another time? Just reply' + (S.page ? ', or pick a new one here: ' + S.page : '') + '.'
     ], invite_(p, e.getId()));
     emailed = true;
   });
-  step_('alert', () => tell_('b' + e.getId(), (before ? 'Booking moved. ' : 'New booking. ') + p.name + ' from ' + p.business + ', ' + mine + '.' + (p.trade ? ' Trade: ' + p.trade + '.' : '') + ' Make their two ads before the call.'
+  step_('alert', () => tell_('b' + e.getId(), (before ? 'Booking moved. ' : 'New booking. ') + p.name + ' from ' + p.business + ', ' + mine + '.' + (p.note ? ' ' + p.note.slice(0, 90) + '.' : '') + ' Make their two ads before the call.'
     + (emailed ? '' : ' Their confirmation email did not go out, so text them.')));
   return { ok: true, slot: p.slot, minutes: S.minutes, moved: !!before, emailed: emailed };
 }
@@ -271,7 +271,7 @@ function watchCalendar_(events) {
   events.forEach(e => {
     if (e.isAllDayEvent()) return;
     const title = e.getTitle(), at = e.getStartTime().getTime(), id = e.getId() + at;
-    /* anything you or KBP HQ put on the calendar as "Jarvis: call Smith Roofing" rings at that time, day or night */
+    /* anything you or KBP HQ put on the calendar as "Jarvis: call The Smith Team" rings at that time, day or night */
     if (/^\s*jarvis\b/i.test(title)) {
       if (at <= now + 2.5 * MIN && at > now - 10 * MIN) tell_('j' + id, 'You asked me to remind you: ' + (title.replace(/^\s*jarvis\s*[:,.-]*\s*/i, '') || 'it is time') + '.', { asked: true, until: at + HOUR });
       return;
