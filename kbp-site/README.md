@@ -3,40 +3,32 @@
 - `public/` is the page for real estate teams: they see what an ad for their town looks like, see your open times and book a call.
 - `google-script/Code.gs` runs inside your own Google account. It reads your calendar for open times, puts bookings on it, and rings your phone, also when a client's ad brings in a lead.
 
-Until step 2 is done, the page says that booking opens soon. It never shows a time nobody can book. The phone calls need step 3.
+The page is online at <https://kbp-agency.pages.dev>. Until step 2 is done, it says that booking opens soon. It never shows a time nobody can book. The phone calls need step 3.
 
-## 1. Put the page online, free, on Cloudflare
+## 1. Where the page lives
 
-1. Sign up at <https://dash.cloudflare.com/sign-up>. The free plan is enough. Confirm the email Cloudflare sends you, or the next steps stay locked.
-2. Open **Workers & Pages** in the menu on the left (on some screens it's under **Compute**), then **Create application**.
-3. Look for **Pages**, often a small line at the very bottom with **Get started**. The big buttons above it make a Worker, which is something else with a longer address.
-4. Choose **Import an existing Git repository**, then **GitHub**. When GitHub asks what Cloudflare may see, pick **Only select repositories** and `Service-company`.
-5. Press **Begin setup** and fill in:
+It runs free on Cloudflare Pages, in the project `kbp-agency`. Every change to this branch goes live by itself within about a minute, and GitHub shows "Cloudflare Pages" next to the change when it did.
 
-   | Field | What goes in |
-   | --- | --- |
-   | Project name | `kbp-agency` |
-   | Production branch | `claude/eloquent-albattani-bpuffk` |
-   | Framework preset | None |
-   | Build command | leave it empty |
-   | Build output directory | `kbp-site/public` |
+| Field in Cloudflare | What is in it |
+| --- | --- |
+| Production branch | `claude/eloquent-albattani-bpuffk` |
+| Framework preset | None |
+| Build command | empty |
+| Build output directory | `kbp-site/public` |
 
-   Leave everything else as it is.
+Don't delete that branch: the page would stay up but stop updating. A real domain can be added under **Custom domains**. Then change the address in the top of `public/index.html` and in `google-script/Code.gs`.
 
-6. Press **Save and Deploy**. The address is `kbp-agency.pages.dev`, with something added if that name is taken.
-7. Send Claude the address. It goes into the page's link picture, the booking emails and KBP HQ.
+Ad blockers hide whatever is labeled as an ad in the code, and the sample ads are the best part of this page. So no class, id or label in `public/` may use the word.
 
-From then on it updates by itself whenever the page changes on GitHub. A real domain can be added later under **Custom domains**.
+## 2. Connect your calendar (on a computer)
 
-## 2. Connect your calendar (about 10 minutes, on a computer)
-
-1. Sign in to the personal Google account your calendar is on. An account managed by an organization may block this.
+1. Sign in to KBP's own Google account, not your personal one. People you book with see this address on their confirmation.
 2. Open <https://script.new>. Name the project `KBP booking`.
 3. Delete what is in the box, paste in everything from `google-script/Code.gs`, and save.
 4. Look at the settings at the top, mainly your hours. Put your clients' emails in `alwaysRing`, so theirs always ring you.
 5. Next to **Run**, pick `setup`, then press **Run**.
-6. Google asks for permission and warns that it hasn't checked this app. That is normal for a script you add yourself. Choose **Advanced**, then **Go to KBP booking**, then **Allow**. It asks for your calendar and email, and for Drive and Sheets so it can read your clients' lead sheets (step 4).
-7. The log at the bottom should say `Booking is ready` and name your first open time.
+6. Google asks for permission and warns that it hasn't checked this app. That is normal for a script you add yourself. Choose **Advanced**, then **Go to KBP booking**. If there are boxes to tick, tick all of them, then **Continue** or **Allow**. It asks for your calendar and email, and for Drive and Sheets so it can read your clients' lead sheets (step 4).
+7. The log at the bottom should say `Booking is ready`, name your first open time, and list the calendars that can block a time. Is your personal calendar missing there? Share it with KBP's account (Google Calendar, its settings, **Share with specific people**, **See all event details**), accept it there, and run `setup` again. Otherwise people can book you while you're busy.
 8. Press **Deploy**, **New deployment**. Next to "Select type" press the gear and choose **Web app**. Set **Execute as** to **Me** and **Who has access** to **Anyone**. Press **Deploy**.
 9. Copy the web app link. It ends in `/exec`. Send it to Claude, who puts it in the page.
 10. Book a test call yourself, from your phone, before you send the page to anybody. Check that it's on your calendar and that the email came.

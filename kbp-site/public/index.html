@@ -5,18 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Facebook ads for real estate teams | KBP Agency</title>
 <meta name="description" content="Facebook and Instagram ads for homeowners around your towns who might sell. See two made for your real estate team first, free, on a 15-minute call.">
+<link rel="canonical" href="https://kbp-agency.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="KBP Agency">
 <meta property="og:title" content="Meet homeowners near you before they list">
 <meta property="og:description" content="See two ads made for your real estate team, free. Pick a time, and Kris goes through them with you on a 15-minute call.">
-<meta property="og:image" content="share.png">
+<meta property="og:url" content="https://kbp-agency.pages.dev/">
+<meta property="og:image" content="https://kbp-agency.pages.dev/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A sample ad for homeowners: What would your home sell for?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#06222e">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="touch-icon.png">
 <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <script>
-/* The only settings on this page */
+/* The only settings on this page. Ad blockers hide whatever is labeled as an ad, so no class or id here may say ad */
 window.KBP = {
   script: '',   // the Google script's web app link. Empty means no calendar yet, and the page says booking opens soon
   pixel: '',    // the Meta Pixel ID, numbers only. Empty means no pixel
@@ -57,7 +62,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 /* first screen */
 .hero{background:var(--navy);color:#fff;padding-block:clamp(8px,2.4vw,40px) clamp(44px,5vw,72px);display:grid;gap:22px}
 .hero .lead{color:var(--soft);margin-top:14px;font-size:clamp(17px,1.4vw,19px)}
-@media(min-width:1000px){.hero{grid-template-columns:minmax(0,1fr) clamp(400px,36vw,448px);column-gap:clamp(32px,4vw,56px);grid-template-areas:"copy side" "ads side";grid-template-rows:auto 1fr;row-gap:34px;align-items:start}.copy{grid-area:copy}.side{grid-area:side;position:sticky;top:20px}.ads{grid-area:ads}}
+@media(min-width:1000px){.hero{grid-template-columns:minmax(0,1fr) clamp(400px,36vw,448px);column-gap:clamp(32px,4vw,56px);grid-template-areas:"copy side" "mocks side";grid-template-rows:auto 1fr;row-gap:34px;align-items:start}.copy{grid-area:copy}.side{grid-area:side;position:sticky;top:20px}.mocks{grid-area:mocks}}
 
 /* booking card */
 .book{background:#fff;color:var(--ink);border-radius:18px;padding:22px 20px;scroll-margin-top:14px}
@@ -109,18 +114,18 @@ form .go{width:100%}
 .pair{display:grid;grid-auto-flow:column;grid-auto-columns:min(84%,330px);gap:14px;margin:18px -16px 0;padding-inline:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none}
 .pair::-webkit-scrollbar{display:none}
 @media(min-width:640px){.pair{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));margin-inline:0;padding-inline:0;overflow:visible}}
-.ad{background:#fff;color:var(--ink);border-radius:14px;overflow:hidden;scroll-snap-align:start;display:grid;grid-template-rows:auto 1fr auto auto}
-.ad header{display:flex;align-items:center;gap:10px;padding:13px 14px 0;line-height:1.25;font-size:15px}
-.ad header i{width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;font:700 16px/36px var(--head);text-align:center;flex:none}
-.ad header small{display:block;font-size:13px;color:var(--mute)}
-.ad header b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ad>p{padding:10px 14px 12px;font-size:15px;line-height:1.42}
+.mock{background:#fff;color:var(--ink);border-radius:14px;overflow:hidden;scroll-snap-align:start;display:grid;grid-template-rows:auto 1fr auto auto}
+.mock header{display:flex;align-items:center;gap:10px;padding:13px 14px 0;line-height:1.25;font-size:15px}
+.mock header i{width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;font:700 16px/36px var(--head);text-align:center;flex:none}
+.mock header small{display:block;font-size:13px;color:var(--mute)}
+.mock header b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mock>p{padding:10px 14px 12px;font-size:15px;line-height:1.42}
 .art{aspect-ratio:1/1;position:relative;overflow:hidden;display:grid;container-type:inline-size}
 .art svg{width:100%;height:100%;display:block;grid-area:1/1}
 .art strong{grid-area:1/1;align-self:start;font:700 28px/1.05 var(--head);font-size:clamp(19px,var(--big,9.8cqw),36px);letter-spacing:-.02em;padding:6cqw 6cqw 0;z-index:1;text-wrap:balance}
-.ad footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#eef6f9;font-weight:700;font-size:15px;line-height:1.25}
-.ad footer small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-bottom:2px}
-.ad footer span{flex:none;background:#cfe3ea;border-radius:8px;padding:9px 12px;font-size:14px}
+.mock footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#eef6f9;font-weight:700;font-size:15px;line-height:1.25}
+.mock footer small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-bottom:2px}
+.mock footer span{flex:none;background:#cfe3ea;border-radius:8px;padding:9px 12px;font-size:14px}
 .note{color:var(--soft);font-size:15px;margin-top:14px}
 
 /* what comes in */
@@ -219,9 +224,9 @@ details p{padding:0 34px 20px 0;color:var(--mute);max-width:64ch}
   <ul class="facts"><li>You see every ad before it runs</li><li>One flat price, no cut of your commission</li><li>The ads run in your own account, so the names are yours</li></ul>
   </div>
 
-  <section class="ads" aria-label="Sample ads">
+  <section class="mocks" aria-label="Samples for your town">
     <label class="try" for="town">Type a town you sell in<input id="town" name="town" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="40" placeholder="Your town"></label>
-    <div class="pair" id="pair" role="group" aria-label="Two sample ads"></div>
+    <div class="pair" id="pair" role="group" aria-label="Two samples"></div>
     <p class="note">Samples I wrote to show the idea. Yours use your photos, your towns and your brokerage's name.</p>
   </section>
 </section>
@@ -314,7 +319,7 @@ let town = neat(Q.get('town'), 28), team = neat(Q.get('team'), 40), filled = '';
 function paintAds() {
   const who = team || 'Your team', t = town ? (town.length < 15 ? town.replace(/ /g, '\u00a0') : town) + ' ' : '';
   $('pair').tabIndex = matchMedia('(min-width:640px)').matches ? -1 : 0; // on phones it scrolls sideways, so keys must reach it
-  $('pair').innerHTML = ADS.map(a => { const big = a.big(t); return `<article class="ad"><header><i aria-hidden="true">${esc(who.replace(/^(the|team) /i, '')[0].toUpperCase())}</i><div><b>${esc(who)}</b><small>Sample ad</small></div></header><p>${esc(a.text)}</p><div class="art" style="${a.look};--big:${big.length > 58 ? 8.3 : big.length > 48 ? 9 : 9.8}cqw"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${a.art}</svg><strong>${esc(big)}</strong></div><footer><div><small>Your brokerage's name</small>${esc(a.foot)}</div><span>Learn more</span></footer></article>`; }).join('');
+  $('pair').innerHTML = ADS.map(a => { const big = a.big(t); return `<article class="mock"><header><i aria-hidden="true">${esc(who.replace(/^(the|team) /i, '')[0].toUpperCase())}</i><div><b>${esc(who)}</b><small>Sample ad</small></div></header><p>${esc(a.text)}</p><div class="art" style="${a.look};--big:${big.length > 58 ? 8.3 : big.length > 48 ? 9 : 9.8}cqw"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${a.art}</svg><strong>${esc(big)}</strong></div><footer><div><small>Your brokerage's name</small>${esc(a.foot)}</div><span>Learn more</span></footer></article>`; }).join('');
   $('egtown').textContent = town || 'your town';
 }
 $('egwhen').textContent = season[0].toUpperCase() + season.slice(1);

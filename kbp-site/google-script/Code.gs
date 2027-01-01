@@ -16,7 +16,7 @@
 const SETTINGS = {
   caller: 'Kris',            // the name leads see
   agency: 'KBP Agency',
-  page: '',                  // the page's web address, once it has one
+  page: 'https://kbp-agency.pages.dev',
   zone: 'America/New_York',  // every time below is in this time zone
 
   // When people can book you. Delete a day to close it. Two windows in one day: ['12:00', '13:00', '16:00', '20:00']
