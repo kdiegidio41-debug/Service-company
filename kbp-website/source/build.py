@@ -27,15 +27,20 @@ assert 'preview' not in css and '.calendar iframe' in css and '.calendar-spot' i
 # 2. The address of the site.
 js = once(js, 'var ec=`https://kbp-agency.whop.site`', f'var ec=`{site}`', 'address')
 
-# 3. The real booking parts, as in src/components/Booking.tsx of the finished site.
+# 3. The real booking parts, as in src/components/Booking.tsx of the finished site. Google's calendar is see-through,
+#    so the waiting message goes away once it has loaded.
 js = between(js, 'function hc({className:e=``}){', 'function _c(e){',
     'function hc({className:e=``}){return L.jsxs(L.Fragment,{children:[L.jsx(`a`,{href:nc.url,className:`btn ${e} on-phones`,children:`Book a call`}),'
     'L.jsx(Es,{to:`book`,className:`btn ${e} on-roomy`,children:`Book a call`})]})}'
     'var kbpRoomy=`(min-width: 48rem) and (min-height: 37.5rem)`,kbpWatch=e=>{let t=window.matchMedia(kbpRoomy);return t.addEventListener(`change`,e),()=>t.removeEventListener(`change`,e)};'
-    'function gc(){let e=I.useSyncExternalStore(kbpWatch,()=>window.matchMedia(kbpRoomy).matches,()=>!1),'
+    'function gc(){let e=I.useSyncExternalStore(kbpWatch,()=>window.matchMedia(kbpRoomy).matches,()=>!1),[n,r]=I.useState(!1),'
     't=L.jsx(`a`,{href:nc.url,className:`btn btn-light calendar-button`,children:`See open times`});'
-    'return nc.onPage?L.jsx(`div`,{className:`calendar-spot`,children:e?L.jsxs(`div`,{className:`calendar`,children:[L.jsx(`p`,{children:`Loading open times…`}),'
-    'L.jsx(`iframe`,{loading:`lazy`,src:`${nc.url}?gv=true`,title:`Pick a time for your call`})]}):t}):t}', 'booking')
+    'return nc.onPage?L.jsx(`div`,{className:`calendar-spot`,children:e?L.jsxs(`div`,{className:`calendar`,children:[n?null:L.jsx(`p`,{children:`Loading open times…`}),'
+    'L.jsx(`iframe`,{loading:`lazy`,onLoad:()=>r(!0),src:`${nc.url}?gv=true`,title:`Pick a time for your call`})]}):t}):t}', 'booking')
+
+# Ad blockers hide anything named "post-ad", which left the phone without its sample ad.
+js = once(js, '`post post-ad`', '`post post-yours`', 'sample ad')
+assert 'post-ad' not in js + css
 
 # 4. The privacy page says who hosts the site, so it has to name Cloudflare.
 js = once(js, '`Last updated December 25, 2026`', '`Last updated January 1, 2027`', 'privacy date')
