@@ -7,7 +7,7 @@ The page is online at <https://kbp-agency.pages.dev>. Until step 2 is done, it s
 
 ## 1. Where the page lives
 
-It runs free on Cloudflare Pages, in the project `kbp-agency`. Every change to this branch goes live by itself within about a minute, and GitHub shows "Cloudflare Pages" next to the change when it did.
+It runs free on Cloudflare Pages, in the project `kbp-agency`. Every change to this branch goes live by itself within about a minute, and GitHub shows "Cloudflare Pages" next to the change when it did. If it says the build failed, the page stays as it was: open the project in Cloudflare and retry the deployment.
 
 | Field in Cloudflare | What is in it |
 | --- | --- |
@@ -29,8 +29,8 @@ Ad blockers hide whatever is labeled as an ad in the code, and the sample ads ar
 5. Next to **Run**, pick `setup`, then press **Run**.
 6. Google asks for permission and warns that it hasn't checked this app. That is normal for a script you add yourself. Choose **Advanced**, then **Go to KBP booking**. If there are boxes to tick, tick all of them, then **Continue** or **Allow**. It asks for your calendar and email, and for Drive and Sheets so it can read your clients' lead sheets (step 4).
 7. The log at the bottom should say `Booking is ready`, name your first open time, and list the calendars that can block a time. Is your personal calendar missing there? Share it with KBP's account (Google Calendar, its settings, **Share with specific people**, **See all event details**), accept it there, and run `setup` again. Otherwise people can book you while you're busy.
-8. Press **Deploy**, **New deployment**. Next to "Select type" press the gear and choose **Web app**. Set **Execute as** to **Me** and **Who has access** to **Anyone**. Press **Deploy**.
-9. Copy the web app link. It ends in `/exec`. Send it to Claude, who puts it in the page.
+8. Press **Deploy**, **New deployment**. Next to "Select type" press the gear and choose **Web app**. Set **Execute as** to **Me** and **Who has access** to **Anyone**. Google also offers "Anyone with Google account": not that one, or the page can't read your open times. Press **Deploy**.
+9. Copy the web app link. It ends in `/exec`. Open it in a private window: you should see a line that starts with `{"ok":true`. Then send the link to Claude, who puts it in the page.
 10. Book a test call yourself, from your phone, before you send the page to anybody. Check that it's on your calendar and that the email came.
 
 That link only shows open times and takes bookings. It can't show anybody what is on your calendar.
