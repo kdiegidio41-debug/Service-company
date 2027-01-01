@@ -236,3 +236,17 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Caption: `An oil drill pulled the plug on a whole lake 🌀 Louisiana, 1980, with fifty people in the salt mine under it. And there's a pink duck hiding in this one 👀 Next: the driveway that melts its own snow. #howitsbuilt #truestory #louisiana #engineering #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `An oil drill pulled the plug on a whole lake 🌀 Louisiana, 1980, with fifty people in the salt mine under it. And there's a pink duck hiding in this one 👀 Next: the driveway that melts its own snow. #howitsbuilt #truestory #louisiana #engineering #didyouknow`
+
+## 036-heateddriveway: The driveway that melts its own snow
+
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/83da30f4-2f84-4465-af28-58f7c4d58942.mp4
+- Caption: `This driveway melts its own snow, and it's only as warm as your fridge ❄️ It costs about $120 to $600 a winter to run. Would you still shovel? There's a pink duck hiding in this one 👀 Next: can you open a plane door in the sky? #howitsbuilt #driveway #snow #dreamhome #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `This driveway melts its own snow, and it's only as warm as your fridge ❄️ It costs about $120 to $600 a winter to run. Would you still shovel? There's a pink duck hiding in this one 👀 Next: can you open a plane door in the sky? #howitsbuilt #driveway #snow #dreamhome #homedesign`
+
+## 936-heateddriveway: The driveway that melts its own snow
+
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/5741897f-98ac-41ad-8965-9cb33687879c.mp4
+- Caption: `This driveway melts its own snow, and it's only as warm as your fridge ❄️ It costs about $120 to $600 a winter to run. Would you still shovel? There's a pink duck hiding in this one 👀 Next: can you open a plane door in the sky? #howitsbuilt #driveway #snow #dreamhome #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `This driveway melts its own snow, and it's only as warm as your fridge ❄️ It costs about $120 to $600 a winter to run. Would you still shovel? There's a pink duck hiding in this one 👀 Next: can you open a plane door in the sky? #howitsbuilt #driveway #snow #dreamhome #homedesign`

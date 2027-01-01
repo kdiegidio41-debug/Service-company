@@ -57,7 +57,7 @@ New ones, **facts not checked yet**. Dream-home parts and winter first:
 - [ ] hottub: "What's *inside* a hot tub" (pump, heater, jets that suck in air, insulation)
 - [ ] sauna: "Why a sauna doesn't *burn* you" (dry air, hot stones, vents, the bench height)
 - [ ] treehouse: "How a treehouse lets the *tree grow*" (floating brackets, beams, room for the trunk)
-- [ ] heateddriveway: "The driveway that *melts* snow" (pipes in the slab, warm water, sensor, slope). **Next: number 036, to build on Dec 30, 80 to 95 words (22 to 26 s, the short test). Goes out on Jan 1, slot 1, in the deck's place.** So use only two or three of these facts. **Facts checked (Dec 29):**
+- [x] 036-heateddriveway: "This driveway *MELTS* snow" (Jan 2, slot 1, 24.5 s, 89 words: the first short one). Used: the fridge, the tubes, the ice at the street, the heated drain. Left over for a second one: the sensor and what it costs. **Facts checked (Dec 29):**
   warm fluid runs through plastic tubes in the concrete, 6 to 8 inches apart ([PM Magazine](https://www.pmmag.com/articles/89602-ten-meltdown-strategies), [Bob Vila](https://www.bobvila.com/articles/outdoor-radiant-heat/)), so 1,000 square feet need
   about 1,500 to 2,000 feet of tube (own sum: 1,000 / 0.67 or 0.5); plain water would freeze in there, so it's 25 to 50% antifreeze ([Watts](https://www.watts.com/solutions/systems/snow-melting)); foam goes under the slab because heat also goes down (no
   number: sources say anything from 3% to half); the surface only gets to about 38 °F, **as cold as the inside of a fridge**, and that's enough, because snow melts at 32 (38 is the usual target in a list the search quoted from [PM Engineer](https://digitaledition.pmmag.com/pme-october-2023/feature-2-snow-melt) or
@@ -76,7 +76,8 @@ New ones, **facts not checked yet**. Dream-home parts and winter first:
 
 ## The other video of the day: strongest first
 
-A topic gets its number when it's built. **034 is the secret room, 035 the lake; 036 to 038 are promised below and in the home list, so the next free number is 039.**
+A topic gets its number when it's built. **036 is the heated driveway, 037 the pool without chlorine, 038 the plane door, 039 and 040 the two parts about the miners; the next free number is 041.**
+A copy of a video with another voice (only for a voice test) gets the same number plus 900: 936 belongs to 036.
 
 - [x] 032-basementcity: "He found a *CITY* behind his wall" (Dec 28), the follow-up to the ant nest
 - [x] 033-quicksand: "Movies *LIED* about quicksand" (Jan 4, slot 2, 34 s): you float at the waist, pulling is the wrong way out, the tide is the real danger
@@ -91,7 +92,13 @@ A topic gets its number when it's built. **034 is the secret room, 035 the lake;
 - [ ] termites: "The bug house with *free AC*" (chimneys, tunnels, fungus garden; check what's still debated)
 - [ ] colosseum: "The *trapdoors* under the Colosseum" (tunnels, cages, hand-turned lifts)
 - [ ] volcano: "What's *under* a volcano" (magma chamber, gas pressure, why some explode and some ooze)
-- [ ] planedoor: "Can you open a plane door in the *SKY*?" **Next: number 038, to build on Dec 30 or 31, 80 to 95 words (the short test). Goes out on Jan 1, slot 2, in the elevator's place.** (**facts checked:** the door has to come inward first, and the air inside holds it shut with
+- [ ] miners (two parts, 039 and 040): "33 men, half a mile *DOWN*". **The follower test: part 1 on Jan 7, slot 1, part 2 on Jan 8, slot 2, judged by followers only** (two followers from about 17,000 people reached: so far nobody has a reason to come back). Part 1 ends on the open question, part 2 opens with the answer. Nobody died,
+  so the pink duck is allowed; respectful tone all the same. **Facts checked (Jan 1):** August 5, 2010, the San José mine in Chile caves in, 33 men about 2,300 feet down ([WRAL](https://www.wral.com/2010-chilean-mine-rescue-fast-facts/17356351/)). *Part 1:* food for two to four days had to last 17
+  ([Live Science](https://www.livescience.com/11169-chile-collapse-facts-amazing-survival-story.html)): two spoonfuls of tuna, a sip of milk and a bite of cracker every 48 hours ([NBC](https://www.nbcnews.com/id/wbna38830593)); up top seven drills miss, the eighth breaks through on August 22 at 2,257 feet; the men tape a note to
+  the drill: "Estamos bien en el refugio, los 33" (we're fine in the shelter, the 33, [Washington Times](https://www.washingtontimes.com/news/2010/aug/22/33-trapped-chilean-miners-are-alive-after-17-days/)). Open question: the hole is as wide as a grapefruit (check the width), so how do you get a man through it?
+  *Part 2:* a 28-inch shaft, more than 2,000 feet deep, and a steel capsule about 21 inches wide, built by the Chilean navy with about 75 tips from NASA ([Fox News](https://www.foxnews.com/science/how-the-phoenix-rescue-capsule-works), [NBC](https://www.nbcnews.com/science/cosmic-log/lessons-nasa-chile-rescue-flna6C10403701));
+  about 15 minutes a ride, one man at a time; the last one comes up on October 13, after 69 days ([History](https://www.history.com/this-day-in-history/october-13/chilean-miners-are-rescued-after-69-days-underground))
+- [ ] planedoor: "Can you open a plane door in the *SKY*?" **Next: number 038, 94 words (the short test), being built on Jan 1. Goes out on Jan 2, slot 2, in the igloo's place.** (**facts checked:** the door has to come inward first, and the air inside holds it shut with
   over 20,000 pounds, an estimate that depends on the plane, [Live Science](https://www.livescience.com/59750-can-you-open-plane-door-midflight.html). The twist: in 2023 a
   passenger did open one, but only about 700 feet up, where the pressure is nearly even, [Al Jazeera](https://www.aljazeera.com/news/2023/5/26/chaos-as-passenger-opens-south-korea-aeroplane-door-mid-flight), [AFAR](https://www.afar.com/magazine/is-it-possible-to-open-an-airplane-door-mid-flight))
 - [ ] hooverdam: "Are there bodies *INSIDE* the Hoover Dam?" (**facts checked:** no. It was poured in blocks five feet high, a few inches at a time, with men

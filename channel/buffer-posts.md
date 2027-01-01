@@ -39,17 +39,18 @@ sound effects (`videos/<id>/sounds.json`). The files below are the current ones.
 | 016-icerink (home) | 2026-12-31 (sent) | 2 | 6b3180b2ff2c8162da8e657f | 6b3180b27b4f623d929d7042 | 29eb6d8d (no "Next" card, pink duck) |
 | 011-deck (home) | 2027-01-01 | 1 | 6b318d15ff2c8162da9369a2 | 6b31c8bc463a1e3678ab92c6 | ad025a02 (voice 2) |
 | 020-elevator | 2027-01-01 | 2 | 6b31c8eeff2c8162daa96246 | 6b31c8efcd21efd262d9fe84 | 2a737068 (voice 2) |
-| 031-frozenpipes (home) | 2027-01-02 | 1 | 6b331a397cf40506c86bc6fd | 6b331a3a13c76ae06210f143 | 7ee1a9e0 (voice 2) |
+| 036-heateddriveway (home, short) | 2027-01-02 | 1 | 6b331a397cf40506c86bc6fd | 6b331a3a13c76ae06210f143 | TikTok 5741897f (old voice, folder 936, asset 6b37fa4c8396a525d2ad9a64), Instagram 83da30f4 (voice 2, asset 6b37f96f4d8747557a1c5cbf), pink duck |
 | 027-igloo | 2027-01-02 | 2 | 6b331a3a5a6ad1030a1514e5 | 6b331a3b87798c4a5e716e94 | 639c11a7 (voice 2) |
 | 025-bridge | 2027-01-03 | 1 | 6b346c17f825697b228ccccd | 6b346c17929979eff78fc9ee | a70f3c4c |
 | 009-waterheater (home) | 2027-01-03 | 2 | 6b346c18816c717eb76d5562 | 6b346c18816c717eb76d5563 | 65a20b6a (voice 2, pink duck) |
 | 034-secretroom (home) | 2027-01-04 | 1 | 6b35bd531ce30ac4b73dd3e3 | 6b35bd541ce30ac4b73dd3e5 | d93c62d5 (voice 2, pink duck) |
 | 033-quicksand | 2027-01-04 | 2 | 6b35bd54897ea29066d60b28 | 6b35bd55bb0f54f22da1416d | 2b2e1296 (voice 2, pink duck) |
 | 035-lake | 2027-01-05 | 1 | 6b37f4895491fab3504bc3cc | 6b37f48a85d68a419c5a5771 | 0c20e05c (voice 2, pink duck) |
+| 031-frozenpipes (home) | 2027-01-05 | 2 | 6b37fa5a85d68a419c5d6b7c | 6b37fa5b7dc5efb27364cf9d | 7ee1a9e0 (voice 2, asset 6b31cbc0141a24e05fe4602f) |
 
 **Checking the queue:** ask `list_posts` for one status at a time (`["scheduled"]`, then `["sent"]`, then `["error"]`) or for a range of `dueAt`. On Dec 29 four at once came back as an empty list although all 20 posts were there. All TikTok numbers come in one call: `list_posts` with the TikTok channel, status `["sent"]`, a range of `dueAt` and `includeMetrics: true`.
 
-Waiting for a free place (10 per channel): nothing right now. One place per channel is free, for Jan 5, slot 2.
+Waiting for a free place (10 per channel): nothing right now; all ten places per channel are taken until the deck goes out.
 
 ## The plan for the coming days
 
@@ -65,18 +66,18 @@ One home build and one other video a day; the home build changes slots every day
 | Tue Dec 29 | Titanic (daylight opening since Dec 25) | **toilet** (006), 43 s: the first shorter home build, and the first with a pink duck | |
 | Wed Dec 30 | **roof and ice dams** (008), 45 s | ball drop (sunset opening) |  |
 | Thu Dec 31 | fireworks (opens on the cut-open shell) | **ice rink** (016), 46 s |  |
-| Fri Jan 1 | **deck** (011), 36 s | elevator (020), 36 s | the elevator's caption has to name the driveway as soon as that's finished (before 7 PM) |
-| Sat Jan 2 | **heated driveway** (036, to build, 22 to 26 s) once it's finished; the frozen pipes (031) until then | plane door (038, to build, 22 to 26 s) once it's finished; the igloo (027) until then | **the short test**, see the swap list below |
+| Fri Jan 1 | **deck** (011), 36 s | elevator (020), 36 s | the elevator's caption names the driveway (changed Jan 1, 2:11 PM) |
+| Sat Jan 2 | **heated driveway** (036), 24.5 s | plane door (038, to build, 22 to 26 s) once it's finished; the igloo (027) until then | **the short test**, see the swap list below |
 | Sun Jan 3 | bridge (025) | **water heater** (009), 40 s | |
 | Mon Jan 4 | **secret room behind a bookcase** (034) | quicksand (033), 34 s | |
-| Tue Jan 5 | the oil rig that drained a lake (035), the follow-up to the Titanic | **frozen pipes** (031) once the driveway has its place; otherwise the driveway (036) | the lake's caption names the driveway now and has to name the pipes then |
+| Tue Jan 5 | the oil rig that drained a lake (035), the follow-up to the Titanic | **frozen pipes** (031), 37 s | |
 | Wed Jan 6 | **the pool without chlorine** (037, to build) | igloo (027) once the plane door has its place; otherwise the plane door (038) | facts for all three new ones are in `topics.md` |
 | Thu Jan 7 | **the two-part test, part 1:** 33 miners half a mile down (039, to build) | **the next home build** in `topics.md` | part 1 ends on the open question |
 | Fri Jan 8 | **the next home build** in `topics.md` | **part 2:** how they got out (040, to build) | count followers, not views |
 | Sat Jan 9 on | the next ones in `topics.md` | | the gas pump (026) needs a new first frame |
 
 **Swap list for the short test (moved from Jan 1 to Jan 2 because the run of Dec 31 broke off).** Why: on both accounts the views follow the share of a video people watch, and people stay 16 to 18 seconds however long it is (`log.md`, Dec 29 and Jan 1). Each swap only when the new video is finished and checked:
-1. **036 heated driveway takes Jan 2, slot 1** (`edit_post` with asset and text on 6b331a397cf40506c86bc6fd and 6b331a3a13c76ae06210f143). The elevator's posts (6b31c8eeff2c8162daa96246, 6b31c8efcd21efd262d9fe84, both tonight) then end with "Next: the driveway that melts its own snow." instead of "Next: why frozen pipes burst where there's no ice.".
+1. **Done on Jan 1, 2:11 PM:** 036 heated driveway takes Jan 2, slot 1 (`edit_post` with asset and text on 6b331a397cf40506c86bc6fd and 6b331a3a13c76ae06210f143). The elevator's posts (6b31c8eeff2c8162daa96246, 6b31c8efcd21efd262d9fe84, both tonight) then end with "Next: the driveway that melts its own snow." instead of "Next: why frozen pipes burst where there's no ice.".
    The frozen pipes (asset 6b31cbc0141a24e05fe4602f) wait for Jan 5, slot 2, and end with "Next: the pool without chlorine."; the lake's caption (6b37f4895491fab3504bc3cc, 6b37f48a85d68a419c5a5771) then ends with "Next: why frozen pipes burst where there's no ice.".
 2. **038 plane door takes Jan 2, slot 2** (6b331a3a5a6ad1030a1514e5 and 6b331a3b87798c4a5e716e94) and ends with "Next: how you build a bridge in the middle of a river.". The driveway ends with "Next: can you open a plane door in the sky?". The igloo (asset 6b31d20831d7481c3e98261c) waits for Jan 6, slot 2, and ends with
    "Next: 33 men, half a mile down."; the pool's caption ends with "Next: why an igloo doesn't melt from the inside.".

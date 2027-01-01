@@ -1,0 +1,42 @@
+{
+  "title": "Can you open a plane door in the sky?",
+  "voice": "qwen:aiden",
+  "hook": "Can a plane door open in the *SKY*?",
+  "coldOpen": 0,
+  "hookUntil": 3.0,
+  "tail": 0.25,
+  "minTotal": 18,
+  "cover": 0.4,
+  "lines": [
+    {
+      "beat": "hook",
+      "text": "Can you open a plane door in the *sky*? Go ahead, *pull*."
+    },
+    {
+      "beat": "plug",
+      "text": "But most plane doors work like a *bathtub* plug. They have to come *in* first, and the air inside pushes them *out*."
+    },
+    {
+      "beat": "cars",
+      "text": "That's over twenty thousand pounds, like five cars parked on the *door*."
+    },
+    {
+      "beat": "did",
+      "text": "But in 2023, a passenger actually *did* it."
+    },
+    {
+      "beat": "low",
+      "text": "At about seven hundred feet, where the air inside and outside is almost the *same*."
+    },
+    {
+      "beat": "bill",
+      "text": "Everyone landed okay. But a court *ordered* him to pay over half a million dollars."
+    },
+    {
+      "beat": "end",
+      "text": "So it depends how *high* you are when you ask,"
+    }
+  ],
+  "caption": "You can't open a plane door at 30,000 feet. In 2023, a passenger opened one at about 700 ✈️ What would you do in the next seat? There's a pink duck hiding in this one 👀 Next: how you build a bridge in the middle of a river. #howitsbuilt #airplane #flying #truestory #learnontiktok",
+  "captionIG": "You can't open a plane door at 30,000 feet. In 2023, a passenger opened one at about 700 ✈️ What would you do in the next seat? There's a pink duck hiding in this one 👀 Next: how you build a bridge in the middle of a river. #howitsbuilt #airplane #flying #truestory #didyouknow"
+}

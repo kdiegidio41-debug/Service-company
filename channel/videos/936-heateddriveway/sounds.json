@@ -1,0 +1,915 @@
+[
+{
+"play": "rush",
+"at": 0,
+"until": 1.45,
+"in": 0,
+"db": 3,
+"rise": 4,
+"pan": 0.3
+},
+{
+"play": "sizzle",
+"at": 0,
+"until": "hook:and-0.06",
+"in": 0,
+"db": 3,
+"pan": -0.3
+},
+{
+"play": "wind",
+"at": 0,
+"until": "hook:and-0.06",
+"in": 0,
+"db": 0
+},
+{
+"play": "whoosh",
+"at": 0.0,
+"db": 3,
+"pan": 0.3
+},
+{
+"play": "duck-squeaks",
+"at": 0.04,
+"db": 2,
+"pan": 0.3
+},
+{
+"play": "duck-squeak",
+"at": 0.84,
+"db": 2,
+"pan": 0.3,
+"speed": 1.15
+},
+{
+"play": "hiss-burst",
+"at": 0.35,
+"db": -1,
+"pan": -0.4
+},
+{
+"play": "whoomp",
+"at": 1.43,
+"db": 5,
+"pan": 0.3
+},
+{
+"play": "splat",
+"at": 1.45,
+"db": 4,
+"pan": 0.3
+},
+{
+"play": "body-thud",
+"at": 1.44,
+"db": 3,
+"pan": 0.3
+},
+{
+"play": "duck-honk",
+"at": 2.0,
+"db": 1,
+"pan": 0.4,
+"speed": 0.85
+},
+{
+"play": "drip",
+"at": 1.95,
+"db": 2,
+"pan": -0.4
+},
+{
+"play": "whoosh",
+"at": "hook:and-0.18",
+"db": 2
+},
+{
+"play": "hum",
+"at": "hook:and-0.06",
+"until": "tube-0.06",
+"db": 6,
+"pan": -0.3
+},
+{
+"play": "wind",
+"at": "hook:and-0.06",
+"until": "tube-0.06",
+"db": 1
+},
+{
+"play": "latch",
+"at": "hook:and+0.03",
+"db": 2,
+"pan": -0.3
+},
+{
+"play": "suck",
+"at": "hook:and+0.1",
+"db": 3,
+"pan": -0.3
+},
+{
+"play": "glass-tink",
+"at": "hook:only-0.02",
+"db": 3,
+"pan": -0.3
+},
+{
+"play": "glass-tink",
+"at": "hook:only+0.09",
+"db": 2,
+"pan": -0.2,
+"speed": 1.2
+},
+{
+"play": "duck-squeak",
+"at": "hook:only+0.2",
+"db": 1,
+"pan": 0.4
+},
+{
+"play": "pop",
+"at": "hook:fridge-0.61",
+"db": 3,
+"pan": -0.3
+},
+{
+"play": "pop",
+"at": "hook:fridge-0.26",
+"db": 3,
+"pan": 0.3,
+"speed": 1.15
+},
+{
+"play": "ding",
+"at": "hook:fridge+0.3",
+"db": 1,
+"pan": 0.2
+},
+{
+"play": "duck-honk",
+"at": "hook:fridge+0.38",
+"db": 1,
+"pan": 0.4
+},
+{
+"play": "whoosh",
+"at": "tube-0.16",
+"db": 2
+},
+{
+"play": "digging",
+"at": "tube-0.06",
+"until": "tube:theres+0.1",
+"db": 6,
+"rise": 3
+},
+{
+"play": "wind",
+"at": "tube-0.06",
+"until": "tube:with-0.06",
+"db": 0
+},
+{
+"play": "groan",
+"at": "tube:concrete-0.1",
+"until": "tube:third",
+"db": 2
+},
+{
+"play": "body-thud",
+"at": "tube:theres+0.02",
+"db": 3,
+"pan": 0.2
+},
+{
+"play": "water-rush",
+"at": "tube:concrete+0.05",
+"until": "tube:with-0.06",
+"db": 2,
+"rise": 5
+},
+{
+"play": "bubbles",
+"at": "tube:concrete+0.05",
+"until": "tube:with-0.06",
+"db": 4,
+"rise": 3
+},
+{
+"play": "snow-walk",
+"at": "tube-0.06",
+"until": "tube:with-0.06",
+"db": 2,
+"pan": 0.5
+},
+{
+"play": "plop",
+"at": "tube:theres+0.06",
+"db": 1,
+"pan": -0.4,
+"speed": 0.95
+},
+{
+"play": "plop",
+"at": "tube:theres+0.27",
+"db": 1,
+"pan": 0.3,
+"speed": 1.02
+},
+{
+"play": "plop",
+"at": "tube:theres+0.48",
+"db": 1,
+"pan": -0.4,
+"speed": 1.09
+},
+{
+"play": "plop",
+"at": "tube:theres+0.69",
+"db": 1,
+"pan": 0.3,
+"speed": 1.16
+},
+{
+"play": "plop",
+"at": "tube:theres+0.90",
+"db": 1,
+"pan": -0.4,
+"speed": 1.23
+},
+{
+"play": "plop",
+"at": "tube:theres+1.11",
+"db": 1,
+"pan": 0.3,
+"speed": 1.3
+},
+{
+"play": "plop",
+"at": "tube:theres+1.32",
+"db": 1,
+"pan": -0.4,
+"speed": 1.37
+},
+{
+"play": "plop",
+"at": "tube:theres+1.53",
+"db": 1,
+"pan": 0.3,
+"speed": 1.44
+},
+{
+"play": "pop",
+"at": "tube:mile-0.08",
+"db": 4
+},
+{
+"play": "desk-bell",
+"at": "tube:mile+0.24",
+"db": 1
+},
+{
+"play": "whoosh-low",
+"at": "tube:plastic-0.05",
+"db": 2
+},
+{
+"play": "ding",
+"at": "tube:tube+0.3",
+"db": 2
+},
+{
+"play": "whoosh",
+"at": "tube:with-0.18",
+"db": 2
+},
+{
+"play": "bubbles",
+"at": "tube:with-0.06",
+"until": "deg-0.06",
+"db": 6
+},
+{
+"play": "water-rush",
+"at": "tube:with-0.06",
+"until": "deg-0.06",
+"db": 2
+},
+{
+"play": "hum",
+"at": "tube:with-0.06",
+"until": "deg-0.06",
+"db": 3
+},
+{
+"play": "splash-small",
+"at": "tube:warm-0.02",
+"db": 2,
+"pan": -0.5
+},
+{
+"play": "duck-squeaks",
+"at": "tube:warm+0.16",
+"db": 3,
+"pan": -0.3
+},
+{
+"play": "duck-squeak",
+"at": "tube:running-0.12",
+"db": 2,
+"pan": 0.2
+},
+{
+"play": "plop",
+"at": "tube:through+0.02",
+"db": 2,
+"pan": 0.5
+},
+{
+"play": "whoosh",
+"at": "deg-0.16",
+"db": 2
+},
+{
+"play": "sizzle",
+"at": "deg-0.06",
+"until": "deg:but-0.06",
+"db": 4,
+"rise": 2
+},
+{
+"play": "wind",
+"at": "deg-0.06",
+"until": "deg:but-0.06",
+"db": 1
+},
+{
+"play": "strain",
+"at": "deg:only-0.05",
+"until": "deg:thirtyeight-0.03",
+"db": 2,
+"rise": 5,
+"pan": 0.4
+},
+{
+"play": "drip",
+"at": "deg+0.10",
+"db": 3,
+"pan": -0.5,
+"speed": 1
+},
+{
+"play": "drip",
+"at": "deg+0.39",
+"db": 3,
+"pan": 0.2,
+"speed": 1.15
+},
+{
+"play": "drip",
+"at": "deg+0.68",
+"db": 3,
+"pan": -0.2,
+"speed": 0.9
+},
+{
+"play": "drip",
+"at": "deg+0.97",
+"db": 3,
+"pan": 0.4,
+"speed": 1.25
+},
+{
+"play": "drip",
+"at": "deg+1.26",
+"db": 3,
+"pan": -0.4,
+"speed": 1.05
+},
+{
+"play": "drip",
+"at": "deg+1.55",
+"db": 3,
+"pan": 0.1,
+"speed": 0.95
+},
+{
+"play": "drip",
+"at": "deg+1.84",
+"db": 3,
+"pan": 0.5,
+"speed": 1.2
+},
+{
+"play": "ding",
+"at": "deg:thirtyeight-0.06",
+"db": 3,
+"pan": 0.2
+},
+{
+"play": "hiss-burst",
+"at": "deg:degrees+0.06",
+"db": 1,
+"pan": -0.3
+},
+{
+"play": "whoosh-low",
+"at": "deg:but-0.18",
+"db": 2
+},
+{
+"play": "sizzle",
+"at": "deg:but-0.06",
+"until": "run-0.06",
+"db": 5
+},
+{
+"play": "wind",
+"at": "deg:but-0.06",
+"until": "run-0.06",
+"db": 1
+},
+{
+"play": "drip",
+"at": "deg:but+0.05",
+"db": 3,
+"pan": 0.3,
+"speed": 1.1
+},
+{
+"play": "drip",
+"at": "deg:but+0.33",
+"db": 3,
+"pan": -0.4,
+"speed": 0.95
+},
+{
+"play": "drip",
+"at": "deg:but+0.61",
+"db": 3,
+"pan": 0.1,
+"speed": 1.2
+},
+{
+"play": "drip",
+"at": "deg:but+0.89",
+"db": 3,
+"pan": -0.2,
+"speed": 1
+},
+{
+"play": "drip",
+"at": "deg:but+1.17",
+"db": 3,
+"pan": 0.5,
+"speed": 1.3
+},
+{
+"play": "drip",
+"at": "deg:but+1.45",
+"db": 3,
+"pan": -0.5,
+"speed": 0.9
+},
+{
+"play": "drip",
+"at": "deg:but+1.73",
+"db": 3,
+"pan": 0.2,
+"speed": 1.1
+},
+{
+"play": "drip",
+"at": "deg:but+2.01",
+"db": 3,
+"pan": -0.1,
+"speed": 1.2
+},
+{
+"play": "glass-tink",
+"at": "deg:thirtytwo-0.07",
+"db": 3,
+"pan": 0.2,
+"speed": 0.85
+},
+{
+"play": "ding",
+"at": "deg:so-0.04",
+"db": 2,
+"pan": 0.2,
+"speed": 1.2
+},
+{
+"play": "cheer",
+"at": "deg:enough+0.14",
+"until": "run-0.06",
+"db": -1
+},
+{
+"play": "whoosh-low",
+"at": "run-0.18",
+"db": 3
+},
+{
+"play": "water-rush",
+"at": "run-0.06",
+"until": "run:the-0.06",
+"db": 4,
+"rise": 2
+},
+{
+"play": "shower",
+"at": "run-0.06",
+"until": "run:the-0.06",
+"db": 2
+},
+{
+"play": "splash",
+"at": "run-0.04",
+"db": 2
+},
+{
+"play": "duck-squeak",
+"at": "run:youve",
+"db": 2,
+"pan": 0.3
+},
+{
+"play": "gasp",
+"at": "run:got-0.02",
+"until": "run:the-0.1",
+"db": 0
+},
+{
+"play": "creak",
+"at": "run:bigger-0.1",
+"db": 2,
+"pan": 0.3
+},
+{
+"play": "duck-honk",
+"at": "run:bigger+0.06",
+"db": 3,
+"pan": 0.2
+},
+{
+"play": "splash-small",
+"at": "run:problem+0.1",
+"db": 2,
+"pan": -0.3
+},
+{
+"play": "whoosh",
+"at": "run:the-0.16",
+"db": 2
+},
+{
+"play": "water-rush",
+"at": "run:the-0.06",
+"until": "run:and-0.06",
+"db": 4
+},
+{
+"play": "wind",
+"at": "run:the-0.06",
+"until": "run:and-0.06",
+"db": 1
+},
+{
+"play": "shower",
+"at": "run:runs-0.1",
+"until": "run:and-0.06",
+"db": 2,
+"pan": -0.3
+},
+{
+"play": "splash-small",
+"at": "run:down-0.02",
+"db": 3
+},
+{
+"play": "splash",
+"at": "run:the:1-0.02",
+"db": 2,
+"pan": 0.3
+},
+{
+"play": "duck-squeak",
+"at": "run:street+0.16",
+"db": 1,
+"pan": 0.5
+},
+{
+"play": "whoosh",
+"at": "run:and-0.18",
+"db": 1
+},
+{
+"play": "ice-cracks",
+"at": "run:and-0.06",
+"until": "drain-0.06",
+"db": 6
+},
+{
+"play": "wind",
+"at": "run:and-0.06",
+"until": "drain-0.06",
+"db": 4
+},
+{
+"play": "crack",
+"at": "run:freezes-0.1",
+"db": 3,
+"pan": -0.3
+},
+{
+"play": "glass-tink",
+"at": "run:freezes+0.14",
+"db": 3,
+"pan": 0.1,
+"speed": 1.3
+},
+{
+"play": "crack",
+"at": "run:again-0.06",
+"db": 4,
+"pan": 0.3,
+"speed": 1.15
+},
+{
+"play": "glass-tink",
+"at": "run:again+0.15",
+"db": 2,
+"pan": 0.4,
+"speed": 1.5
+},
+{
+"play": "duck-squeak",
+"at": "run:into-0.05",
+"db": 2,
+"pan": 0.4
+},
+{
+"play": "whoosh",
+"at": "run:a:1-0.1",
+"db": 4,
+"pan": 0.2
+},
+{
+"play": "duck-squeaks",
+"at": "run:a:1-0.02",
+"db": 3,
+"pan": 0.2
+},
+{
+"play": "body-thud",
+"at": "run:of-0.03",
+"db": 6,
+"pan": 0.1
+},
+{
+"play": "crunch",
+"at": "run:of-0.01",
+"db": 4,
+"pan": 0.1
+},
+{
+"play": "click",
+"at": "run:ice+0.06",
+"db": 1,
+"pan": -0.3,
+"speed": 1.3
+},
+{
+"play": "click",
+"at": "run:ice+0.15",
+"db": 1,
+"pan": 0.4,
+"speed": 1.3
+},
+{
+"play": "click",
+"at": "run:ice+0.24",
+"db": 1,
+"pan": 0,
+"speed": 1.3
+},
+{
+"play": "whoosh",
+"at": "drain-0.16",
+"db": 1
+},
+{
+"play": "cork",
+"at": "drain+0.05",
+"db": 5
+},
+{
+"play": "whoosh",
+"at": "drain+0.12",
+"db": 3,
+"speed": 1.15
+},
+{
+"play": "water-rush",
+"at": "drain-0.06",
+"until": "drain:and-0.06",
+"db": 1
+},
+{
+"play": "shower",
+"at": "drain+0.3",
+"until": "drain:and-0.06",
+"db": 5
+},
+{
+"play": "bubbles",
+"at": "drain+0.45",
+"until": "drain:and-0.06",
+"db": 2
+},
+{
+"play": "splash-small",
+"at": "drain+0.5",
+"db": 3,
+"pan": -0.2
+},
+{
+"play": "splash-small",
+"at": "drain:bottom+0.2",
+"db": 2,
+"pan": 0.1,
+"speed": 1.15
+},
+{
+"play": "clang",
+"at": "drain:drain-0.32",
+"db": 3
+},
+{
+"play": "latch",
+"at": "drain:drain-0.28",
+"db": 3
+},
+{
+"play": "plop",
+"at": "drain:drain+0.28",
+"db": 3
+},
+{
+"play": "drip",
+"at": "drain:drain+0.4",
+"db": 2,
+"pan": 0.3
+},
+{
+"play": "whoosh",
+"at": "drain:and-0.18",
+"db": 1
+},
+{
+"play": "shower",
+"at": "drain:and-0.06",
+"until": "end-0.06",
+"db": 3
+},
+{
+"play": "hum",
+"at": "drain:and-0.06",
+"until": "end-0.06",
+"db": 6,
+"rise": 3
+},
+{
+"play": "sizzle",
+"at": "drain:the:1",
+"until": "end-0.06",
+"db": 1,
+"rise": 4
+},
+{
+"play": "pop",
+"at": "drain:and+0.06",
+"db": 4,
+"pan": -0.3,
+"speed": 0.9
+},
+{
+"play": "pop",
+"at": "drain:and+0.23",
+"db": 4,
+"pan": 0,
+"speed": 1.05
+},
+{
+"play": "pop",
+"at": "drain:and+0.40",
+"db": 4,
+"pan": 0.3,
+"speed": 1.2
+},
+{
+"play": "whoomp",
+"at": "drain:is-0.05",
+"db": 1
+},
+{
+"play": "hiss-burst",
+"at": "drain:heated+0.24",
+"db": 1
+},
+{
+"play": "crack",
+"at": "drain:heated+0.3",
+"db": 2,
+"pan": 0.4,
+"speed": 1.2
+},
+{
+"play": "duck-squeaks",
+"at": "drain:heated+0.16",
+"db": 1,
+"pan": 0.5
+},
+{
+"play": "whoosh",
+"at": "end-0.16",
+"db": 1
+},
+{
+"play": "wind",
+"at": "end-0.06",
+"until": "finish",
+"out": 0,
+"db": 1
+},
+{
+"play": "sizzle",
+"at": "end-0.06",
+"until": "finish",
+"out": 0,
+"db": 1,
+"pan": -0.3
+},
+{
+"play": "digging",
+"at": "end+0.02",
+"until": "end+0.30",
+"out": 0.05,
+"db": 6,
+"pan": 0.35
+},
+{
+"play": "splat",
+"at": "end+0.44",
+"db": 1,
+"pan": 0.5,
+"speed": 1.2
+},
+{
+"play": "digging",
+"at": "end+0.64",
+"until": "end+0.92",
+"out": 0.05,
+"db": 6,
+"pan": 0.35
+},
+{
+"play": "splat",
+"at": "end+0.94",
+"db": 1,
+"pan": 0.5,
+"speed": 1.2
+},
+{
+"play": "duck-squeak",
+"at": "end:while-0.02",
+"db": 1,
+"pan": 0.3
+},
+{
+"play": "snow-walk",
+"at": "end-0.06",
+"until": "finish-0.34",
+"db": 3,
+"pan": 0.3
+},
+{
+"play": "rush",
+"at": "finish-0.36",
+"until": "finish",
+"out": 0,
+"db": 2,
+"rise": 3,
+"pan": 0.3
+},
+{
+"play": "duck-honk",
+"at": "finish-0.3",
+"db": 1,
+"pan": 0.3,
+"speed": 1.1
+}
+]

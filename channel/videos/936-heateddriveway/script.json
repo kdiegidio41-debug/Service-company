@@ -1,0 +1,38 @@
+{
+  "title": "The driveway that melts its own snow",
+  "voice": "qwen:aiden",
+  "hook": "This driveway *MELTS* snow",
+  "coldOpen": 0,
+  "hookUntil": 3.0,
+  "tail": 0.25,
+  "minTotal": 18,
+  "cover": 0.4,
+  "lines": [
+    {
+      "beat": "hook",
+      "text": "This driveway *melts* its own snow. And it's only as warm as your *fridge*."
+    },
+    {
+      "beat": "tube",
+      "text": "Under the concrete, there's a third of a mile of plastic *tube*, with warm antifreeze running through it."
+    },
+    {
+      "beat": "deg",
+      "text": "That only heats the top to about thirty-eight degrees. But snow melts at thirty-two, so it's *enough*."
+    },
+    {
+      "beat": "run",
+      "text": "But now you've got a bigger *problem*. The water runs down to the street, and freezes again into a sheet of *ice*."
+    },
+    {
+      "beat": "drain",
+      "text": "So at the bottom, there's a drain. And even the drain is *heated*."
+    },
+    {
+      "beat": "end",
+      "text": "And while your neighbors shovel,"
+    }
+  ],
+  "caption": "This driveway melts its own snow, and it's only as warm as your fridge ❄️ It costs about $120 to $600 a winter to run. Would you still shovel? There's a pink duck hiding in this one 👀 Next: can you open a plane door in the sky? #howitsbuilt #driveway #snow #dreamhome #learnontiktok",
+  "captionIG": "This driveway melts its own snow, and it's only as warm as your fridge ❄️ It costs about $120 to $600 a winter to run. Would you still shovel? There's a pink duck hiding in this one 👀 Next: can you open a plane door in the sky? #howitsbuilt #driveway #snow #dreamhome #homedesign"
+}
