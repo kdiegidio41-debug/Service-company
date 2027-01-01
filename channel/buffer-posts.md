@@ -74,7 +74,7 @@ One home build and one other video a day; the home build changes slots every day
 | Tue Jan 5 | the oil rig that drained a lake (035), the follow-up to the Titanic | **frozen pipes** (031), 37 s | |
 | Wed Jan 6 | **the pool without chlorine** (037, to build) | igloo (027), 30 s | the pool's facts are in `topics.md`; its caption ends with "Next: why an igloo doesn't melt from the inside." |
 | Thu Jan 7 | **the two-part test, part 1:** 33 miners half a mile down (039, to build) | **the garage door spring** (`garagedoor` in `topics.md`, to build, 40 s at most) | facts for both are checked and in `topics.md`; part 1 ends on the open question; write down the followers of both accounts before it goes out |
-| Fri Jan 8 | **sauna or treehouse** (the next wish in `topics.md`, to build) | **part 2:** how they got out (040, to build) | count followers, not views: 3 or more new ones from both parts together would be ten times the usual rate |
+| Fri Jan 8 | **sauna or treehouse** (the next wish in `topics.md`, to build) | **part 2:** how they got out (040, to build) | count followers, not views: 3 or more new ones from both parts together would be about ten times the usual rate; judge on Jan 10 |
 | Sat Jan 9 on | the next ones in `topics.md` | | the gas pump (026) needs a new first frame |
 
 **Swap list for the short test (moved from Jan 1 to Jan 2 because the run of Dec 31 broke off).** Why: on both accounts the views follow the share of a video people watch, and people stay 16 to 18 seconds however long it is (`log.md`, Dec 29 and Jan 1). Each swap only when the new video is finished and checked:
