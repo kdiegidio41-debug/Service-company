@@ -1,0 +1,136 @@
+{
+ "k": {
+  "ld": {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "ProfessionalService",
+     "@id": "http://localhost:4180/#kbp",
+     "name": "KBP Agency",
+     "url": "http://localhost:4180",
+     "description": "KBP runs Facebook and Instagram ads and AI lead generation for home service businesses and detailers, anywhere in the U.S. People near you ask for a quote. You call them back.",
+     "telephone": "+12678530058",
+     "email": "kbpagency2@gmail.com",
+     "image": "http://localhost:4180/og.jpg",
+     "areaServed": {
+      "@type": "Country",
+      "name": "United States"
+     },
+     "makesOffer": [
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Facebook and Instagram ads",
+        "description": "We write the ads, pick who sees them in your service area and run them. Nothing goes live until you say yes, and your ad budget goes straight to Meta on your own card."
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "AI lead generation",
+        "description": "Our AI goes through the businesses around you and finds the ones that could send you work, like property managers, real estate offices and builders. You get a short, checked list to call."
+       }
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "http://localhost:4180/#answers",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Do you guarantee results?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It depends on your area, your offer, your budget and how fast you call people back. What I will do is show you the real numbers every month, good or bad."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "What does it cost?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Two things: my fee, and the ad budget you pay straight to Meta. I'll give you both numbers on the call, before you agree to anything."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Am I locked in?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. You can cancel anytime, and that stops the next charge."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Do you need my password?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Never. We set it up together on a video call. I work as a partner on your account, and you can remove me anytime."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Do I see the ads first?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Every one. Nothing runs and your budget doesn't change until you say yes. A text is fine."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Who owns everything?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You do. Your Page, your ad account, your leads and the ads I make for you."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "What if I tried ads and they didn't work?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "That happens a lot. Show me what you ran and I'll tell you whether I think I'd do better."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "What if I'm already busy?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Then we only run ads for the jobs you want more of. You can pause them any week you're full."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Who will I be dealing with?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Me, Kris. I run KBP myself, so the person you talk to is the person doing the work."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "title": "KBP Agency: Facebook ads and AI leads for home service businesses",
+  "body": "KBP runs Facebook and Instagram ads and AI lead generation for home service businesses and detailers, anywhere in the U.S. People near you ask for a quote. You call them back.",
+  "big": "Get your name on more checks.",
+  "contact": {
+   "email": "kbpagency2@gmail.com",
+   "phone": "267-853-0058",
+   "phoneE164": "+12678530058",
+   "sms": "sms:+12678530058?&body=Hi%20Kris%2C%20I%20saw%20the%20KBP%20site.%20"
+  },
+  "book": "https://calendar.google.com/calendar/appointments/schedules/AcZssZ2GCg9TMNJC_4rfjDBAAKev1awkiU544UV0h-cQp9sk3swaJEuqibDX2yfMP4HzFrbGeSbDHi6T"
+ },
+ "logo": "<svg viewBox=\"0 0 220 44\" role=\"img\" aria-label=\"KBP Agency\"><circle cx=\"22\" cy=\"22\" r=\"22\" fill=\"#3d7bff\"></circle><g transform=\"translate(8.07 11) scale(.14667)\"><rect x=\"10\" y=\"108\" width=\"42\" height=\"38\" rx=\"8\" fill=\"#fff\"></rect><rect x=\"74\" y=\"80\" width=\"42\" height=\"66\" rx=\"8\" fill=\"#fff\"></rect><rect x=\"138\" y=\"50\" width=\"42\" height=\"96\" rx=\"8\" fill=\"#fff\"></rect><path d=\"M18 74L78 38l34 14 58-44M146 6h26v26\" stroke=\"#0b1b3a\" stroke-width=\"9\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></g><path transform=\"translate(52 36)\" d=\"M2.64 0V-28H7.92V-16.88H8.64L17.72 -28H24.48L12.8 -14.2L24.88 0H17.92L8.64 -11.36H7.92V0ZM25.28 0V-4.64H28.96V-23.36H25.28V-28H39.68Q42.24 -28 44.14 -27.14Q46.04 -26.28 47.1 -24.7Q48.16 -23.12 48.16 -20.92V-20.52Q48.16 -18.6 47.44 -17.38Q46.72 -16.16 45.74 -15.5Q44.76 -14.84 43.88 -14.56V-13.84Q44.76 -13.6 45.8 -12.94Q46.84 -12.28 47.58 -11.04Q48.32 -9.8 48.32 -7.8V-7.4Q48.32 -5.08 47.24 -3.42Q46.16 -1.76 44.26 -0.88Q42.36 0 39.84 0ZM34.24 -4.8H39.2Q40.92 -4.8 41.98 -5.64Q43.04 -6.48 43.04 -8.04V-8.44Q43.04 -10 42 -10.84Q40.96 -11.68 39.2 -11.68H34.24ZM34.24 -16.48H39.12Q40.76 -16.48 41.82 -17.32Q42.88 -18.16 42.88 -19.64V-20.04Q42.88 -21.56 41.84 -22.38Q40.8 -23.2 39.12 -23.2H34.24ZM51.04 0V-28H62.56Q65.2 -28 67.22 -26.94Q69.24 -25.88 70.38 -23.96Q71.52 -22.04 71.52 -19.4V-18.84Q71.52 -16.24 70.34 -14.3Q69.16 -12.36 67.14 -11.3Q65.12 -10.24 62.56 -10.24H56.32V0ZM56.32 -15.04H62.04Q63.92 -15.04 65.08 -16.08Q66.24 -17.12 66.24 -18.92V-19.32Q66.24 -21.12 65.08 -22.16Q63.92 -23.2 62.04 -23.2H56.32Z\" fill=\"#fff\"></path><path transform=\"translate(136 36)\" d=\"M0.34 0 3.9 -10.19H6.21L9.85 0H7.85L6.99 -2.52H3.17L2.34 0ZM6.48 -3.99 6.04 -5.29Q5.77 -6.11 5.48 -7.15Q5.28 -7.89 5.04 -8.77Q4.81 -7.88 4.61 -7.13Q4.33 -6.08 4.09 -5.29L3.66 -3.99ZM19.81 0.14Q18.4 0.14 17.34 -0.5Q16.28 -1.13 15.68 -2.3Q15.09 -3.47 15.09 -5.08Q15.09 -6.73 15.7 -7.9Q16.31 -9.07 17.37 -9.7Q18.42 -10.32 19.75 -10.32Q20.59 -10.32 21.32 -10.08Q22.05 -9.83 22.62 -9.38Q23.19 -8.92 23.56 -8.3Q23.92 -7.68 24.04 -6.93H22.17Q22.05 -7.34 21.83 -7.66Q21.62 -7.98 21.31 -8.22Q21.01 -8.45 20.62 -8.57Q20.24 -8.69 19.77 -8.69Q18.95 -8.69 18.31 -8.27Q17.66 -7.85 17.29 -7.05Q16.92 -6.25 16.92 -5.09Q16.92 -3.94 17.29 -3.14Q17.66 -2.34 18.31 -1.92Q18.96 -1.5 19.81 -1.5Q20.59 -1.5 21.16 -1.8Q21.73 -2.1 22.05 -2.65Q22.34 -3.18 22.36 -3.89H20V-5.33H24.13V-4.1Q24.13 -2.8 23.57 -1.84Q23.01 -0.89 22.04 -0.38Q21.06 0.14 19.81 0.14ZM30.1 0V-10.19H36.71V-8.65H31.92V-5.9H36.36V-4.38H31.92V-1.54H36.74V0ZM42.77 0V-10.19H44.84L48.36 -4.57Q48.58 -4.22 48.82 -3.78Q49.07 -3.34 49.34 -2.8Q49.47 -2.52 49.61 -2.21Q49.59 -2.49 49.58 -2.78Q49.53 -3.38 49.52 -3.92Q49.5 -4.46 49.5 -4.84V-10.19H51.35V0H49.28L46.1 -5.05Q45.8 -5.54 45.54 -6.01Q45.27 -6.48 44.96 -7.08Q44.76 -7.46 44.5 -7.95Q44.53 -7.51 44.55 -7.1Q44.59 -6.43 44.61 -5.91Q44.63 -5.38 44.63 -5.06V0ZM61.94 0.14Q60.6 0.14 59.55 -0.49Q58.5 -1.11 57.89 -2.28Q57.28 -3.45 57.28 -5.09Q57.28 -6.73 57.89 -7.91Q58.51 -9.08 59.56 -9.7Q60.62 -10.32 61.94 -10.32Q62.78 -10.32 63.51 -10.09Q64.23 -9.85 64.81 -9.4Q65.38 -8.94 65.75 -8.29Q66.11 -7.63 66.24 -6.79H64.4Q64.31 -7.25 64.09 -7.6Q63.88 -7.95 63.56 -8.19Q63.24 -8.44 62.83 -8.56Q62.43 -8.69 61.97 -8.69Q61.14 -8.69 60.49 -8.27Q59.85 -7.85 59.48 -7.04Q59.11 -6.24 59.11 -5.09Q59.11 -3.92 59.48 -3.12Q59.85 -2.32 60.5 -1.91Q61.14 -1.5 61.97 -1.5Q62.42 -1.5 62.83 -1.62Q63.23 -1.75 63.55 -1.99Q63.88 -2.24 64.1 -2.59Q64.32 -2.94 64.4 -3.39H66.24Q66.14 -2.66 65.8 -2.02Q65.45 -1.38 64.89 -0.9Q64.33 -0.41 63.59 -0.14Q62.85 0.14 61.94 0.14ZM75.2 0V-3.94L71.44 -10.19H73.57L75.39 -6.97Q75.67 -6.47 75.9 -5.99Q76.01 -5.76 76.12 -5.48Q76.23 -5.76 76.34 -6Q76.56 -6.49 76.84 -6.97L78.62 -10.19H80.74L77.02 -3.94V0Z\" fill=\"#a9c1ff\"></path></svg>",
+ "logoBox": "0 0 220 44",
+ "bg": "rgba(0, 0, 0, 0)",
+ "html": "rgb(255, 255, 255)",
+ "hero": "rgb(11, 27, 58)",
+ "color": "rgb(255, 255, 255)",
+ "vars": 47
+}
