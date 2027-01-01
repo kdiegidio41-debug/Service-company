@@ -73,8 +73,8 @@ One home build and one other video a day; the home build changes slots every day
 | Mon Jan 4 | **secret room behind a bookcase** (034) | quicksand (033), 34 s | |
 | Tue Jan 5 | the oil rig that drained a lake (035), the follow-up to the Titanic | **frozen pipes** (031), 37 s | |
 | Wed Jan 6 | **the pool without chlorine** (037, to build) | igloo (027), 30 s | the pool's facts are in `topics.md`; its caption ends with "Next: why an igloo doesn't melt from the inside." |
-| Thu Jan 7 | **the two-part test, part 1:** 33 miners half a mile down (039, to build) | **the next home build** in `topics.md` | part 1 ends on the open question |
-| Fri Jan 8 | **the next home build** in `topics.md` | **part 2:** how they got out (040, to build) | count followers, not views |
+| Thu Jan 7 | **the two-part test, part 1:** 33 miners half a mile down (039, to build) | **the garage door spring** (`garagedoor` in `topics.md`, to build, 40 s at most) | facts for both are checked and in `topics.md`; part 1 ends on the open question; write down the followers of both accounts before it goes out |
+| Fri Jan 8 | **sauna or treehouse** (the next wish in `topics.md`, to build) | **part 2:** how they got out (040, to build) | count followers, not views: 3 or more new ones from both parts together would be ten times the usual rate |
 | Sat Jan 9 on | the next ones in `topics.md` | | the gas pump (026) needs a new first frame |
 
 **Swap list for the short test (moved from Jan 1 to Jan 2 because the run of Dec 31 broke off).** Why: on both accounts the views follow the share of a video people watch, and people stay 16 to 18 seconds however long it is (`log.md`, Dec 29 and Jan 1). Each swap only when the new video is finished and checked:
@@ -82,7 +82,7 @@ One home build and one other video a day; the home build changes slots every day
    The frozen pipes (asset 6b31cbc0141a24e05fe4602f) wait for Jan 5, slot 2, and end with "Next: the pool without chlorine."; the lake's caption (6b37f4895491fab3504bc3cc, 6b37f48a85d68a419c5a5771) then ends with "Next: why frozen pipes burst where there's no ice.".
 2. **Done on Jan 1:** 038 plane door takes Jan 2, slot 2 (6b331a3a5a6ad1030a1514e5 and 6b331a3b87798c4a5e716e94) and ends with "Next: how you build a bridge in the middle of a river.". The driveway ends with "Next: can you open a plane door in the sky?". The igloo (asset 6b31d20831d7481c3e98261c) waits for Jan 6, slot 2, and ends with
    "Next: 33 men, half a mile down."; the pool's caption ends with "Next: why an igloo doesn't melt from the inside.".
-3. **The TikTok files of both short videos have the old voice** (the underground city with the new voice is still at 99 views there, while the Titanic and the toilet with the old one got a normal 254 and 261): a copy of the video's folder with `"voice": "qwen:aiden"` in its script.json (the scene follows the new word times by itself; check the sheet again), so a bad result there can't be the voice's fault. Instagram keeps voice 2.
+3. **Done on Jan 1: the TikTok files of both short videos have the old voice** (the underground city with the new voice is still at 99 views there, while the Titanic and the toilet with the old one got a normal 254 and 261): a copy of the video's folder with `"voice": "qwen:aiden"` in its script.json (the scene follows the new word times by itself; check the sheet again), so a bad result there can't be the voice's fault. Instagram keeps voice 2.
 
 The ball drop goes out the evening before New Year's Eve so it has a day to spread; the fireworks video says "at midnight", so it stays on Dec 31. The gas pump is finished (hosted file 63a298a8), but it
 opens without anything going wrong, so it waits until its first frame is better.

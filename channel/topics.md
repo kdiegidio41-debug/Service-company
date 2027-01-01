@@ -21,7 +21,7 @@ Rules for picking a topic:
 
 ## Home builds: the house we're building, in this order
 
-Each one names the next in its caption, so the order is a promise. 150 to 195 words, sounds, no "Follow for" card. The old versions (`002` to `017`) have checked facts in `log.md`, but check them
+Each one names the next in its caption, so the order is a promise. 105 to 150 words, 40 seconds at most, sounds, no "Follow for" card. The old versions (`002` to `017`) have checked facts in `log.md`, but check them
 again: one was wrong.
 
 - [x] 001-pool, 013-chimney: posted, the two winners
