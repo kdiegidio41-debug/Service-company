@@ -250,3 +250,17 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Caption: `This driveway melts its own snow, and it's only as warm as your fridge ❄️ It costs about $120 to $600 a winter to run. Would you still shovel? There's a pink duck hiding in this one 👀 Next: can you open a plane door in the sky? #howitsbuilt #driveway #snow #dreamhome #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `This driveway melts its own snow, and it's only as warm as your fridge ❄️ It costs about $120 to $600 a winter to run. Would you still shovel? There's a pink duck hiding in this one 👀 Next: can you open a plane door in the sky? #howitsbuilt #driveway #snow #dreamhome #homedesign`
+
+## 038-planedoor: Can you open a plane door in the sky?
+
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/00fce4bf-4cc2-4735-b0b6-05124ec77e59.mp4
+- Caption: `You can't open a plane door at 30,000 feet. In 2023, a passenger opened one at about 700 ✈️ What would you do in the next seat? There's a pink duck hiding in this one 👀 Next: how you build a bridge in the middle of a river. #howitsbuilt #airplane #flying #truestory #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `You can't open a plane door at 30,000 feet. In 2023, a passenger opened one at about 700 ✈️ What would you do in the next seat? There's a pink duck hiding in this one 👀 Next: how you build a bridge in the middle of a river. #howitsbuilt #airplane #flying #truestory #didyouknow`
+
+## 938-planedoor: Can you open a plane door in the sky?
+
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/2b953eb4-1cd9-4681-be4e-52153672679a.mp4
+- Caption: `You can't open a plane door at 30,000 feet. In 2023, a passenger opened one at about 700 ✈️ What would you do in the next seat? There's a pink duck hiding in this one 👀 Next: how you build a bridge in the middle of a river. #howitsbuilt #airplane #flying #truestory #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `You can't open a plane door at 30,000 feet. In 2023, a passenger opened one at about 700 ✈️ What would you do in the next seat? There's a pink duck hiding in this one 👀 Next: how you build a bridge in the middle of a river. #howitsbuilt #airplane #flying #truestory #didyouknow`

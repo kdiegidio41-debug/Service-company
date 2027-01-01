@@ -29,7 +29,9 @@
     "034-secretroom": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 38.7, "voice": "voice 2 (new)", "sound": true, "next": false, "duck": true},
     "035-lake": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 39.7, "voice": "voice 2 (new)", "sound": true, "next": false, "duck": true},
     "036-heateddriveway": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 24.5, "voice": "voice 2 (new)", "sound": true, "next": false, "duck": true},
-    "936-heateddriveway": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 24.6, "voice": "voice 3", "sound": true, "next": false, "duck": true}
+    "936-heateddriveway": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 24.6, "voice": "voice 3", "sound": true, "next": false, "duck": true},
+    "038-planedoor": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 23.0, "voice": "voice 2 (new)", "sound": true, "next": false, "duck": true},
+    "938-planedoor": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 25.1, "voice": "voice 3", "sound": true, "next": false, "duck": true}
   },
   "posts": [
     {"id": "001-pool", "on": "instagram", "posted": "2026-12-22 13:41", "checks": [
