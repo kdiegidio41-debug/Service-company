@@ -7,9 +7,9 @@ Until step 2 is done, the page says that booking opens soon. It never shows a ti
 
 ## 1. Put the page online, free, on Cloudflare
 
-1. Sign up at <https://dash.cloudflare.com/sign-up>. The free plan is enough.
+1. Sign up at <https://dash.cloudflare.com/sign-up>. The free plan is enough. Confirm the email Cloudflare sends you, or the next steps stay locked.
 2. Open **Workers & Pages** in the menu on the left (on some screens it's under **Compute**), then **Create application**.
-3. Look for **Pages**, often a small line at the bottom with **Get started**. The big buttons make a Worker, which is something else.
+3. Look for **Pages**, often a small line at the very bottom with **Get started**. The big buttons above it make a Worker, which is something else with a longer address.
 4. Choose **Import an existing Git repository**, then **GitHub**. When GitHub asks what Cloudflare may see, pick **Only select repositories** and `Service-company`.
 5. Press **Begin setup** and fill in:
 
@@ -20,6 +20,8 @@ Until step 2 is done, the page says that booking opens soon. It never shows a ti
    | Framework preset | None |
    | Build command | leave it empty |
    | Build output directory | `kbp-site/public` |
+
+   Leave everything else as it is.
 
 6. Press **Save and Deploy**. The address is `kbp-agency.pages.dev`, with something added if that name is taken.
 7. Send Claude the address. It goes into the page's link picture, the booking emails and KBP HQ.
