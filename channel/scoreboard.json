@@ -136,16 +136,19 @@
       {"at": "2026-12-27 21:26", "views": 2278, "reach": 1497, "skip": 23.2, "watch": 20, "likes": 28, "comments": 0, "shares": 0, "saves": 1},
       {"at": "2026-12-28 21:26", "views": 2306, "reach": 1526, "skip": 23.5, "watch": 20, "likes": 29, "comments": 0, "shares": 0, "saves": 1},
       {"at": "2026-12-29 21:27", "views": 2310, "reach": 1528, "skip": 23.6, "watch": 20, "likes": 31, "comments": 0, "shares": 0, "saves": 1},
-      {"at": "2026-12-30 21:27", "views": 2315, "reach": 1528, "watch": 20, "skip": 23.6, "likes": 31, "comments": 0, "shares": 0, "saves": 1}
+      {"at": "2026-12-30 21:27", "views": 2315, "reach": 1528, "watch": 20, "skip": 23.6, "likes": 31, "comments": 0, "shares": 0, "saves": 1},
+      {"at": "2027-01-01 13:45", "views": 2316, "reach": 1531, "watch": 20, "skip": 23.7, "likes": 31, "comments": 0, "shares": 0, "saves": 1}
     ]},
     {"id": "007-pond", "on": "instagram", "posted": "2026-12-27 21:04", "checks": [
       {"at": "2026-12-28 21:26", "views": 1675, "reach": 1282, "skip": 30.3, "watch": 17, "likes": 21, "comments": 0, "shares": 1, "saves": 2},
       {"at": "2026-12-29 21:27", "views": 1682, "reach": 1286, "skip": 30.4, "watch": 17, "likes": 23, "comments": 0, "shares": 1, "saves": 2},
-      {"at": "2026-12-30 21:27", "views": 1683, "reach": 1286, "watch": 17, "skip": 30.4, "likes": 23, "comments": 0, "shares": 1, "saves": 2}
+      {"at": "2026-12-30 21:27", "views": 1683, "reach": 1286, "watch": 17, "skip": 30.4, "likes": 23, "comments": 0, "shares": 1, "saves": 2},
+      {"at": "2027-01-01 13:45", "views": 1683, "reach": 1286, "watch": 17, "skip": 30.4, "likes": 23, "comments": 0, "shares": 1, "saves": 2}
     ]},
     {"id": "002-septic", "on": "instagram", "posted": "2026-12-28 18:11", "checks": [
       {"at": "2026-12-28 21:26", "views": 1668, "reach": 1272, "skip": 22.6, "watch": 20, "likes": 24, "comments": 0, "shares": 0, "saves": 0},
-      {"at": "2026-12-29 21:27", "views": 1702, "reach": 1300, "skip": 23.2, "watch": 20.2, "likes": 26, "comments": 0, "shares": 0, "saves": 0}
+      {"at": "2026-12-29 21:27", "views": 1702, "reach": 1300, "skip": 23.2, "watch": 20.2, "likes": 26, "comments": 0, "shares": 0, "saves": 0},
+      {"at": "2027-01-01 13:45", "views": 1702, "reach": 1301, "watch": 20.2, "skip": 23.2, "likes": 26, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "030-antcolony", "on": "tiktok", "posted": "2026-12-27 16:04", "checks": [
       {"at": "2026-12-28 10:43", "views": 340, "watch": 19.3, "likes": 27, "comments": 0, "shares": 0},
@@ -157,31 +160,60 @@
     ]},
     {"id": "032-basementcity", "on": "instagram", "posted": "2026-12-28 21:06", "checks": [
       {"at": "2026-12-29 21:27", "views": 1763, "reach": 1316, "skip": 29.2, "watch": 16.9, "likes": 12, "comments": 0, "shares": 0, "saves": 0},
-      {"at": "2026-12-30 21:27", "views": 1766, "reach": 1317, "watch": 16.9, "skip": 29.2, "likes": 12, "comments": 0, "shares": 0, "saves": 0}
+      {"at": "2026-12-30 21:27", "views": 1766, "reach": 1317, "watch": 16.9, "skip": 29.2, "likes": 12, "comments": 0, "shares": 0, "saves": 0},
+      {"at": "2027-01-01 13:45", "views": 1766, "reach": 1318, "watch": 16.9, "skip": 29.3, "likes": 12, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "028-titanic", "on": "instagram", "posted": "2026-12-29 18:10", "checks": [
       {"at": "2026-12-29 21:27", "views": 1519, "reach": 1168, "skip": 34, "watch": 24, "likes": 12, "comments": 0, "shares": 0, "saves": 0},
-      {"at": "2026-12-30 21:27", "views": 1540, "reach": 1187, "watch": 32, "skip": 34.2, "likes": 13, "comments": 0, "shares": 0, "saves": 0}
+      {"at": "2026-12-30 21:27", "views": 1540, "reach": 1187, "watch": 32, "skip": 34.2, "likes": 13, "comments": 0, "shares": 0, "saves": 0},
+      {"at": "2027-01-01 13:45", "views": 1543, "reach": 1190, "watch": 32, "skip": 34.2, "likes": 13, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "002-septic", "on": "tiktok", "posted": "2026-12-28 16:05", "checks": [
       {"at": "2026-12-29 09:45", "views": 272, "watch": 19.1, "likes": 21, "comments": 0, "shares": 0},
-      {"at": "2026-12-30 08:45", "views": 273, "watch": 19.1, "likes": 21, "comments": 0, "shares": 0, "saves": 0}
+      {"at": "2026-12-30 08:45", "views": 273, "watch": 19.1, "likes": 21, "comments": 0, "shares": 0, "saves": 0},
+      {"at": "2027-01-01 06:56", "views": 273, "watch": 19.1, "likes": 21, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "032-basementcity", "on": "tiktok", "posted": "2026-12-28 19:06", "checks": [
       {"at": "2026-12-29 09:45", "views": 79, "watch": 6.5, "likes": 3, "comments": 0, "shares": 0},
-      {"at": "2026-12-30 08:45", "views": 96, "watch": 7.9, "likes": 5, "comments": 0, "shares": 0, "saves": 0}
+      {"at": "2026-12-30 08:45", "views": 96, "watch": 7.9, "likes": 5, "comments": 0, "shares": 0, "saves": 0},
+      {"at": "2027-01-01 06:56", "views": 99, "watch": 7.7, "likes": 5, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "006-toilet", "on": "instagram", "posted": "2026-12-29 21:06", "checks": [
-      {"at": "2026-12-30 21:27", "views": 1662, "reach": 1141, "watch": 21, "skip": 34.4, "likes": 7, "comments": 0, "shares": 0, "saves": 0}
+      {"at": "2026-12-30 21:27", "views": 1662, "reach": 1141, "watch": 21, "skip": 34.4, "likes": 7, "comments": 0, "shares": 0, "saves": 0},
+      {"at": "2027-01-01 13:45", "views": 1663, "reach": 1145, "watch": 21, "skip": 34.5, "likes": 7, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "008-roof", "on": "instagram", "posted": "2026-12-30 18:11", "checks": [
-      {"at": "2026-12-30 21:27", "views": 399, "reach": 301, "watch": 18, "skip": 27.9, "likes": 2, "comments": 0, "shares": 0, "saves": 0}
+      {"at": "2026-12-30 21:27", "views": 399, "reach": 301, "watch": 18, "skip": 27.9, "likes": 2, "comments": 0, "shares": 0, "saves": 0},
+      {"at": "2027-01-01 13:45", "views": 1342, "reach": 1019, "watch": 18, "skip": 28.5, "likes": 9, "comments": 0, "shares": 1, "saves": 1}
     ]},
     {"id": "028-titanic", "on": "tiktok", "posted": "2026-12-29 16:05", "checks": [
-      {"at": "2026-12-30 08:45", "views": 254, "watch": 14.7, "likes": 26, "comments": 0, "shares": 0, "saves": 0}
+      {"at": "2026-12-30 08:45", "views": 254, "watch": 14.7, "likes": 26, "comments": 0, "shares": 0, "saves": 0},
+      {"at": "2027-01-01 06:56", "views": 254, "watch": 14.9, "likes": 26, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "006-toilet", "on": "tiktok", "posted": "2026-12-29 19:05", "checks": [
-      {"at": "2026-12-30 08:45", "views": 253, "watch": 21.3, "likes": 13, "comments": 0, "shares": 0, "saves": 0}
+      {"at": "2026-12-30 08:45", "views": 253, "watch": 21.3, "likes": 13, "comments": 0, "shares": 0, "saves": 0},
+      {"at": "2027-01-01 06:56", "views": 261, "watch": 20.5, "likes": 13, "comments": 0, "shares": 0, "saves": 0}
+    ]},
+    {"id": "023-fireworks", "on": "instagram", "posted": "2026-12-31 18:12", "checks": [
+      {"at": "2027-01-01 13:45", "views": 1950, "reach": 1231, "watch": 17, "skip": 29.7, "likes": 15, "comments": 0, "shares": 0, "saves": 0}
+    ]},
+    {"id": "024-balldrop", "on": "instagram", "posted": "2026-12-30 21:06", "checks": [
+      {"at": "2027-01-01 13:45", "views": 1578, "reach": 1175, "watch": 19, "skip": 23.2, "likes": 15, "comments": 0, "shares": 0, "saves": 0}
+    ]},
+    {"id": "016-icerink", "on": "instagram", "posted": "2026-12-31 21:05", "checks": [
+      {"at": "2027-01-01 13:45", "views": 1572, "reach": 1180, "watch": 16, "skip": 33.6, "likes": 9, "comments": 0, "shares": 0, "saves": 0}
+    ]},
+    {"id": "016-icerink", "on": "tiktok", "posted": "2026-12-31 19:05", "checks": [
+      {"at": "2027-01-01 06:56", "views": 263, "watch": 19.9, "likes": 17, "comments": 0, "shares": 0, "saves": 0}
+    ]},
+    {"id": "008-roof", "on": "tiktok", "posted": "2026-12-30 16:05", "checks": [
+      {"at": "2027-01-01 06:56", "views": 244, "watch": 16.0, "likes": 20, "comments": 0, "shares": 0, "saves": 0}
+    ]},
+    {"id": "024-balldrop", "on": "tiktok", "posted": "2026-12-30 19:07", "checks": [
+      {"at": "2027-01-01 06:56", "views": 285, "watch": 19.3, "likes": 25, "comments": 1, "shares": 0, "saves": 0}
+    ]},
+    {"id": "023-fireworks", "on": "tiktok", "posted": "2026-12-31 16:06", "checks": [
+      {"at": "2027-01-01 06:56", "views": 297, "watch": 16.6, "likes": 24, "comments": 0, "shares": 0, "saves": 0}
     ]}
   ],
   "followers": [
@@ -191,6 +223,7 @@
     {"at": "2026-12-27 21:26", "instagram": 1},
     {"at": "2026-12-28 21:27", "instagram": 1},
     {"at": "2026-12-29 21:27", "instagram": 2},
-    {"at": "2026-12-30 21:27", "instagram": 2}
+    {"at": "2026-12-30 21:27", "instagram": 2},
+    {"at": "2027-01-01 13:46", "instagram": 2}
   ]
 }
