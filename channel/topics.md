@@ -5,7 +5,7 @@ One home build and one other video go out every day. Work each list from the top
 **Why two lists, and what picks a topic (Dec 27, 2026, after ten posts on Instagram).** The ant nest got 2,278 views in three hours, the fire sprinklers, the chimney and the pool 1,378 to 1,821; the other six stopped at 128 to 150. All four winners
 are bright, cut open and have no follow card. The two best are both "other" videos about something hidden that's true and hard to believe, so that kind goes first now: **worlds under the ground and inside things, true stories, and things you've been told
 wrong.** The home builds stay because one can promise the next. On TikTok everything gets 200 to 300 views so far. Ten posts are a lead and not proof. `python3 tools/score.py` shows the latest numbers; move topics up or down after every ten posts
-(next time after twenty), or sooner when something clearly wins.
+(last on Jan 1 after nineteen, next after thirty), or sooner when something clearly wins.
 
 Still open: does it take a "dream home" part (pool, fireplace, pond, deck, ice rink), or do useful ones (basement, foundation, septic) do just as well? The first week of home builds answers that.
 
@@ -48,6 +48,8 @@ again: one was wrong.
 
 New ones, **facts not checked yet**. Dream-home parts and winter first:
 
+**Order since Jan 1, 2027:** all five sends and six of the seven saves so far come from home builds, both from things people want (pool, pond, fireplace) and from a warning they can check (roof). So the two take turns: 037 the pool without chlorine (Jan 6) → garagedoor, the warning (Jan 7) → sauna or treehouse, the wish (Jan 8) → furnace or washer, the warning. No home build over 40 seconds.
+
 - [x] 031-frozenpipes: "Ice *DOESN'T* burst pipes" (Jan 2, 37 s)
 - [ ] naturalpool: "This pool has *NO* chlorine". **Next after the short test: Jan 6, slot 1, number 037.** The cross between the pool and the pond, which got three of our first four sends and three of the first six saves. **Facts checked (Dec 29):** a wall splits
   the water in two; one side is for swimming, the other, about as big, is gravel with plants and no soil ([HGTV](https://www.hgtv.com/outdoors/outdoor-spaces/pools-and-water-features/natural-swimming-pools-101)); a pump pulls the water down through the gravel and
@@ -79,43 +81,48 @@ New ones, **facts not checked yet**. Dream-home parts and winter first:
 A topic gets its number when it's built. **036 is the heated driveway, 037 the pool without chlorine, 038 the plane door, 039 and 040 the two parts about the miners; the next free number is 041.**
 A copy of a video with another voice (only for a voice test) gets the same number plus 900: 936 belongs to 036.
 
+**Order since Jan 1, 2027 (after nineteen posts):** what held people longest is a true story or a danger with one question that stays open until the end (Titanic 83% watched, fireworks 58%, ball drop 54%), so those come first, then dangers in things everybody rides or uses, then hidden worlds, and machines that only explain themselves last. Nothing from this list has been
+sent to anybody yet: that's what the miners' two parts are for. Next re-order after thirty posts.
+
 - [x] 032-basementcity: "He found a *CITY* behind his wall" (Dec 28), the follow-up to the ant nest
 - [x] 033-quicksand: "Movies *LIED* about quicksand" (Jan 4, slot 2, 34 s): you float at the waist, pulling is the wrong way out, the tide is the real danger
 - [x] 035-lake: "They pulled the *PLUG* on a lake" (Jan 5, slot 1, 40 s): an oil drill hits a salt mine in 1980 and fifty people get out. The follow-up to the Titanic, which held people longest
-- [ ] deepesthole: "They dug until the rock went *SOFT*" (**facts checked:** the Kola hole in Russia, 40,230 feet deep and only nine inches wide; it was
-  356°F at the bottom instead of the expected 212°F, so the rock acted more like plastic; money ran out too. Now it's a rusty cap. The "screams from hell"
-  recording is a hoax. [Scientific American](https://www.scientificamerican.com/article/how-deep-is-the-deepest-hole-in-the-world/), [Atlas Obscura](https://www.atlasobscura.com/places/kola-superdeep-borehole))
-- [ ] beaver: "The *secret room* in a beaver's house" (dam raises the pond, underwater doors, dry floor, vent)
-- [ ] sinkhole: "How a sinkhole *swallows* a house" (water dissolving limestone, a hidden cavern, the roof gives way)
-- [ ] subwaypumps: "New York's subway is *always* flooding" (**partly checked:** pumps push out about 13 million gallons on a dry day, roughly 700 pumps in 280 places,
-  [New York Sun](https://www.nysun.com/article/new-york-inside-the-mtas-fight-against-subway-flooding). Nobody has a solid number for how long it would last without them, so don't give one)
-- [ ] termites: "The bug house with *free AC*" (chimneys, tunnels, fungus garden; check what's still debated)
-- [ ] colosseum: "The *trapdoors* under the Colosseum" (tunnels, cages, hand-turned lifts)
-- [ ] volcano: "What's *under* a volcano" (magma chamber, gas pressure, why some explode and some ooze)
+- [ ] planedoor: "Can you open a plane door in the *SKY*?" **Next: number 038, 94 words (the short test), being built on Jan 1. Goes out on Jan 2, slot 2, in the igloo's place.** (**facts checked:** the door has to come inward first, and the air inside holds it shut with
+  over 20,000 pounds, an estimate that depends on the plane, [Live Science](https://www.livescience.com/59750-can-you-open-plane-door-midflight.html). The twist: in 2023 a
+  passenger did open one, but only about 700 feet up, where the pressure is nearly even, [Al Jazeera](https://www.aljazeera.com/news/2023/5/26/chaos-as-passenger-opens-south-korea-aeroplane-door-mid-flight), [AFAR](https://www.afar.com/magazine/is-it-possible-to-open-an-airplane-door-mid-flight))
 - [ ] miners (two parts, 039 and 040): "33 men, half a mile *DOWN*". **The follower test: part 1 on Jan 7, slot 1, part 2 on Jan 8, slot 2, judged by followers only** (two followers from about 17,000 people reached: so far nobody has a reason to come back). Part 1 ends on the open question, part 2 opens with the answer. Nobody died,
   so the pink duck is allowed; respectful tone all the same. **Facts checked (Jan 1):** August 5, 2010, the San José mine in Chile caves in, 33 men about 2,300 feet down ([WRAL](https://www.wral.com/2010-chilean-mine-rescue-fast-facts/17356351/)). *Part 1:* food for two to four days had to last 17
   ([Live Science](https://www.livescience.com/11169-chile-collapse-facts-amazing-survival-story.html)): two spoonfuls of tuna, a sip of milk and a bite of cracker every 48 hours ([NBC](https://www.nbcnews.com/id/wbna38830593)); up top seven drills miss, the eighth breaks through on August 22 at 2,257 feet; the men tape a note to
   the drill: "Estamos bien en el refugio, los 33" (we're fine in the shelter, the 33, [Washington Times](https://www.washingtontimes.com/news/2010/aug/22/33-trapped-chilean-miners-are-alive-after-17-days/)). Open question: the hole is as wide as a grapefruit (check the width), so how do you get a man through it?
   *Part 2:* a 28-inch shaft, more than 2,000 feet deep, and a steel capsule about 21 inches wide, built by the Chilean navy with about 75 tips from NASA ([Fox News](https://www.foxnews.com/science/how-the-phoenix-rescue-capsule-works), [NBC](https://www.nbcnews.com/science/cosmic-log/lessons-nasa-chile-rescue-flna6C10403701));
   about 15 minutes a ride, one man at a time; the last one comes up on October 13, after 69 days ([History](https://www.history.com/this-day-in-history/october-13/chilean-miners-are-rescued-after-69-days-underground))
-- [ ] planedoor: "Can you open a plane door in the *SKY*?" **Next: number 038, 94 words (the short test), being built on Jan 1. Goes out on Jan 2, slot 2, in the igloo's place.** (**facts checked:** the door has to come inward first, and the air inside holds it shut with
-  over 20,000 pounds, an estimate that depends on the plane, [Live Science](https://www.livescience.com/59750-can-you-open-plane-door-midflight.html). The twist: in 2023 a
-  passenger did open one, but only about 700 feet up, where the pressure is nearly even, [Al Jazeera](https://www.aljazeera.com/news/2023/5/26/chaos-as-passenger-opens-south-korea-aeroplane-door-mid-flight), [AFAR](https://www.afar.com/magazine/is-it-possible-to-open-an-airplane-door-mid-flight))
+- [ ] sinkhole: "How a sinkhole *swallows* a house" (water dissolving limestone, a hidden cavern, the roof gives way)
+- [ ] submarine: "What happens if a submarine goes too *DEEP*?" (ballast tanks, compressed air, crush depth; no real wreck shown)
+- [ ] deepesthole: "They dug until the rock went *SOFT*" (**facts checked:** the Kola hole in Russia, 40,230 feet deep and only nine inches wide; it was
+  356°F at the bottom instead of the expected 212°F, so the rock acted more like plastic; money ran out too. Now it's a rusty cap. The "screams from hell"
+  recording is a hoax. [Scientific American](https://www.scientificamerican.com/article/how-deep-is-the-deepest-hole-in-the-world/), [Atlas Obscura](https://www.atlasobscura.com/places/kola-superdeep-borehole))
+- [ ] tsunami: "If the ocean does *THIS*, run" (it can pull back before a tsunami: seafloor lifts, the trough arrives first, the wave stacks up)
 - [ ] hooverdam: "Are there bodies *INSIDE* the Hoover Dam?" (**facts checked:** no. It was poured in blocks five feet high, a few inches at a time, with men
   watching, and every body was recovered, [Bureau of Reclamation](https://www.usbr.gov/lc/hooverdam/History/essays/fatal.html). 96 deaths is the official count. The likely source is
   Fort Peck Dam in Montana, where a 1938 slide buried eight men and six were never found. Respectful tone)
 - [ ] lava: "You wouldn't *SINK* in lava" (lava is far denser than a body; check the real test with a dropped bag at an Ethiopian volcano; keep it about a duck and a rock, nothing gory)
+- [ ] volcano: "What's *under* a volcano" (magma chamber, gas pressure, why some explode and some ooze)
+- [ ] rollercoaster: "What keeps a roller coaster *on the track*" (wheels on top, beside and under the rail, chain dogs, brakes)
+- [ ] leaningtower: "Why the Leaning Tower *doesn't fall*" (soft clay on one side, soil taken out from under the high side)
+- [ ] escalator: "What's *under* an escalator" (steps on a loop, two tracks that flatten them, comb plate, brakes)
+- [ ] blackbox: "Why the black box *survives* the crash" (it's orange; steel, insulation, memory chips, underwater beeper)
+- [ ] subwaypumps: "New York's subway is *always* flooding" (**partly checked:** pumps push out about 13 million gallons on a dry day, roughly 700 pumps in 280 places,
+  [New York Sun](https://www.nysun.com/article/new-york-inside-the-mtas-fight-against-subway-flooding). Nobody has a solid number for how long it would last without them, so don't give one)
+- [ ] beaver: "The *secret room* in a beaver's house" (dam raises the pond, underwater doors, dry floor, vent)
+- [ ] termites: "The bug house with *free AC*" (chimneys, tunnels, fungus garden; check what's still debated)
+- [ ] bunker: "Inside a *doomsday* bunker" (blast door, air filters, springs, water, power)
 - [ ] bankvault: "Why you can't *drill* a bank vault" (time lock, bolts, layers that wreck drill bits, relockers)
+- [ ] colosseum: "The *trapdoors* under the Colosseum" (tunnels, cages, hand-turned lifts)
+- [ ] castle: "How a castle *trapped* attackers" (moat, drawbridge, portcullis, murder holes, spiral stairs)
 - [ ] pyramids: "How the pyramids were *actually* built" (ramps, sleds, wet sand, workers' town; say what's still debated)
 - [ ] citystreet: "What's *under* a city street" (layers of pipes, power, steam, subway)
-- [ ] bunker: "Inside a *doomsday* bunker" (blast door, air filters, springs, water, power)
-- [ ] castle: "How a castle *trapped* attackers" (moat, drawbridge, portcullis, murder holes, spiral stairs)
-- [ ] submarine: "What happens if a submarine goes too *DEEP*?" (ballast tanks, compressed air, crush depth; no real wreck shown)
-- [ ] tsunami: "If the ocean does *THIS*, run" (it can pull back before a tsunami: seafloor lifts, the trough arrives first, the wave stacks up)
 - [ ] venice: "How Venice stands *on water*" (wooden piles driven into mud, no air so they don't rot, stone on top)
 - [ ] sandtower: "The tallest building stands on *SAND*" (Burj Khalifa: long piles that hold by friction; check the numbers)
-- [ ] rollercoaster: "What keeps a roller coaster *on the track*" (wheels on top, beside and under the rail, chain dogs, brakes)
-- [ ] escalator: "What's *under* an escalator" (steps on a loop, two tracks that flatten them, comb plate, brakes)
 - [ ] baggage: "Where your suitcase *goes* at the airport" (belts, tag scanners, X-ray, sorters, the cart)
 - [ ] skilift: "How a ski lift grabs a *moving* cable" (spring grip lets go at the station, tires slow the chair)
 - [ ] bowling: "What's *behind* the bowling pins" (pin elevator, sorting wheel, sweep bar, ball return)
@@ -125,9 +132,7 @@ A copy of a video with another voice (only for a voice test) gets the same numbe
 - [ ] snowgun: "How ski resorts *make* snow" (water mist, compressed air, seed crystals, cold dry nights)
 - [ ] cruiseship: "What's *under* a cruise ship" (engines, pods, fins against rolling, water makers, why it doesn't tip)
 - [ ] airbag: "What an airbag does in *a blink*" (sensor, igniter, gas, vents so it softens)
-- [ ] leaningtower: "Why the Leaning Tower *doesn't fall*" (soft clay on one side, soil taken out from under the high side)
 - [ ] lighthouse: "How they built lighthouses *in the ocean*" (working between tides, stones that lock together)
-- [ ] blackbox: "Why the black box *survives* the crash" (it's orange; steel, insulation, memory chips, underwater beeper)
 - [ ] vendingmachine: "How a vending machine *spots* fake money" (sensors, coil motors, drop sensor)
 - [ ] canallocks: "How ships climb *uphill*" (locks, gates that seal themselves, no pumps)
 - [ ] drawbridge: "How a drawbridge lifts a *million pounds*" (counterweight, small motors, locks at the tip)
