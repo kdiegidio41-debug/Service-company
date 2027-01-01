@@ -1,7 +1,7 @@
 /* KBP HQ — lead finder, pipeline, cold email, replies, ad plans and client desk.
    Runs as a Claude artifact: data lives in the artifact's shared db, AI comes from
    the `sample` capability, email from the viewer's Gmail connector.
-   leadlib.js holds the lead, time zone and calling-hours logic. ads.js (Meta ads per client),
+   leadlib.js holds the lead, time zone and calling-hours logic. meta.js (Meta ads per client),
    jarvis.js, outbound.js, groups.js and texts.js (Facebook messages and texts), outreach.js (cold
    email and what came of all of it) and dashboard.js add their screens through the K object below. */
 {
@@ -386,7 +386,7 @@ function reasons(l) {
 /* Facebook's public ad library: every ad a business is running right now */
 const adLib = (name, pageId) => 'https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&' + (pageId ? `view_all_page_id=${encodeURIComponent(pageId)}` : `q=${encodeURIComponent(name || '')}&search_type=keyword_unordered`);
 const adWords = l => l.adSt === 'none' ? 'checked, nothing running' : l.adSt === 'running' ? 'running ads now' : 'not checked';
-const adToggle = l => `<div class="row adst"><span class="small" style="font-weight:600">Facebook ads now</span><div class="tabs" role="group" aria-label="Facebook ads now">${AD_ST.map(([v, t]) => `<button aria-pressed="${(l.adSt || '') === v}" data-act="adMark" data-id="${esc(l.id)}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
+const adToggle = l => `<div class="row cpst"><span class="small" style="font-weight:600">Facebook ads now</span><div class="tabs" role="group" aria-label="Facebook ads now">${AD_ST.map(([v, t]) => `<button aria-pressed="${(l.adSt || '') === v}" data-act="adMark" data-id="${esc(l.id)}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
 /* is anyone there right now? In their time, with what that means for you */
 function when(l) {
   const c = LIB.callState(l), there = `${LIB.fmtMin(c.min)} there`;
@@ -949,10 +949,10 @@ function vAudit() {
 const planBudget = d => Math.max(5, Math.min(200, Math.round(num(d.daily_budget) || 20)));
 /* how one ad looks in someone's feed; also used on Ada's sheet (campaign.js) */
 function adMock({ page, text, headline, line, button, kind = 'Photo', photo, img }) {
-  return `<div class="admock"><div class="adtop"><span class="adava" aria-hidden="true">${esc(String(page || '?').trim().slice(0, 1).toUpperCase())}</span><div><b>${esc(page)}</b><span>Sponsored</span></div></div>
-    <p class="adtext">${esc(text)}</p>
-    ${img ? `<img src="${esc(img)}" alt="The photo in this ad">` : `<div class="adpic"><span><b>${esc(kind)}</b>${esc(photo || 'A real photo of their work')}</span></div>`}
-    <div class="adfoot"><div><b>${esc(headline)}</b>${line ? `<span>${esc(line)}</span>` : ''}</div><span class="adbtn">${esc(button || 'Call now')}</span></div></div>`;
+  return `<div class="mkcard"><div class="mktop"><span class="mkava" aria-hidden="true">${esc(String(page || '?').trim().slice(0, 1).toUpperCase())}</span><div><b>${esc(page)}</b><span>Sponsored</span></div></div>
+    <p class="mktext">${esc(text)}</p>
+    ${img ? `<img src="${esc(img)}" alt="The photo in this ad">` : `<div class="mkpic"><span><b>${esc(kind)}</b>${esc(photo || 'A real photo of their work')}</span></div>`}
+    <div class="mkfoot"><div><b>${esc(headline)}</b>${line ? `<span>${esc(line)}</span>` : ''}</div><span class="mkbtn">${esc(button || 'Call now')}</span></div></div>`;
 }
 function auditPaper(d) {
   const st = S.settings, price = money(num(st.price) || 300), free = num(st.trialDays) || 7, day = planBudget(d);

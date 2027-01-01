@@ -3,7 +3,7 @@
    What a rule or an answer from the owner settles is worked out here, so it's never a guess. Claude looks at the pictures,
    picks what's left and writes. The sheet is a card on her desk (desk/{id}, kind 'camp'), so it's there on every device.
    "Put it in Meta" has Facebook check it first and then makes the whole campaign in one go, always switched off.
-   A module for app.js, loaded after desks.js. ads.js has the link to Meta, and everything about ads that already exist. */
+   A module for app.js, loaded after desks.js. meta.js has the link to Meta, and everything about ads that already exist. */
 (window.KBP_MODULES = window.KBP_MODULES || []).push(function campaign(K) {
 'use strict';
 const { S, LIB, $, esc, num, money, today, plural, safeUrl, toast, ask } = K, FL = K.floor, { F, sec } = FL, A = K.ads, { sm, get, list, lost, dig, outcome } = A.api;
@@ -307,7 +307,7 @@ FL.KINDS.camp = card => {
   const one = (a, i) => { const x = (n, max) => `data-sh="${n}" data-id="${id}" data-n="${esc(a.id)}" id="sh_${esc(a.id)}_${n}" maxlength="${max}"`; return `<section class="shad" aria-label="Ad ${i + 1}"><div id="shp_${esc(a.id)}">${mock(c, k, a)}</div><div class="shwords">
       ${a.warn ? `<p class="note warn">${esc(a.warn)}</p>` : ''}
       <label>Headline<input ${x('headline', 60)} value="${esc(a.headline)}"></label><label>Words above the ${a.video ? 'video' : 'picture'}<textarea ${x('text', 400)} rows="4">${esc(a.text)}</textarea></label><label>Small line under the headline<input ${x('line', 40)} value="${esc(a.line)}"></label>
-      <div class="row"><label class="btn adfile">${a.pic ? 'Change the photo' : a.video ? 'Use a photo instead' : 'Add the photo'}<input type="file" accept="image/jpeg,image/png,image/webp" data-shp="${id}" data-n="${esc(a.id)}"></label><button type="button" data-act="shWords" data-id="${id}" data-v="${esc(a.id)}" ${busy || (K.cap.sample ? '' : 'disabled')}>Other words</button><button type="button" class="ghost" data-act="shOut" data-id="${id}" data-v="${esc(a.id)}">Take it out</button></div></div></section>`; };
+      <div class="row"><label class="btn pickfile">${a.pic ? 'Change the photo' : a.video ? 'Use a photo instead' : 'Add the photo'}<input type="file" accept="image/jpeg,image/png,image/webp" data-shp="${id}" data-n="${esc(a.id)}"></label><button type="button" data-act="shWords" data-id="${id}" data-v="${esc(a.id)}" ${busy || (K.cap.sample ? '' : 'disabled')}>Other words</button><button type="button" class="ghost" data-act="shOut" data-id="${id}" data-v="${esc(a.id)}">Take it out</button></div></div></section>`; };
   return `<article class="dkcard shcard" id="sheet_${id}"><header><h3>${esc(c.name)}</h3><p class="mute">Filled in, not in Meta yet.</p>${c.launch?.watch ? `<p class="note bad"><b>Heads-up:</b> ${esc(c.launch.watch)}</p>` : ''}${k.err ? `<p class="note warn">She filled in the settings, but not the words: ${esc(k.err)} Press “Other words” on an ad, or type them.</p>` : ''}</header>
     <section class="shsec"><h4>Campaign</h4>
       ${row('Name', '', inp('name', 'text', 'maxlength="50" placeholder="Only you see this"'), at('name'))}

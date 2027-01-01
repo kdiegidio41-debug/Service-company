@@ -4,7 +4,7 @@
    Saved on the client as `launch`: { watch, a: {answers}, done: {step: when it was ticked} }. done.page holds
    the Page somebody looked at, so linking another one asks again. Cleared things are written back as '' or 0,
    because a save merges into what is there.
-   A module for app.js, loaded after ads.js. It shows the steps ads.js would show until the ads are on. */
+   A module for app.js, loaded after meta.js. It shows the steps meta.js would show until the ads are on. */
 (window.KBP_MODULES = window.KBP_MODULES || []).push(function launch(K) {
 'use strict';
 const { S, LIB, $, esc, num, money, plural, safeUrl, toast } = K, A = K.ads;
@@ -91,7 +91,7 @@ function math(c, v) {
 
 /* ---------- words for other people and other screens ---------- */
 const gamePlan = () => String(S.settings.adPlan || '').trim().slice(0, 6000);
-/* for whoever writes an ad: ads.js and app.js put this in their prompts */
+/* for whoever writes an ad: meta.js and app.js put this in their prompts */
 function facts(c) {
   const a = of(c).a, lines = QS.filter(q => q.ai && said(c, q.k)).map(q => `- ${q.ai}: ${String(a[q.k]).trim()}`), p = gamePlan();
   return `${lines.length ? `\nWhat the owner told us. These are facts you may use:\n${lines.join('\n')}` : ''}${p ? `\nThe agency's game plan for ads. Follow it wherever it doesn't break a rule below:\n${p}` : ''}`;
@@ -122,15 +122,15 @@ function field(c, q) {
   return `<label>${esc(q.q)}${q.n ? `<input type="number" min="0" max="${q.n}" step="any" inputmode="decimal" ${at} value="${esc(v || '')}">` : `<textarea rows="2" maxlength="600" ${at}>${esc(v)}</textarea>`}${q.tip ? `<span class="small mute lntip">${esc(q.tip)}</span>` : ''}</label>`;
 }
 const questions = c => `<div class="lnask" id="lnask">
-    <p class="flab">Before you build an ad</p><div class="adtwo">${asks(c).filter(q => q.must).map(q => field(c, q)).join('')}</div>
+    <p class="flab">Before you build an ad</p><div class="cptwo">${asks(c).filter(q => q.must).map(q => field(c, q)).join('')}</div>
     <p class="note lnmath" id="lnmath" aria-live="polite">${math(c)}</p>
-    <p class="flab">Makes the ad better</p><div class="adtwo">${asks(c).filter(q => !q.must).map(q => field(c, q)).join('')}</div>
+    <p class="flab">Makes the ad better</p><div class="cptwo">${asks(c).filter(q => !q.must).map(q => field(c, q)).join('')}</div>
     <label>Heads-up<textarea rows="2" maxlength="600" data-ln="watch" data-id="${esc(c.id)}" placeholder="Anything to know before you touch this client">${esc(of(c).watch)}</textarea></label></div>`;
 const askBtn = (c, open, label) => btn('lnAsk', c.id, open ? 'Hide the questions' : label, open ? 'ghost' : 'dark', `aria-expanded="${open}" aria-controls="lnask"`);
 function panel(c) {
   if (!before(c)) return '';
   const l = of(c), u = ui(c.id), a = steps(c), p = progress(c), next = a.findIndex(x => !x.ok), left = missing(c).length;
-  return `<section class="adpanel" id="launch" aria-label="Before the ads go on">
+  return `<section class="cppanel" id="launch" aria-label="Before the ads go on">
     <div class="spread"><h3>Before the ads go on</h3><span class="pill ${p.done === p.n - 1 ? 'ok' : 'pink'}">${p.done} of ${p.n} done</span></div>
     ${l.watch ? `<p class="note bad lnwatch"><b>Heads-up:</b> ${esc(l.watch)}</p>` : ''}
     <ol class="lnsteps">${a.map((x, i) => step(c, x, i === next)).join('')}</ol>
@@ -141,7 +141,7 @@ function panel(c) {
 function told(c) {
   if (!RUNS.has(c.status) || before(c)) return '';
   const l = of(c), u = ui(c.id);
-  return `<section class="adpanel" aria-label="What the owner told us"><div class="spread"><h3>What the owner told us</h3>${askBtn(c, u.told, 'Show the answers')}</div>
+  return `<section class="cppanel" aria-label="What the owner told us"><div class="spread"><h3>What the owner told us</h3>${askBtn(c, u.told, 'Show the answers')}</div>
     ${l.watch ? `<p class="note bad lnwatch"><b>Heads-up:</b> ${esc(l.watch)}</p>` : ''}${u.told ? questions(c) : ''}</section>`;
 }
 K.clientTop.unshift(panel);

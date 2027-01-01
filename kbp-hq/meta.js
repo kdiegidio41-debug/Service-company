@@ -366,12 +366,12 @@ function steps(c) {
   const s = [['Their Facebook Page is linked', !!c.page, c.page?.name], ['Their ad account is linked', !!c.ad, c.ad?.name], ['Their own card is on the ad account', !!c.ad && a.ready?.card === true, c.ad && a.at && a.ready?.card === false ? 'Not yet. Facebook won\'t show ads until they add one in Billing and payments.' : ''], ['The first ad is made', camps.length > 0, ''], ['The ads are on', camps.some(live), '']];
   if (s.every(x => x[1])) return '';
   const next = s.findIndex(x => !x[1]);
-  return `<ol class="adsteps">${s.map(([t, ok, v], i) => `<li class="${ok ? 'ok' : i === next ? 'next' : ''}"><span><b>${t}</b>${v ? `<span class="small mute">${esc(v)}</span>` : ''}</span><span class="small">${ok ? 'Done' : i === next ? 'Next' : ''}</span></li>`).join('')}</ol>`;
+  return `<ol class="cpsteps">${s.map(([t, ok, v], i) => `<li class="${ok ? 'ok' : i === next ? 'next' : ''}"><span><b>${t}</b>${v ? `<span class="small mute">${esc(v)}</span>` : ''}</span><span class="small">${ok ? 'Done' : i === next ? 'Next' : ''}</span></li>`).join('')}</ol>`;
 }
 function picker(c, u) {
   const p = u.pick, id = esc(c.id), sel = (k, label, a, none) => a.length ? `<label>${label}<select data-adp="${k}" data-id="${id}"><option value="">${none}</option>${a.map(x => `<option value="${esc(x.id)}" ${x.id === p[k] ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : '';
   return `<div class="grid" style="gap:12px">${p.accts.length || p.pages.length ? `<p class="small mute" style="margin:0">These are what your Facebook login can open. If theirs isn't here, they haven't given you access yet.</p>` : '<p class="note warn" style="margin:0">Your Facebook login can\'t open any ad accounts yet. Send them the steps below first.</p>'}
-    <div class="adtwo">${sel('page', 'Their Facebook Page', p.pages, 'Not in this list')}${sel('ad', 'Their ad account', p.accts, 'Not in this list')}</div>
+    <div class="cptwo">${sel('page', 'Their Facebook Page', p.pages, 'Not in this list')}${sel('ad', 'Their ad account', p.accts, 'Not in this list')}</div>
     <label>Or paste their Ads Manager link<input data-adp="paste" data-id="${id}" value="${esc(p.paste || '')}" placeholder="https://adsmanager.facebook.com/…act=…" autocomplete="off"></label>
     <div class="row">${btn('adLink', c.id, 'Link to this client', 'go')}${btn('adPickNo', c.id, 'Cancel', 'ghost')}</div></div>`;
 }
@@ -383,21 +383,21 @@ function tiles(c, u) {
   const a = c.ads, r = a.res?.[u.days === 14 ? 'd14' : 'd7']; if (!r) return '';
   const got = r.leads + r.calls, t = [['Spent', cash(r.spend, a.cur)], ['Leads', r.leads.toLocaleString('en-US')], ['Calls', r.calls.toLocaleString('en-US')], ['Each one cost', got ? cash(r.spend / got, a.cur) : r.spend ? 'None yet' : '–']];
   return `<div><div class="spread" style="margin-bottom:8px"><div class="tabs" role="group" aria-label="How far back">${[7, 14].map(n => `<button class="sm" data-act="adDays" data-id="${esc(c.id)}" data-v="${n}" aria-pressed="${u.days === n}">Last ${n} days</button>`).join('')}</div></div>
-    <div class="adnums">${t.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
+    <div class="cpnums">${t.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
     <p class="small mute">Calls are Facebook's own estimate, so ask the owner how many real ones came in.${r.spend && !got ? ' Give a new ad about a week before you judge it.' : ''}${a.res.from && a.res.from > K.addDays(-13) ? ` Numbers go back to ${esc(fmtDate(a.res.from))}.` : ''}${a.nat && Math.abs(a.at - a.nat) > 20 * 60e3 ? ` These are from ${esc(fmtWhen(a.nat))}.` : ''}</p></div>`;
 }
 function campRow(c, k, u) {
   const cur = c.ads.cur, busy = u.busy ? 'disabled' : '', r = k.r, id = c.id, v = `data-v="${esc(k.id)}" ${busy}`;
   const what = [k.over ? `Ended${k.end ? ` ${fmtDate(k.end)}` : ''}` : k.on ? 'On' : 'Off', k.day ? `${cash(k.day, cur)} a day` : '', r?.spend ? `${cash(r.spend, cur)} spent in 14 days, ${plural(r.leads, 'lead')}, ${plural(r.calls, 'call')}` : ''].filter(Boolean).join(' · ');
-  return `<div class="adcamp"><div><b>${esc(k.name)}</b><p class="small mute">${live(k) ? '<i class="addot" aria-hidden="true"></i>' : ''}${esc(what)}</p></div>
+  return `<div class="cpcard"><div><b>${esc(k.name)}</b><p class="small mute">${live(k) ? '<i class="addot" aria-hidden="true"></i>' : ''}${esc(what)}</p></div>
     <div class="row">${k.over ? '' : live(k) ? btn('adPause', id, 'Pause', 'sm', v) : btn('adOn', id, 'Turn on', 'sm', v)}${k.own && !k.over ? btn('adBud', id, 'Budget', 'sm', `${v} aria-expanded="${u.bud?.id === k.id}"`) : ''}</div>
-    ${u.bud?.id === k.id ? `<div class="adbud"><label>Dollars a day<input type="number" min="5" max="500" step="1" inputmode="numeric" data-adf="bud" data-id="${esc(id)}" value="${esc(u.bud.v)}"></label>${btn('adBudOk', id, 'Change it', 'dark', busy)}${btn('adBud', id, 'Cancel', 'ghost', v)}</div>` : ''}</div>`;
+    ${u.bud?.id === k.id ? `<div class="cpbud"><label>Dollars a day<input type="number" min="5" max="500" step="1" inputmode="numeric" data-adf="bud" data-id="${esc(id)}" value="${esc(u.bud.v)}"></label>${btn('adBudOk', id, 'Change it', 'dark', busy)}${btn('adBud', id, 'Cancel', 'ghost', v)}</div>` : ''}</div>`;
 }
 function panel(c) {
   const u = ui(c.id), a = c.ads || EMPTY, camps = a.camps || [], id = c.id, busy = u.busy ? 'disabled' : '', parts = [];
   const week = c.status === 'Trial' && a.since && a.week !== 'no' && String(c.start || '') < a.since;
   if (a.wait) parts.push(`<div class="note warn"><b>Waiting for your OK: ${esc(a.wait.what)}</b><p style="margin:4px 0 10px">Supermetrics holds changes to ads until you approve them there. Nothing has happened yet.</p><div class="row">${safeUrl(a.wait.url) ? `<a class="btn sm" href="${esc(safeUrl(a.wait.url))}" target="_blank" rel="noopener">Open the approval</a>` : ''}${btn('adCheck', id, u.busy === 'check' ? spin('Checking…') : 'I approved it, check again', 'sm', busy)}${btn('adForget', id, 'Forget it', 'sm ghost', busy)}</div></div>`);
-  if (u.ok) parts.push(`<p class="note adok" role="status">${esc(u.ok)}</p>`);
+  if (u.ok) parts.push(`<p class="note cpok" role="status">${esc(u.ok)}</p>`);
   if (u.err) parts.push(`<p class="note bad" role="alert">${esc(u.err)}</p>`);
   if (week) parts.push(`<div class="note"><b>Their ads went on ${a.since === today() ? 'today' : esc(fmtDate(a.since))}.</b><p style="margin:4px 0 10px">Their free trial started ${c.start ? esc(fmtDate(c.start)) : 'before that'}, when nothing was running. Restart it so they get the full ${num(S.settings.trialDays) || 7} days of ads?</p><div class="row">${btn('adWeek', id, 'Restart their free trial', 'dark')}${btn('adWeekNo', id, 'Leave it', 'ghost')}</div></div>`);
   if (waits(c)) parts.push(`<p class="note">Their free trial starts the day their ads go on${planned(c) ? `, planned for ${bigDay(planned(c))}` : ''}. ${c.ad ? 'KBP HQ fills in the dates then.' : 'KBP HQ can only see that once their ad account is linked. If the ads are already on, type the end date below.'}</p>`);
@@ -405,12 +405,12 @@ function panel(c) {
   if (u.pick) parts.push(picker(c, u));
   else if (!c.ad || !c.page) parts.push(`<div class="grid" style="gap:12px">${c.ad || c.page ? '' : '<p style="margin:0">Link their Facebook Page and ad account. Then Ada can put their ads in, and you turn them on and off and see what they bring in, all from here.</p>'}<div class="row">${btn('adLook', id, u.busy === 'look' ? spin('Looking…') : c.ad ? 'Find their Page' : c.page ? 'Find their ad account' : 'Find their Page and ad account', 'go', busy)}</div></div>`);
   if (c.ad && a.at) parts.push(tiles(c, u));
-  if (camps.length) parts.push(`<div class="adcamps">${camps.slice(0, 6).map(k => campRow(c, k, u)).join('')}${camps.length > 6 ? `<p class="small mute">And ${camps.length - 6} older ones in Ads Manager.</p>` : ''}</div>`);
+  if (camps.length) parts.push(`<div class="cpcards">${camps.slice(0, 6).map(k => campRow(c, k, u)).join('')}${camps.length > 6 ? `<p class="small mute">And ${camps.length - 6} older ones in Ads Manager.</p>` : ''}</div>`);
   if (c.ad && a.ready?.stop) parts.push(`<p class="note warn">${esc(a.ready.stop)}</p>`);
   else if (c.ad && a.ready?.asks && !a.wait) parts.push(`<p class="small mute">Each change needs a quick OK at Supermetrics.${a.ready.url ? ` To skip that, <a href="${esc(a.ready.url)}" target="_blank" rel="noopener">turn on write access</a> for this ad account.` : ''}</p>`);
   if (c.ad) parts.push(`<div class="row">${btn('adNew', id, 'New ad', camps.length ? 'dark' : 'go', busy)}${out(MANAGER + c.ad.id.replace(/\D/g, ''), 'Ads Manager')}${c.page ? out(K.adLib('', c.page.id), 'Their live ads') + out(`https://www.facebook.com/${encodeURIComponent(c.page.id)}`, 'Their Page') : ''}${btn('adLook', id, 'Change the link', 'sm ghost', busy)}</div>`);
   if (!c.ad || !c.page) parts.push(howTo(c, u));
-  return `<section class="adpanel" aria-label="Meta ads"><div class="spread"><h3>${c.ad ? 'Meta ads' : 'Meta ad link'}</h3>${c.ad ? `<span class="row" style="gap:8px"><span class="small mute">${a.at ? `Checked ${esc(fmtWhen(a.at))}` : 'Not checked yet'}</span>${btn('adCheck', id, u.busy === 'check' ? spin('Checking…') : 'Check now', 'sm', busy)}</span>` : ''}</div>${parts.filter(Boolean).join('')}</section>`;
+  return `<section class="cppanel" aria-label="Meta ads"><div class="spread"><h3>${c.ad ? 'Meta ads' : 'Meta ad link'}</h3>${c.ad ? `<span class="row" style="gap:8px"><span class="small mute">${a.at ? `Checked ${esc(fmtWhen(a.at))}` : 'Not checked yet'}</span>${btn('adCheck', id, u.busy === 'check' ? spin('Checking…') : 'Check now', 'sm', busy)}</span>` : ''}</div>${parts.filter(Boolean).join('')}</section>`;
 }
 K.clientTop.push(panel);
 

@@ -2,10 +2,10 @@
    1. It says so when a client's ads bring somebody in. With their Facebook form connected to a Google Sheet it
       knows who: the name, the number and what they wrote, ready to pass on to the owner.
    2. It writes each client a short report every Monday, and one the day before a free trial ends, out of the
-      numbers ads.js keeps. The wording is fixed, so no number in it is ever made up.
+      numbers meta.js keeps. The wording is fixed, so no number in it is ever made up.
    Nothing goes to a client or a lead without a click. What leads wrote stays on this device; the database only
    learns how many there were. Strangers typed it, so it is shown as plain text and never acted on.
-   A module for app.js, loaded after jarvis.js and ads.js, which it knows as K.jv and K.ads. */
+   A module for app.js, loaded after jarvis.js and meta.js, which it knows as K.jv and K.ads. */
 (window.KBP_MODULES = window.KBP_MODULES || []).push(function care(K) {
 'use strict';
 const { S, $, esc, num, money, today, ymd, plural, fmtDate, fmtWhen, toast, ask } = K, A = K.ads, V = K.jv;
@@ -325,7 +325,7 @@ function setUp(c, u) {
     </ol>
     <p class="small mute" style="margin:0">Skip this if their ads only say “Call now”. Those ring the owner's phone directly.</p>`;
 }
-const leadRow = (c, x) => `<div class="adcamp"><div><b>${esc(x.name || (x.test ? 'Test lead' : 'No name'))}</b>${x.test ? ' <span class="pill">test</span>' : ''}${x.at ? ` <span class="small mute">${esc(fmtWhen(x.at))}</span>` : ''}
+const leadRow = (c, x) => `<div class="cpcard"><div><b>${esc(x.name || (x.test ? 'Test lead' : 'No name'))}</b>${x.test ? ' <span class="pill">test</span>' : ''}${x.at ? ` <span class="small mute">${esc(fmtWhen(x.at))}</span>` : ''}
     ${x.phone || x.email ? `<p class="small careq">${x.phone ? `<a href="tel:${esc(K.digits(x.phone))}">${esc(x.phone)}</a>` : ''}${x.phone && x.email ? ' · ' : ''}${esc(x.email)}</p>` : ''}
     ${x.test ? '' : x.said.map(a => `<p class="small mute careq">${esc(answer(a))}</p>`).join('')}</div>
     ${x.test ? '<span></span>' : `<div class="row">${btn('careCopyLead', c.id, `Copy for ${esc(owner(c))}`, 'sm', `data-v="${esc(x.key)}"`)}</div>`}</div>`;
@@ -339,10 +339,10 @@ function leadsPanel(c) {
     else if (!u.at) parts.push(`<p class="mute">${u.busy ? spin('Reading the sheet…') : V.prof().sheets ? 'Their sheet gets read in a moment.' : `Their leads sheet is linked, with ${plural(s.n || 0, 'lead')} in it. Press “Look now” to see them here too. The sheet has to be shared with your Google account.`}</p>`);
     else if (!rows.length) parts.push(`<p class="note warn">Nothing has come through yet. Send a test lead with ${away('https://developers.facebook.com/tools/lead-ads-testing', 'Facebook\'s testing tool')} before a form ad goes on, so you know it works.</p>`);
     const miss = short(c); if (miss) parts.push(`<p class="note warn">${esc(miss)}</p>`);
-    if (list.length) parts.push(`<div class="adcamps">${list.slice(0, u.show).map(x => leadRow(c, x)).join('')}</div>`);
+    if (list.length) parts.push(`<div class="cpcards">${list.slice(0, u.show).map(x => leadRow(c, x)).join('')}</div>`);
     parts.push(`<div class="row">${list.length > u.show ? btn('careMore', id, `Show ${Math.min(45, list.length - u.show)} more`) : ''}<a class="btn sm" href="${esc(sheetUrl(s.id))}" target="_blank" rel="noopener">Open the sheet</a>${btn('careHow', id, 'Change the sheet', 'sm ghost')}${btn('careUnlink', id, 'Unlink it', 'sm ghost')}</div>`);
   }
-  return `<section class="adpanel" id="careleads" aria-label="Form leads by name"><div class="spread"><h3>Form leads by name</h3>${linked && !u.how ? `<span class="row" style="gap:8px">${u.at ? `<span class="small mute">Read ${esc(since(u.at))}</span>` : ''}${btn('careLook', id, u.busy ? spin('Reading…') : 'Look now', 'sm', u.busy ? 'disabled' : '')}</span>` : !linked && u.how ? btn('careHow', id, 'Close', 'sm ghost') : ''}</div>${parts.join('')}</section>`;
+  return `<section class="cppanel" id="careleads" aria-label="Form leads by name"><div class="spread"><h3>Form leads by name</h3>${linked && !u.how ? `<span class="row" style="gap:8px">${u.at ? `<span class="small mute">Read ${esc(since(u.at))}</span>` : ''}${btn('careLook', id, u.busy ? spin('Reading…') : 'Look now', 'sm', u.busy ? 'disabled' : '')}</span>` : !linked && u.how ? btn('careHow', id, 'Close', 'sm ghost') : ''}</div>${parts.join('')}</section>`;
 }
 const bigDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
 function nextWords(c) {
@@ -366,9 +366,9 @@ function reportPanel(c) {
   if (r?.old) parts.push(`<div class="note warn"><p style="margin:0 0 10px">${r.kind === 'trial' ? 'Their trial summary' : `Their report for ${esc(range(r))}`} is due, but the last numbers are from ${esc(fmtWhen(c.ads.nat))}.</p>${btn('careCheck', id, S.adsui?.[id]?.busy ? spin('Checking…') : 'Check their ads first', 'dark', S.adsui?.[id]?.busy ? 'disabled' : '')}</div>`);
   else if (r) parts.push(writer(c, r));
   else if (run) parts.push(`<p class="mute">${esc(nextWords(c))}</p>`);
-  if (old.length && got) parts.push(`<div><p class="flab">Since ${esc(fmtDate(start))}</p><div class="adnums">${[['Reached out', got], ['Jobs booked', jobs ?? 'Ask them'], ['Spent', cash(t.spend)], ['Each job cost', jobs ? cash(t.spend / jobs) : '–']].map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>${jobs ? `<p class="small mute">These are real results. Ask ${esc(owner(c))} if you can use them on your page and on calls.</p>` : ''}</div>`);
+  if (old.length && got) parts.push(`<div><p class="flab">Since ${esc(fmtDate(start))}</p><div class="cpnums">${[['Reached out', got], ['Jobs booked', jobs ?? 'Ask them'], ['Spent', cash(t.spend)], ['Each job cost', jobs ? cash(t.spend / jobs) : '–']].map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>${jobs ? `<p class="small mute">These are real results. Ask ${esc(owner(c))} if you can use them on your page and on calls.</p>` : ''}</div>`);
   if (old.length) parts.push(`<div>${old.slice(0, u.past ? 60 : 3).map(x => `<div class="careold"><div><b>${esc(range(x))}</b><p class="small mute">${x.kind === 'trial' ? 'Free trial. ' : ''}${esc(people(x.leads + x.calls))} for ${esc(A.cash(x.spend, x.cur))}. ${x.how === 'text' ? 'Texted' : 'Emailed'} ${esc(fmtDate(x.at))}${x.by ? ` by ${esc(x.by)}` : ''}</p></div><label>Jobs booked<input type="number" min="0" inputmode="numeric" data-care="jobs" data-id="${esc(id)}" data-v="${esc(x.key)}" value="${esc(x.jobs ?? '')}"></label></div>`).join('')}</div>${old.length > 3 ? `<div class="row">${btn('carePast', id, u.past ? 'Show fewer' : `Show all ${old.length}`, 'sm')}</div>` : ''}`);
-  return `<section class="adpanel" id="carerep" aria-label="Reports"><div class="spread"><h3>${r?.kind === 'trial' ? 'Their free trial, summed up' : 'Weekly report'}</h3>${r && !r.old ? `<span class="pill pink">${esc(range(r))}</span>` : ''}</div>${parts.join('')}</section>`;
+  return `<section class="cppanel" id="carerep" aria-label="Reports"><div class="spread"><h3>${r?.kind === 'trial' ? 'Their free trial, summed up' : 'Weekly report'}</h3>${r && !r.old ? `<span class="pill pink">${esc(range(r))}</span>` : ''}</div>${parts.join('')}</section>`;
 }
 K.clientTop.push(leadsPanel, reportPanel);
 

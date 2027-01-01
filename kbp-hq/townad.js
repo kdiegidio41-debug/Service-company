@@ -86,11 +86,11 @@ const img = l => { let src = ''; try { src = pic(l); } catch (e) { console.warn(
 /* ---------- on the call card ---------- */
 function give(l) {
   const on = A.big === l.id, im = img(l);
-  return `<div class="obsay adgive${on || !im ? ' big' : ''}">${im && `<button class="townpic" data-act="taBig" data-id="${esc(l.id)}" aria-expanded="${on}" aria-label="${on ? 'Make the ad smaller' : 'See the ad bigger'}">${im}</button>`}
+  return `<div class="obsay givepic${on || !im ? ' big' : ''}">${im && `<button class="townpic" data-act="taBig" data-id="${esc(l.id)}" aria-expanded="${on}" aria-label="${on ? 'Make the ad smaller' : 'See the ad bigger'}">${im}</button>`}
     <div><p class="jclab">Bring this</p><p>“${esc(ask(l))}”</p><p class="small">Also when they're busy. ${!im ? `The ad says: ${esc(words(l))}` : on ? 'Tap the ad to make it small again.' : 'Tap the ad to read it.'}</p></div></div>`;
 }
 /* ---------- with the text, once they said yes ---------- */
-const attach = l => !img(l) ? '' : `<div class="adwith"><div class="townpic">${img(l)}</div><div><p><b>Send the picture with it</b></p><p class="small mute">Hold it to copy it, then paste it into the text. Or save it and add it there.</p><button class="sm" data-act="taSave" data-id="${esc(l.id)}" ${K.cap.dl ? '' : 'disabled'}>Save picture</button></div></div>`;
+const attach = l => !img(l) ? '' : `<div class="withpic"><div class="townpic">${img(l)}</div><div><p><b>Send the picture with it</b></p><p class="small mute">Hold it to copy it, then paste it into the text. Or save it and add it there.</p><button class="sm" data-act="taSave" data-id="${esc(l.id)}" ${K.cap.dl ? '' : 'disabled'}>Save picture</button></div></div>`;
 
 Object.assign(K.acts, {
   taBig: d => { A.big = A.big === d.id ? '' : d.id; K.refresh(); },
