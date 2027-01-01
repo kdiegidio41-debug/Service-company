@@ -3,7 +3,7 @@
 - `public/` is the page for real estate teams: they see what an ad for their town looks like, see your open times and book a call.
 - `google-script/Code.gs` runs inside your own Google account. It reads your calendar for open times, puts bookings on it, and rings your phone, also when a client's ad brings in a lead.
 
-The page is online at <https://kbp-agency.pages.dev>. Until step 2 is done, it says that booking opens soon. It never shows a time nobody can book. The phone calls need step 3.
+The page is online at <https://kbp-agency.pages.dev>. Until step 2 is done, it says that booking opens soon and shows a button to email you. It never shows a time nobody can book. The phone calls need step 3.
 
 ## 1. Where the page lives
 

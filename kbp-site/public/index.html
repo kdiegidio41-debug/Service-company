@@ -25,7 +25,7 @@
 window.KBP = {
   script: '',   // the Google script's web app link. Empty means no calendar yet, and the page says booking opens soon
   pixel: '',    // the Meta Pixel ID, numbers only. Empty means no pixel
-  email: ''     // a public KBP email address, once there is one
+  email: 'kbpagency2@gmail.com' // where people can write to. Empty means the page shows no address
 };
 </script>
 <style>
@@ -49,6 +49,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 .band{padding-block:clamp(48px,6vw,88px);padding-inline:max(16px,calc(50vw - 600px),4vw)}
 .lead{max-width:60ch;margin-top:16px;color:var(--mute)}
 .go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:14px 26px;border-radius:12px;background:var(--go);color:#fff;font-weight:700;font-size:18px;text-decoration:none;text-align:center}
+#open>a.go{width:100%;margin-top:18px}
 .go:hover{background:var(--godeep)}
 .go:disabled{opacity:.75;cursor:progress}
 
@@ -346,8 +347,10 @@ const nick = t => ['Today', 'Tomorrow'][away(t)] || '', zoneName = (() => { for 
 let times = [], day = '', every = false, slot = 0, minutes = 15, busy = false, booked = 0;
 /* No calendar connected yet: say so. This page never shows a time that can't be booked */
 function off() {
-  $('bookh').textContent = 'Booking opens here soon'; document.querySelector('#pick .sub').textContent = 'Until then, answer the text or email you got from me and we\'ll pick a time. I\'ll have two ads made for your team when we talk. Free.';
-  $('open').innerHTML = mail ? `<p class="zone">Or write to ${mail}.</p>` : ''; $('soon').innerHTML = ''; $('lastp').textContent = 'Answer the text or email you got from me and we\'ll pick a time.';
+  const how = mail ? `Until then, write to ${mail} and we'll pick a time.` : 'Until then, answer the text or email you got from me and we\'ll pick a time.';
+  const write = mail && `<a class="go" href="mailto:${esc(C.email)}?subject=${encodeURIComponent('Two ads for my team')}&body=${encodeURIComponent(['Hi Kris,', '', 'My team: ', 'Towns we work in: ', 'My number: ', 'Best time to call: '].join('\r\n'))}">Email Kris</a>`;
+  $('bookh').textContent = 'Booking opens here soon'; document.querySelector('#pick .sub').innerHTML = how + ' I\'ll have two ads made for your team when we talk. Free.';
+  $('open').innerHTML = write; $('soon').innerHTML = write; $('lastp').textContent = mail ? 'Write to me and we\'ll pick a time.' : 'Answer the text or email you got from me and we\'ll pick a time.';
   $('toplink').hidden = true; $('bar').remove();
 }
 async function ask(options, wait) {
