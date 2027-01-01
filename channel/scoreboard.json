@@ -62,12 +62,14 @@
     {"id": "001-pool", "on": "tiktok", "posted": "2026-12-22 13:40", "checks": [
       {"at": "2026-12-24 15:00", "views": 202, "watch": 15.0, "likes": 9, "comments": 1, "shares": 0},
       {"at": "2026-12-25 13:39", "views": 203, "watch": 15.0, "likes": 9, "comments": 1, "shares": 0},
-      {"at": "2026-12-28 10:43", "views": 204, "watch": 15.0, "likes": 10, "comments": 1, "shares": 0}
+      {"at": "2026-12-28 10:43", "views": 204, "watch": 15.0, "likes": 10, "comments": 1, "shares": 0},
+      {"at": "2026-12-30 08:45", "views": 204, "watch": 15.0, "likes": 10, "comments": 1, "shares": 0, "saves": 0}
     ]},
     {"id": "018-skyscraper", "on": "tiktok", "posted": "2026-12-23 16:05", "checks": [
       {"at": "2026-12-24 15:00", "views": 208, "watch": 21.4, "likes": 11, "comments": 0, "shares": 0},
       {"at": "2026-12-25 13:39", "views": 214, "watch": 21.2, "likes": 11, "comments": 0, "shares": 0},
-      {"at": "2026-12-28 10:43", "views": 216, "watch": 21.0, "likes": 12, "comments": 0, "shares": 0}
+      {"at": "2026-12-28 10:43", "views": 216, "watch": 21.0, "likes": 12, "comments": 0, "shares": 0},
+      {"at": "2026-12-30 08:45", "views": 218, "watch": 21.1, "likes": 12, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "019-xmaslights", "on": "tiktok", "posted": "2026-12-23 19:04", "checks": [
       {"at": "2026-12-24 15:00", "views": 269, "watch": 14.5, "likes": 8, "comments": 0, "shares": 0},
@@ -76,12 +78,14 @@
     ]},
     {"id": "022-clawmachine", "on": "tiktok", "posted": "2026-12-24 16:04", "checks": [
       {"at": "2026-12-25 13:39", "views": 280, "watch": 13.7, "likes": 9, "comments": 0, "shares": 0},
-      {"at": "2026-12-28 10:43", "views": 286, "watch": 13.5, "likes": 10, "comments": 0, "shares": 0}
+      {"at": "2026-12-28 10:43", "views": 286, "watch": 13.5, "likes": 10, "comments": 0, "shares": 0},
+      {"at": "2026-12-30 08:45", "views": 291, "watch": 13.5, "likes": 10, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "013-chimney", "on": "tiktok", "posted": "2026-12-24 19:03", "checks": [
       {"at": "2026-12-25 13:39", "views": 276, "watch": 23.2, "likes": 15, "comments": 0, "shares": 0},
       {"at": "2026-12-27 11:41", "views": 282, "reach": 266, "watch": 22.94, "likes": 16, "comments": 0, "shares": 0},
-      {"at": "2026-12-28 10:43", "views": 288, "watch": 22.6, "likes": 16, "comments": 0, "shares": 0}
+      {"at": "2026-12-28 10:43", "views": 288, "watch": 22.6, "likes": 16, "comments": 0, "shares": 0},
+      {"at": "2026-12-30 08:45", "views": 293, "watch": 22.5, "likes": 16, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "021-firesprinklers", "on": "instagram", "posted": "2026-12-25 18:06", "checks": [
       {"at": "2026-12-25 19:46", "views": 1792, "reach": 1290, "skip": 33.9, "watch": 19, "likes": 8, "comments": 0, "shares": 0, "saves": 0},
@@ -98,7 +102,8 @@
     {"id": "003-basement", "on": "tiktok", "posted": "2026-12-25 19:04", "checks": [
       {"at": "2026-12-25 21:47", "views": 160, "watch": 13.23, "likes": 2, "comments": 0, "shares": 0},
       {"at": "2026-12-27 11:41", "views": 275, "watch": 16.38, "likes": 13, "comments": 0, "shares": 0},
-      {"at": "2026-12-28 10:43", "views": 275, "watch": 16.4, "likes": 13, "comments": 0, "shares": 0}
+      {"at": "2026-12-28 10:43", "views": 275, "watch": 16.4, "likes": 13, "comments": 0, "shares": 0},
+      {"at": "2026-12-30 08:45", "views": 276, "watch": 16.3, "likes": 13, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "003-basement", "on": "instagram", "posted": "2026-12-25 21:05", "checks": [
       {"at": "2026-12-27 16:20", "views": 150, "reach": 126, "skip": 39.2, "watch": 15.2, "likes": 1, "comments": 0, "shares": 0, "saves": 0},
@@ -124,38 +129,59 @@
     ]},
     {"id": "029-airplanetoilet", "on": "tiktok", "posted": "2026-12-26 19:04", "checks": [
       {"at": "2026-12-27 11:41", "views": 253, "watch": 12.17, "likes": 15, "comments": 0, "shares": 0},
-      {"at": "2026-12-28 10:43", "views": 254, "watch": 12.1, "likes": 15, "comments": 0, "shares": 0}
+      {"at": "2026-12-28 10:43", "views": 254, "watch": 12.1, "likes": 15, "comments": 0, "shares": 0},
+      {"at": "2026-12-30 08:45", "views": 258, "watch": 12.1, "likes": 15, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "030-antcolony", "on": "instagram", "posted": "2026-12-27 18:07", "checks": [
       {"at": "2026-12-27 21:26", "views": 2278, "reach": 1497, "skip": 23.2, "watch": 20, "likes": 28, "comments": 0, "shares": 0, "saves": 1},
       {"at": "2026-12-28 21:26", "views": 2306, "reach": 1526, "skip": 23.5, "watch": 20, "likes": 29, "comments": 0, "shares": 0, "saves": 1},
-      {"at": "2026-12-29 21:27", "views": 2310, "reach": 1528, "skip": 23.6, "watch": 20, "likes": 31, "comments": 0, "shares": 0, "saves": 1}
+      {"at": "2026-12-29 21:27", "views": 2310, "reach": 1528, "skip": 23.6, "watch": 20, "likes": 31, "comments": 0, "shares": 0, "saves": 1},
+      {"at": "2026-12-30 21:27", "views": 2315, "reach": 1528, "watch": 20, "skip": 23.6, "likes": 31, "comments": 0, "shares": 0, "saves": 1}
     ]},
     {"id": "007-pond", "on": "instagram", "posted": "2026-12-27 21:04", "checks": [
       {"at": "2026-12-28 21:26", "views": 1675, "reach": 1282, "skip": 30.3, "watch": 17, "likes": 21, "comments": 0, "shares": 1, "saves": 2},
-      {"at": "2026-12-29 21:27", "views": 1682, "reach": 1286, "skip": 30.4, "watch": 17, "likes": 23, "comments": 0, "shares": 1, "saves": 2}
+      {"at": "2026-12-29 21:27", "views": 1682, "reach": 1286, "skip": 30.4, "watch": 17, "likes": 23, "comments": 0, "shares": 1, "saves": 2},
+      {"at": "2026-12-30 21:27", "views": 1683, "reach": 1286, "watch": 17, "skip": 30.4, "likes": 23, "comments": 0, "shares": 1, "saves": 2}
     ]},
     {"id": "002-septic", "on": "instagram", "posted": "2026-12-28 18:11", "checks": [
       {"at": "2026-12-28 21:26", "views": 1668, "reach": 1272, "skip": 22.6, "watch": 20, "likes": 24, "comments": 0, "shares": 0, "saves": 0},
       {"at": "2026-12-29 21:27", "views": 1702, "reach": 1300, "skip": 23.2, "watch": 20.2, "likes": 26, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "030-antcolony", "on": "tiktok", "posted": "2026-12-27 16:04", "checks": [
-      {"at": "2026-12-28 10:43", "views": 340, "watch": 19.3, "likes": 27, "comments": 0, "shares": 0}
+      {"at": "2026-12-28 10:43", "views": 340, "watch": 19.3, "likes": 27, "comments": 0, "shares": 0},
+      {"at": "2026-12-30 08:45", "views": 357, "watch": 18.9, "likes": 28, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "007-pond", "on": "tiktok", "posted": "2026-12-27 19:04", "checks": [
-      {"at": "2026-12-28 10:43", "views": 287, "watch": 15.6, "likes": 20, "comments": 0, "shares": 0}
+      {"at": "2026-12-28 10:43", "views": 287, "watch": 15.6, "likes": 20, "comments": 0, "shares": 0},
+      {"at": "2026-12-30 08:45", "views": 288, "watch": 15.5, "likes": 20, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "032-basementcity", "on": "instagram", "posted": "2026-12-28 21:06", "checks": [
-      {"at": "2026-12-29 21:27", "views": 1763, "reach": 1316, "skip": 29.2, "watch": 16.9, "likes": 12, "comments": 0, "shares": 0, "saves": 0}
+      {"at": "2026-12-29 21:27", "views": 1763, "reach": 1316, "skip": 29.2, "watch": 16.9, "likes": 12, "comments": 0, "shares": 0, "saves": 0},
+      {"at": "2026-12-30 21:27", "views": 1766, "reach": 1317, "watch": 16.9, "skip": 29.2, "likes": 12, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "028-titanic", "on": "instagram", "posted": "2026-12-29 18:10", "checks": [
-      {"at": "2026-12-29 21:27", "views": 1519, "reach": 1168, "skip": 34, "watch": 24, "likes": 12, "comments": 0, "shares": 0, "saves": 0}
+      {"at": "2026-12-29 21:27", "views": 1519, "reach": 1168, "skip": 34, "watch": 24, "likes": 12, "comments": 0, "shares": 0, "saves": 0},
+      {"at": "2026-12-30 21:27", "views": 1540, "reach": 1187, "watch": 32, "skip": 34.2, "likes": 13, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "002-septic", "on": "tiktok", "posted": "2026-12-28 16:05", "checks": [
-      {"at": "2026-12-29 09:45", "views": 272, "watch": 19.1, "likes": 21, "comments": 0, "shares": 0}
+      {"at": "2026-12-29 09:45", "views": 272, "watch": 19.1, "likes": 21, "comments": 0, "shares": 0},
+      {"at": "2026-12-30 08:45", "views": 273, "watch": 19.1, "likes": 21, "comments": 0, "shares": 0, "saves": 0}
     ]},
     {"id": "032-basementcity", "on": "tiktok", "posted": "2026-12-28 19:06", "checks": [
-      {"at": "2026-12-29 09:45", "views": 79, "watch": 6.5, "likes": 3, "comments": 0, "shares": 0}
+      {"at": "2026-12-29 09:45", "views": 79, "watch": 6.5, "likes": 3, "comments": 0, "shares": 0},
+      {"at": "2026-12-30 08:45", "views": 96, "watch": 7.9, "likes": 5, "comments": 0, "shares": 0, "saves": 0}
+    ]},
+    {"id": "006-toilet", "on": "instagram", "posted": "2026-12-29 21:06", "checks": [
+      {"at": "2026-12-30 21:27", "views": 1662, "reach": 1141, "watch": 21, "skip": 34.4, "likes": 7, "comments": 0, "shares": 0, "saves": 0}
+    ]},
+    {"id": "008-roof", "on": "instagram", "posted": "2026-12-30 18:11", "checks": [
+      {"at": "2026-12-30 21:27", "views": 399, "reach": 301, "watch": 18, "skip": 27.9, "likes": 2, "comments": 0, "shares": 0, "saves": 0}
+    ]},
+    {"id": "028-titanic", "on": "tiktok", "posted": "2026-12-29 16:05", "checks": [
+      {"at": "2026-12-30 08:45", "views": 254, "watch": 14.7, "likes": 26, "comments": 0, "shares": 0, "saves": 0}
+    ]},
+    {"id": "006-toilet", "on": "tiktok", "posted": "2026-12-29 19:05", "checks": [
+      {"at": "2026-12-30 08:45", "views": 253, "watch": 21.3, "likes": 13, "comments": 0, "shares": 0, "saves": 0}
     ]}
   ],
   "followers": [
@@ -164,6 +190,7 @@
     {"at": "2026-12-27 16:29", "instagram": 1},
     {"at": "2026-12-27 21:26", "instagram": 1},
     {"at": "2026-12-28 21:27", "instagram": 1},
-    {"at": "2026-12-29 21:27", "instagram": 2}
+    {"at": "2026-12-29 21:27", "instagram": 2},
+    {"at": "2026-12-30 21:27", "instagram": 2}
   ]
 }

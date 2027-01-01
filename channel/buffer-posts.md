@@ -33,8 +33,8 @@ sound effects (`videos/<id>/sounds.json`). The files below are the current ones.
 | 032-basementcity | 2026-12-28 (sent) | 2 | 6b29acfe14f5e292b14e5097 | 6b29ad4da5fa4d02e3a8ce57 | 2ea37d14 |
 | 028-titanic | 2026-12-29 (sent) | 1 | 6b2c8c30a67e7d5caa68e0dc | 6b2c8c3019ced2050a8aa368 | d67881eb |
 | 006-toilet (home) | 2026-12-29 (sent) | 2 | 6b2f49b86a8dfd2bf711cbc4 | 6b2f49b9b240e18b87caeb85 | bddafc71 (no "Next" card, pink duck) |
-| 008-roof (home) | 2026-12-30 | 1 | 6b3180b0099bea9d03359353 | 6b3180b17b4f623d929d7041 | c1731d31 (no "Next" card, pink duck) |
-| 024-balldrop | 2026-12-30 | 2 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | 9334c681 |
+| 008-roof (home) | 2026-12-30 (sent) | 1 | 6b3180b0099bea9d03359353 | 6b3180b17b4f623d929d7041 | c1731d31 (no "Next" card, pink duck) |
+| 024-balldrop | 2026-12-30 (sent) | 2 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | 9334c681 |
 | 023-fireworks | 2026-12-31 | 1 | 6b29ad29cb590a9c24eb2f63 | 6b29ad51d0a54c3fadb3dc71 | a331a0d4 |
 | 016-icerink (home) | 2026-12-31 | 2 | 6b3180b2ff2c8162da8e657f | 6b3180b27b4f623d929d7042 | 29eb6d8d (no "Next" card, pink duck) |
 | 011-deck (home) | 2027-01-01 | 1 | 6b318d15ff2c8162da9369a2 | 6b31c8bc463a1e3678ab92c6 | ad025a02 (voice 2) |
@@ -43,6 +43,8 @@ sound effects (`videos/<id>/sounds.json`). The files below are the current ones.
 | 027-igloo | 2027-01-02 | 2 | 6b331a3a5a6ad1030a1514e5 | 6b331a3b87798c4a5e716e94 | 639c11a7 (voice 2) |
 | 025-bridge | 2027-01-03 | 1 | 6b346c17f825697b228ccccd | 6b346c17929979eff78fc9ee | a70f3c4c |
 | 009-waterheater (home) | 2027-01-03 | 2 | 6b346c18816c717eb76d5562 | 6b346c18816c717eb76d5563 | 65a20b6a (voice 2, pink duck) |
+| 034-secretroom (home) | 2027-01-04 | 1 | 6b35bd531ce30ac4b73dd3e3 | 6b35bd541ce30ac4b73dd3e5 | d93c62d5 (voice 2, pink duck) |
+| 033-quicksand | 2027-01-04 | 2 | 6b35bd54897ea29066d60b28 | 6b35bd55bb0f54f22da1416d | 2b2e1296 (voice 2, pink duck) |
 
 **Checking the queue:** ask `list_posts` for one status at a time (`["scheduled"]`, then `["sent"]`, then `["error"]`) or for a range of `dueAt`. On Dec 29 four at once came back as an empty list although all 20 posts were there.
 
@@ -50,8 +52,6 @@ Waiting for a free place (10 per channel). Already uploaded to Buffer, so only `
 
 | Video | Date | Slot | Buffer asset | Version (hosted file) |
 | --- | --- | --- | --- | --- |
-| 034-secretroom (home) | 2027-01-04 | 1 | 6b34716d18d990040cb32348 | d93c62d5 (voice 2, pink duck) |
-| 033-quicksand | 2027-01-04 | 2 | 6b3384cfad5661ec9cd794ba | 2b2e1296 (voice 2, pink duck); its caption in script.json now names the lake |
 | 035-lake | 2027-01-05 | 1 | 6b347679aefc9099d1d089c4 | 0c20e05c (voice 2, pink duck); its caption names the heated driveway (036) |
 
 ## The plan for the coming days
@@ -71,7 +71,7 @@ One home build and one other video a day; the home build changes slots every day
 | Fri Jan 1 | **heated driveway** (036, to build, 22 to 26 s) once it's finished; the deck (011) until then | plane door (038, to build, 22 to 26 s) once it's finished; the elevator (020) until then | **the short test**, see the swap list below |
 | Sat Jan 2 | **frozen pipes** (031), 37 s | igloo (027), 30 s | |
 | Sun Jan 3 | bridge (025) | **water heater** (009), 40 s | |
-| Mon Jan 4 | **secret room behind a bookcase** (034, new) | quicksand (033), 34 s, uploaded | both finished and uploaded; the water heater's caption already names the secret room |
+| Mon Jan 4 | **secret room behind a bookcase** (034, new) | quicksand (033), 34 s | |
 | Tue Jan 5 | the oil rig that drained a lake (035, new), the follow-up to the Titanic | **deck** (011) once the driveway has its place; otherwise the driveway (036) | the lake's caption names the driveway now and has to name the deck then |
 | Wed Jan 6 | **the pool without chlorine** (037, to build) | elevator (020) once the plane door has its place; otherwise the plane door (038) | facts for all three new ones are in `topics.md` |
 | Thu Jan 7 on | the next ones in `topics.md` | | the gas pump (026) needs a new first frame |
