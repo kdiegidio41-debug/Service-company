@@ -47,6 +47,7 @@ sound effects (`videos/<id>/sounds.json`). The files below are the current ones.
 | 033-quicksand | 2027-01-04 | 2 | 6b35bd54897ea29066d60b28 | 6b35bd55bb0f54f22da1416d | 2b2e1296 (voice 2, pink duck) |
 | 035-lake | 2027-01-05 | 1 | 6b37f4895491fab3504bc3cc | 6b37f48a85d68a419c5a5771 | 0c20e05c (voice 2, pink duck) |
 | 031-frozenpipes (home) | 2027-01-05 | 2 | 6b37fa5a85d68a419c5d6b7c | 6b37fa5b7dc5efb27364cf9d | 7ee1a9e0 (voice 2, asset 6b31cbc0141a24e05fe4602f) |
+| 037-naturalpool (home) | 2027-01-06 | 1 | 6b3866966f411e80c7d24053 | 6b3866966f411e80c7d24054 | bc736271 (voice 2, asset 6b3866878396a525d2ae551e, pink duck) |
 | 027-igloo | 2027-01-06 | 2 | 6b38603057624d7ef71585a1 | 6b3860307dc5efb27390db96 | 639c11a7 (voice 2, asset 6b31d20831d7481c3e98261c) |
 
 **Checking the queue:** ask `list_posts` for one status at a time (`["scheduled"]`, then `["sent"]`, then `["error"]`) or for a range of `dueAt`. On Dec 29 four at once came back as an empty list although all 20 posts were there. All TikTok numbers come in one call: `list_posts` with the TikTok channel, status `["sent"]`, a range of `dueAt` and `includeMetrics: true`.
@@ -72,7 +73,7 @@ One home build and one other video a day; the home build changes slots every day
 | Sun Jan 3 | bridge (025) | **water heater** (009), 40 s | |
 | Mon Jan 4 | **secret room behind a bookcase** (034) | quicksand (033), 34 s | |
 | Tue Jan 5 | the oil rig that drained a lake (035), the follow-up to the Titanic | **frozen pipes** (031), 37 s | |
-| Wed Jan 6 | **the pool without chlorine** (037, to build) | igloo (027), 30 s | the pool's facts are in `topics.md`; its caption ends with "Next: why an igloo doesn't melt from the inside." |
+| Wed Jan 6 | **the pool without chlorine** (037, scheduled) | igloo (027), 30 s | the pool's facts are in `topics.md`; its caption ends with "Next: why an igloo doesn't melt from the inside." |
 | Thu Jan 7 | **the two-part test, part 1:** 33 miners half a mile down (039, to build) | **the garage door spring** (`garagedoor` in `topics.md`, to build, 40 s at most) | facts for both are checked and in `topics.md`; part 1 ends on the open question; write down the followers of both accounts before it goes out |
 | Fri Jan 8 | **sauna or treehouse** (the next wish in `topics.md`, to build) | **part 2:** how they got out (040, to build) | count followers, not views: 3 or more new ones from both parts together would be about ten times the usual rate; judge on Jan 10 |
 | Sat Jan 9 on | the next ones in `topics.md` | | the gas pump (026) needs a new first frame |

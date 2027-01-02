@@ -264,3 +264,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Caption: `You can't open a plane door at 30,000 feet. In 2023, a passenger opened one at about 700 ✈️ What would you do in the next seat? There's a pink duck hiding in this one 👀 Next: how you build a bridge in the middle of a river. #howitsbuilt #airplane #flying #truestory #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `You can't open a plane door at 30,000 feet. In 2023, a passenger opened one at about 700 ✈️ What would you do in the next seat? There's a pink duck hiding in this one 👀 Next: how you build a bridge in the middle of a river. #howitsbuilt #airplane #flying #truestory #didyouknow`
+
+## 037-naturalpool: How a pool without chlorine stays clean
+
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/bc736271-7b88-44e6-b17c-ea4acb81fcc9.mp4
+- Caption: `That pool smell isn't chlorine. It's what chlorine turns into when it meets pee and sweat 🏊 This pool has none, so it's more like a tiny clean lake. Would you swim in it? There's a pink duck hiding in this one 👀 Next: why an igloo doesn't melt from the inside. #howitsbuilt #pool #naturalpool #backyard #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `That pool smell isn't chlorine. It's what chlorine turns into when it meets pee and sweat 🏊 This pool has none, so it's more like a tiny clean lake. Would you swim in it? There's a pink duck hiding in this one 👀 Next: why an igloo doesn't melt from the inside. #howitsbuilt #pool #naturalpool #backyard #dreamhome`

@@ -31,6 +31,7 @@
     "036-heateddriveway": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 24.5, "voice": "voice 2 (new)", "sound": true, "next": false, "duck": true},
     "936-heateddriveway": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 24.6, "voice": "voice 3", "sound": true, "next": false, "duck": true},
     "038-planedoor": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 23.0, "voice": "voice 2 (new)", "sound": true, "next": false, "duck": true},
+    "037-naturalpool": {"kind": "home", "open": "day, cut open", "lines": 2, "len": 32.5, "voice": "voice 2 (new)", "sound": true, "next": false, "duck": true},
     "938-planedoor": {"kind": "other", "open": "day, cut open", "lines": 2, "len": 25.1, "voice": "voice 3", "sound": true, "next": false, "duck": true}
   },
   "posts": [
