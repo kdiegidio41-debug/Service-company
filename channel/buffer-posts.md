@@ -37,8 +37,8 @@ sound effects (`videos/<id>/sounds.json`). The files below are the current ones.
 | 024-balldrop | 2026-12-30 (sent) | 2 | 6b29ad38d0a54c3fadb3d302 | 6b29ad53d0a54c3fadb3dc7e | 9334c681 |
 | 023-fireworks | 2026-12-31 (sent) | 1 | 6b29ad29cb590a9c24eb2f63 | 6b29ad51d0a54c3fadb3dc71 | a331a0d4 |
 | 016-icerink (home) | 2026-12-31 (sent) | 2 | 6b3180b2ff2c8162da8e657f | 6b3180b27b4f623d929d7042 | 29eb6d8d (no "Next" card, pink duck) |
-| 011-deck (home) | 2027-01-01 | 1 | 6b318d15ff2c8162da9369a2 | 6b31c8bc463a1e3678ab92c6 | ad025a02 (voice 2) |
-| 020-elevator | 2027-01-01 | 2 | 6b31c8eeff2c8162daa96246 | 6b31c8efcd21efd262d9fe84 | 2a737068 (voice 2) |
+| 011-deck (home) | 2027-01-01 (sent) | 1 | 6b318d15ff2c8162da9369a2 | 6b31c8bc463a1e3678ab92c6 | ad025a02 (voice 2) |
+| 020-elevator | 2027-01-01 (sent) | 2 | 6b31c8eeff2c8162daa96246 | 6b31c8efcd21efd262d9fe84 | 2a737068 (voice 2) |
 | 036-heateddriveway (home, short) | 2027-01-02 | 1 | 6b331a397cf40506c86bc6fd | 6b331a3a13c76ae06210f143 | TikTok 5741897f (old voice, folder 936, asset 6b37fa4c8396a525d2ad9a64), Instagram 83da30f4 (voice 2, asset 6b37f96f4d8747557a1c5cbf), pink duck |
 | 038-planedoor (short) | 2027-01-02 | 2 | 6b331a3a5a6ad1030a1514e5 | 6b331a3b87798c4a5e716e94 | TikTok 2b953eb4 (old voice, folder 938, asset 6b37fddb8396a525d2ada169), Instagram 00fce4bf (voice 2, asset 6b37fd4c8396a525d2ada058), pink duck |
 | 025-bridge | 2027-01-03 | 1 | 6b346c17f825697b228ccccd | 6b346c17929979eff78fc9ee | a70f3c4c |
@@ -47,11 +47,11 @@ sound effects (`videos/<id>/sounds.json`). The files below are the current ones.
 | 033-quicksand | 2027-01-04 | 2 | 6b35bd54897ea29066d60b28 | 6b35bd55bb0f54f22da1416d | 2b2e1296 (voice 2, pink duck) |
 | 035-lake | 2027-01-05 | 1 | 6b37f4895491fab3504bc3cc | 6b37f48a85d68a419c5a5771 | 0c20e05c (voice 2, pink duck) |
 | 031-frozenpipes (home) | 2027-01-05 | 2 | 6b37fa5a85d68a419c5d6b7c | 6b37fa5b7dc5efb27364cf9d | 7ee1a9e0 (voice 2, asset 6b31cbc0141a24e05fe4602f) |
+| 027-igloo | 2027-01-06 | 2 | 6b38603057624d7ef71585a1 | 6b3860307dc5efb27390db96 | 639c11a7 (voice 2, asset 6b31d20831d7481c3e98261c) |
 
 **Checking the queue:** ask `list_posts` for one status at a time (`["scheduled"]`, then `["sent"]`, then `["error"]`) or for a range of `dueAt`. On Dec 29 four at once came back as an empty list although all 20 posts were there. All TikTok numbers come in one call: `list_posts` with the TikTok channel, status `["sent"]`, a range of `dueAt` and `includeMetrics: true`.
 
-Waiting for a free place (10 per channel; all ten are taken until the deck goes out on Jan 1):
-- 027-igloo, asset 6b31d20831d7481c3e98261c (hosted 639c11a7, voice 2): **Jan 6, slot 2** (TikTok 2027-01-07T00:00:00Z, Instagram 2027-01-07T02:00:00Z). The captions are in its script.json and end with "Next: 33 men, half a mile down."
+Waiting for a free place (10 per channel): nothing right now.
 
 ## The plan for the coming days
 

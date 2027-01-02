@@ -1,0 +1,53 @@
+{
+ "title": "33 men, half a mile down (part 1 of 2)",
+ "hook": "33 men, half a mile *DOWN*",
+ "coldOpen": 0,
+ "hookUntil": 3.0,
+ "tail": 0.3,
+ "minTotal": 20,
+ "cover": 0.4,
+ "caption": "33 men, half a mile down, and seven drills missed them. Then came day 17 ⛏️ How would you get them out through that hole? Part 2 goes up January 8. There's a pink duck hiding in this one 👀 Next: the most dangerous part of your garage. #howitsbuilt #truestory #chile #mining #learnontiktok",
+ "captionIG": "33 men, half a mile down, and seven drills missed them. Then came day 17 ⛏️ How would you get them out through that hole? Part 2 goes up January 8. There's a pink duck hiding in this one 👀 Next: the most dangerous part of your garage. #howitsbuilt #truestory #chile #mining #didyouknow",
+ "lines": [
+  {
+   "beat": "down",
+   "text": "33 men are trapped half a mile underground, and they have food for *two days*."
+  },
+  {
+   "beat": "chile",
+   "text": "It's 2010, in Chile. The mine just caved in, and nobody up top knows if they're alive."
+  },
+  {
+   "beat": "food",
+   "text": "So each man gets two spoonfuls of tuna, and a sip of milk. Every *two days*."
+  },
+  {
+   "beat": "drill",
+   "text": "Up top, they drill for them, *blind*. But half a mile is a long way, and the drill keeps *missing*."
+  },
+  {
+   "beat": "seven",
+   "text": "Seven holes. *Nothing*."
+  },
+  {
+   "beat": "hit",
+   "text": "Then, on day *17*, the eighth one breaks through."
+  },
+  {
+   "beat": "bang",
+   "text": "So the men bang on the drill, and tape a note to it."
+  },
+  {
+   "beat": "note",
+   "text": "And when it comes back up, it says: we're fine in the shelter, *all 33* of us."
+  },
+  {
+   "beat": "small",
+   "text": "But that hole is only as wide as a *grapefruit*."
+  },
+  {
+   "beat": "how",
+   "text": "So how do you get 33 men through *that*?"
+  }
+ ]
+}

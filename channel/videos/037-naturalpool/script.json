@@ -1,0 +1,57 @@
+{
+  "title": "How a pool without chlorine stays clean",
+  "hook": "That pool smell isn't *CHLORINE*",
+  "coldOpen": 0,
+  "hookUntil": 3.0,
+  "tail": 0.25,
+  "lines": [
+    {
+      "beat": "smell",
+      "text": "That pool smell isn't *chlorine*. It's chlorine mixed with *pee*."
+    },
+    {
+      "beat": "eyes",
+      "text": "And it's what makes your eyes burn."
+    },
+    {
+      "beat": "none",
+      "text": "So some people build a pool with no chlorine at all."
+    },
+    {
+      "beat": "green",
+      "text": "But then it turns green in days, because now all that pee is food, for *algae*."
+    },
+    {
+      "beat": "second",
+      "text": "So they dig a second pool next to it, and fill it with *gravel* and plants."
+    },
+    {
+      "beat": "pump",
+      "text": "A pump pulls the dirty water down through the rocks, and every rock is covered in slime."
+    },
+    {
+      "beat": "alive",
+      "text": "That slime is alive. It's *bacteria*, and they eat the dirt."
+    },
+    {
+      "beat": "roots",
+      "text": "Then the roots drink the rest, so the algae get nothing, and *starve*."
+    },
+    {
+      "beat": "frogs",
+      "text": "But plants bring *frogs*. So a wall keeps them on their side. Mostly."
+    },
+    {
+      "beat": "space",
+      "text": "And you need twice the space."
+    },
+    {
+      "beat": "loop",
+      "text": "But your eyes don't burn, and it never smells like a pool, because..."
+    }
+  ],
+  "caption": "That pool smell isn't chlorine. It's what chlorine turns into when it meets pee and sweat 🏊 This pool has none, so it's more like a tiny clean lake. Would you swim in it? There's a pink duck hiding in this one 👀 Next: why an igloo doesn't melt from the inside. #howitsbuilt #pool #naturalpool #backyard #learnontiktok",
+  "captionIG": "That pool smell isn't chlorine. It's what chlorine turns into when it meets pee and sweat 🏊 This pool has none, so it's more like a tiny clean lake. Would you swim in it? There's a pink duck hiding in this one 👀 Next: why an igloo doesn't melt from the inside. #howitsbuilt #pool #naturalpool #backyard #dreamhome",
+  "minTotal": 20,
+  "cover": 0.4
+}
