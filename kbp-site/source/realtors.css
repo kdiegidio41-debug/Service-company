@@ -1,0 +1,98 @@
+/* The switch between the two sides, and the parts only the realtor page has. Everything else comes from the site's own styles.
+   No class here may say "ad": ad blockers would hide it. */
+
+/* ---------- the switch at the top of both pages ---------- */
+.sides{display:flex;align-items:center;grid-column:1/-1;gap:.25rem;margin-bottom:.875rem;white-space:nowrap}
+.sides b{color:var(--color-sky);margin-right:.375rem;font-weight:600}
+.side{position:relative;display:inline-flex;align-items:center;min-height:2.75rem;padding-inline:.8rem;font-weight:600}
+.side:not([aria-current]){text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1.5px}
+.side:not([aria-current]):hover{text-decoration-thickness:3px}
+.side[aria-current]{font-weight:700}
+.side[aria-current]:after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 44' preserveAspectRatio='none'%3E%3Cpath d='M74 5C38 1 4 8 4 23s34 19 62 18 51-6 50-20S82 3 44 6' fill='none' stroke='%23ffe08a' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 50%/100% 100% no-repeat;animation:.5s .15s ease-out backwards circled}
+@keyframes circled{0%{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.work-link{flex:none}
+.work-link span{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1.5px}
+.work-link:hover span{text-decoration-thickness:3px}
+
+/* ---------- top of the realtor page ---------- */
+.team-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr);padding-block:1.25rem 3.5rem}
+.hero .team-grid h1{font-size:clamp(2rem,10.6vw,5.5rem);text-wrap:balance}
+.hero .team-grid h1 span{overflow:visible}
+.team-words{margin-top:1.25rem}
+.team-words>p{color:#d9e4fb;margin-bottom:1rem}
+.team-line{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;column-gap:.75rem;margin-top:.25rem}
+.team-line>span{padding-bottom:.4rem}
+.team-line input{font-size:clamp(1.4rem,6vw,1.75rem)}
+.pair{display:flex;align-items:flex-start;gap:1rem;margin:1.25rem calc(var(--spacing-edge)*-1) 0;padding:.5rem var(--spacing-edge) 1.5rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--spacing-edge);scrollbar-width:none}
+.pair .sheet{flex:none;width:min(20rem,84%);height:auto;padding-bottom:.95em;border:0;border-radius:.5rem;background:#fff;color:#14171d;font-size:.9375rem;line-height:1.4;scroll-snap-align:start;box-shadow:0 1.5rem 2.5rem -.75rem #0009;animation:.6s .1s var(--ease-out) backwards dealt}
+.pair .sheet+.sheet{animation-delay:.25s}
+@keyframes dealt{0%{opacity:0;transform:translateY(3.5rem)rotate(5deg)}}
+.sheet small{font-size:.8125rem}
+.sheet footer small{display:block}
+.sheet .face{font-size:1.1em}
+.art-real-estate p{color:#f7f2e8;font-size:12.6cqi}
+.art-home-plan p{color:#1c1913;font-size:11.6cqi}
+.art-long p{font-size:10.4cqi}
+.team-go{margin-top:.25rem}
+.team-go small{display:block;max-width:34rem;margin-top:1.25rem;color:#93a9da;font-size:.9375rem}
+
+/* ---------- the sign at the end of the story ---------- */
+.sign{width:min(21rem,80%);aspect-ratio:1/1.06}
+.sign>i{position:absolute;background:linear-gradient(90deg,#fff,#dbe3f0 70%,#aebcd6)}
+.sign>i:first-child{inset:0 auto 0 5%;width:6.5%;border-radius:.2rem .2rem 0 0}
+.sign>i+i{inset:7% 0 auto;height:5%;border-radius:.15rem;background:linear-gradient(#fff,#dbe3f0 60%,#aebcd6)}
+.sign-board{position:absolute;inset:19% 3% auto 19%;padding-bottom:1rem;border-radius:.2rem;background:#fff;color:var(--color-navy);text-align:center;line-height:1.05;container-type:inline-size}
+.sign-board:before,.sign-board:after{content:"";position:absolute;bottom:100%;width:2px;height:1.6rem;background:#dbe3f0}
+.sign-board:before{left:14%}
+.sign-board:after{right:14%}
+.sign-board b{display:block;padding:.35em 0 .4em;border-radius:.2rem .2rem 0 0;background:#c3301d;color:#fff;font-size:12cqi;font-weight:850;letter-spacing:-.03em}
+.sign-board strong{display:block;padding:.45em .3em .25em;font-size:17cqi;font-weight:850;letter-spacing:-.045em;line-height:.98;text-wrap:balance}
+.sign-board .sign-mid{font-size:14cqi}
+.sign-board .sign-long{font-size:10.5cqi}
+.sign-board span{display:block;padding-inline:.5em;font-size:8cqi;font-weight:600}
+.sign-board small{display:block;margin-top:.9em;color:#60656f;font-size:.8125rem}
+
+/* ---------- what it costs ---------- */
+.cost-grid{display:grid;gap:2.5rem}
+.cost{margin-top:0}
+.cost dd{padding:0 1rem;font-size:clamp(1.3rem,5.4vw,1.75rem)}
+
+/* ---------- footer: one more link ---------- */
+@media (width>=48rem){
+  .footer ul{grid-template-columns:1fr 1.7fr 1fr .8fr;gap:1.5rem}
+  .footer li a{white-space:nowrap}
+}
+@media (width>=48rem) and (width<62rem){.footer ul{grid-template-columns:1fr 1fr;gap:0 2rem}}
+
+@media (width<22.5rem){.sides{gap:.125rem;font-size:1rem}.sides b{margin-right:.125rem}.side{padding-inline:.6rem}}
+@media (width>=40rem){
+  .pair{margin-inline:0;padding-inline:0;overflow:visible;gap:1.5rem}
+  .pair .sheet{width:min(20rem,calc(50% - .75rem));rotate:-1.2deg}
+  .pair .sheet+.sheet{margin-top:2.25rem;rotate:1.6deg}
+}
+@media (width>=48rem){
+  .team-grid{padding-block:1.75rem 5rem}
+  .team-words,.team-go{max-width:36rem}
+  .hero .team-grid h1{font-size:5.5rem}
+}
+@media (width>=62rem){
+  /* the home page: the switch is a row of its own, above the headline */
+  .hero-grid{min-height:min(100svh - 5.25rem,54rem)}
+  .hero-grid>.hero-spot{grid-area:3/2}
+  .hero-grid>.hero-side{grid-area:3/1}
+  .team-grid{grid-template-columns:minmax(0,clamp(21rem,34vw,27rem)) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:clamp(2rem,5vw,6rem);padding-block:1.5rem 5rem}
+  .hero .team-grid h1{grid-column:1/-1;font-size:clamp(4rem,6.9vw,6.5rem)}
+  .team-words{grid-area:3/1;margin-top:1.75rem}
+  .team-go{grid-area:4/1;margin-top:1.625rem}
+  .pair{grid-area:3/2/5;justify-content:flex-end;margin-top:1.25rem;padding-block:.5rem 0}
+  .pair .sheet{width:min(21rem,calc(50% - .75rem));font-size:clamp(.8125rem,1.2vw,.9375rem)}
+  .sign{width:min(27rem,84%)}
+  .cost-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(3rem,8vw,8rem)}
+  .cost{grid-area:auto;align-self:center}
+  .cost dl>div{min-height:5rem}
+}
+@media (width>=35rem) and (width<=61.99rem) and (height<=32rem){
+  .hero .team-grid h1{font-size:3.25rem}
+  .hero-grid>.hero-spot{grid-area:3/2}
+  .hero-grid>.hero-side{grid-area:3/1}
+}

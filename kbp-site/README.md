@@ -1,13 +1,14 @@
-# The KBP page and Jarvis's phone calls
+# The KBP site and Jarvis's phone calls
 
-- `public/` is the page for real estate teams: they see what an ad for their town looks like, see your open times and book a call.
-- `google-script/Code.gs` runs inside your own Google account. It reads your calendar for open times, puts bookings on it, and rings your phone, also when a client's ad brings in a lead.
+- `public/` is the website: one site with two sides. `/` is for home service businesses, `/realtors` is for real estate teams. A switch at the top of both pages goes from one to the other.
+- `source/` is what the site is built from.
+- `google-script/Code.gs` is optional. It can ring your phone when somebody emails back or when a client's ad brings in a lead. Booking works without it.
 
-The page is online at <https://kbp-agency.pages.dev>. Until step 2 is done, it says that booking opens soon and shows a button to email you. It never shows a time nobody can book. The phone calls need step 3.
+The site is online at <https://kbp-agency.pages.dev>. The link for realtors is <https://kbp-agency.pages.dev/realtors>.
 
-## 1. Where the page lives
+## 1. Where the site lives
 
-It runs free on Cloudflare Pages, in the project `kbp-agency`. Every change to this branch goes live by itself within about a minute, and GitHub shows "Cloudflare Pages" next to the change when it did. If it says the build failed, the page stays as it was: open the project in Cloudflare and retry the deployment.
+It runs free on Cloudflare Pages, in the project `kbp-agency`. Every change to this branch goes live by itself within about a minute, and GitHub shows "Cloudflare Pages" next to the change when it did. If it says the build failed, the site stays as it was: open the project in Cloudflare and retry the deployment.
 
 | Field in Cloudflare | What is in it |
 | --- | --- |
@@ -16,26 +17,58 @@ It runs free on Cloudflare Pages, in the project `kbp-agency`. Every change to t
 | Build command | empty |
 | Build output directory | `kbp-site/public` |
 
-Don't delete that branch: the page would stay up but stop updating. A real domain can be added under **Custom domains**. Then change the address in the top of `public/index.html` and in `google-script/Code.gs`.
+Don't delete that branch: the site would stay up but stop updating. The home page first came from the branch `kbp-website`. That branch is not live anymore, so a change there doesn't show up on the site.
 
-Ad blockers hide whatever is labeled as an ad in the code, and the sample ads are the best part of this page. So no class, id or label in `public/` may use the word.
+A real domain can be added under **Custom domains**. Then change the address in `source/build.sh` and run it.
 
-## 2. Connect your calendar (on a computer)
+## 2. Change something on the site
 
-1. Sign in to KBP's own Google account, not your personal one. People you book with see this address on their confirmation.
+Don't edit the files in `public/`: the next build writes over them. Change the source, then run this. It needs python3 and node.
+
+```bash
+sh kbp-site/source/build.sh
+```
+
+| What | Where |
+| --- | --- |
+| Words and sample ads on the realtor page | the top of `source/realtors.js` |
+| Look of the realtor page and the switch | `source/realtors.css` |
+| Words on the home page, phone number, email, booking link | `source/final-preview.html` |
+| Title, description and picture of a shared link | `source/pages.mjs`, `public/og.jpg`, `public/og-realtors.jpg` |
+
+The realtor page uses the home page's own parts with other words. If the home page changes so much that a part can't be found, the build stops and says which one.
+
+Ad blockers hide whatever is labeled as an ad in the code, and the sample ads are the best part of this site. So no class, id or file name may use the word.
+
+## 3. Booking
+
+Times come straight from Google Calendar, from the appointment page "Call with KBP Agency". On a computer the calendar is on the page. On a phone, **Book a call** opens it. To change your hours or the questions it asks, click the appointment page in Google Calendar and edit it there. The site needs no change for that.
+
+Make sure the appointment page looks at every calendar you use, your personal one too. Otherwise people can book you while you're busy.
+
+KBP HQ doesn't turn these bookings into leads yet.
+
+## 4. Links with their town in them
+
+Add a town to the realtor link and the page shows it in the headline, in both sample ads and on the sign: `/realtors?town=Springfield`. A team works too: `/realtors?town=West+Hartford&team=The+Smith+Team`. On the home page, `/?for=Smith+Painting` writes a business on the check.
+
+`/realtor`, `/realestate`, `/real-estate` and `/agents` lead to the realtor page as well.
+
+## 5. Optional: phone calls from Jarvis
+
+This is a script in your own Google account. Skip it unless you want your phone to ring.
+
+### Put the script in (on a computer)
+
+1. Sign in to KBP's own Google account, not your personal one.
 2. Open <https://script.new>. Name the project `KBP booking`.
 3. Delete what is in the box, paste in everything from `google-script/Code.gs`, and save.
-4. Look at the settings at the top, mainly your hours. Put your clients' emails in `alwaysRing`, so theirs always ring you.
+4. Look at the settings at the top. Put your clients' emails in `alwaysRing`, so theirs always ring you.
 5. Next to **Run**, pick `setup`, then press **Run**.
-6. Google asks for permission and warns that it hasn't checked this app. That is normal for a script you add yourself. Choose **Advanced**, then **Go to KBP booking**. If there are boxes to tick, tick all of them, then **Continue** or **Allow**. It asks for your calendar and email, and for Drive and Sheets so it can read your clients' lead sheets (step 4).
-7. The log at the bottom should say `Booking is ready`, name your first open time, and list the calendars that can block a time. Is your personal calendar missing there? Share it with KBP's account (Google Calendar, its settings, **Share with specific people**, **See all event details**), accept it there, and run `setup` again. Otherwise people can book you while you're busy.
-8. Press **Deploy**, **New deployment**. Next to "Select type" press the gear and choose **Web app**. Set **Execute as** to **Me** and **Who has access** to **Anyone**. Google also offers "Anyone with Google account": not that one, or the page can't read your open times. Press **Deploy**.
-9. Copy the web app link. It ends in `/exec`. Open it in a private window: you should see a line that starts with `{"ok":true`. Then send the link to Claude, who puts it in the page.
-10. Book a test call yourself, from your phone, before you send the page to anybody. Check that it's on your calendar and that the email came.
+6. Google asks for permission and warns that it hasn't checked this app. That is normal for a script you add yourself. Choose **Advanced**, then **Go to KBP booking**. If there are boxes to tick, tick all of them, then **Continue** or **Allow**. It asks for your calendar and email, and for Drive and Sheets so it can read your clients' lead sheets (below).
+7. The log at the bottom should say `Booking is ready`. You can skip the part about the web app link: the site doesn't use it.
 
-That link only shows open times and takes bookings. It can't show anybody what is on your calendar.
-
-## 3. Let Jarvis call you
+### Let it call your phone
 
 Twilio places the calls. The account has to be opened and owned by an adult, 18 or older.
 
@@ -57,7 +90,7 @@ Never paste the token into a chat, an email or the code. Script Properties is th
 
 Until this is done, alerts pop up from your calendar instead.
 
-## 4. Hear about every lead your clients' ads bring in
+### Hear about every lead your clients' ads bring in
 
 This is for ads with a form. Ads that say "Call now" ring the owner directly, so they need nothing.
 
@@ -74,42 +107,19 @@ This is for ads with a form. Ads that say "Call now" ring the owner directly, so
 
 Did you add the script before this step existed? Copy your settings from the top, paste the new version over the old one, put the settings back, run `setup` again and press **Allow**.
 
-## Where bookings show up
-
-- On your Google Calendar right away, as `KBP call: name, team`, with their phone, email, towns and which ad or link they came from.
-- In KBP HQ the next time you open it, once your calendar is connected there. They become a lead with the status "Booking call", or move the lead you already had. Jarvis reminds you until their two ads are made.
-
-## What rings you
+### What rings you
 
 | What happened | When it rings |
 | --- | --- |
-| Somebody books or moves a call | within about 5 minutes |
-| A booked call is coming up | about 10 minutes before |
 | A lead or client emails you back | within about 5 minutes, with the dollar amount if they wrote one |
 | Stripe emails you about money | within about 5 minutes |
 | Somebody fills in the form on a client's ad | within about 5 minutes, with their name and number |
 | Anything on your calendar that starts with `Jarvis`, like `Jarvis: call The Smith Team` | at that time |
 
-An email rings when it comes from somebody who booked on the page, or when KBP is mentioned anywhere in the conversation, like in your signature. To make a client ring every time, put their address in `alwaysRing` at the top of your copy of the script.
+Calls booked on the site don't ring: the script only knows bookings it made itself. Google emails you about those.
 
-Weekdays it rings from 3 PM to 9 PM, weekends from 9 AM to 9 PM. Whatever happens outside that waits and comes in one call. Booked calls and `Jarvis` events ring at their own time.
+An email rings when KBP is mentioned anywhere in the conversation, like in your signature. To make a client ring every time, put their address in `alwaysRing` at the top of your copy of the script.
+
+Weekdays it rings from 3 PM to 9 PM, weekends from 9 AM to 9 PM. Whatever happens outside that waits and comes in one call. `Jarvis` events ring at their own time.
 
 It never calls or texts your leads. Calls to people with a computer voice need their written permission first, and the fines are per call.
-
-## Day to day
-
-- **Block a time:** put anything on your calendar.
-- **Close a day:** add an all-day event called `Off`.
-- **Move a booked call:** drag it on your calendar. They get an email with the new time.
-- **Cancel one:** delete it and tell them yourself. Nothing is sent for you.
-- **Change your hours:** edit the top of the script and save, then **Deploy**, **Manage deployments**, the pencil, Version: **New version**, **Deploy**. The link stays the same.
-
-## Links with their town in them
-
-Add a town to the address and the page shows it in the headline and in both ads: `?town=Springfield`. A team works too: `?town=West+Hartford&team=The+Smith+Team`.
-
-For your own ads, add `&utm_source=facebook&utm_content=video-1`, with your own names. Each booking on your calendar then says which ad it came from.
-
-## Settings in the page
-
-They are at the top of `public/index.html`: `script` (the web app link), `pixel` (the Meta Pixel ID, numbers only) and `email` (a public KBP address). With a pixel, Meta is told about each visit and each booked call (`Schedule`), so the ad can be set to look for people who book.
