@@ -74,7 +74,7 @@ One home build and one other video a day; the home build changes slots every day
 | Mon Jan 4 | **secret room behind a bookcase** (034) | quicksand (033), 34 s | |
 | Tue Jan 5 | the oil rig that drained a lake (035), the follow-up to the Titanic | **frozen pipes** (031), 37 s | |
 | Wed Jan 6 | **the pool without chlorine** (037, scheduled) | igloo (027), 30 s | the pool's facts are in `topics.md`; its caption ends with "Next: why an igloo doesn't melt from the inside." |
-| Thu Jan 7 | **the two-part test, part 1:** 33 miners half a mile down (039, to build) | **the garage door spring** (`garagedoor` in `topics.md`, to build, 40 s at most) | facts for both are checked and in `topics.md`; part 1 ends on the open question; write down the followers of both accounts before it goes out |
+| Thu Jan 7 | **the two-part test, part 1:** 33 miners half a mile down (039, finished, waits for a free place) | **the garage door spring** (`garagedoor` in `topics.md`, to build, 40 s at most) | facts for both are checked and in `topics.md`; part 1 ends on the open question; write down the followers of both accounts before it goes out |
 | Fri Jan 8 | **sauna or treehouse** (the next wish in `topics.md`, to build) | **part 2:** how they got out (040, to build) | count followers, not views: 3 or more new ones from both parts together would be about ten times the usual rate; judge on Jan 10 |
 | Sat Jan 9 on | the next ones in `topics.md` | | the gas pump (026) needs a new first frame |
 
