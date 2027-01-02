@@ -432,5 +432,5 @@ setInterval(() => { if (S.view === 'outbound') K.refresh(); }, 60e3); // the clo
 K.hotMods.outbound = { save: () => ({ zone: O.zone, part: O.part, cur: O.cur, skip: O.skip, form: O.form, f: O.f, note: O.note, dialed: O.dialed, last: O.last, wide: O.wide }), load: d => { for (const k of ['zone', 'part', 'cur', 'skip', 'form', 'f', 'note', 'dialed', 'last', 'wide']) if (d[k] != null) O[k] = d[k]; } };
 
 /* ---------- for Jarvis and the dashboard ---------- */
-K.out = { say, queue, grid, route, routeText, calls, tally, zname, hour12, spoken, nextSearch, bookLink };
+K.out = { say, queue, grid, route, routeText, calls, tally, zname, hour12, spoken, nextSearch, bookLink, aside };
 });

@@ -61,7 +61,8 @@ function callsOn(day, who) {
 /* who wrote back and waits on us. After a missed call they rest until the day they come back, but an answer on Facebook or by text still needs one there */
 const has = (a, l) => !!a && a.some(x => x.id === l.id), onFb = l => has(K.groups?.onUs(), l), byText = l => has(K.texts?.onUs(), l);
 const replied = () => K.leads().filter(l => l.status === 'Replied' && (!l.next || l.next <= today() || onFb(l) || byText(l)) && !has(K.texts?.fresh(), l)); // the last ones said yes to a text, so they wait for one and not for an answer
-const dueLeads = () => K.leads().filter(l => l.next && l.next <= today() && !['won', 'lost'].includes(K.groupOf(l.status).key));
+/* a follow-up whose day has come. Somebody the call list leaves out, a cold name from a trade we don't sell to, isn't one */
+const isDue = l => !!l.next && l.next <= today() && !['won', 'lost'].includes(K.groupOf(l.status).key) && !K.out?.aside(l), dueLeads = () => K.leads().filter(isDue);
 const myTasks = () => Object.values(S.tasks).filter(t => !t.done).sort((a, b) => `${a.due} ${a.time || '99'}`.localeCompare(`${b.due} ${b.time || '99'}`));
 /* calls coming up with nothing to show yet. Everybody who books is promised two ads */
 const unready = () => Object.values(S.leadDocs).filter(l => !l.gone && K.callTime(l) > Date.now() && !K.planOf(l)).sort((a, b) => K.callTime(a) - K.callTime(b));
@@ -336,7 +337,7 @@ function toolsFor(m) {
       const q = str(i.query, 80).toLowerCase(), g = str(i.group, 20) || 'open', lim = Math.max(1, Math.min(20, num(i.limit) || 8));
       let a = K.leads();
       if (g === 'open') a = a.filter(l => !['won', 'lost'].includes(K.groupOf(l.status || 'Not called').key));
-      else if (g === 'follow_ups_due') a = a.filter(l => l.next && l.next <= today() && !['won', 'lost'].includes(K.groupOf(l.status).key));
+      else if (g === 'follow_ups_due') a = a.filter(isDue);
       else if (GROUP[g]) a = a.filter(l => K.groupOf(l.status || 'Not called').key === GROUP[g]);
       if (q) a = a.filter(l => [l.name, l.town, l.trade, l.phone, l.email, l.notes].join(' ').toLowerCase().includes(q));
       a.sort(g === 'follow_ups_due' ? (x, y) => String(x.next).localeCompare(String(y.next)) : (x, y) => K.score(y) - K.score(x));
