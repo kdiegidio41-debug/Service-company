@@ -15,6 +15,7 @@
 - **Changed because of it:** the pool without chlorine (037) no longer opens with "This pool has no chlorine", which only concerns people who want such a pool. It opens with something everybody has smelled and would tell somebody: **that pool smell isn't chlorine, it's chlorine mixed with pee** (CDC). The pool without chlorine is now the answer to that,
   and the last line leads back to the smell. Question for every topic from now on: how many people who see this have the thing in their life?
 - **Followers: 2, unchanged.** Three days since the last one.
+- **Built tonight:** the pool without chlorine (037, scheduled for Jan 6) and part 1 of the 33 miners (039, waits for Jan 7). The nightly task now carries the deck's lesson as a second question for every topic. Next: the garage door spring (041) and the miners' part 2 (040).
 
 **Jan 1, 2027, 1:45 PM ET: thirteen out of thirteen, and the wall hasn't moved.** (The run of Dec 31 broke off at the usage limit, so this covers Wednesday and Thursday.)
 
