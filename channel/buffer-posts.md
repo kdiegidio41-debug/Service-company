@@ -52,7 +52,11 @@ sound effects (`videos/<id>/sounds.json`). The files below are the current ones.
 
 **Checking the queue:** ask `list_posts` for one status at a time (`["scheduled"]`, then `["sent"]`, then `["error"]`) or for a range of `dueAt`. On Dec 29 four at once came back as an empty list although all 20 posts were there. All TikTok numbers come in one call: `list_posts` with the TikTok channel, status `["sent"]`, a range of `dueAt` and `includeMetrics: true`.
 
-Waiting for a free place (10 per channel): nothing right now.
+Waiting for a free place (10 per channel):
+
+- **039-miners**, Jan 7, slot 1: TikTok 2027-01-07T21:00:00Z, Instagram 2027-01-07T23:00:00Z; media ffeddbf6 (voice 2, pink duck), **asset 6b3868776e8ec2f4b154f6ba** (already in Buffer, 24,052,074 bytes). A place is free on both channels once Saturday's first posts are out (4 PM / 6 PM ET).
+  - TikTok: 33 men, half a mile down, and seven drills missed them. Then came day 17 ⛏️ How would you get them out through that hole? Part 2 goes up January 8. There's a pink duck hiding in this one 👀 Next: the most dangerous part of your garage. #howitsbuilt #truestory #chile #mining #learnontiktok
+  - Instagram: 33 men, half a mile down, and seven drills missed them. Then came day 17 ⛏️ How would you get them out through that hole? Part 2 goes up January 8. There's a pink duck hiding in this one 👀 Next: the most dangerous part of your garage. #howitsbuilt #truestory #chile #mining #didyouknow
 
 ## The plan for the coming days
 

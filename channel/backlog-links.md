@@ -271,3 +271,10 @@ When one is live, tell Claude which number and platform so the log gets updated.
 - Caption: `That pool smell isn't chlorine. It's what chlorine turns into when it meets pee and sweat 🏊 This pool has none, so it's more like a tiny clean lake. Would you swim in it? There's a pink duck hiding in this one 👀 Next: why an igloo doesn't melt from the inside. #howitsbuilt #pool #naturalpool #backyard #learnontiktok`
 - Posted on TikTok: [ ]   Posted on Instagram: [ ]
 - Instagram caption: `That pool smell isn't chlorine. It's what chlorine turns into when it meets pee and sweat 🏊 This pool has none, so it's more like a tiny clean lake. Would you swim in it? There's a pink duck hiding in this one 👀 Next: why an igloo doesn't melt from the inside. #howitsbuilt #pool #naturalpool #backyard #dreamhome`
+
+## 039-miners: 33 men, half a mile down (part 1 of 2)
+
+- Video: https://d2ol7oe51mr4n9.cloudfront.net/user_3KdoTole5GsaqhwmdtNYMLhVuSG/ffeddbf6-7215-415c-900f-bfef66634d86.mp4
+- Caption: `33 men, half a mile down, and seven drills missed them. Then came day 17 ⛏️ How would you get them out through that hole? Part 2 goes up January 8. There's a pink duck hiding in this one 👀 Next: the most dangerous part of your garage. #howitsbuilt #truestory #chile #mining #learnontiktok`
+- Posted on TikTok: [ ]   Posted on Instagram: [ ]
+- Instagram caption: `33 men, half a mile down, and seven drills missed them. Then came day 17 ⛏️ How would you get them out through that hole? Part 2 goes up January 8. There's a pink duck hiding in this one 👀 Next: the most dangerous part of your garage. #howitsbuilt #truestory #chile #mining #didyouknow`
